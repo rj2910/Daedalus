@@ -312,6 +312,8 @@ peak torque against a blocked hand. Aluminium 7075-T6 (503 MPa) unless stated. L
 | Waist cross | not run | 2.6 |
 | Torso, printed PA12-CF (50 MPa assumed) | 7.2 | 2.4 |
 
+- The wrist and hand-mount rows are for a servo drawn as a 35 mm cylinder. The real STS3250 is a 45.2 x 24.7 x 36.5 mm block, so those
+  parts (and the neck) are being redrawn and these rows must be repeated.
 - **The shoulder roll and elbow forks need an idler bearing** on the side away from the motor's output. It is not drawn yet. Held by
   the output side alone, a stalled motor leaves 1.1x in the upper link and 1.7x in the forearm link: not acceptable.
 - Motors are treated as solid and glued to their brackets. Most motor housings sit in a cradle with **no bolted ring drawn yet**

@@ -324,7 +324,7 @@
       "name": "Waist frame (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.1438
+      "mass_kg": 0.2444
     },
     {
       "label": "actuator_waist_a",
@@ -461,7 +461,7 @@
       "name": "Elbow bracket left",
       "layer": "structure",
       "side": "left",
-      "mass_kg": 0.1984
+      "mass_kg": 0.1811
     },
     {
       "label": "actuator_elbow_left",
@@ -530,7 +530,7 @@
       "name": "Wrist link left",
       "layer": "structure",
       "side": "left",
-      "mass_kg": 0.076
+      "mass_kg": 0.0926
     },
     {
       "label": "actuator_wrist_yaw_left",
@@ -838,7 +838,7 @@
       "name": "Elbow bracket right",
       "layer": "structure",
       "side": "right",
-      "mass_kg": 0.1984
+      "mass_kg": 0.1811
     },
     {
       "label": "actuator_elbow_right",
@@ -907,7 +907,7 @@
       "name": "Wrist link right",
       "layer": "structure",
       "side": "right",
-      "mass_kg": 0.076
+      "mass_kg": 0.0926
     },
     {
       "label": "actuator_wrist_yaw_right",
@@ -3930,8 +3930,8 @@
     "cad_module": "cad/templates/streamlined.py"
   },
   "estimates": {
-    "total_mass_kg": 44.3,
+    "total_mass_kg": 44.4,
     "actuator_mass_kg": 28.9,
-    "notes": "Modelled parts 38.44 kg (aluminium 6.17, actuators 28.90, carbon fibre 0.46, printed 0.88, electronics 2.03), +10% fasteners, bearings and wiring, +2 kg allowance for covers. CoM [2.6, -0.1, 638.1] mm."
+    "notes": "Modelled parts 38.54 kg (aluminium 6.27, actuators 28.90, carbon fibre 0.46, printed 0.88, electronics 2.03), +10% fasteners, bearings and wiring, +2 kg allowance for covers. CoM [2.6, -0.1, 638.5] mm."
   }
 }

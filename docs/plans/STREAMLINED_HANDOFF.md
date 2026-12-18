@@ -23,3 +23,7 @@ To continue from another account: check out this branch, read this file, then `S
    https://rj2910.github.io/Daedalus/.
 
 The motor maker's STEP and PDF files are not in the repo (redistribution terms unknown).
+
+**Also asked by the user:** simulation videos of this robot on the site, shown the same way as the earlier robots' videos
+(walking with `sim/walk_zmp.py film`, and the falls).
+Fall-stress pieces: `tools/streamlined_checks/fallparts.py`, then `CASES=out_fall python3 fe.py`.

@@ -3,7 +3,7 @@ import re,json,subprocess,sys,os
 from concurrent.futures import ThreadPoolExecutor
 M={"name":"7075-T6","E_MPa":71700,"nu":0.33,"yield_MPa":503}
 MP={"name":"PA12-CF","E_MPa":3500,"nu":0.38,"yield_MPa":50}
-os.chdir(os.path.dirname(os.path.abspath(__file__))+"/out")
+os.chdir(os.path.dirname(os.path.abspath(__file__))+"/"+os.environ.get("CASES","out"))
 def faces(f):
     o=subprocess.run(['cad','step','solve',f+'.step'],capture_output=True,text=True).stdout
     return [(m[1],float(m[2]),tuple(float(m[i]) for i in (3,4,5)),m[7]) for m in re.finditer(r'(SOLID/face \d+)\s+([\d.]+) mm\^2\s+at \(([-\d.]+), ([-\d.]+), ([-\d.]+)\)\s+(\w+)(?:, normal ([+-][XYZ]))?',o)]

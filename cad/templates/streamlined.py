@@ -14,7 +14,7 @@ hands hang outside the hips: shoulder_roll is measured from there, and the arm's
 Units: millimetres, degrees.
 
     cad run cad/templates/streamlined.py
-    cad run cad/templates/streamlined.py --spec     # writes spec/drafts/humanoid_streamlined.robot.json
+    cad run cad/templates/streamlined.py --spec     # writes spec/examples/humanoid_streamlined.robot.json
 """
 import json
 import math
@@ -723,6 +723,7 @@ def sizing_overrides(rig):
         palm["mass_kg"] = round(m + PAYLOAD_KG, 4)
     sole = {"size_mm": [FOOT_X1 - FOOT_X0, FOOT_W], "offset_mm": [(FOOT_X0 + FOOT_X1) / 2, 0]}
     return {"_source": "written by cad/templates/streamlined.py --spec; palms include the payload", "payload_kg": 0, "parts": parts,
+            "reductions": {f"{j}_{side}": {"ratio": round(k, 4), "efficiency": 0.95} for j, k in WRIST_BELT.items() for side in ("left", "right")},
             "feet": {"foot_left": sole, "foot_right": sole}}
 
 
@@ -764,15 +765,15 @@ def spec(rig):
                   "motor_joint": f"waist_{lg['name']}"} for lg in waist_legs()],
         "source": "cad/templates/streamlined.py; kinematics engine/ankle/rsu.py"})
     return {
-        "spec_version": "0.2", "id": "humanoid_streamlined", "name": "Daedalus streamlined humanoid (skeleton)",
+        "spec_version": "0.2", "id": "humanoid_streamlined", "name": "Daedalus streamlined humanoid",
         "morphology": "humanoid",
-        "summary": "A slim 1.32 m humanoid: hip motors in the pelvis and thighs, aluminium structure. Skeleton, no covers yet.",
+        "summary": "A slim 1.32 m, 44 kg humanoid with 31 body joints. A design checked in simulation, not built yet; covers not shown.",
         "description": (__doc__.split("\n\n")[1].replace("\n", " ") + f" Built arms lean {ARM_TILT:g} deg out; shoulder_roll is "
                         "measured from there. The ankle cranks and rods are recorded as fixed joints (a closed loop is not a tree)."),
         "requirements": {"task": "Stand, walk, squat and pick up light objects with two five-finger hands", "payload_kg": PAYLOAD_KG,
                          "height_mm": round(HEAD_TOP), "mass_budget_kg": 38, "torque_margin_target": 1.5},
         "parts": parts, "joints": joints, "transmissions": trans,
-        "assets": {"cad_module": "cad/templates/streamlined.py"},
+        "assets": {"cad_module": "cad/templates/streamlined.py", "glb": "portal/public/models/humanoid_streamlined.glb"},
         "estimates": {"total_mass_kg": round(total, 1), "actuator_mass_kg": round(by["actuators"], 2),
                       "notes": f"Modelled parts {m:.2f} kg (" + ", ".join(f"{k} {v:.2f}" for k, v in by.items()) +
                                f"), +{H.MISC_FRACTION:.0%} fasteners, bearings and wiring, +{covers:g} kg allowance for covers. CoM {com} mm."},
@@ -783,7 +784,7 @@ if __name__ == "__main__":
     if "--spec" in sys.argv:
         rig = build()
         data = spec(rig)
-        out = REPO / "spec" / "drafts" / "humanoid_streamlined.robot.json"
+        out = REPO / "spec" / "examples" / "humanoid_streamlined.robot.json"
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(data, indent=2) + "\n")
         over = REPO / "engine" / "sizing" / "examples" / "humanoid_streamlined.overrides.json"

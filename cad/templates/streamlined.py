@@ -558,9 +558,9 @@ def wrist(rig, fore, side, s, y, z_wt):
         return sorted((y + s * a, y + s * b))
 
     b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(-12, 22, *Y(-22.8, fp + 4), z_wt - 5, z_wt - 1)
-    b += _box(-10, 22, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(9, 4, (0, y + s * (fp + 2), zp), "y")
+    b += _box(-10, 22, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(11, 4, (0, y + s * (fp + 2), zp), "y")
     b += _box(-9, 9, *Y(-22.8, -19.2), zp, z_wt - 1) + _cyl(9, 3.6, (0, y - s * 21, zp), "y")
-    b -= _cyl(5.1, 80, (0, y, zp), "y") + servo_mount_cut(*ps, 4) + _cyl(3.1, 3.2, (0, y, z_wt + 2.6), "z")
+    b -= _cyl(5.1, 30, (0, y - s * 25, zp), "y") + _cyl(7.1, 30, (0, y + s * 25, zp), "y") + servo_mount_cut(*ps, 4) + _cyl(3.1, 3.2, (0, y, z_wt + 2.6), "z")
     br = rig.add(_tag(b, f"wrist_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"wrist_roll_{side}", fore, br, (0, y, z_wt + 4), "z", limits("wrist_roll", side), MOTOR["wrist_roll"])
     rig.servo(f"wrist_pitch_{side}", *ps, br)
@@ -591,7 +591,7 @@ def wrist(rig, fore, side, s, y, z_wt):
     rig.revolute(f"wrist_pitch_{side}", br, link, (0, y, zp), "y", limits("wrist_pitch", side), MOTOR["wrist_pitch"])
     rig.servo(f"wrist_yaw_{side}", *ys, link)
     # Journals: put in from outside through the bracket, screwed to the link's cheeks. The driven pulley is one of them.
-    big = _cyl(5, hub1 - 15, (0, y + s * (hub1 + 15) / 2, zp), "y") + _cyl(p2, BELT_W, (0, yb, zp), "y") - _cyl(1.6, 80, (0, y, zp), "y")
+    big = _cyl(7, hub1 - 15, (0, y + s * (hub1 + 15) / 2, zp), "y") + _cyl(p2, BELT_W, (0, yb, zp), "y")
     pin = _cyl(5, 9.3, (0, y - s * 19.65, zp), "y") + _cyl(7, 1.5, (0, y - s * 23.7, zp), "y") - _cyl(1.6, 80, (0, y, zp), "y")
     rig.fasten(f"wrist_pitch_pulley_{side}_fix", link, rig.add(_tag(big, f"wrist_pitch_pulley_{side}", H.C_STRUCT)))
     rig.fasten(f"wrist_pitch_pin_{side}_fix", link, rig.add(_tag(pin, f"wrist_pitch_pin_{side}", H.C_STRUCT)))
@@ -621,6 +621,45 @@ def hand_mount(rig, palm, side, y, zy):
     pin = _cyl(4, xa + 4 - xr + 4, ((xa + xr) / 2, y, zy), "x") - _cyl(1.6, 90, (0, y, zy), "x")
     for part, name in ((foot(xr - 4, xr, xr - 4, 16, _box(xr - 12, xr, y - 16, y + 16, z0, z0 + 4)), "hand_mount"), (front, "hand_mount_front"), (pin, "wrist_yaw_pin")):
         rig.fasten(f"{name}_{side}_fix", palm, rig.add(_tag(part, f"{name}_{side}", H.C_STRUCT)))
+
+
+# Feetech STS3032 finger servo, measured in the maker's 3D file: case 23 x 12 x 28.6 mm, ears 32 mm long 20.55 mm above its back,
+# four holes 28 x 7 mm apart, shaft 5.8 mm off centre, 31.9 mm high with the spline.
+PALM_T = 35.0                                             # palm thickness: the ears sit in slots in its walls
+
+
+def finger_servo(x, y, z_back, up, s, c=0.0):
+    def zz(a, b):
+        return sorted((z_back + up * a, z_back + up * b))
+    q = _box(x - 6 - c, x + 6 + c, y - 11.5 - c, y + 11.5 + c, *zz(0, 28.6))
+    q += _box(x - 6 - c, x + 6 + c, y - 16 - c, y + 16 + c, *zz(20.55 - c, 21.95 + c))
+    return q + _cyl(2.5 + c, 4, (x, y + s * 5.8, z_back + up * 29.9), "z")
+
+
+def palm_hand(rig, link, side, s, y, zy):
+    """humanoid.py's hand with a palm thick enough for the real finger servos, which replace its stand-in boxes."""
+    keep = H.PALM, H.HAND_SERVO
+    H.PALM, H.HAND_SERVO = (keep[0][0], PALM_T, keep[0][2]), dict(keep[1], size=(12.0, 23.0, 31.9))
+    try:
+        H.hand(rig, link, side, s, y, zy - PALM_D, (0, y, zy))
+    finally:
+        H.PALM, H.HAND_SERVO = keep
+    parts = {p.label: p for p in rig.parts}
+    palm, z0 = parts[f"palm_{side}"], zy - PALM_D - keep[0][2]
+    add, cut = None, None
+    jobs = [(f"finger_{f}_mcp", v[0], z0 + 43.9, -1) for f, v in H.FINGERS.items()]               # shafts towards the knuckles
+    jobs += [("thumb_rotation", H.FINGERS["index"][0], z0 + 45.0, 1), ("thumb_mcp", H.FINGERS["middle"][0], z0 + 45.0, 1)]
+    for name, x, zb, up in jobs:
+        parts[f"actuator_{name}_{side}"].wrapped = finger_servo(x, y, zb, up, s).wrapped
+        for sy in (1, -1):
+            e = zb + up * 20.55                                           # the ears rest on ledges, screwed from the shaft side
+            q = _box(x - 6, x + 6, *sorted((y + sy * 12, y + sy * 15)), *sorted((e, e - up * 5)))
+            add = q if add is None else add + q
+            for dx in (3.5, -3.5):
+                h = _cyl(0.85, 5, (x + dx, y + sy * 14, e - up * 2.4), "z")                          # M2 into the plastic
+                cut = h if cut is None else cut + h
+        cut += finger_servo(x, y, zb, up, s, 0.2)
+    palm.wrapped = (bd.Part(palm.wrapped) + add - cut).wrapped
 
 
 def arm(rig, torso, side):
@@ -681,7 +720,7 @@ def arm(rig, torso, side):
     rig.fasten(f"forearm_tube_{side}_bond", fore, sl)
     rig.revolute(f"elbow_{side}", elbow_br, fore, el, "y", limits("elbow", side), MOTOR["elbow"])
     link, zy = wrist(rig, fore, side, s, y, z_wt)
-    H.hand(rig, link, side, s, y, zy - PALM_D, (0, y, zy))
+    palm_hand(rig, link, side, s, y, zy)
     hand_mount(rig, next(p for p in rig.parts if p.label == f"palm_{side}"), side, y, zy)
 
     a = math.radians(s * ARM_TILT)
@@ -726,6 +765,41 @@ def neck_and_head(rig, torso):
     rig.revolute("neck_pitch", neck, head, (0, 0, z_np), "y", LIMITS["neck_pitch"], MOTOR["neck_pitch"])
 
 
+def attachments():
+    """Screws between our own parts, left side: (part with the clear hole, part with the thread, size, points, direction, clear length,
+    thread length, countersunk). Points are on the head's side. The right side is mirrored."""
+    out, y0, zt = [], Y_LEG, Z_HIP - YAW_DROP
+    for k in range(8):                                    # hip pitch ring: radial, through the barrel's wall
+        a = math.radians(11.25 + 45 * k)
+        u = (math.cos(a), 0.0, math.sin(a))
+        out.append(("pelvis", "hip_pitch_ring_left", 3, [(u[0] * 67, PELVIS_HW - 7, Z_HIP + u[2] * 67)], (-u[0], 0, -u[2]), 4.9, 7, False))
+    out.append(("hip_yaw_cup_left", "hip_roll_bracket_left", 5, [(x, y0 + w, zt - 6) for x in (57, -56.5) for w in (13, -13)], (0, 0, 1), 6, 6, False))
+    za, zb, xp = Z_U0 + H_A, Z_U0 + H_B, R("ankle_a") + 12
+    out.append(("shank_plate_left", "link_shank_left", 3, [(xp, y0 + w, z) for w in (23, -23) for z in (za, zb, Z_U0 + 32, KNEE_BOX_TOP - 4)], (-1, 0, 0), 4, 8, False))
+    ring = [(47.5 * math.cos(math.radians(a)), TORSO_HW, Z_SHOULDER + 47.5 * math.sin(math.radians(a))) for a in (30, -5, -40, -75, -105, -140, -175, 150)]
+    out.append(("shoulder_ring_left", "torso", 3, ring, (0, -1, 0), 3, 6, True))
+    zm = Z_UW + W_H
+    xw = TORSO_LOW[0] / 2
+    for sx, ys in ((1, (48, 12, -12, -48)), (-1, (36, 12, -12, -36))):
+        out.append(("torso", "waist_frame", 4, [(sx * (xw + 1), w, zm - 38) for w in ys], (-sx, 0, 0), 5.2, 5, False))
+    out.append(("waist_yaw_cup", "pelvis", 5, [(a, b, Z_WAIST + 5) for a in (37, -37) for b in (37, -37)], (0, 0, -1), 5, 6, False))
+    # Arm, built hanging; the same lean as the parts
+    t, y, z = math.radians(ARM_TILT), Y_ARM, Z_SHOULDER
+
+    def lean(p):
+        dy, dz = p[1] - y, p[2] - z
+        return (p[0], y + math.cos(t) * dy - math.sin(t) * dz, z + math.sin(t) * dy + math.cos(t) * dz)
+    down, up, side = (0, math.sin(t), -math.cos(t)), (0, -math.sin(t), math.cos(t)), (0, -math.cos(t), -math.sin(t))
+    zu = z - R("shoulder_roll") - 2
+    out.append(("shoulder_yaw_cup_left", "link_upper_left", 4, [lean((a, y + b, zu - 12)) for a in (34, -34) for b in (14, -14)], up, 4, 8, False))
+    zp = z - L_UPPER - L_FOREARM - WRIST_P
+    zf = zp - WRIST_Y - PALM_D + 4
+    out.append(("hand_mount_left", "palm_left", 3, [lean((a, y + b, zf)) for a in (-33.5, 10) for b in (12, -12)], down, 4, 3.5, False))
+    out.append(("hand_mount_front_left", "palm_left", 3, [lean((34.5, y + b, zf)) for b in (12, -12)], down, 4, 3.5, False))
+    out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
+    return out
+
+
 def build():
     rig = Rig(0.0)
     pelvis = rig.add(pelvis_part())
@@ -742,6 +816,7 @@ def build():
     neck_and_head(rig, torso)
     streamlined_bolts.drill(rig, MOTOR, LEN, ARM_TILT)
     found = streamlined_bolts.housing(rig, MOTOR, LEN, ARM_TILT, RING)
+    streamlined_bolts.attach(rig, attachments())
     assert all(a == b for a, b in found.values()), f"housing screws without metal round them: {found}"
     return rig
 

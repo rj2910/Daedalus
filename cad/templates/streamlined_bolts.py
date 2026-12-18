@@ -167,3 +167,29 @@ def housing(rig, motor, length, tilt, ring):
     for part, c in cuts.values():
         cut_holes(part, c, "housing")
     return out
+
+
+TAP = {2.5: 2.1, 3: 2.5, 4: 3.3, 5: 4.2}
+
+
+def attach(rig, specs):
+    """Screws between our own parts; every screw must find metal (or plastic) in both."""
+    parts, cuts = {p.label: p for p in rig.parts}, {}
+    for a, b, size, pts, d, la, lb, csk in specs:
+        clear = CLEAR.get(size, size + 0.3) / 2
+        pairs = (a.endswith("_left") or b.endswith("_left"))
+        for m in (1, -1) if pairs else (1,):
+            side = (lambda n: n.replace("_left", "_right")) if m == -1 else (lambda n: n)
+            pa, pb, v = parts[side(a)], parts[side(b)], V(d[0], m * d[1], d[2])
+            for x, y, z in pts:
+                p = V(x, m * y, z)
+                rim = _frame(v)[0] * (TAP[size] / 2 + 0.5)
+                assert any(pa.is_inside(p + v * (la * q)) for q in (0.5, 0.8)), f"screw misses {pa.label} at {p}"
+                assert any(pb.is_inside(p + v * (la + lb * q) + rim) for q in (0.15, 0.4)), f"screw misses {pb.label} at {p}"
+                ca, cb = cuts.setdefault(pa.label, (pa, []))[1], cuts.setdefault(pb.label, (pb, []))[1]
+                ca.append(cyl(p - v * 1, v, clear, la + 1))
+                cb.append(cyl(p + v * (la - 0.3), v, TAP[size] / 2, lb + 0.3))
+                if csk:
+                    ca.append(cone(p + v * 1.7, -v, clear - 0.1, clear + 1.6, 1.75))
+    for part, c in cuts.values():
+        cut_holes(part, c, "attachment")

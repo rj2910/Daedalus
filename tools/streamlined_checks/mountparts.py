@@ -45,6 +45,16 @@ def mountparts():
     d = 90; zz = zq - d; z0 = zq - S.PALM_D
     b = P["hand_mount" + L] + P["hand_mount_front" + L] + P["wrist_yaw_pin" + L] + B(-37.5, 38, y - 16, y + 16, z0 - 8, z0) + T(y, zz + 24, z0, 9)
     out["hand_mount"] = (b, [("-X", {"x": S.YAW_BELT_X - S.BELT_W / 2, "y": y, "z": zq}, 1.0)], [], loads(y, zz + 24, d, 1.23, fx=12.25 * (hw - S.WRIST_Y) / hw, fy=9.8, tz=4.9))
+    # neck: servo screwed to the plate, its stall torque both ways at the pitch axis, and a 100 N knock on the head
+    zn = S.Z_TORSO1 + S.GAP + 16.2
+    b = P["neck_bracket"] + B(-12.3, 12.3, -10, 14.6, zn - 9.5, zn + 35) + B(-12.3, 12.3, -10, 9, zn + 34, zn + 100)
+    tp = lambda f: [(("+X", {"x": 12.3, "y": 0, "z": zn + 45}, 8.0), f)] if f[0] else [(("+Z", {"z": zn + 100}), f)]
+    out["neck_bracket"] = (b, [("-Z", {"x": 0, "y": 0, "z": S.Z_TORSO1 - S.WALL + 1.5})], [], {"stall_pitch": tp([4.9 / .045, 0, 0]), "knock_fwd": tp([100, 0, 0]), "knock_side": tp([0, 100, 0])})
+    # palm (printed): held where the two feet are screwed on, 2 kg x 2 g hanging from the finger side, forwards and sideways
+    q = P["palm" + L]; bb = q.bounding_box(); cx, cy = bb.center().X, bb.center().Y
+    b = q + B(-37.5, 38, y - 16, y + 16, bb.max.Z - .5, bb.max.Z + 6) + B(cx - 38, cx + 38, cy - 17.5, cy + 17.5, bb.min.Z - 60, bb.min.Z + 1)
+    e = ("-Z", {"x": cx, "y": cy, "z": bb.min.Z - 60})
+    out["palm"] = (b, [("+Z", {"z": bb.max.Z + 6})], [], {"pull_2kg_2g": [(e, [0, 0, -39.2])], "fwd": [(e, [39.2, 0, 0])], "side": [(e, [0, 39.2, 0])]})
     J = {}
     for k, (b, fx, ro, cs) in out.items():
         ss = sorted(b.solids(), key=lambda q: -q.volume); print(k, "solids", len(ss), [round(q.volume) for q in ss[:3]])

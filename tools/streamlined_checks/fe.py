@@ -14,7 +14,7 @@ def sel(F,s):
     return r
 J=json.load(open('cases.json'))
 def run(a):
-    n,c,F=a; q=J[n]; st={"material":MP if n.startswith('torso') else M,"fixtures":[],"loads":[]}
+    n,c,F=a; q=J[n]; st={"material":MP if n.startswith(('torso','palm')) else M,"fixtures":[],"loads":[]}
     for s in q["fix"]:
         f=sel(F,s); assert f,(n,"fix",s,[x for x in F if x[3]==s[0]][:40]); st["fixtures"].append({"faces":f,"type":"fixed"})
     for s in q["roller"]:

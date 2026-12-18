@@ -19,7 +19,7 @@ def loads(y,z,d,m,fx=0,fy=0,tz=0,tag=""):
     return c
 TILT=S.ARM_TILT
 LEAN=("link_upper","shoulder_yaw_cup","elbow_bracket","link_forearm","forearm_tube","wrist_bracket","wrist_link","wrist_pitch_pulley",
-      "wrist_pitch_pin","hand_mount","hand_mount_front","wrist_yaw_pin")
+      "wrist_pitch_pin","hand_mount","hand_mount_front","wrist_yaw_pin","palm")
 def parts():
     """The robot as built, with the left arm's leaning parts turned upright. Do not build with ARM_TILT = 0: the holes in
     streamlined_bolts.json are stored for the built lean."""

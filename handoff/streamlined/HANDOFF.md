@@ -41,7 +41,8 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 3. **Servo output:** the hubs and pulleys have a plain hole and an M3 screw. They need the 25-tooth spline or the maker's horn.
 4. Pulleys are plain cylinders (no teeth), no belt tensioners, no cable paths, sharp inner corners where a cutter needs a radius.
 5. The STS3032 needs 6 V, the wrist servos 12 V. Neither supply is in the CAD. The sizing check has no fingertip load case.
-6. The neck bracket and the printed palm have not been stress-tested.
+6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model
+   peaks far higher in two points where the servo stand-in is bonded on; not resolved. Printed palm: 10x or better with 2 kg at 2 g.
 7. Walking: see below.
 
 <!-- walk -->

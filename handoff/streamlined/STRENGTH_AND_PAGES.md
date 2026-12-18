@@ -17,17 +17,15 @@ To continue from another account: check out this branch, read this file, then `d
 - Website: robot is first in the picker; Pages enabled on the fork; this branch may deploy (every push deploys).
 - Strength results written into the plan.
 
-- Site is live: https://rj2910.github.io/Daedalus/design (new robot first, no videos yet).
-- 17 video clips pass in a trial on the previous simulation model, not rendered yet.
+- Site is live: https://rj2910.github.io/Daedalus/design (new robot first).
 
 - Simulation model rebuilt with the fixed parts; its checks pass; final fall results are in the plan.
 
-## Half done
-- Videos: `uv run sim/streamlined_clips.py` is rendering them into `portal/public/capabilities/humanoid_streamlined/`.
+- 17 videos recorded, checked and published.
 
 ## Next
-1. Look at the clips, commit, push (every push to this branch deploys), check them on the live page.
-2. After the wrist redraw is merged: re-export the GLB, rebuild the model, repeat the wrist stress runs, record the clips again.
+1. After the wrist redraw is merged: re-export the GLB, rebuild the model, repeat the wrist stress runs, record the clips again.
+2. Draw the idler bearings (shoulder roll, elbow) and the bolted motor rings, then check them.
 
 ## Do not touch here
 The other session redraws the wrist, hand mount and neck: the real STS3250 is a 45.2 x 24.7 x 36.5 mm block with its shaft 10 mm from one

@@ -8,7 +8,7 @@ Snapshot 2026-12-18, after phase 3. Any Claude account can continue from these f
 | Phases 0 and 1 (commit daaffd2) | on `origin` and on the fork, branch `wave5/dynamic-legs` |
 | Phase 3, CAD v0.1 | done, on the fork |
 | Phase 4 training code (draft, not applied) | `handoff/wave5-phase4-draft.patch`, on the fork |
-| Merge of `feat/portal-ui` (8717627) | **not done**; G0 must be re-run after it |
+| Merge of `feat/portal-ui` (8717627) | done; G0 with `--base 8717627` and the sim tests pass after it |
 
 `look_around` is fixed: the arms are 8 deg out for `humanoid_dynamic` only (`ARMS_OUT` in `sim/capabilities.py`, the user's choice);
 all 13 capabilities, the stand test and the 38 sim tests pass. The parallel-ankle robot also failed this move when run here at
@@ -45,7 +45,7 @@ Chats, Claude memory, the Runpod connection and the installed tools don't move w
 prompt, step 1) and connect Runpod in the new Claude account.
 
 ## Phase 4 draft
-`handoff/wave5-phase4-draft.patch` applies on top of `origin/feat/portal-ui` (8717627), so after the merge run
+`handoff/wave5-phase4-draft.patch` applies on top of `origin/feat/portal-ui` (8717627), and the merge is in, so run
 `git apply handoff/wave5-phase4-draft.patch` (it changes only `training/locomotion/`). It contains:
 - `robots/humanoid_dynamic.toml`: the robot, its motor limits, and the skills walk, run, jump and drop, relaxed to 2x torque and
   1.5x speed.
@@ -72,8 +72,8 @@ prompt, step 1) and connect Runpod in the new Claude account.
 - **Branch `wave5/dynamic-legs`**, made from `feat/portal-ui` @ c51874e. GitHub Pages deploys only `feat/portal-ui`, so the
   live site is unaffected. Fresh clone: `git clone https://github.com/mkchoithani/Daedalus.git`, then
   `git remote add fork https://github.com/rj2910/Daedalus.git`, `git fetch fork`, `git switch -c wave5/dynamic-legs fork/wave5/dynamic-legs`. (The first machine used a worktree, `~/Daedalus-wave5-dynamic-legs`.)
-- `origin/feat/portal-ui` has moved to **8717627**: walking run 3 for the parallel-ankle humanoid (feet-spacing penalty,
-  leg-to-leg collision boxes, `training/locomotion/sim2sim.py`). Not merged here. No file is changed on both sides except
+- Merged in from `origin/feat/portal-ui`, **8717627**: walking run 3 for the parallel-ankle humanoid (feet-spacing penalty,
+  leg-to-leg collision boxes, `training/locomotion/sim2sim.py`). No file is changed on both sides except
   `sim/capabilities.py`, and a trial merge is clean.
 - The agreed plan is `docs/plans/DYNAMIC_LEGS_PLAN_v2.md`.
 - **Once pushed, the latest commits are on the fork** `https://github.com/rj2910/Daedalus` (git remote `fork`), same branch name, from 2026-12-18 on:
@@ -86,8 +86,8 @@ prompt, step 1) and connect Runpod in the new Claude account.
 3. `handoff/CONTEXT.md`: the whole project and the user's preferences.
 
 ## Done (phases 0 and 1)
-- **G0 regression guard:** `uv run tools/regression_guard.py --base c51874e` takes about 5 minutes or more. It passes. (The
-  default base needs a local `feat/portal-ui` branch; after merging 8717627, use `--base 8717627`.)
+- **G0 regression guard:** `uv run tools/regression_guard.py --base 8717627` takes about 5 minutes or more. It passes. (The
+  default base needs a local `feat/portal-ui` branch.)
   - Two `humanoid` sizing reports were already out of date on `feat/portal-ui`; the guard lists them as STALE, not as failures.
   - `biped_arms` is skipped: its overrides file `biped-rev.overrides.json` isn't in the repo.
 - **Shank study:** `python3 tools/feasibility/shank_and_hip.py` (0.4 s). The candidate designs come from
@@ -120,7 +120,7 @@ prompt, step 1) and connect Runpod in the new Claude account.
    (`STREAMLINED_HUMANOID_PLAN.md`, untracked in the repo folder, had recommended pausing; it is not part of this branch.)
 1. ~~New ankle layout~~ **Decided 2026-12-18: adopted as CAD v0.1.**
 2. ~~Merge `origin/feat/portal-ui` (8717627) into this branch?~~ **Decided 2026-12-18: yes**, after the phase 3 commit.
-   Merge, not rebase: the branch is pushed. Not done yet.
+   Done the same day.
 2b. ~~Wider arms in `look_around`~~ **Decided 2026-12-18: 8 deg, `humanoid_dynamic` only.**
 3. Flip X12-320 `verified` in the catalog (may change other robots' sizing recommendations).
 4. Send the MyActuator questions (end of the phase 1 section of the progress doc). Two matter most now: whether
@@ -162,7 +162,7 @@ Chats and memory don't carry over; these files do.
    merge of feat/portal-ui, push, pull request, phase 4 draft applied. If I am signed in to GitHub as mkchoithani,
    follow "Moving the code from the fork to mkchoithani" and use origin from then on; otherwise push to the fork.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
-3. Run the G0 guard: uv run tools/regression_guard.py --base c51874e (--base 8717627 once feat/portal-ui is merged).
+3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
 5. Phase 4: apply the draft, fix the drop check in demand.py, re-run the stand test and the drop smoke run (skills: walk 1 m/s, run 1.5 m/s, squat
    jump 0.25 m, drop landing 0.3 m), then give me the hourly price and expected total before starting a pod.

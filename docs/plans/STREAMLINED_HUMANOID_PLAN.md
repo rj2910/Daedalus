@@ -205,3 +205,64 @@ leaning and wrist load cases are in `engine/sizing/poses/humanoid_streamlined.re
 Open: belts and their tensioners are not modelled; the waist motors need their output-side mounting ring; the waist rods
 need a flexible cover; the hands brush the thighs when a leg swings out past about 26 degrees.
 
+## Lighter, stronger, wider range (18 Dec 2026)
+
+Replaces the mass, margin, movement and "Open" entries of every earlier section.
+
+| Item | Before | Now |
+|---|---|---|
+| Mass (target 36-38 kg) | 45.7 kg | **44.3 kg** |
+| Knee margin (target 1.5x) | 1.54x | **1.56x** |
+| Other motors, lowest margin | 1.75x | 1.74x (wrist pitch, through its belt), 1.81x (hip roll) |
+
+**Why not 36-38 kg.** Motors are 28.9 kg and electronics 2.0 kg, so about 31 kg is bought parts. No catalogue motor replaces
+one of ours without losing margin. An X8-120 at the hip pitch would save 0.5 kg but widen the hips by 25 mm. Reaching the
+target needs fewer or lighter motors, not lighter brackets.
+
+**Range against the G1 (degrees)**
+
+| Joint | Was | Now | G1 |
+|---|---|---|---|
+| Knee | 130 | 150 | 165 |
+| Waist yaw | +/-90 | +/-150 | +/-150 |
+| Waist roll | +/-25 | +/-30 | +/-30 |
+| Waist pitch | -20 to 35 | -30 to 40 | +/-30 |
+| Wrist roll | +/-150 | +/-150 | +/-113 |
+| Wrist pitch, yaw | +/-70, +/-60 | +/-90 | +/-93 |
+
+The knee stops at 150 because the heel and calf reach the hip: 165 needs a shorter heel or a longer thigh. Leaning back and
+sideways together, keep roll/30 + back/30 at or below 1.5 (WAIST_BACK); a pushrod meets its motor beyond that.
+
+**Strength.** Linear stress analysis at twice body weight (882 N up, 176 N sideways at the sole), aluminium 7075-T6
+(yield 503 MPa). Target 2x.
+
+| Part | Safety factor |
+|---|---|
+| Hip roll yoke | 2.2 |
+| Pelvis | 2.2 |
+| Waist bracket (2 g upper body plus rods) | 2.2 |
+| Thigh ends | 2.7 |
+| Foot, toe load | 2.9 |
+| Shank | 3.5 |
+| Hip pitch bracket | 14 or more |
+
+The heavier design of the previous section would have failed this: its hip yoke, held by one arm, reached only 0.5-0.6x in 6061.
+Not covered: bolts, bearings, glue joints, fatigue, falls, the arms, the waist frame and cross. The carbon tubes were treated as
+aluminium.
+
+**Hands and thighs.** With the elbows bent 30 deg (the `home` pose) the hands clear the thighs through the whole 45 deg leg
+swing. With straight arms they touch between 25 and 30 deg.
+
+**Wrist belts.** HTD-3M, 9 mm wide: pitch 14:35 teeth with a 64-tooth belt, yaw 15:30 with 47, tensioned by +/-1 mm slots at the
+servo. Working pull about 130 N; confirm the rating and the stock lengths with the supplier. Pitch turns its servo +/-225 deg, so it needs
+a second encoder at the joint.
+
+**Cables.** 12 mm behind the hip roll motor for its plugs, and a 52 x 36 mm rear window in the pelvis for the hip pitch
+motors. The maker's own motor models fit (largest overlap 0.003 mm deep, touching faces).
+
+**Clashes.** None at the built pose and 25 named ones. Random poses: 86 % clear over the full range, 97 % over half of it.
+
+
+**Walking (first result, simulation).** With a planned gait and balance feedback the model walked 14 steps, 2 m at 0.25 m/s, without
+falling. It drifted 16 cm sideways and the hip and ankle roll motors touched their peak limits. This run used 38.4 kg (no fasteners,
+wiring or covers), not 44.3 kg. It fell after every push tried (100 and 200 N for 0.1 s) and on a floor with half the grip. Not yet robust.

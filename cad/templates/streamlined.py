@@ -146,7 +146,7 @@ def belt_part(joint, small, large, off, axis):
 
 
 WRIST_Y = belt_centres("wrist_yaw")                       # pitch axis -> yaw axis (the yaw servo lies on the pitch axis)
-P_OFF = 13.0                                              # the pitch servo's shaft sits this far forward, so that its body is centred
+P_OFF = 5.0                                               # the pitch servo's shaft sits this far forward; more, and its belt meets the bent hand
 P_DZ = math.sqrt(belt_centres("wrist_pitch") ** 2 - P_OFF ** 2)
 WRIST_P, PALM_D = 18.0 + P_DZ, 17.0                       # tube end -> pitch axis; yaw axis -> palm
 CRANK = 60.0                        # ankle crank = fore-aft offset of the ball studs, behind the ankle
@@ -557,8 +557,8 @@ def wrist(rig, fore, side, s, y, z_wt):
     def Y(a, b):
         return sorted((y + s * a, y + s * b))
 
-    b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(-12, 22, *Y(-22.8, fp + 4), z_wt - 5, z_wt - 1)
-    b += _box(-10, 22, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(11, 4, (0, y + s * (fp + 2), zp), "y")
+    b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(P_OFF - 23, P_OFF + 9, *Y(-22.8, fp + 4), z_wt - 5, z_wt - 1)
+    b += _box(P_OFF - 23, P_OFF + 9, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(11, 4, (0, y + s * (fp + 2), zp), "y")
     b += _box(-9, 9, *Y(-22.8, -19.2), zp, z_wt - 1) + _cyl(9, 3.6, (0, y - s * 21, zp), "y")
     b -= _cyl(5.1, 30, (0, y - s * 25, zp), "y") + _cyl(7.1, 30, (0, y + s * 25, zp), "y") + servo_mount_cut(*ps, 4) + _cyl(3.1, 3.2, (0, y, z_wt + 2.6), "z")
     br = rig.add(_tag(b, f"wrist_bracket_{side}", H.C_STRUCT))
@@ -625,6 +625,7 @@ def hand_mount(rig, palm, side, y, zy):
 
 # Feetech STS3032 finger servo, measured in the maker's 3D file: case 23 x 12 x 28.6 mm, ears 32 mm long 20.55 mm above its back,
 # four holes 28 x 7 mm apart, shaft 5.8 mm off centre, 31.9 mm high with the spline.
+FINGER_SERVO_KG = 0.0206                                  # not in MOTOR: the sizing engine has no fingertip load case yet
 PALM_T = 35.0                                             # palm thickness: the ears sit in slots in its walls
 
 
@@ -682,9 +683,9 @@ def arm(rig, torso, side):
     # Everything outboard of the roll joint is built hanging, then leaned out by ARM_TILT about the roll axis.
     p0, j0 = len(rig.parts), len(rig.joints)
     xi, zb = LEN("shoulder_roll") / 2 + GAP, z - R("shoulder_roll") - 2
-    u = _box(-xi - 6, xi + 6, y - 22, y + 22, zb - 8, zb)
-    for sx in (1, -1):
-        u += _cyl(flange("shoulder_roll", 30), 6, (sx * (xi + 3), y, z), "x") + _box(sx * xi, sx * (xi + 6), y - 22, y + 22, zb - 8, z)
+    u = _box(-xi - 6, xi + 6, y - 22, y + 22, zb - 8, zb - 2) - _cyl(13, 20, (0, y, zb), "z")
+    for sx, rd, hw in ((1, flange("shoulder_roll", 30), 22), (-1, 16, 15)):       # output side, bearing side
+        u += _cyl(rd, 6, (sx * (xi + 3), y, z), "x") + _box(sx * xi, sx * (xi + 6), y - hw, y + hw, zb - 8, z)
     upper = rig.add(_tag(u, f"link_upper_{side}", H.C_LINK))
     zy = zb - 8 - LEN("shoulder_yaw")
     sw, rw, lw = (0, y, zy + LEN("shoulder_yaw") / 2), R("shoulder_yaw"), LEN("shoulder_yaw")
@@ -699,8 +700,9 @@ def arm(rig, torso, side):
     el = (0, y, ze)
     b = _cyl(flange("shoulder_yaw", 25), 6, (0, y, zy - GAP - 3), "z")
     b += _box(-20, 20, y - 20, y + 20, ze + re + 6, zy - GAP - 6) - _box(-17, 17, y - 17, y + 17, ze + re + 6, zy - GAP - 6)
-    b += _box(-26, 26, y - le + 1, y + le - 1, ze + 8, ze + re + 6) - _cyl(re, 3 * le, el, "y")
-    b += lip("elbow", el, "y", s) + (lip("elbow", el, "y", s, re + 4) & _box(-26, 26, y - le, y + le, ze + 8, ze + re + 6))
+    b += _box(-20, 20, y - 20, y + 20, ze + re + 1, ze + re + 6.5)
+    b += (_cyl(re + 4, 2 * le - 2, el, "y") & _box(-32, 32, y - le + 1, y + le - 1, ze + 8, ze + re + 6)) - _cyl(re, 3 * le, el, "y")
+    b += lip("elbow", el, "y", s) + (lip("elbow", el, "y", s, re + 4) & _box(-32, 32, y - le, y + le, ze + 8, ze + re + 6))
     elbow_br = rig.add(_tag(b, f"elbow_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"shoulder_yaw_{side}", upper, elbow_br, (0, y, zy), "z", limits("shoulder_yaw", side), MOTOR["shoulder_yaw"])
     rig.actuator("elbow", f"elbow_{side}", el, "y", elbow_br)
@@ -714,7 +716,8 @@ def arm(rig, torso, side):
         f = web if f is None else f + web
     for sy in (1, -1):
         yc = y + sy * (le + GAP + 3)
-        f += _cyl(flange("elbow", re + 1), 6, (0, yc, ze), "y") + _box(-18, 18, yc - 3, yc + 3, z_top, ze)
+        rd, hw = (flange("elbow", 18), 18) if sy == s else (14, 12)                # output side, bearing side
+        f += _cyl(rd, 6, (0, yc, ze), "y") + _box(-hw, hw, yc - 3, yc + 3, z_top, ze)
     fore = rig.add(_tag(f, f"link_forearm_{side}", H.C_LINK))
     sl = rig.add(_tag(sleeve, f"forearm_tube_{side}", C_CARBON))
     rig.fasten(f"forearm_tube_{side}_bond", fore, sl)
@@ -753,11 +756,11 @@ def neck_and_head(rig, torso):
     crown = bd.Pos(0, 0, zc) * bd.scale(bd.Sphere(62), by=(1.5, 1.15, 1.0))
     crown -= bd.Pos(0, 0, zc) * bd.scale(bd.Sphere(57), by=(1.5, 1.15, 1.0))
     crown = crown & _box(-100, 100, -80, 80, zc, HEAD_TOP)
-    ring = _box(-12, 12, -62, 62, z_np + 12, zc + 6)
-    ring = _round_z(ring, 5) - _box(-20, 20, -50, 50, z_np + 24, zc - 2)
-    hd = crown + bd.Pos(45, 0, 0) * ring + _box(-44, -32, -24.6, 23, z_np + 12, zc + 25)
+    ring = _box(-12, 12, -62, 62, z_np + 19, zc + 6)
+    ring = _round_z(ring, 5) - _box(-20, 20, -50, 50, z_np + 30, zc - 2)
+    hd = crown + bd.Pos(45, 0, 0) * ring + _box(-44, -32, -24.6, 23, z_np + 19, zc + 25)
     for y0, y1, hub in ((19, 23, _cyl(6, 3.2, (0, 17.6, z_np), "y")), (-24.6, -20.6, None)):      # output side, idler side
-        hd += _cyl(9.4, 4, (0, (y0 + y1) / 2, z_np), "y") + _box(-9.4, 9.4, y0, y1, z_np, z_np + 22) + _box(-44, 50, y0, y1, z_np + 12, z_np + 22)
+        hd += _cyl(9.4, 4, (0, (y0 + y1) / 2, z_np), "y") + _box(-9.4, 9.4, y0, y1, z_np, z_np + 29) + _box(-44, 50, y0, y1, z_np + 19, z_np + 29)
         if hub:
             hd += hub
     hd -= _cyl(3.0, 2 * 20.8, (0, -2.8, z_np), "y")
@@ -791,7 +794,7 @@ def attachments():
         return (p[0], y + math.cos(t) * dy - math.sin(t) * dz, z + math.sin(t) * dy + math.cos(t) * dz)
     down, up, side = (0, math.sin(t), -math.cos(t)), (0, -math.sin(t), math.cos(t)), (0, -math.cos(t), -math.sin(t))
     zu = z - R("shoulder_roll") - 2
-    out.append(("shoulder_yaw_cup_left", "link_upper_left", 4, [lean((a, y + b, zu - 12)) for a in (34, -34) for b in (14, -14)], up, 4, 8, False))
+    out.append(("shoulder_yaw_cup_left", "link_upper_left", 4, [lean((a, y + b, zu - 12)) for a in (34, -34) for b in (14, -14)], up, 4, 6, False))
     zp = z - L_UPPER - L_FOREARM - WRIST_P
     zf = zp - WRIST_Y - PALM_D + 4
     out.append(("hand_mount_left", "palm_left", 3, [lean((a, y + b, zf)) for a in (-33.5, 10) for b in (12, -12)], down, 4, 3.5, False))
@@ -891,7 +894,8 @@ def part_entry(p):
         if motor_of(lab):
             e["actuator"] = motor_of(lab)
             return e, CATALOG[motor_of(lab)]["mass_kg"], "actuators"
-        e["mass_kg"] = H.HAND_SERVO["kg"]
+        e["mass_kg"] = FINGER_SERVO_KG
+        e["name"] = e["name"].replace("Actuator", "Feetech STS3032")
         return e, e["mass_kg"], "actuators"
     if lab in ELEC:
         e.update(layer="electronics", cad_fidelity="proxy", mass_kg=ELEC[lab][1])

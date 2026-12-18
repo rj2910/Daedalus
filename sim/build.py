@@ -6,6 +6,7 @@
 
     uv run sim/build.py arm            # or bimanual, biped, all
     uv run sim/build.py biped --torque rated
+    uv run sim/build.py humanoid_dynamic --jobs 6    # collision decomposition on 6 cores (same geometry, sooner)
 
 Writes, for robot <id>:
     sim/<id>/<id>.urdf          links, joints, inertials, limits (ROS / RViz / MoveIt)
@@ -48,7 +49,8 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
 SIM = REPO / "sim"
-ROBOTS = ("arm", "bimanual", "biped", "humanoid", "humanoid_expressive", "humanoid_expressive_parallel_ankle")
+ROBOTS = ("arm", "bimanual", "biped", "humanoid", "humanoid_expressive", "humanoid_expressive_parallel_ankle",
+          "humanoid_dynamic")
 FLOATING = {"biped", "biped_arms", "humanoid"}          # morphologies that are not bolted to the world
 
 # ---- Modelling constants (documented in sim/README.md) ---------------------------------------
@@ -67,6 +69,12 @@ SERVO_GEAR_DEFAULT = 250.0                # hobby servos whose gear ratio the ca
 ROTOR_MASS_FRACTION = 0.10                # rotor ~10 % of actuator mass ...
 ROTOR_RADIUS_FRACTION = 0.30              # ... at ~30 % of its diameter (gyration radius)
 DAMPING_FRACTION = 0.05                   # joint damping = this x peak torque / no-load speed
+# Robots whose joint armature uses the catalog's published rotor inertia (x gear ratio^2) where there is one, instead of
+# the mass-based estimate above. Opt-in per robot: the others keep the estimate they were built with.
+PUBLISHED_ROTOR_INERTIA = {"humanoid_dynamic"}
+# Robots whose sole touches the floor as a plain box. MuJoCo keeps the deepest vertex of a mesh and its neighbours as
+# contact points; on a sole with rounded corners those can all lie on one small arc, and the robot rocks while standing.
+FLAT_SOLES = {"humanoid_dynamic"}
 FINGER_ARMATURE = 0.01                    # kg, an undriven slide that follows a driven one (mimic)
 FINGER_DAMPING = 2.0                      # N*s/m, same
 
@@ -148,6 +156,25 @@ def collision_pieces(mesh, coacd_args=None) -> list:
     coacd.set_log_level("error")
     out = coacd.run_coacd(coacd.Mesh(mesh.vertices, mesh.faces), **(coacd_args or COACD))
     return [trimesh.Trimesh(v, f).convex_hull for v, f in out]
+
+
+def _pieces_job(job):
+    """collision_pieces() of one part in a worker process; returns [(vertices, faces)]."""
+    import trimesh
+
+    vertices, faces, coacd_args = job
+    pieces = collision_pieces(trimesh.Trimesh(vertices, faces, process=False), coacd_args)
+    return [(np.asarray(p.vertices), np.asarray(p.faces)) for p in pieces]
+
+
+def flatten_sole(mesh_dir: Path, stems: list[str]) -> str:
+    """Replace a foot's lowest collision hull (the sole plate) with its bounding box. Returns that hull's stem."""
+    import trimesh
+
+    hulls = {s: trimesh.load(mesh_dir / f"{s}.stl") for s in stems}
+    sole = min(hulls, key=lambda s: hulls[s].bounds[0][2])
+    trimesh.creation.box(bounds=hulls[sole].bounds).export(mesh_dir / f"{sole}.stl")
+    return sole
 
 
 def bbox_center(shape) -> np.ndarray:
@@ -268,8 +295,10 @@ class Drive:
     mimic_source: str = ""                 # "spec" (joint.mimic) or "inferred" (gripper finger pair)
 
 
-def armature_of(a: dict) -> float:
+def armature_of(a: dict, published: bool = False) -> float:
     gear = a.get("gear_ratio") or SERVO_GEAR_DEFAULT
+    if published and a.get("rotor_inertia_kgm2"):
+        return a["rotor_inertia_kgm2"] * gear * gear
     r = ROTOR_RADIUS_FRACTION * a["size_mm"]["diameter"] / 1000.0
     return 0.5 * ROTOR_MASS_FRACTION * a["mass_kg"] * r * r * gear * gear
 
@@ -292,7 +321,7 @@ def transmission_drives(t, spec, catalog, torque_mode):
     peak_m = [a["peak_torque_nm"] for a in acts]
     rated_m = [a.get("rated_torque_nm") or a["peak_torque_nm"] for a in acts]
     omega_m = [a.get("rated_speed_rpm", 60) * 2 * math.pi / 60 for a in acts]
-    arm_m = [armature_of(a) for a in acts]
+    arm_m = [armature_of(a, spec.get("id") in PUBLISHED_ROTOR_INERTIA) for a in acts]
     joints = {j["name"]: j for j in spec["joints"]}
     names = [t["joints"]["roll"], t["joints"]["pitch"]]
     lims = [joints[n].get("limits_deg", (-30, 30)) for n in names]
@@ -339,7 +368,8 @@ def make_drives(spec, catalog, torque_mode):
         omega = a.get("rated_speed_rpm", 60) * 2 * math.pi / 60
         if j["type"] == "revolute":
             drives[j["name"]] = Drive(j["name"], "revolute", a["id"], limit, rated, peak,
-                                      kp=limit / KP_SATURATION_RAD, armature=armature_of(a),
+                                      kp=limit / KP_SATURATION_RAD,
+                                      armature=armature_of(a, spec.get("id") in PUBLISHED_ROTOR_INERTIA),
                                       damping=DAMPING_FRACTION * peak / omega, velocity=omega, lower=lo, upper=hi)
         else:
             force = limit / PINION_RADIUS_M
@@ -568,7 +598,7 @@ def contacts_in_built_pose(scene: Path):
     return sorted(pairs)
 
 
-def build(robot_id: str, torque_mode: str = "peak") -> dict:
+def build(robot_id: str, torque_mode: str = "peak", jobs: int = 1) -> dict:
     spec = load_spec(robot_id)
     catalog = load_catalog()
     floating = spec["morphology"] in FLOATING
@@ -605,11 +635,29 @@ def build(robot_id: str, torque_mode: str = "peak") -> dict:
     col: dict[str, list[str]] = {}             # part label -> collision mesh stems
     coacd_used: dict[str, dict] = {}           # decomposed part label -> CoACD settings used
 
-    def export_collision(label, coacd_args=None):
+    def decompose(labels, coacd_args=None):
+        """{label: collision pieces}, worked out on `jobs` processes."""
+        import trimesh
+        from concurrent.futures import ProcessPoolExecutor
+        from multiprocessing import get_context
+
+        todo = []
+        for l in labels:
+            # Visual mesh first, as the one-process path does: the CAD kernel keeps a part's finer triangulation and
+            # reuses it for the coarser request, so the order decides the collision mesh.
+            tessellate(shapes[l], VIS_TOL_MM, VIS_ANG)
+            mesh = tessellate(shapes[l], COL_TOL_MM, COL_ANG)
+            todo.append((np.asarray(mesh.vertices), np.asarray(mesh.faces), coacd_args))
+        with ProcessPoolExecutor(jobs, mp_context=get_context("spawn")) as pool:
+            done = list(pool.map(_pieces_job, todo))
+        return {l: [trimesh.Trimesh(v, f, process=False) for v, f in ps] for l, ps in zip(labels, done)}
+
+    def export_collision(label, coacd_args=None, pieces=None):
         for old in col.get(label, []):
             (mesh_dir / f"{old}.stl").unlink(missing_ok=True)
         origin = links[part_link[label]].origin * 1000.0
-        pieces = collision_pieces(tessellate(shapes[label], COL_TOL_MM, COL_ANG), coacd_args)
+        if pieces is None:
+            pieces = collision_pieces(tessellate(shapes[label], COL_TOL_MM, COL_ANG), coacd_args)
         col[label] = []
         for k, piece in enumerate(pieces):
             piece.apply_translation(-origin)
@@ -620,6 +668,7 @@ def build(robot_id: str, torque_mode: str = "peak") -> dict:
         if len(pieces) > 1:
             coacd_used[label] = coacd_args or COACD
 
+    ready = decompose(labels) if jobs > 1 else {}
     for p in spec["parts"]:
         shape = shapes[p["label"]]
         vol, com_mm, tensor = solid_props(shape)
@@ -631,7 +680,7 @@ def build(robot_id: str, torque_mode: str = "peak") -> dict:
         vis.apply_translation(-origin_mm)
         vis.apply_scale(0.001)
         vis.export(mesh_dir / f"{p['label']}.stl")
-        export_collision(p["label"])
+        export_collision(p["label"], pieces=ready.get(p["label"]))
 
     # Link inertials.
     for name, k in links.items():
@@ -657,8 +706,9 @@ def build(robot_id: str, torque_mode: str = "peak") -> dict:
         if not refine:
             break
         print(f"[{robot_id}] bodies touching in the built pose: {excludes}; refining {refine}")
+        ready = decompose(refine, args) if jobs > 1 else {}
         for l in refine:
-            export_collision(l, args)
+            export_collision(l, args, ready.get(l))
         write_mjcf(robot_id, links, order, root, drives, floating, [], col, mjcf)
         excludes = contacts_in_built_pose(scene)
     write_urdf(robot_id, links, order, drives, col, urdf)
@@ -667,6 +717,13 @@ def build(robot_id: str, torque_mode: str = "peak") -> dict:
         left = contacts_in_built_pose(scene)
         if left:
             warnings.append(f"contacts left in the built pose after excludes: {left}")
+
+    soles = []
+    if robot_id in FLAT_SOLES:
+        soles = [flatten_sole(mesh_dir, stems) for l, stems in col.items() if l.startswith("foot_")]
+        new = sorted(set(map(tuple, contacts_in_built_pose(scene))) - set(map(tuple, excludes)))
+        if new:
+            warnings.append(f"contacts in the built pose after flattening the soles: {new}")
 
     total = sum(p.mass for p in parts.values())
     act_mass = sum(p.mass for p in parts.values() if p.spec.get("actuator"))
@@ -700,6 +757,8 @@ def build(robot_id: str, torque_mode: str = "peak") -> dict:
         "contact_excludes": excludes,
         "warnings": warnings,
     }
+    if soles:
+        report["flat_soles"] = soles
     (out_dir / "build_report.json").write_text(json.dumps(report, indent=2) + "\n")
     e = f" (spec estimate {est['total_mass_kg']} kg)" if est.get("total_mass_kg") else " (no spec estimate)"
     print(f"[{robot_id}] {len(links)} links, {len(drives)} joints, {len(parts)} parts, mass {total:.3f} kg{e}")
@@ -716,9 +775,10 @@ def main():
     ap.add_argument("robot", help=f"robot id ({', '.join(ROBOTS)}) or 'all'")
     ap.add_argument("--torque", choices=("peak", "rated"), default="peak",
                     help="actuator force limit from the catalog (default: peak)")
+    ap.add_argument("--jobs", type=int, default=1, help="processes for the collision decomposition (default: 1)")
     a = ap.parse_args()
     for r in (ROBOTS if a.robot == "all" else (a.robot,)):
-        build(r, a.torque)
+        build(r, a.torque, a.jobs)
 
 
 if __name__ == "__main__":

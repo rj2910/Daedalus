@@ -47,7 +47,12 @@ LEG_ACT = legs.actuators_for(LEG_OVERRIDES) if hasattr(legs, "actuators_for") el
 # Wave 4 prototype: the RSU parallel ankle (biped.py ankle="parallel"); its two ankle motors are "ankle_a" / "ankle_b".
 LEG_OVERRIDES_PARALLEL = getattr(legs, "HUMANOID_ACTUATORS_PARALLEL", None)
 LEG_ACT_PARALLEL = legs.actuators_for(LEG_OVERRIDES_PARALLEL, ankle="parallel") if hasattr(legs, "PARALLEL_ACTUATOR") else {}
-_ANKLE = {"mode": "serial"}   # set by build(): which leg map part -> catalog id lookups use
+# Wave 5: dynamic legs (X12-320 knee, hip pitch and hip roll; 275 mm shank, staggered ankle motors), opt-in through
+# build(..., ankle="parallel", legs="dynamic").
+LEG_OVERRIDES_DYNAMIC = getattr(legs, "HUMANOID_ACTUATORS_DYNAMIC", None)
+LEG_GEOM_DYNAMIC = getattr(legs, "LEG_GEOMETRY_DYNAMIC", None)
+LEG_ACT_DYNAMIC = legs.actuators_for(LEG_OVERRIDES_DYNAMIC, ankle="parallel") if LEG_OVERRIDES_DYNAMIC else {}
+_ANKLE = {"mode": "serial", "legs": "standard"}   # set by build(): which leg map part -> catalog id lookups use
 
 # ---- Proportions (mm) -------------------------------------------------------------------------
 TORSO_H = 300.0       # torso shell height (waist flange to shoulder top)
@@ -647,7 +652,7 @@ def _leg_joint_records(parts):
     by_label = {p.label: p for p in parts}
     recs = []
     parallel = any(p.label.startswith("ankle_cross_") for p in parts)
-    leg_act = LEG_ACT_PARALLEL if parallel else LEG_ACT
+    leg_act = (LEG_ACT_DYNAMIC if _ANKLE["legs"] == "dynamic" else LEG_ACT_PARALLEL) if parallel else LEG_ACT
     linkage = getattr(legs, "LINKAGE_JOINTS", ())
     for p in parts:
         for name, j in p.joints.items():
@@ -676,14 +681,24 @@ def _leg_joint_records(parts):
 
 
 # ---- Assembly -------------------------------------------------------------------------------------
-def build(head="screen", ankle="serial"):
-    """All parts (legs first) and the spec joint records, standing as built. ankle: "serial" or "parallel" (RSU)."""
-    _ANKLE["mode"] = ankle
+def build(head="screen", ankle="serial", legs="standard"):
+    """All parts (legs first) and the spec joint records, standing as built. ankle: "serial" or "parallel" (RSU);
+    legs: "standard" or "dynamic" (Wave 5: X12-320 legs with a 275 mm shank; needs ankle="parallel")."""
+    if legs not in ("standard", "dynamic") or (legs == "dynamic" and ankle != "parallel"):
+        raise ValueError(f"legs must be 'standard', or 'dynamic' with ankle='parallel'; got {legs!r}, ankle {ankle!r}")
+    return _build(head, ankle, legs)
+
+
+def _build(head, ankle, leg_set):     # apart from build(), whose `legs` argument hides the legs module
+    dynamic = leg_set == "dynamic"
+    _ANKLE["mode"], _ANKLE["legs"] = ankle, leg_set
     ACT.clear()                      # module-level helpers read ACT at call time
     ACT.update(ACT_BASE)
     if ankle == "parallel":
         ACT.update(ARM_UPGRADES_PARALLEL)
-    if ankle == "parallel":
+    if dynamic:
+        leg_parts = legs.biped_parts(actuators=LEG_OVERRIDES_DYNAMIC, ankle="parallel", leg_geom=LEG_GEOM_DYNAMIC)
+    elif ankle == "parallel":
         leg_parts = legs.biped_parts(actuators=LEG_OVERRIDES_PARALLEL, ankle="parallel")
     else:
         leg_parts = legs.biped_parts(actuators=LEG_OVERRIDES) if LEG_OVERRIDES else legs.biped_parts()
@@ -704,7 +719,10 @@ def build(head="screen", ankle="serial"):
     for side in ("left", "right"):
         arm(rig, torso, side, L)
     neck_and_head(rig, torso, L, head)
-    rig.ankle = ankle
+    rig.ankle, rig.legs = ankle, leg_set
+    if dynamic:
+        rig.leg_g = legs.geometry(LEG_OVERRIDES_DYNAMIC, ankle, LEG_GEOM_DYNAMIC)
+        return rig, L
     rig.leg_g = legs.geometry(LEG_OVERRIDES_PARALLEL if ankle == "parallel" else LEG_OVERRIDES, ankle) \
         if hasattr(legs, "PARALLEL_ACTUATOR") else None
     return rig, L
@@ -712,7 +730,9 @@ def build(head="screen", ankle="serial"):
 
 def parts_for(robot_id):
     """Parts of the spec `robot_id` (used by sim/build.py): humanoid, humanoid_expressive, or either with the
-    `_parallel_ankle` suffix."""
+    `_parallel_ankle` suffix; or humanoid_dynamic (Wave 5)."""
+    if robot_id == "humanoid_dynamic":
+        return build("expressive", "parallel", "dynamic")[0]
     ankle = "parallel" if robot_id.endswith("_parallel_ankle") else "serial"
     base = robot_id[: -len("_parallel_ankle")] if ankle == "parallel" else robot_id
     return build("expressive" if base.endswith("_expressive") else "screen", ankle)[0]
@@ -744,6 +764,9 @@ def _hands(curl, thumb_rot, thumb_curl, sides=("left", "right"), **per_finger):
     return out
 
 
+SQUAT_LEGS_DYNAMIC = getattr(legs, "SQUAT_DYNAMIC", SQUAT_LEGS)     # the dynamic legs' knee stops at 110 deg
+
+
 HAND_POSES = {
     "hands_open": _hands(-25, -40, -15),
     "fist": _hands(60, 0, 45, little=45),         # thumb curls over the fingers, 4 mm clear
@@ -751,13 +774,17 @@ HAND_POSES = {
 }
 
 
-def _assemble(head, ankle="serial"):
-    rig, L = build(head, ankle)
+def _assemble(head, ankle="serial", leg_set="standard"):
+    rig, L = build(head, ankle, leg_set)
     labels = [p.label for p in rig.parts]
     assert len(labels) == len(set(labels)), "part labels must be unique"
     label = "daedalus_humanoid" if head == "screen" else "daedalus_humanoid_expressive"
     if ankle == "parallel":
         label += "_parallel_ankle"
+    poses = POSES
+    if leg_set == "dynamic":
+        label = "daedalus_humanoid_dynamic"
+        poses = {**POSES, "squat": {**POSES["squat"], **_both(**SQUAT_LEGS_DYNAMIC)}}
     assembly = bd.Compound(children=rig.parts, label=label)
     bb = assembly.bounding_box()
     assert abs(bb.min.Z) < 0.05, f"soles must sit on z = 0, got {bb.min.Z}"
@@ -765,7 +792,7 @@ def _assemble(head, ankle="serial"):
     for name, ratios in rig.couplings:
         gear_pair(assembly, name, **ratios)
     mechanism_state(assembly, "standing")
-    for name, values in {**POSES, **HAND_POSES}.items():
+    for name, values in {**poses, **HAND_POSES}.items():
         mechanism_state(assembly, name, **(legs.with_linkage(rig.leg_g, values) if ankle == "parallel" else values))
     configuration_sequence(assembly, "squat_cycle", [(0, "standing"), (2, "squat"), (4, "standing")])
     configuration_sequence(assembly, "reach_cycle", [(0, "standing"), (2, "reach"), (3.5, "arms_raised"),
@@ -801,6 +828,12 @@ def humanoid_expressive_parallel_ankle():
     return _assemble("expressive", "parallel")
 
 
+@model
+def humanoid_dynamic():
+    """The expressive, parallel-ankle humanoid on the dynamic legs (Wave 5)."""
+    return _assemble("expressive", "parallel", "dynamic")
+
+
 # ---- Mass, centre of mass and spec ------------------------------------------------------------------
 def _side(label):
     for s in ("left", "right"):
@@ -813,6 +846,8 @@ def _actuator_id(label):
     joint = label[len("actuator_"):]
     side = _side(label)
     base = joint[: -len(side) - 1] if side != "center" else joint
+    if _ANKLE["legs"] == "dynamic":
+        return ACT.get(base) or LEG_ACT_DYNAMIC.get(base)
     return ACT.get(base) or (LEG_ACT_PARALLEL if _ANKLE["mode"] == "parallel" else LEG_ACT).get(base)
 
 
@@ -1075,14 +1110,48 @@ def spec(rig, L, head="screen"):
         out["estimates"]["notes"] = out["estimates"]["notes"].replace("--mass`", "--ankle parallel --mass`")
         out["transmissions"] = legs.transmissions(g, lambda side: (0.0, (1 if side == "left" else -1) * legs.HIP_Y,
                                                                     g.Z_ANKLE))
+    if getattr(rig, "legs", "standard") == "dynamic":
+        _dynamic_spec(out, rig.leg_g)
     return out, summ, dof
+
+
+def _dynamic_spec(out, g):
+    """Turn the parallel-ankle humanoid's spec into humanoid_dynamic's (id, texts, mass budget, assets)."""
+    ma, mb = g.MOTORS["a"], g.MOTORS["b"]
+    out["id"] = "humanoid_dynamic"
+    out["name"] = "Daedalus humanoid, dynamic legs"
+    out["summary"] = ("The expressive humanoid on faster, impact-tolerant legs for running, jumping and landing "
+                      "(Wave 5, simulation only)")
+    head, _ = out["description"].split(" Ankles (Wave 4 prototype):")
+    out["description"] = head + (
+        f" Legs (Wave 5, dynamic): {g.ids['knee']} at the knee, hip pitch and hip roll (20:1 planetary, back-drivable; no "
+        f"harmonic drives in the legs), {g.ids['hip_yaw']} at hip yaw. Thigh {g.Z_HIP - g.Z_KNEE:.0f} mm, shank "
+        f"{g.Z_KNEE - g.Z_ANKLE:.0f} mm (knee axis to U0). Ankles: RSU parallel mechanism after Cervettini, Mauceri et al., "
+        "Humanoids 2025 (arXiv:2509.16469), motors staggered: the foot hangs on a passive universal joint (ankle_pitch then "
+        f"ankle_roll, both through U0, {g.Z_ANKLE:.0f} mm above the ground); two {g.ids['ankle_a']} motors (axes along Y): a at "
+        f"x {ma['x']:+.0f}, {ma['z']:.0f} mm above U0, {ma['crank']:.0f} mm crank pointing forward, outboard rod to a stud at x "
+        f"{ma['stud_x']:.0f}; b at x {mb['x']:+.0f}, {mb['z']:.0f} mm above U0, {mb['crank']:.0f} mm crank pointing back, "
+        f"inboard rod to a stud at x {mb['stud_x']:.0f}; rod planes {g.ROD_Y:.2f} mm either side. ankle_pitch and ankle_roll "
+        "carry no actuator: the `transmissions` block maps their torques to the two motors (tau_motor = J^-T tau_joint, "
+        "engine/ankle/rsu.py). The cranks and rods are recorded as fixed joints (a closed loop is not a tree). Knee flexion "
+        f"stops at {g.limits['knee'][1]} deg; with the hip extended, motor a meets the hip roll bracket "
+        f"earlier. Feet are {g.FOOT_W:.1f} mm wide.")
+    out["requirements"]["task"] = ("Stand, walk, run at 1.5 m/s, jump 0.25 m and land from 0.3 m (targets, not yet shown), "
+                                   "pick up light objects with two five-finger hands, and show the six basic emotions on a "
+                                   "silicone face")
+    out["requirements"]["mass_budget_kg"] = 48
+    out["assets"] = {"cad_module": "cad/templates/humanoid.py", "glb": "portal/public/models/humanoid_dynamic.glb"}
+    out["estimates"]["notes"] = out["estimates"]["notes"].replace("--ankle parallel --mass`", "--ankle parallel --legs dynamic --mass`")
+    for tr in out["transmissions"]:
+        tr["source"] = "cad/templates/biped.py (LEG_GEOMETRY_DYNAMIC); kinematics engine/ankle/rsu.py; after arXiv:2509.16469"
 
 
 if __name__ == "__main__":
     HEAD = sys.argv[sys.argv.index("--head") + 1] if "--head" in sys.argv else "screen"
     ANKLE = sys.argv[sys.argv.index("--ankle") + 1] if "--ankle" in sys.argv else "serial"
+    LEGS = sys.argv[sys.argv.index("--legs") + 1] if "--legs" in sys.argv else "standard"
     if "--spec" in sys.argv or "--mass" in sys.argv:
-        rig, L = build(HEAD, ANKLE)
+        rig, L = build(HEAD, ANKLE, LEGS)
         data, summ, dof = spec(rig, L, HEAD)
         if "--spec" in sys.argv:
             path = REPO / "spec" / "examples" / f"{data['id']}.robot.json"
@@ -1092,6 +1161,8 @@ if __name__ == "__main__":
         print(json.dumps({k: round(v, 3) for k, v in L.items()}, indent=1))
         for r in sorted(summ["rows"], key=lambda r: -r["kg"])[:15]:
             print(f"  {r['label']:32s} {r['kg']:.3f} kg  {r['kind']}")
+    elif LEGS == "dynamic":
+        humanoid_dynamic()
     elif ANKLE == "parallel":
         humanoid_expressive_parallel_ankle()
     elif HEAD == "expressive":

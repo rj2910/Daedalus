@@ -24,6 +24,7 @@ It is built on its own branch, and **nothing about the existing robots changes**
 | 8 | Separate branch `wave5/dynamic-legs`, new robot id, existing work untouched | §3 |
 | 9 | **No hardware purchases until simulation and analysis are done**; the bench test moves to phase 8, before any build | §8 |
 | 10 | Shank: **staggered ankle-motor layout at 275 mm** (phase 1 result; knee flexion ~110°, ankle motors ~1.57× at 48 kg); the 230 mm goal is dropped (decided after phase 1) | §6.1, `docs/progress/wave5-dynamic-legs.md` |
+| 11 | Ankle-motor layout (275 mm shank kept): **CAD v0.1**, motor b in front of the shank, from `tools/feasibility/layout_search.py`; ankle motors 1.66× / 1.71× in sizing, push-off speed as today (decided after CAD v0, replaces the layout of row 10) | §6.1, `docs/progress/wave5-dynamic-legs.md` |
 
 **Still open:** D2 battery cell count. Simulation uses a **provisional 12S pack** (lowest-risk choice for an unknown motor
 voltage limit); the bench test in phase 8 confirms or changes it.

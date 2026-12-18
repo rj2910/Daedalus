@@ -34,6 +34,13 @@ swings in its crank's plane, which is exact for pitch and leaves a small roll er
 
     biped_parts(ankle="parallel")                            # default leg actuators, two X8-120 at the ankle
     biped_parts(actuators=HUMANOID_ACTUATORS_PARALLEL, ankle="parallel")
+
+Dynamic legs (`leg_geom=LEG_GEOMETRY_DYNAMIC`, Wave 5; parallel ankle only): leg geometry parameters, all opt-in. Thigh
+and shank length, and the staggered ankle-motor layout (motor a low, just behind the ankle line, with its crank pointing
+forward; motor b higher, in front of it, with its crank pointing back; both ball studs ahead of the ankle). Numbers from
+tools/feasibility/layout_search.py (CANDIDATE), which replaced the first layout (V0 there). `leg_geom=None` leaves every other leg exactly as it was.
+
+    biped_parts(HUMANOID_ACTUATORS_DYNAMIC, "parallel", LEG_GEOMETRY_DYNAMIC)
 """
 import json
 import math
@@ -105,6 +112,22 @@ FOOT_FORK_X = (14.0, 22.0)    # |x| of the foot's fork plates (roll pin)
 KNEE_FLANGE_R = 38.0      # parallel ankle: the shank's knee yoke discs (output-flange size), clear of crank a
 C_LINKAGE = "#8A99A3"
 
+# ---- Dynamic legs (Wave 5, opt-in: leg_geom=...) ------------------------------------------------
+# Ankle motors per leg: axis (x, z) relative to U0, crank length, crank direction (+1 forward, -1 back), crank angle
+# above horizontal in the built pose, and the ball stud's x on the foot. Motor a drives outboard, b inboard.
+LEG_GEOMETRY_DYNAMIC = {
+    "thigh": 200.0,           # hip pitch axis -> knee axis
+    "shank": 275.0,           # knee axis -> U0
+    "ankle_layout": "staggered",
+    "motors": {
+        "a": {"x": -22.3, "z": 102.2, "crank": 63.0, "dir": 1, "angle": 15.1, "stud_x": 73.7},
+        "b": {"x": 79.8, "z": 146.9, "crank": 56.8, "dir": -1, "angle": 3.6, "stud_x": 51.0},
+    },
+    "rod_y": 58.75,           # rod planes |y| from the leg's centre plane (the X12-320 knee allows >= 56.5)
+    "knee_flange_r": 42.0,    # X12-320 output flange: PCD 72 + M5 heads
+    "limits": {"knee": (0, 110)},   # motor a meets the hip-roll bracket at 112 with the hip straight (CAD)
+}
+
 
 def actuators_for(overrides=None, ankle="serial"):
     """The joint -> catalog id map: ACTUATOR (or PARALLEL_ACTUATOR) with `overrides` applied. Unknown joints or ids raise."""
@@ -118,17 +141,35 @@ def actuators_for(overrides=None, ankle="serial"):
     return ids
 
 
-def geometry(actuators=None, ankle="serial"):
-    """Every actuator-dependent size and axis position, for a joint -> catalog id map (overrides of ACTUATOR)."""
+def geometry(actuators=None, ankle="serial", leg_geom=None):
+    """Every actuator-dependent size and axis position, for a joint -> catalog id map (overrides of ACTUATOR).
+
+    leg_geom: optional leg geometry parameters (keys of LEG_GEOMETRY_DYNAMIC; parallel ankle only)."""
     if ankle not in ("serial", "parallel"):
         raise ValueError(f"ankle must be 'serial' or 'parallel', not {ankle!r}")
+    lg = leg_geom or {}
+    if lg and (ankle != "parallel" or lg.get("ankle_layout") != "staggered"):
+        raise ValueError("leg_geom needs ankle='parallel' and ankle_layout 'staggered'")
     ids = actuators_for(actuators, ankle)
-    g = SimpleNamespace(ids=ids, ankle=ankle)
+    g = SimpleNamespace(ids=ids, ankle=ankle, layout=lg.get("ankle_layout", "stacked"), limits=lg.get("limits", {}))
     g.r = lambda joint: CATALOG[ids[joint]][0] / 2
     g.len = lambda joint: CATALOG[ids[joint]][1]
     _r, _len = g.r, g.len
     # Heights of each axis (sole at z = 0). Each stack leaves GAP+ between moving parts.
-    if ankle == "parallel":
+    if g.layout == "staggered":
+        g.Z_ANKLE = g.Z_ANKLE_ROLL = FOOT_T + ANKLE_U_H          # both cross axes through U0
+        g.Z_KNEE = g.Z_ANKLE + lg["shank"]
+        g.MOTORS = lg["motors"]
+        g.H_A, g.H_B = g.MOTORS["a"]["z"], g.MOTORS["b"]["z"]
+        g.KNEE_FLANGE_R = lg["knee_flange_r"]
+        g.LEN_M = max(_len("ankle_a"), _len("ankle_b"))
+        g.ROD_Y = lg["rod_y"]
+        g.CRANK_IN = g.ROD_Y - (PLATE + GAP + ROD_R)
+        if g.CRANK_IN < max(g.LEN_M, _len("knee")) / 2 + GAP:
+            raise ValueError(f"rod_y {g.ROD_Y} puts the cranks inside the knee or ankle actuators")
+        g.FOOT_W = max(FOOT_W, 2 * (g.ROD_Y + 6))
+        g.rsu = {s: _rsu_ankle(g, s) for s in ("left", "right")}
+    elif ankle == "parallel":
         g.Z_ANKLE = g.Z_ANKLE_ROLL = FOOT_T + ANKLE_U_H          # both cross axes through U0
         g.Z_KNEE = g.Z_ANKLE + L_SHANK_PARALLEL
         # Motors in the shank, axes along Y: a just under the knee (its frame box between), b one motor below a.
@@ -147,7 +188,7 @@ def geometry(actuators=None, ankle="serial"):
         g.Z_ANKLE_ROLL = FOOT_T + 3.0 + _r("ankle_roll")
         g.Z_ANKLE = g.Z_ANKLE_ROLL + _r("ankle_roll") + PLATE + 2.0 + _r("ankle_pitch")
         g.Z_KNEE = g.Z_ANKLE + L_SHANK
-    g.Z_HIP = g.Z_KNEE + L_THIGH
+    g.Z_HIP = g.Z_KNEE + lg.get("thigh", L_THIGH)
     # Spherical hip: the roll actuator sits behind the pitch actuator at the pitch axis's height, so the roll axis
     # (along X) crosses the pitch axis. The yaw bracket's arm reaches back over the roll actuator.
     g.Z_HIP_ROLL = g.Z_HIP
@@ -164,10 +205,29 @@ def geometry(actuators=None, ankle="serial"):
     return g
 
 
+def _crank_tip0(m):
+    """(x, z) of a staggered motor's crank tip in the built pose, relative to U0."""
+    a = math.radians(m["angle"])
+    return m["x"] + m["dir"] * m["crank"] * math.cos(a), m["z"] + m["crank"] * math.sin(a)
+
+
 def _rsu_legs(g, side):
     """The two RSU legs in the shank frame relative to U0 (mm), as engine/ankle/rsu.py takes them."""
     s = 1 if side == "left" else -1
     y = g.ROD_Y
+    if g.layout == "staggered":
+        out = []
+        for name, o in (("a", s), ("b", -s)):
+            m = g.MOTORS[name]
+            tx, tz = _crank_tip0(m)
+            a, b = [m["x"], o * y, m["z"]], [m["stud_x"], o * y, ROD_Z]
+            psi, rod = (-90.0 if m["dir"] > 0 else 90.0), math.hypot(tx - b[0], tz - b[2])
+            # the IK branch that has the crank at its built angle in the neutral pose
+            branch = min((1, -1), key=lambda br: abs(math.degrees(
+                rsu.Leg(tuple(a), tuple(b), psi, m["crank"], rod, br).alpha(0.0, 0.0)) - m["angle"]))
+            out.append({"name": name, "a_mm": a, "b_mm": b, "psi_deg": psi, "crank_mm": m["crank"],
+                        "rod_mm": round(rod, 4), "branch": branch})
+        return out
     # psi = -90: motor axis along -Y; alpha = 0 puts the crank horizontal, pointing forward (+X).
     return [
         {"name": "a", "a_mm": [0.0, s * y, g.H_A], "b_mm": [CRANK, s * y, ROD_Z], "psi_deg": -90.0,
@@ -185,6 +245,8 @@ def _motor_range(g, side, i, margin=5.0):
     """Crank (motor) angle range in deg over the ankle's pitch x roll limits, plus a margin."""
     ank = g.rsu[side]
     vals = [math.degrees(ank.ik(r, p)[i]) for r, p in ank.grid(limits("ankle_roll", side), limits("ankle_pitch", side), 5)]
+    if g.layout == "staggered":                   # the crank joint is 0 in the built pose, not at alpha = 0
+        vals = [v - g.MOTORS["ab"[i]]["angle"] for v in vals]
     return (math.floor(min(vals) - margin), math.ceil(max(vals) + margin))
 
 
@@ -200,6 +262,13 @@ def linkage_angles(g, q):
         for (name, lg), al in zip((("a", ank.legs[0]), ("b", ank.legs[1])), ank.ik(roll, pitch)):
             s_tip, u = lg.crank_tip(al), lg.rod_end(roll, pitch)
             dx, dz = u[0] - s_tip[0], u[2] - s_tip[2]
+            if g.layout == "staggered":           # joint axis -dir * Y, zero at the built pose
+                d = g.MOTORS[name]["dir"]
+                a0, t0, u0 = lg.alpha(0.0, 0.0), lg.crank_tip(lg.alpha(0.0, 0.0)), lg.rod_end(0.0, 0.0)
+                turn = d * (math.atan2(dz, dx) - math.atan2(u0[2] - t0[2], u0[0] - t0[0]))
+                out[f"ankle_{name}_{side}"] = round(math.degrees(al - a0), 4)
+                out[f"ankle_rod_{name}_{side}"] = round(math.degrees(rsu._wrap(turn - (al - a0))), 4)
+                continue
             beta = math.atan2(dx, -dz)            # rod direction in the crank plane, about -Y like the crank
             out[f"ankle_{name}_{side}"] = round(math.degrees(al), 4)
             out[f"ankle_rod_{name}_{side}"] = round(math.degrees(beta - al), 4)
@@ -241,6 +310,7 @@ Z_ANKLE_ROLL, Z_ANKLE, Z_KNEE, Z_HIP = _G.Z_ANKLE_ROLL, _G.Z_ANKLE, _G.Z_KNEE, _
 Z_HIP_ROLL, THIGH_DISC, X_HIP_ROLL, ROLL_SWEEP = _G.Z_HIP_ROLL, _G.THIGH_DISC, _G.X_HIP_ROLL, _G.ROLL_SWEEP
 Z_YAW_ARM, Z_HIP_YAW, X_HIP_YAW, PELVIS_TOP = _G.Z_YAW_ARM, _G.Z_HIP_YAW, _G.X_HIP_YAW, _G.PELVIS_TOP
 SQUAT = {"hip_pitch": -95, "knee": 130, "ankle_pitch": -35}
+SQUAT_DYNAMIC = {"hip_pitch": -70, "knee": 105, "ankle_pitch": -35}     # within the dynamic legs' knee range
 
 
 def _tag(shape, label, color):
@@ -325,8 +395,9 @@ def leg(side, g=None):
         "knee": ((0, y0, Z_KNEE), "y"),
     }
     if g.ankle == "parallel":
-        at["ankle_a"] = ((0, y0, Z_ANKLE + g.H_A), "y")
-        at["ankle_b"] = ((0, y0, Z_ANKLE + g.H_B), "y")
+        xa, xb = (g.MOTORS["a"]["x"], g.MOTORS["b"]["x"]) if g.layout == "staggered" else (0, 0)
+        at["ankle_a"] = ((xa, y0, Z_ANKLE + g.H_A), "y")
+        at["ankle_b"] = ((xb, y0, Z_ANKLE + g.H_B), "y")
     else:
         at["ankle_pitch"] = ((0, y0, Z_ANKLE), "y")
         at["ankle_roll"] = ((0, y0, Z_ANKLE_ROLL), "x")
@@ -371,7 +442,7 @@ def leg(side, g=None):
         "knee": bd.Axis((0, y0, Z_KNEE), (0, 1, 0)),
     }
     if g.ankle == "parallel":
-        _lower_leg_parallel(g, side, p, axes, cut)
+        (_lower_leg_staggered if g.layout == "staggered" else _lower_leg_parallel)(g, side, p, axes, cut)
         return p, act, axes, cut
 
     # Shank: yoke round the knee actuator, beam, collar on the ankle pitch actuator.
@@ -498,6 +569,90 @@ def _lower_leg_parallel(g, side, p, axes, cut):
     axes["ankle_roll"] = bd.Axis((0, y0, zu), (1, 0, 0))
 
 
+def _lower_leg_staggered(g, side, p, axes, cut):
+    """Shank, cross, cranks, rods and foot for the staggered ankle-motor layout (Wave 5 dynamic legs)."""
+    s = 1 if side == "left" else -1
+    y0 = s * HIP_Y
+    zu = g.Z_ANKLE
+    kn_r, kn_half = g.r("knee"), g.len("knee") / 2
+    ma, mb = g.MOTORS["a"], g.MOTORS["b"]
+    ra, rb = g.r("ankle_a"), g.r("ankle_b")
+    half = g.LEN_M / 2 - 2                          # frame stays inside the motors' faces (cranks run on the faces)
+    f_in, f_out = SHANK_FORK_Y
+
+    def prism(pts, half_w):
+        """Polygon in (x, z relative to U0), extruded to |y - y0| <= half_w."""
+        wire = bd.Polyline(*[(x, y0 + half_w, zu + z) for x, z in pts], close=True)
+        return bd.extrude(bd.make_face(wire), amount=2 * half_w, dir=(0, -1, 0))
+
+    # Shank body: one printed web between and above the motors, up to a deck under the knee. It holds motor a by its
+    # front half and motor b by its rear half; a's rear stays bare, because it nears the hip bracket when the knee flexes.
+    top = g.Z_KNEE - kn_r - 2 - zu                  # deck top, 2 mm under the knee actuator
+    deck = 9.0
+    body = [(-20, top), (66, top), (mb["x"], mb["z"] + rb + 9), (mb["x"], mb["z"]), (mb["x"], mb["z"] - rb - 9),
+            (34, 41), (-22, 41), (ma["x"], ma["z"] - ra - 6), (ma["x"], ma["z"]), (ma["x"], ma["z"] + ra + 9)]
+    sh = prism(body, half)
+    for sy in (1, -1):   # knee yoke: output-flange discs and struts down to the deck, above crank a's sweep
+        yc = y0 + sy * (kn_half + GAP + PLATE / 2)
+        plate = _cyl(g.KNEE_FLANGE_R, PLATE, (0, yc, g.Z_KNEE), "y")
+        plate += _box(-16, 40, yc - PLATE / 2, yc + PLATE / 2, zu + top - deck, g.Z_KNEE)
+        ya, yb = sorted((y0 + sy * (half - 1), yc + sy * PLATE / 2))
+        sh += plate + _box(-16, 40, ya, yb, zu + top - deck, zu + top)
+        fc = y0 + sy * (f_in + f_out) / 2           # fork for the cross's pitch pin
+        sh += _cyl(17, f_out - f_in, (0, fc, zu), "y")
+        sh += _box(-17, 17, fc - (f_out - f_in) / 2, fc + (f_out - f_in) / 2, zu, zu + 42)
+    sh -= cut["ankle_a"]
+    sh -= cut["ankle_b"]
+    sh -= _cyl(PIN_R, 2 * f_out + 2, (0, y0, zu), "y")            # pitch pin bore
+    p["shank"] = _tag(sh, f"link_shank_{side}", C_LINK)
+
+    cross = _box(-CROSS, CROSS, y0 - CROSS, y0 + CROSS, zu - CROSS, zu + CROSS)
+    cross += _cyl(PIN_R, 2 * f_out, (0, y0, zu), "y")
+    cross += _cyl(PIN_R, 2 * FOOT_FORK_X[1], (0, y0, zu), "x")
+    p["ankle_cross"] = _tag(cross, f"ankle_cross_{side}", C_STRUCT)
+
+    # Foot: tighter toe corners (r 12, not 20) because stud a sits near the sole's front outboard corner.
+    x_rear, x_toe = FOOT_X - FOOT_L / 2, FOOT_X + FOOT_L / 2
+    foot = _box(x_rear, x_toe, y0 - g.FOOT_W / 2, y0 + g.FOOT_W / 2, 0, FOOT_T)
+    vert = foot.edges().filter_by(bd.Axis.Z).sort_by(bd.Axis.X)
+    foot = bd.fillet(vert[:2], 20)
+    foot = bd.fillet(foot.edges().filter_by(bd.Axis.Z).sort_by(bd.Axis.X)[-2:], 12)
+    x_in, x_out = FOOT_FORK_X
+    for sx in (1, -1):
+        xc = sx * (x_in + x_out) / 2
+        foot += _cyl(15, x_out - x_in, (xc, y0, zu), "x")
+        foot += _box(xc - (x_out - x_in) / 2, xc + (x_out - x_in) / 2, y0 - 14, y0 + 14, FOOT_T - 0.01, zu)
+    foot -= _cyl(PIN_R, 2 * x_out + 2, (0, y0, zu), "x")             # roll pin bore
+
+    for name, o in (("a", s), ("b", -s)):           # motor a drives outboard, b inboard
+        m = g.MOTORS[name]
+        xm, zm = m["x"], zu + m["z"]
+        tx, tz = _crank_tip0(m)
+        tz += zu
+        y_face = y0 + o * (g.len(f"ankle_{name}") / 2 + 0.5)
+        y_crank, y_rod = y0 + o * (g.CRANK_IN + PLATE / 2), y0 + o * g.ROD_Y
+        hub = _cyl(16, PLATE, (xm, y_crank, zm), "y")
+        hub += _cyl(16, abs(y_crank - y_face), (xm, (y_crank + y_face) / 2, zm), "y")   # spacer on the motor output
+        arm = bd.Pos((xm + tx) / 2, y_crank, (zm + tz) / 2) * bd.Rot(0, -math.degrees(math.atan2(tz - zm, tx - xm)), 0) \
+            * bd.Box(m["crank"], PLATE, 18)
+        tip = _cyl(10, PLATE, (tx, y_crank, tz), "y")
+        stud = _cyl(4, abs(y_rod - y_crank), (tx, (y_rod + y_crank) / 2, tz), "y")
+        p[f"crank_{name}"] = _tag(hub + arm + tip + stud + _sphere(6, (tx, y_rod, tz)),
+                                  f"ankle_crank_{name}_{side}", C_STRUCT)
+        bx, bz = m["stud_x"], zu + ROD_Z
+        ln = math.hypot(bx - tx, bz - tz)
+        ux, uz = (bx - tx) / ln, (bz - tz) / ln     # from the crank tip to the ball stud
+        p[f"rod_{name}"] = _tag(_rod((tx + 6.5 * ux, y_rod, tz + 6.5 * uz), (bx - 7.5 * ux, y_rod, bz - 7.5 * uz), ROD_R),
+                                f"ankle_rod_{name}_{side}", C_LINKAGE)
+        axes[f"ankle_{name}"] = bd.Axis((xm, y0, zm), (0, -m["dir"], 0))
+        axes[f"ankle_rod_{name}"] = bd.Axis((tx, y_rod, tz), (0, -m["dir"], 0))
+        foot += _cyl(6, bz - FOOT_T + 0.01, (bx, y_rod, (FOOT_T + bz) / 2), "z") + _sphere(7, (bx, y_rod, bz))
+    p["foot"] = _tag(foot, f"foot_{side}", C_LINK)
+
+    axes["ankle_pitch"] = bd.Axis((0, y0, zu), (0, 1, 0))
+    axes["ankle_roll"] = bd.Axis((0, y0, zu), (1, 0, 0))
+
+
 # Kinematic chain: joint -> (parent key, child key); actuator case fixed to the parent.
 CHAIN = [
     ("hip_yaw", "pelvis", "hip_yaw_bracket"),
@@ -579,17 +734,20 @@ def _joint_range(g, joint, side):
         return _motor_range(g, side, 0 if joint == "ankle_a" else 1)
     if joint.startswith("ankle_rod_"):
         return (-120, 120)
+    if joint in g.limits:                    # leg_geom limits (pitch joints: the same on both sides)
+        return g.limits[joint]
     return limits(joint, side)
 
 
-def biped_parts(actuators=None, ankle="serial"):
+def biped_parts(actuators=None, ankle="serial", leg_geom=None):
     """Pelvis and both legs with their joints, standing as built.
 
     actuators: optional joint -> catalog id overrides, e.g. {"hip_roll": "myactuator-rh-25"}; joints are the keys of
     ACTUATOR (PARALLEL_ACTUATOR for ankle="parallel"). Labels and joint names do not change; the actuator bodies,
     brackets and axis heights follow the ids. ankle: "serial" (pitch and roll actuators in series) or "parallel" (RSU).
+    leg_geom: optional leg geometry (LEG_GEOMETRY_DYNAMIC; parallel ankle only).
     """
-    g = geometry(actuators, ankle)
+    g = geometry(actuators, ankle, leg_geom)
     legs = {side: leg(side, g) for side in ("left", "right")}
     pelvis = pelvis_part([legs[s][3]["hip_yaw"] for s in legs], g)
     parts = [pelvis]
@@ -624,10 +782,10 @@ def _both(**v):
     return out
 
 
-def biped_assembly(actuators=None, label="daedalus_biped", ankle="serial"):
+def biped_assembly(actuators=None, label="daedalus_biped", ankle="serial", leg_geom=None):
     """biped_parts() as a free-floating assembly with the named poses and the squat motion."""
-    parts = biped_parts(actuators, ankle)
-    g = geometry(actuators, ankle)
+    parts = biped_parts(actuators, ankle, leg_geom)
+    g = geometry(actuators, ankle, leg_geom)
     assembly = bd.Compound(children=parts, label=label)
     bb = assembly.bounding_box()
     assert abs(bb.min.Z) < 0.05, f"soles must sit on z = 0, got {bb.min.Z}"
@@ -637,7 +795,7 @@ def biped_assembly(actuators=None, label="daedalus_biped", ankle="serial"):
         mechanism_state(assembly, name, **with_linkage(g, q))
 
     state("standing")
-    state("squat", **_both(**SQUAT))
+    state("squat", **_both(**(SQUAT_DYNAMIC if leg_geom else SQUAT)))
     state("swing", hip_pitch_left=-60, knee_left=70, ankle_pitch_left=-10, hip_pitch_right=20, ankle_pitch_right=-20)
     state("splay", hip_roll_left=30, hip_roll_right=-30, hip_yaw_left=30, hip_yaw_right=-30,
           ankle_roll_left=-25, ankle_roll_right=25)
@@ -669,6 +827,12 @@ HUMANOID_ACTUATORS = {
 HUMANOID_ACTUATORS_PARALLEL = {"hip_roll": "myactuator-rh-25", "knee": "myactuator-rh-25"}
 
 
+# Dynamic legs (Wave 5): back-drivable 20:1 planetary X12-320 at the knee, hip pitch and hip roll instead of the 100:1
+# RH-25 / X10-200; hip yaw X10-200 and the two X8-120 ankle motors unchanged. Used with LEG_GEOMETRY_DYNAMIC.
+HUMANOID_ACTUATORS_DYNAMIC = {"hip_roll": "myactuator-x12-320", "hip_pitch": "myactuator-x12-320",
+                              "knee": "myactuator-x12-320"}
+
+
 @model
 def biped():
     return biped_assembly()
@@ -686,8 +850,17 @@ def biped_parallel_ankle():
     return biped_assembly(HUMANOID_ACTUATORS_PARALLEL, label="daedalus_biped_parallel_ankle", ankle="parallel")
 
 
+@model
+def biped_dynamic():
+    """The dynamic legs (Wave 5 check model; no spec or GLB of its own)."""
+    return biped_assembly(HUMANOID_ACTUATORS_DYNAMIC, label="daedalus_biped_dynamic", ankle="parallel",
+                          leg_geom=LEG_GEOMETRY_DYNAMIC)
+
+
 if __name__ == "__main__":
-    if "--parallel" in sys.argv:
+    if "--dynamic" in sys.argv:
+        biped_dynamic()
+    elif "--parallel" in sys.argv:
         biped_parallel_ankle()
     else:
         biped()

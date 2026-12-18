@@ -230,6 +230,20 @@ def capabilities() -> list[Capability]:
     return caps
 
 
+# Deepest pelvis drop (m) per robot and capability, where the shared keyframes ask for more than its legs can reach.
+MAX_DROP = {"humanoid_dynamic": {"reach_low": 0.20}}   # thigh + shank 475 mm (531 on the other humanoids), knee 110 deg
+
+
+def capabilities_for(robot_id: str) -> list[Capability]:
+    """capabilities(), with this robot's MAX_DROP applied (no entry: unchanged)."""
+    caps = capabilities()
+    for c in caps:
+        limit = MAX_DROP.get(robot_id, {}).get(c.id)
+        for k in c.keys if limit is not None else []:
+            k.drop = min(k.drop, limit)
+    return caps
+
+
 # ----------------------------------------------------------------------------------------------- model
 
 
@@ -797,7 +811,7 @@ def main():
     man_path = out / "manifest.json"
     manifest = json.loads(man_path.read_text()) if man_path.exists() else {"capabilities": []}
     by_id = {c["id"]: c for c in manifest["capabilities"]}
-    caps = [c for c in capabilities() if (not a.only and not a.walk) or (a.only and c.id in a.only)]
+    caps = [c for c in capabilities_for(a.robot) if (not a.only and not a.walk) or (a.only and c.id in a.only)]
     if a.walk:
         cap, frames, h = walk_capability(rob, a.walk)
         print(f"{cap.id:16s} {'OK  ' if h['ok'] else 'FAIL'} {json.dumps(h)}")

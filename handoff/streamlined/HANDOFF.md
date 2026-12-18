@@ -54,7 +54,8 @@ humanoid_streamlined`, about 10 min) and repeat the `test` mode at 45.4 kg.
 <!-- /walk -->
 
 ## Next steps, in this order
-1. Idler bearings (item 1), then rerun clashes, sizing and the two arm stress cases.
+1. Idler bearings (item 1): being drawn by the session "Strength tests and GitHub Pages site" on `claude/streamlined-strength-pages-256158`,
+   so do not draw them here. After merging its branch: rerun clashes, sizing (knee is at 1.52x, limit 1.5x) and the two arm stress cases.
 2. Walking faster than 0.67 m/s and harder pushes; the learned policy is the likely way there (needs the owner's yes for GPU cost).
 3. Finger drive and servo splines.
 4. Refresh the website's model and spec from this branch (session "Strength tests and GitHub Pages site").

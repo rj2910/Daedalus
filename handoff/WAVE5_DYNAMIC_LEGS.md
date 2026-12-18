@@ -25,6 +25,25 @@ Never `git add -A` in the first Mac's folder: `STREAMLINED_HUMANOID_PLAN.md`, `c
 starting phase 4; Runpod GPU runs for phase 4 (post the price and expected total before starting a pod). Commits for
 phase 4: ask first.
 
+## GPU training started 2026-12-18 21:07 UTC (check this before anything else)
+The user approved it: RTX 4090, $0.89/h, about $2-3 in total. It trains the skills walk, run, jump and drop, in that order, from this branch
+on the fork (commit ec4c323).
+- **Pod** `8n0fhag9d90e3v` (`daedalus-phase4`, secure cloud, EUR-NO-1). It stops itself 15 minutes after the last skill, and Runpod stops it at
+  **2026-12-19 00:27 UTC** at the latest, so GPU billing ends without anyone watching. A stopped pod still bills a little for its disk
+  and keeps the results until it is **deleted**.
+- **Results copy themselves to the first Mac** every 3 minutes: `~/Daedalus/training/locomotion/runs/wave5-phase4/` (git-ignored, without the
+  training checkpoints). `sync-finished.txt` there means everything arrived; `last-sync.txt` is the last copy; `train.log` shows progress.
+  The Mac has to stay awake and online for this.
+- **From another machine or account:** you need access to the same Runpod account. While the pod runs, read `/workspace/train.log` and
+  `/workspace/runs/<skill>/demand.json` with the Runpod tools (`exec-pod`). Once it has stopped, start it again first (this bills
+  $0.89/h and needs a free GPU on that host; the script doesn't restart by itself), or copy the folder from the Mac instead.
+- **Then:** check that every skill has `policy_latest.params`, `demand.json` and `demand.npz` locally, **delete the pod** (ask the user; this erases its
+  disk), and confirm with `list-pods` that nothing is left.
+- **What to report:** for each skill, whether it worked (`result.worked`) and each leg motor's peak and RMS torque and peak speed against
+  its limits. A skill that didn't work says nothing about the motors: fix its rewards and retrain only with a new go and price. These policies
+  use relaxed motors (2x torque, 1.5x speed), so they don't prove the real motors can do it. Save small result files under
+  `training/locomotion/results/`, then phase 5 (final motor sizing).
+
 ## Moving the code from the fork to mkchoithani
 On a machine signed in to GitHub as **mkchoithani** (`gh auth status`):
 ```bash
@@ -55,7 +74,7 @@ In `training/locomotion/`. It contains:
   `demand.py`, finish without errors (about a minute of training each, so the motor figures mean nothing yet).
 - `demand.py` passes a drop only if the robot stays up **and** the peak ground force is within the task's `grf_max` (3x body
   weight). The smoke run's drop, 27x, now fails as it should.
-- `runpod/run_on_pod.sh` still clones the mkchoithani repo: point it at whichever repo holds this branch.
+- `runpod/run_on_pod.sh` takes `REPO_URL` (default: the mkchoithani repo) and `SKILLS="walk run jump drop"`; defaults are unchanged.
 - GPU price seen 2026-12-18: RTX 4090 $0.89/h secure, $0.34/h community. The last 200M-step run took 29 min of training.
 
 ## Status
@@ -64,7 +83,7 @@ In `training/locomotion/`. It contains:
 | 0 guard, 1 feasibility | done |
 | 3 CAD v0, spec, GLB, sim build | done; replaced by v0.1 |
 | 3b layout search, CAD v0.1 | adopted and rebuilt; stands, 13 of 13 capabilities pass |
-| 4 demand capture | training code in, tested locally; next: the GPU plan and runs |
+| 4 demand capture | training code in; **GPU runs started**, see above |
 | 5 to 8 | not started |
 
 ## Where things are
@@ -163,8 +182,8 @@ Chats and memory don't carry over; these files do.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
-5. Phase 4: the training code is in and smoke-tested. Plan the GPU runs (skills: walk 1 m/s, run 1.5 m/s, squat
-   jump 0.25 m, drop landing 0.3 m), then give me the hourly price and expected total before starting a pod.
+5. Phase 4: GPU training was started on 2026-12-18. Follow "GPU training started" in the handoff: check the pod and the
+   results, report the motor demand per skill, and ask me before deleting the pod. Don't start another pod without my go.
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0
 must stay green. Don't push, buy anything, or start paid GPU/Runpod work without my explicit go. Ask me before each

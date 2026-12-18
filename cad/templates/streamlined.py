@@ -359,7 +359,8 @@ def leg(rig, pelvis, side):
     hy, ry = (0, y0, zt - LEN("hip_yaw") / 2), R("hip_yaw")
     rig.actuator("hip_yaw", f"hip_yaw_{side}", hy, "z", roll_br)
     # Cup: the ring under the motor, two legs up its front and back, feet screwed to the yoke from below.
-    c = _cyl(ry + 3.5, LEN("hip_yaw"), hy, "z") & _box(-60, 60, y0 - 19, y0 + 19, zy, zt)
+    c = _cyl(ry + 3.5, LEN("hip_yaw"), hy, "z") & _box(-60, 60, y0 - 23, y0 + 23, zy, zt)
+    c += _cyl(ry + 3.5, 9, (0, y0, zy + RING[MOTOR["hip_yaw"]]["back"] + 4.5), "z")        # hoop: the 3 mm ring alone bends between the legs
     c += _box(44, 64, y0 - 19, y0 + 19, zt - 6, zt) + _box(-62, -44, y0 - 19, y0 + 19, zt - 6, zt)
     for sy in (1, -1):                                    # ribs from the feet down the legs
         for x0, x1 in ((ry + 2, 64), (-ry - 2, -62)):
@@ -672,8 +673,8 @@ def arm(rig, torso, side):
     ring = lip("shoulder_pitch", sp, "y", s, R("shoulder_pitch") + 14) & _box(-70, 70, -TORSO_HW, TORSO_HW, Z_TORSO0, Z_TORSO1 - 3.2)
     rig.fasten(f"shoulder_ring_{side}_fix", torso, rig.add(_tag(ring, f"shoulder_ring_{side}", H.C_STRUCT)))      # let into the printed wall
     yp = TORSO_HW + GAP
-    b = _cyl(flange("shoulder_pitch", 34), PLATE, (0, s * (yp + PLATE / 2), z), "y") + _box(-24, 24, s * yp, s * (yp + PLATE + 14), z - 26, z + 30)
-    bx = _box(23, LEN("shoulder_roll") / 2, *sorted((s * yp, s * (yp + PLATE + 14))), z - 26, z + 26)
+    b = _cyl(flange("shoulder_pitch", 34), PLATE, (0, s * (yp + PLATE / 2), z), "y") + _box(-24, 24, s * yp, s * (yp + PLATE + 14), z - 30, z + 30)
+    bx = _box(19, LEN("shoulder_roll") / 2, *sorted((s * yp, s * (yp + PLATE + 24))), z - 36, z + 36)
     b = b + bx - _cyl(R("shoulder_roll"), LEN("shoulder_roll"), (0, y, z), "x")
     b += lip("shoulder_roll", (0, y, z), "x", 1) + (lip("shoulder_roll", (0, y, z), "x", 1, R("shoulder_roll") + 4) & bx)
     bracket = rig.add(_tag(b, f"shoulder_bracket_{side}", H.C_STRUCT))
@@ -702,6 +703,7 @@ def arm(rig, torso, side):
     b += _box(-20, 20, y - 20, y + 20, ze + re + 6, zy - GAP - 6) - _box(-17, 17, y - 17, y + 17, ze + re + 6, zy - GAP - 6)
     b += _box(-20, 20, y - 20, y + 20, ze + re + 1, ze + re + 6.5)
     b += (_cyl(re + 4, 2 * le - 2, el, "y") & _box(-32, 32, y - le + 1, y + le - 1, ze + 8, ze + re + 6)) - _cyl(re, 3 * le, el, "y")
+    b += _cyl(re + 3, 8, (0, y + s * (le - RING[MOTOR["elbow"]]["back"] - 4), ze), "y") - _cyl(re, 3 * le, el, "y")     # hoop behind the ring
     b += lip("elbow", el, "y", s) + (lip("elbow", el, "y", s, re + 4) & _box(-32, 32, y - le, y + le, ze + 8, ze + re + 6))
     elbow_br = rig.add(_tag(b, f"elbow_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"shoulder_yaw_{side}", upper, elbow_br, (0, y, zy), "z", limits("shoulder_yaw", side), MOTOR["shoulder_yaw"])

@@ -21,6 +21,7 @@ def run(a):
         f=sel(F,s); assert f,(n,"roller",s); st["fixtures"].append({"faces":f,"type":"roller"})
     for s,v in q["cases"][c]:
         f=sel(F,s); assert f,(n,c,"load",s,[x for x in F if x[3]==s[0]][:30]); st["loads"].append({"type":"force","faces":f,"vector_N":[round(x,2) for x in v]})
+    if "mesh" in q: st["mesh"]={"size_mm":q["mesh"]}
     if len(sys.argv)>2: st["mesh"]={"size_mm":float(sys.argv[2])}
     d=f'out_{n}_{c}'; json.dump(st,open(d+'.json','w'))
     p=subprocess.run(['cad','step','solve',n+'.step','--study',d+'.json','--out',d],capture_output=True,text=True)

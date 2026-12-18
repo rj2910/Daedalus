@@ -49,6 +49,7 @@ def mountparts():
     for k, (b, fx, ro, cs) in out.items():
         ss = sorted(b.solids(), key=lambda q: -q.volume); print(k, "solids", len(ss), [round(q.volume) for q in ss[:3]])
         bd.export_step(ss[0], OUT + k + ".step"); J[k] = {"fix": fx, "roller": ro, "cases": cs}
+    J["hip_yaw_cup_toe"]["mesh"] = J["hip_yaw_cup_mid"]["mesh"] = 7.0; J["wrist_link"]["mesh"] = 3.0      # the automatic size fails on these
     json.dump(J, open(OUT + "cases.json", "w"), indent=1)
     return bd.Box(1, 1, 1)
 if __name__ == "__main__": mountparts()

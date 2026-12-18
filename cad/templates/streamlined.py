@@ -14,7 +14,7 @@ hands hang outside the hips: shoulder_roll is measured from there, and the arm's
 Units: millimetres, degrees.
 
     cad run cad/templates/streamlined.py
-    cad run cad/templates/streamlined.py --spec     # writes spec/drafts/humanoid_streamlined.robot.json
+    cad run cad/templates/streamlined.py --spec     # writes spec/examples/humanoid_streamlined.robot.json
 """
 import json
 import math
@@ -423,6 +423,13 @@ def waist(rig, pelvis):
     for sy in (1, -1):                                    # clear of the ball studs when the torso leans back and sideways
         f -= _box(xm - 60, -8, sy * 29, sy * (lm + 1), zm - rm - 9, zm)
         f += _cyl(8.5, 5, (0, sy * 22.5, u), "y") + _box(-8.5, 8.5, sy * 20, sy * 25, u, zm - rm - 0.5)
+    # Torso mount: webs under the motors to a flange on the torso's front and back walls, as far apart as it gets.
+    xw = TORSO_LOW[0] / 2 - WALL - 0.2
+    for sx, x0, hw in ((1, 40, 63), (-1, 10, 44)):
+        fl = _box(*sorted((sx * xw, sx * (xw - 4))), -hw, hw, zm - rm - 3, zm - 26)
+        for yw in (-27, 22) + ((-63, 58) if sx > 0 else ()):      # the outer pair takes the sideways torque to the outer rails
+            fl += _box(*sorted((sx * xw, sx * x0)), yw, yw + 5, zm - rm - 3, zm - 26)
+        f += fl - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
     f -= _cyl(6, 70, (0, 0, u), "y")
     frame = rig.add(_tag(f, "waist_frame", H.C_STRUCT))
     rig.revolute("waist_pitch", cross, frame, (0, 0, u), "y", LIMITS["waist_pitch"])
@@ -466,12 +473,15 @@ def wrist(rig, fore, side, s, y, z_wt):
     y_in = y + s * (ls / 2 + 0.1)
     drive("pitch", br, (0, y, zs), _cyl(p1, BELT_W, (0, yb, zs), "y") + _cyl(4, abs(yb - y_in), (0, (yb + y_in) / 2, zs), "y"),
           bd.Pos(0, yb, zp) * belt_part("wrist_pitch", zs, zp, yb, "y"))
-    k = _box(-18, 18, y - 21, y + 21, zp - 15.5, zp + 14) - _cyl(rs + BORE, 60, (0, y, zp), "x")
+    # Clamp round the yaw servo, closed under it (the servo drops in from above).
+    k = _box(-18, 18, y - 21, y + 21, zp - 21.5, zp + 14) - _cyl(rs + BORE, 60, (0, y, zp), "x")
+    for sy in (1, -1):                                    # corners off, for the palm at full yaw
+        k -= _box(-19, 19, *sorted((y + sy * 16.5, y + sy * 22)), zp - 22, zp - 17.5)
     for sy in (1, -1):
         k += _cyl(5, 10, (0, y + sy * 25.5, zp), "y")
     k += _cyl(5, 10, (0, y + s * 32, zp), "y") + _cyl(p2, BELT_W, (0, yb, zp), "y")     # large pulley
     for sx in (1, -1):
-        k += _box(sx * 13, sx * 18, y - 8, y + 8, zy, zp - 13) + _cyl(8, 5, (sx * 15.5, y, zy), "x")
+        k += _box(sx * 13, sx * 18, y - 8, y + 8, zy, zp - 18) + _cyl(8, 5, (sx * 15.5, y, zy), "x")
     k += _cyl(4, 62, (0, y, zy), "x")
     k -= _cyl(rs + BORE, LEN("wrist_yaw") + 2 * BORE, (0, y, zp), "x") + _cyl(4.5, 60, (0, y, zp), "x")
     link = rig.add(_tag(k, f"wrist_link_{side}", H.C_STRUCT))
@@ -518,7 +528,7 @@ def arm(rig, torso, side):
     ze, re, le = z - L_UPPER, R("elbow"), LEN("elbow") / 2
     el = (0, y, ze)
     b = _cyl(flange("shoulder_yaw", 25), 6, (0, y, zy - GAP - 3), "z")
-    b += _box(-20, 20, y - 20, y + 20, ze + re + 6, zy - GAP - 6) - _box(-16, 16, y - 16, y + 16, ze + re + 6, zy - GAP - 6)
+    b += _box(-20, 20, y - 20, y + 20, ze + re + 6, zy - GAP - 6) - _box(-17, 17, y - 17, y + 17, ze + re + 6, zy - GAP - 6)
     b += _box(-26, 26, y - le + 1, y + le - 1, ze + 8, ze + re + 6) - _cyl(re, 3 * le, el, "y")
     elbow_br = rig.add(_tag(b, f"elbow_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"shoulder_yaw_{side}", upper, elbow_br, (0, y, zy), "z", limits("shoulder_yaw", side), MOTOR["shoulder_yaw"])
@@ -715,6 +725,7 @@ def sizing_overrides(rig):
         palm["mass_kg"] = round(m + PAYLOAD_KG, 4)
     sole = {"size_mm": [FOOT_X1 - FOOT_X0, FOOT_W], "offset_mm": [(FOOT_X0 + FOOT_X1) / 2, 0]}
     return {"_source": "written by cad/templates/streamlined.py --spec; palms include the payload", "payload_kg": 0, "parts": parts,
+            "reductions": {f"{j}_{side}": {"ratio": round(k, 4), "efficiency": 0.95} for j, k in WRIST_BELT.items() for side in ("left", "right")},
             "feet": {"foot_left": sole, "foot_right": sole}}
 
 
@@ -756,15 +767,15 @@ def spec(rig):
                   "motor_joint": f"waist_{lg['name']}"} for lg in waist_legs()],
         "source": "cad/templates/streamlined.py; kinematics engine/ankle/rsu.py"})
     return {
-        "spec_version": "0.2", "id": "humanoid_streamlined", "name": "Daedalus streamlined humanoid (skeleton)",
+        "spec_version": "0.2", "id": "humanoid_streamlined", "name": "Daedalus streamlined humanoid",
         "morphology": "humanoid",
-        "summary": "A slim 1.32 m humanoid: hip motors in the pelvis and thighs, aluminium structure. Skeleton, no covers yet.",
+        "summary": "A slim 1.32 m, 44 kg humanoid with 31 body joints. A design checked in simulation, not built yet; covers not shown.",
         "description": (__doc__.split("\n\n")[1].replace("\n", " ") + f" Built arms lean {ARM_TILT:g} deg out; shoulder_roll is "
                         "measured from there. The ankle cranks and rods are recorded as fixed joints (a closed loop is not a tree)."),
         "requirements": {"task": "Stand, walk, squat and pick up light objects with two five-finger hands", "payload_kg": PAYLOAD_KG,
                          "height_mm": round(HEAD_TOP), "mass_budget_kg": 38, "torque_margin_target": 1.5},
         "parts": parts, "joints": joints, "transmissions": trans,
-        "assets": {"cad_module": "cad/templates/streamlined.py"},
+        "assets": {"cad_module": "cad/templates/streamlined.py", "glb": "portal/public/models/humanoid_streamlined.glb"},
         "estimates": {"total_mass_kg": round(total, 1), "actuator_mass_kg": round(by["actuators"], 2),
                       "notes": f"Modelled parts {m:.2f} kg (" + ", ".join(f"{k} {v:.2f}" for k, v in by.items()) +
                                f"), +{H.MISC_FRACTION:.0%} fasteners, bearings and wiring, +{covers:g} kg allowance for covers. CoM {com} mm."},
@@ -775,7 +786,7 @@ if __name__ == "__main__":
     if "--spec" in sys.argv:
         rig = build()
         data = spec(rig)
-        out = REPO / "spec" / "drafts" / "humanoid_streamlined.robot.json"
+        out = REPO / "spec" / "examples" / "humanoid_streamlined.robot.json"
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(data, indent=2) + "\n")
         over = REPO / "engine" / "sizing" / "examples" / "humanoid_streamlined.overrides.json"

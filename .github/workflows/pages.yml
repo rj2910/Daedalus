@@ -2,7 +2,7 @@ name: Deploy portal to GitHub Pages
 
 on:
   push:
-    branches: [feat/portal-ui, main]
+    branches: [feat/portal-ui, main, claude/streamlined-strength-pages-256158]
   workflow_dispatch:
 
 permissions:

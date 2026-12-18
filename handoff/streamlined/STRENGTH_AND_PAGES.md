@@ -25,6 +25,9 @@ To continue from another account: check out this branch, read this file, then `d
 
 - Merged `wave6/streamlined-humanoid` (motor rings, screw holes, wrist and neck around the real servo).
 - Idler bearings drawn and stress-tested on hip roll, knee, shoulder roll and elbow (plan, last section; `tools/streamlined_checks/bearingparts.py`).
+- Website shows the **finished look** (covers on) by default, with "Frame only", 16 poses and a picture gallery. Covers and poses come from
+  `cad/templates/streamlined_concept.py`. **After any change to the frame, refresh them:** the three commands at the top of
+  `tools/streamlined_checks/pose_pictures.py`. The covers are a design preview: no clearance, wall thickness or fixings checked.
 
 ## Next
 1. Pockets in the mounting rings for the motors' 2 mm locating pins; strength of the rings and their screws.

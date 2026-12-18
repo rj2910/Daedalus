@@ -968,7 +968,7 @@ def spec(rig):
     return {
         "spec_version": "0.2", "id": "humanoid_streamlined", "name": "Daedalus streamlined humanoid",
         "morphology": "humanoid",
-        "summary": "A slim 1.32 m, 46 kg humanoid with 31 body joints. A design checked in simulation, not built yet; covers not shown.",
+        "summary": "A slim 1.32 m, 46 kg humanoid with 31 body joints. A design checked in simulation, not built yet.",
         "description": (__doc__.split("\n\n")[1].replace("\n", " ") + f" Built arms lean {ARM_TILT:g} deg out; shoulder_roll is "
                         "measured from there. The ankle cranks and rods are recorded as fixed joints (a closed loop is not a tree)."),
         "requirements": {"task": "Stand, walk, squat and pick up light objects with two five-finger hands", "payload_kg": PAYLOAD_KG,

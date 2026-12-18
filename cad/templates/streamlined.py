@@ -146,7 +146,9 @@ def belt_part(joint, small, large, off, axis):
 
 
 WRIST_Y = belt_centres("wrist_yaw")                       # pitch axis -> yaw axis (the yaw servo lies on the pitch axis)
-WRIST_P, PALM_D = 7 + R("wrist_pitch") + belt_centres("wrist_pitch"), 17.0                              # tube end -> pitch axis; yaw axis -> palm
+P_OFF = 13.0                                              # the pitch servo's shaft sits this far forward, so that its body is centred
+P_DZ = math.sqrt(belt_centres("wrist_pitch") ** 2 - P_OFF ** 2)
+WRIST_P, PALM_D = 18.0 + P_DZ, 17.0                       # tube end -> pitch axis; yaw axis -> palm
 CRANK = 60.0                        # ankle crank = fore-aft offset of the ball studs, behind the ankle
 CRANK_IN, CRANK_T = 40.0, 7.0       # crank plate from the leg's centre plane
 ROD_Y = CRANK_IN + CRANK_T + 5.0
@@ -199,7 +201,43 @@ def limits(joint, side):
         else (lo, hi)
 
 
+# Feetech STS3250, measured in the maker's 3D file. Local frame: z = output direction, from the mounting face; x = away from the
+# body, from the shaft's axis. (x0, x1, half width, z0, z1): case, ridge round the shaft, covers of the motor end.
+STS = ((-35.6, 9.6, 12.36, -32.0, 0.0), (-15.5, 9.6, 8.0, 0.0, 1.1), (-35.5, -21.0, 10.0, 0.0, 2.8), (-21.0, -15.5, 7.3, 0.0, 2.8),
+       (-35.1, -15.9, 9.6, -33.8, -32.0), (-5.0, 5.0, 7.0, -33.8, -32.0))
+STS_SCREWS = [(x, w) for x in (3.5, -17.2) for w in (10.25, -10.25)]             # M2, 4 mm deep, on the mounting face
+
+
+def _servo_frame(at, out, body):
+    return bd.Plane(bd.Vector(*at), x_dir=-bd.Vector(*body), z_dir=bd.Vector(*out))
+
+
+def servo_shape(at, out, body, c=0.0):
+    b = None
+    for x0, x1, w, z0, z1 in STS:
+        q = _box(x0 - c, x1 + c, -w - c, w + c, z0 - (0.0 if z0 == 0 else c), z1 + (0 if z1 == 0 else c))
+        b = q if b is None else b + q
+    b += _cyl(2.95 + c, 2.8 + 34.6, (0, 0, (2.8 - 34.6) / 2), "z")                # spline in front, idler stub behind
+    return _servo_frame(at, out, body) * b
+
+
+def servo_mount_cut(at, out, body, t):
+    """What a plate `t` mm thick on the mounting face must leave free: the covers, the output hub and four M2 screws."""
+    q = _cyl(8, t + 1, (0, 0, t / 2), "z")
+    for x0, x1, w, z0, z1 in STS[1:4]:
+        q += _box(x0 - 0.3, x1 + 0.3, -w - 0.3, w + 0.3, -0.5, z1 + 0.3 if z1 < 2 else t + 0.5)
+    for x, w in STS_SCREWS:
+        q += _cyl(1.1, t + 1, (x, w, t / 2), "z")
+    return _servo_frame(at, out, body) * q
+
+
 class Rig(H.Rig):
+    def servo(self, label_joint, at, out, body, parent):
+        """`at`: shaft axis at the mounting face; `out`: output direction; `body`: where the case extends."""
+        a = self.add(_tag(servo_shape(at, out, body), f"actuator_{label_joint}", H.C_MOTOR))
+        self.fasten(f"{label_joint}_mount", parent, a, origin=at, axis=out)
+        return a
+
     def actuator(self, joint, label_joint, at, axis, parent):
         if MOTOR[joint] in RING:                          # housing, then the turning boss
             m, i, sg = RING[MOTOR[joint]], "xyz".index(axis), out_sign(joint, label_joint)
@@ -432,7 +470,7 @@ def torso_part():
 
     t = body(0) - body(WALL)
     t -= _box(-TORSO_LOW[0] / 2 + WALL, TORSO_LOW[0] / 2 - WALL, -TORSO_LOW[1] / 2 + WALL, TORSO_LOW[1] / 2 - WALL, Z_TORSO0 - 1, Z_TORSO0 + WALL + 1)   # open below
-    t -= _cyl(12, 3 * WALL, (0, 0, Z_TORSO1), "z")
+    t -= servo_mount_cut((0, 0, Z_TORSO1 - WALL), (0, 0, 1), (-1, 0, 0), WALL)            # neck yaw servo, screwed on from above
     for s in (1, -1):                                     # side openings for the shoulder pitch outputs
         t -= _cyl(R("shoulder_pitch"), 2 * WALL, (0, s * TORSO_HW, Z_SHOULDER), "y")
         t += _cyl(R("shoulder_pitch") + 4, 24, (0, s * (TORSO_HW - 14), Z_SHOULDER), "y") \
@@ -507,58 +545,82 @@ def waist(rig, pelvis):
 
 
 def wrist(rig, fore, side, s, y, z_wt):
-    """Roll servo in the forearm tube, then pitch and yaw. Each of those two servos sits a belt's length above its joint;
-    the yaw servo lies on the pitch axis, so the wrist stays short. Returns the link that carries the palm and its yaw axis."""
-    rs, ls = R("wrist_pitch"), LEN("wrist_pitch")
-    z_face = z_wt + 4
-    rig.actuator("wrist_roll", f"wrist_roll_{side}", (0, y, z_face + LEN("wrist_roll") / 2), "z", fore)
-    zp, zy = z_wt - WRIST_P, z_wt - WRIST_P - WRIST_Y
-    zs = zp + belt_centres("wrist_pitch")
-    yb, xb = y + s * 35.5, 34.5                           # belt planes
+    """Roll servo in the forearm tube, then pitch and yaw. Those two servos drive their joints through belts. The pitch servo lies
+    across the bracket with its body centred; the yaw servo stands on the pitch axis, pointing up, so the wrist stays narrow.
+    Returns the link that carries the palm and its yaw axis."""
+    rig.servo(f"wrist_roll_{side}", *roll_servo(s, y, z_wt), fore)
+    zp, zy, zs = z_wt - WRIST_P, z_wt - WRIST_P - WRIST_Y, z_wt - 18.0
     (p1, p2), (y1, y2) = belt_radii("wrist_pitch"), belt_radii("wrist_yaw")
-    b = _cyl(10, z_face - z_wt + 2, (0, y, (z_face + z_wt - 2) / 2), "z") + _box(-14, 14, y - 30, y + 30, z_wt - 5, z_wt - 1)
-    for sy in (1, -1):
-        b += _box(-9, 9, y + sy * 26, y + sy * 30, zp, z_wt - 1) + _cyl(9, 4, (0, y + sy * 28, zp), "y")
-    b -= _cyl(5, 80, (0, y, zp), "y") + _cyl(4.5, 80, (0, y, zs), "y")
-    br = rig.add(_tag(b, f"wrist_bracket_{side}", H.C_STRUCT))
-    rig.revolute(f"wrist_roll_{side}", fore, br, (0, y, z_face), "z", limits("wrist_roll", side), MOTOR["wrist_roll"])
-    rig.actuator("wrist_pitch", f"wrist_pitch_{side}", (0, y, zs), "y", br)
+    fp = 16.0                                             # pitch servo's mounting face, from the arm's centre plane
+    ps = ((P_OFF, y + s * fp, zs), (0, s, 0), (-1, 0, 0))
 
-    def drive(joint, parent, at, shaft, belt):
-        pul = rig.add(_tag(shaft, f"wrist_pulley_{joint}_{side}", H.C_STRUCT))
+    def Y(a, b):
+        return sorted((y + s * a, y + s * b))
+
+    b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(-12, 22, *Y(-22.8, fp + 4), z_wt - 5, z_wt - 1)
+    b += _box(-10, 22, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(9, 4, (0, y + s * (fp + 2), zp), "y")
+    b += _box(-9, 9, *Y(-22.8, -19.2), zp, z_wt - 1) + _cyl(9, 3.6, (0, y - s * 21, zp), "y")
+    b -= _cyl(5.1, 80, (0, y, zp), "y") + servo_mount_cut(*ps, 4) + _cyl(3.1, 3.2, (0, y, z_wt + 2.6), "z")
+    br = rig.add(_tag(b, f"wrist_bracket_{side}", H.C_STRUCT))
+    rig.revolute(f"wrist_roll_{side}", fore, br, (0, y, z_wt + 4), "z", limits("wrist_roll", side), MOTOR["wrist_roll"])
+    rig.servo(f"wrist_pitch_{side}", *ps, br)
+
+    def drive(joint, parent, at, pulley, belt):
+        pul = rig.add(_tag(pulley, f"wrist_pulley_{joint}_{side}", H.C_STRUCT))
         rig.fasten(f"wrist_pulley_{joint}_{side}_fix", parent, pul, origin=at)
         bl = rig.add(_tag(belt, f"wrist_belt_{joint}_{side}", "#202326"))
         rig.fasten(f"wrist_belt_{joint}_{side}_fix", parent, bl, origin=at)
-    y_in = y + s * (ls / 2 + 0.1)
-    drive("pitch", br, (0, y, zs), _cyl(p1, BELT_W, (0, yb, zs), "y") + _cyl(4, abs(yb - y_in), (0, (yb + y_in) / 2, zs), "y"),
-          bd.Pos(0, yb, zp) * belt_part("wrist_pitch", zs, zp, yb, "y"))
-    # Clamp round the yaw servo, closed under it (the servo drops in from above).
-    k = _box(-18, 18, y - 21, y + 21, zp - 21.5, zp + 14) - _cyl(rs + BORE, 60, (0, y, zp), "x")
-    for sy in (1, -1):                                    # corners off, for the palm at full yaw
-        k -= _box(-19, 19, *sorted((y + sy * 16.5, y + sy * 22)), zp - 22, zp - 17.5)
+    yb = y + s * (fp + 4.8 + BELT_W / 2)                  # pitch belt's plane
+    hub0, hub1 = fp + 1.6, fp + 4.8
+    pul = _cyl(p1, BELT_W, (P_OFF, yb, zs), "y") + _cyl(6, hub1 - hub0, (P_OFF, y + s * (hub0 + hub1) / 2, zs), "y")
+    pul -= _cyl(3.0, 3.4, (P_OFF, y + s * (fp + 1.5), zs), "y")
+    tilt = math.degrees(math.atan2(P_OFF, P_DZ))
+    drive("pitch", br, (P_OFF, y, zs), pul, bd.Pos(0, yb, zp) * bd.Rot(0, tilt, 0) * belt_part("wrist_pitch", zp + belt_centres("wrist_pitch"), zp, yb, "y"))
+
+    # Pitch link: a plate on the yaw servo's face, cheeks beside the servo with the pitch journals, two lugs down to the yaw axis.
+    fx, xl = 14.0, -24.5
+    ys = ((fx, y, zp), (1, 0, 0), (0, 0, 1))
+    k = _box(fx, fx + 3.5, y - 15, y + 15, zp - 13, zp + 21)
     for sy in (1, -1):
-        k += _cyl(5, 10, (0, y + sy * 25.5, zp), "y")
-    k += _cyl(5, 10, (0, y + s * 32, zp), "y") + _cyl(p2, BELT_W, (0, yb, zp), "y")     # large pulley
-    for sx in (1, -1):
-        k += _box(sx * 13, sx * 18, y - 8, y + 8, zy, zp - 18) + _cyl(8, 5, (sx * 15.5, y, zy), "x")
-    k += _cyl(4, 62, (0, y, zy), "x")
-    k -= _cyl(rs + BORE, LEN("wrist_yaw") + 2 * BORE, (0, y, zp), "x") + _cyl(4.5, 60, (0, y, zp), "x")
+        k += _box(-14, fx + 1, *sorted((y + sy * 12.8, y + sy * 15)), zp - 13, zp + 14)
+    k += _box(xl, fx + 1, y - 15, y + 15, zp - 13, zp - 10)
+    for x0, x1 in ((fx, fx + 3.5), (xl, xl + 3.5)):
+        k += _box(x0, x1, y - 8, y + 8, zy, zp - 11) + _cyl(8, 3.5, ((x0 + x1) / 2, y, zy), "x")
+    k -= servo_shape(*ys, 0.15) + servo_mount_cut(*ys, 3.5) + _cyl(4.1, 70, (0, y, zy), "x")
     link = rig.add(_tag(k, f"wrist_link_{side}", H.C_STRUCT))
     rig.revolute(f"wrist_pitch_{side}", br, link, (0, y, zp), "y", limits("wrist_pitch", side), MOTOR["wrist_pitch"])
-    rig.actuator("wrist_yaw", f"wrist_yaw_{side}", (0, y, zp), "x", link)
-    x_in = LEN("wrist_yaw") / 2 + 0.1
-    drive("yaw", link, (0, y, zp), _cyl(y1, BELT_W, (xb, y, zp), "x") + _cyl(4, xb - x_in, ((xb + x_in) / 2, y, zp), "x"),
-          bd.Pos(xb, y, zy) * belt_part("wrist_yaw", zp, zy, xb, "x"))
+    rig.servo(f"wrist_yaw_{side}", *ys, link)
+    # Journals: put in from outside through the bracket, screwed to the link's cheeks. The driven pulley is one of them.
+    big = _cyl(5, hub1 - 15, (0, y + s * (hub1 + 15) / 2, zp), "y") + _cyl(p2, BELT_W, (0, yb, zp), "y") - _cyl(1.6, 80, (0, y, zp), "y")
+    pin = _cyl(5, 9.3, (0, y - s * 19.65, zp), "y") + _cyl(7, 1.5, (0, y - s * 23.7, zp), "y") - _cyl(1.6, 80, (0, y, zp), "y")
+    rig.fasten(f"wrist_pitch_pulley_{side}_fix", link, rig.add(_tag(big, f"wrist_pitch_pulley_{side}", H.C_STRUCT)))
+    rig.fasten(f"wrist_pitch_pin_{side}_fix", link, rig.add(_tag(pin, f"wrist_pitch_pin_{side}", H.C_STRUCT)))
+    pul = _cyl(y1, BELT_W, (YAW_BELT_X, y, zp), "x") + _cyl(6, YAW_BELT_X - BELT_W / 2 - fx - 1.6, ((YAW_BELT_X - BELT_W / 2 + fx + 1.6) / 2, y, zp), "x")
+    pul -= _cyl(3.0, 3.4, (fx + 1.5, y, zp), "x")
+    drive("yaw", link, (0, y, zp), pul, bd.Pos(YAW_BELT_X, y, zy) * belt_part("wrist_yaw", zp, zy, YAW_BELT_X, "x"))
     return link, zy
 
 
+YAW_BELT_X = 14.0 + 3.5 + 0.8 + BELT_W / 2                # plane of the yaw belt
+
+
+def roll_servo(s, y, z_wt):
+    return (0, y, z_wt + 4), (0, 0, -1), (0, s, 0)
+
+
 def hand_mount(rig, palm, side, y, zy):
-    m = _box(-29, 29, y - 10, y + 10, zy - PALM_D, zy - PALM_D + 4)
-    for sx in (1, -1):
-        m += _box(sx * 24, sx * 29, y - 8, y + 8, zy - PALM_D, zy) + _cyl(8, 5, (sx * 26.5, y, zy), "x")
-    m += _cyl(belt_radii("wrist_yaw")[1], BELT_W, (34.5, y, zy), "x") + _cyl(8, 3, (29.5, y, zy), "x")   # large pulley
-    m -= _cyl(4, 90, (0, y, zy), "x")
-    rig.fasten(f"hand_mount_{side}_fix", palm, rig.add(_tag(m, f"hand_mount_{side}", H.C_STRUCT)))
+    """Two feet on the palm, one each side of the link's lugs, and the axle through both. The front foot carries the driven pulley."""
+    xa, xr, z0 = YAW_BELT_X + BELT_W / 2, -25.5, zy - PALM_D
+
+    def foot(x0, x1, f0, f1, *more):
+        m = _box(f0, f1, y - 16, y + 16, z0, z0 + 4) + _box(x0, x1, y - 8, y + 8, z0, zy) + _cyl(8, x1 - x0, ((x0 + x1) / 2, y, zy), "x")
+        for q in more:
+            m += q
+        return m - _cyl(4, 90, (0, y, zy), "x")
+    front = foot(xa, xa + 4, xa + 0.5, 38, _cyl(belt_radii("wrist_yaw")[1], BELT_W, (YAW_BELT_X, y, zy), "x"))
+    pin = _cyl(4, xa + 4 - xr + 4, ((xa + xr) / 2, y, zy), "x") - _cyl(1.6, 90, (0, y, zy), "x")
+    for part, name in ((foot(xr - 4, xr, xr - 4, 16, _box(xr - 12, xr, y - 16, y + 16, z0, z0 + 4)), "hand_mount"), (front, "hand_mount_front"), (pin, "wrist_yaw_pin")):
+        rig.fasten(f"{name}_{side}_fix", palm, rig.add(_tag(part, f"{name}_{side}", H.C_STRUCT)))
 
 
 def arm(rig, torso, side):
@@ -605,10 +667,11 @@ def arm(rig, torso, side):
     rig.actuator("elbow", f"elbow_{side}", el, "y", elbow_br)
 
     z_top, z_wt = ze - H.FOREARM_START, ze - L_FOREARM
-    sleeve = _round_z(_box(-20, 20, y - le - 7, y + le + 7, z_wt, z_top), 8) - _round_z(_box(-18, 18, y - le - 5, y + le + 5, z_wt, z_top), 6)
+    sleeve = _round_z(_box(-20, 20, y - le - 8.5, y + le + 8.5, z_wt, z_top), 8) - _round_z(_box(-18, 18, y - le - 6.5, y + le + 6.5, z_wt, z_top), 6)
     f = None
     for z0, z1 in ((z_wt, z_wt + 4), (z_top - 4, z_top)):
-        web = _round_z(_box(-18, 18, y - le - 5, y + le + 5, z0, z1), 6) - _cyl(12, 400, (0, y, z0), "z")
+        web = _round_z(_box(-18, 18, y - le - 6.5, y + le + 6.5, z0, z1), 6)
+        web -= servo_mount_cut(*roll_servo(s, y, z_wt), 4) if z0 == z_wt else _cyl(12, 400, (0, y, z0), "z")      # the servo screws to the lower web
         f = web if f is None else f + web
     for sy in (1, -1):
         yc = y + sy * (le + GAP + 3)
@@ -637,26 +700,28 @@ def arm(rig, torso, side):
 
 
 def neck_and_head(rig, torso):
-    r, ln = R("neck_pitch"), LEN("neck_pitch")
-    rig.actuator("neck_yaw", "neck_yaw", (0, 0, Z_TORSO1 - WALL - LEN("neck_yaw") / 2), "z", torso)
-    z_np = Z_TORSO1 + GAP + 10 + r
-    b = _cyl(10, WALL + GAP, (0, 0, Z_TORSO1 - WALL / 2 + GAP / 2), "z") + _cyl(25, 6, (0, 0, Z_TORSO1 + GAP + 3), "z")
-    b += _box(-20, 20, -ln / 2 + 1, ln / 2 - 1, Z_TORSO1 + GAP + 5, z_np) - _cyl(r, 3 * ln, (0, 0, z_np), "y")
+    rig.servo("neck_yaw", (0, 0, Z_TORSO1 - WALL), (0, 0, 1), (-1, 0, 0), torso)
+    zd = Z_TORSO1 + GAP                                   # the pitch servo stands on the neck disc, its body up inside the head
+    z_np, fy = zd + 6 + 0.6 + 9.6, 14.5
+    b = _cyl(7, zd - Z_TORSO1 + WALL - 1.5, (0, 0, (zd + Z_TORSO1 - WALL + 1.5) / 2), "z") + _cyl(25, 6, (0, 0, zd + 3), "z")
+    b += _box(-14, 14, fy, fy + 3.5, zd, z_np + 21)
+    b -= servo_mount_cut((0, fy, z_np), (0, 1, 0), (0, 0, 1), 3.5) + _cyl(3.1, 3.2, (0, 0, Z_TORSO1 - WALL + 1.4), "z")
     neck = rig.add(_tag(b, "neck_bracket", H.C_STRUCT))
     rig.revolute("neck_yaw", torso, neck, (0, 0, Z_TORSO1), "z", LIMITS["neck_yaw"], MOTOR["neck_yaw"])
-    rig.actuator("neck_pitch", "neck_pitch", (0, 0, z_np), "y", neck)
+    rig.servo("neck_pitch", (0, fy, z_np), (0, 1, 0), (0, 0, 1), neck)
     # Placeholder head: a crown over an open face ring, on a yoke round the pitch servo.
     zc = HEAD_TOP - 62
     crown = bd.Pos(0, 0, zc) * bd.scale(bd.Sphere(62), by=(1.5, 1.15, 1.0))
     crown -= bd.Pos(0, 0, zc) * bd.scale(bd.Sphere(57), by=(1.5, 1.15, 1.0))
     crown = crown & _box(-100, 100, -80, 80, zc, HEAD_TOP)
-    ring = _box(-12, 12, -62, 62, z_np + r + 4, zc + 6)
-    ring = _round_z(ring, 5) - _box(-20, 20, -50, 50, z_np + r + 16, zc - 2)
-    hd = crown + bd.Pos(45, 0, 0) * ring + _box(-30, 57, -20, 20, z_np + r + 4, z_np + r + 12)
-    hd += _box(-40, -28, -20, 20, z_np + r + 4, zc + 25)
-    for sy in (1, -1):
-        yc = sy * (ln / 2 + GAP + 3)
-        hd += _cyl(r + 2, 6, (0, yc, z_np), "y") + _box(-16, 16, yc - 3, yc + 3, z_np, z_np + r + 12)
+    ring = _box(-12, 12, -62, 62, z_np + 12, zc + 6)
+    ring = _round_z(ring, 5) - _box(-20, 20, -50, 50, z_np + 24, zc - 2)
+    hd = crown + bd.Pos(45, 0, 0) * ring + _box(-44, -32, -24.6, 23, z_np + 12, zc + 25)
+    for y0, y1, hub in ((19, 23, _cyl(6, 3.2, (0, 17.6, z_np), "y")), (-24.6, -20.6, None)):      # output side, idler side
+        hd += _cyl(9.4, 4, (0, (y0 + y1) / 2, z_np), "y") + _box(-9.4, 9.4, y0, y1, z_np, z_np + 22) + _box(-44, 50, y0, y1, z_np + 12, z_np + 22)
+        if hub:
+            hd += hub
+    hd -= _cyl(3.0, 2 * 20.8, (0, -2.8, z_np), "y")
     head = rig.add(_tag(hd, "head", H.C_STRUCT))
     rig.revolute("neck_pitch", neck, head, (0, 0, z_np), "y", LIMITS["neck_pitch"], MOTOR["neck_pitch"])
 

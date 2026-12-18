@@ -335,3 +335,8 @@ threads; friction 0.15; peak torque plus bending and side load. "Grip" is fricti
 
 No screw would break, and no joint opens, but the three bold rows are below 2x on grip at peak torque. Fix: dowel pins, or a
 diamond-coated friction washer (about doubles the grip). At rated torque all of them are above 2x.
+
+**Motor mounts, wrist, neck and palm (18 Dec 2026).** All motor bodies are now screwed on, and the Feetech servos are drawn from the
+maker's files; this replaces the round stand-ins described above. 45.4 kg. First stress run found three weak mounts, since fixed:
+hip yaw cup 1.3x to 4.3x and elbow bracket 1.2x to 3.3x (a hoop behind the 3 mm ring), shoulder bracket 1.0x to 2.2x (a bigger
+corner block, and no paper-thin wall beside a screw pocket). Full list and what is open: `handoff/streamlined/HANDOFF.md`.

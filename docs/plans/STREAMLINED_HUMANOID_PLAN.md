@@ -1,0 +1,207 @@
+# Plan: a streamlined humanoid for Daedalus (`humanoid_streamlined`)
+
+Written 2026-12-18 against `feat/portal-ui` @ 8717627 (what GitHub Pages deploys) and `wave5/dynamic-legs` @ daaffd2 (the latest branch). Nothing has been built or pushed.
+
+**Goal:** a new robot with the proportions and covered look of the Unitree G1 in the reference picture. It is Daedalus's own CAD, with an aluminium structure and printed covers. Existing robots do not change.
+
+![Daedalus today beside the G1](comparison.png)
+
+## 1. Why today's robot looks different
+
+| Measured from the simulation models | Daedalus parallel-ankle | Unitree G1 | RoboParty RP1 |
+|---|---|---|---|
+| Height | 1418 mm | 1323 mm | 1321 mm |
+| Hip joint order, from the body down | yaw, roll, pitch | pitch, roll, yaw | pitch, roll, yaw |
+| Pelvis width | 368 mm | 136 mm | not measured |
+| Torso width | 387 mm (from the CAD rule) | 215 mm | not measured |
+| Arm line from centre | 247 mm | 147 mm | not measured |
+| Hip pitch axis height | 584 mm | 690 mm | 724 mm |
+| Hip pitch axis to knee, vertical | 200 mm | 337 mm | 355 mm |
+| Knee to ankle, vertical | 331 mm | 300 mm | 305 mm |
+| Mass of one leg in simulation | 10.7 kg | 7.2 kg | not measured |
+
+One choice causes most of it:
+
+1. `cad/templates/biped.py` puts the **hip yaw motors first**, standing upright in the pelvis: 124 mm diameter, 110 mm either side of centre. The pelvis becomes 368 mm wide.
+2. `layout()` in `cad/templates/humanoid.py` keeps the hanging arms outside the pelvis's turning circle. That pushes the arms out to 247 mm.
+3. `layout()` then widens the torso to reach the shoulders: 387 mm.
+4. The stacked hip uses up height, so the thigh is only 200 mm.
+
+Two more causes:
+
+- **No outer body.** Motors are plain cylinders, and links are boxes and plates. The G1's links are shaped housings that contain the motors.
+- **Large motors.** Sizing asks for 1.5x margin on *continuous* torque, which led to RH-25 knees (110 x 89.5 mm).
+
+Adding covers alone would not fix it: they would wrap a 387 mm torso and 200 mm thighs.
+
+**Wave 5 does not fix this.** It shortens the shank to 275 mm for running and jumping, and keeps the same hip order, `HIP_Y` = 110 mm, torso and arms. Its CAD (phase 3) has not started, so decide on the hip before starting it.
+
+## 2. Materials
+
+| Robot | Structure | Covers | Carbon fibre | Source |
+|---|---|---|---|---|
+| Unitree G1 | Aluminium, many parts machined from billet | Aluminium and engineering plastic | Some manuals and resellers claim it; Unitree's page and the teardown coverage found do not mention it | [Unitree](https://www.unitree.com/robocup), [teardown](https://humanoid.guide/unitree-g1-teardown-reveals-actuator-and-cooling-tradeoffs/) |
+| RoboParty RP1 | CNC 6061 aluminium; 7075-T6 at the foot; some 1045 steel | Painted ABS, resin and PC; PU pads | None listed in the CNC and 3D-print BOMs | [RP1_hardware](https://github.com/Roboparty/RP1_hardware) |
+| RoboParty RPO (Roboto Origin) | CNC metal, black anodised (so almost certainly aluminium; the BOM does not name the alloy) | Separate shell files, for static display only | None listed | [roboto_origin](https://github.com/Roboparty/roboto_origin) |
+| Asimov 1 | CNC 7075 aluminium, 316L steel | MJF PA12 nylon (3D-printed) | None listed | [asimov-1](https://github.com/asimovinc/asimov-1) |
+| Berkeley Humanoid Lite | 3D-printed | 3D-printed | None mentioned in its README | [repo](https://github.com/HybridRobotics/berkeley-humanoid-lite) |
+| Daedalus today | 3D-printed PA12-CF (nylon with chopped carbon fibre) | None | Only as filler in the filament | `spec/examples/` |
+
+The full-size robots use **metal where load passes and plastic where it only has to look right**. Daedalus should do the same:
+
+- **6061-T6, CNC:** hip brackets, motor mounts, thigh and shank spines, knee and ankle forks, shoulder brackets, waist.
+- **7075-T6:** ankle and foot parts.
+- **Printed PA12 or ABS, sanded and painted silver:** chest, thigh, shin, arm and head covers. They carry no load and come off with screws.
+- **Carbon-fibre plate or tube:** optional, for flat or straight parts such as forearm tubes.
+
+To keep prototypes cheap, print the structural parts in PA12-CF first for fit checks, then machine them.
+
+## 3. Options
+
+| Option | Result | Catch |
+|---|---|---|
+| A. Covers on the current robot | Smoother, still wide and short-legged | Does not match the picture |
+| **B. New Daedalus robot on a new branch (recommended)** | The picture's proportions, your own design, existing sizing, simulation and portal reused | New hip, legs, torso and arms; walking must be retrained |
+| C. Start from RoboParty RP1 | Closest open hardware: 1.32 m, same hip order, full CAD and BOM | CERN-OHL-W-2.0: changes to their files stay under that licence. Heavier: 41 kg in simulation |
+| D. Start from Asimov 1 | Complete open robot: 1.2 m, 35 kg; $20,000 kit | CERN-OHL-S-2.0, stronger sharing terms; different look |
+| E. Import the Unitree G1 model | Exact look today, good for a demo | Simulation meshes only, not buildable CAD. BSD-3-Clause; no use of Unitree's name to promote |
+
+**Recommendation: B, with RP1 and G1 as dimensional references.** Importing the G1 model (E) is a useful first step, as a target to compare against. Do not copy the logo or the exact helmet and body surfaces; design our own.
+
+The notes in `handoff/CONTEXT.md` say RoboParty is GPL-3.0 and reference only. That is out of date: `RP1_hardware`, `rpo_hardware` and `rpo_appearance` are now CERN-OHL-W-2.0. `rp1_description` still shows no licence, so keep it local.
+
+## 4. Target design
+
+| Item | Target | Reason |
+|---|---|---|
+| Height | 1320 mm | Matches the picture |
+| Mass | 36-38 kg | The G1 is about 35 kg; our catalog motors are heavier |
+| Hip order | pitch, roll, yaw | Yaw motor moves into the thigh; the pelvis can be narrow |
+| Pelvis / torso width | 150 mm / 230 mm or less | |
+| Arm line | 160 mm or less from centre | |
+| Thigh / shank | 330 / 300 mm | |
+| Ankle | Existing two-motor parallel ankle, rods inside the shin cover | Reuses `engine/ankle/rsu.py` |
+| Waist | Yaw only in v1 | Roll and pitch later |
+| Head | Own open-visor design with a light strip, as a new `HEAD_MODULES` entry | Expressive and screen heads stay available |
+| Hands | Existing five-finger hands | Already close to the picture |
+
+### First motor choice
+
+Hand estimates from the current sizing report and G1 proportions, at 36-38 kg. The sizing engine must confirm them.
+
+| Joint | Motor | Estimate |
+|---|---|---|
+| Hip pitch | X10-200 | Expected to pass; confirm with the longer thigh |
+| Hip roll | RH-25 | About 2.3x. An X10-200 would be about 1.3x and miss the target |
+| Hip yaw | X8-120 | Needs only about 9 N·m today; 96 mm diameter fits a thigh |
+| Knee | X10-200 | **1.76x, sized 18 Dec 2026** (hand estimate was 1.35-1.4x). Flat (63.5 mm), so the knee stays slim |
+| Ankle | 2 x X8-120 | Re-check with the new shank |
+| Shoulder | X6-60 if the shorter arm allows, else X8-120 | Open |
+
+**Knee decision closed.** The sizing engine gives 1.76x at 41.6 kg, so the slim X10-200 meets the 1.5x target.
+
+## 5. Implementation
+
+**Branch:** `wave6/streamlined-humanoid`, from `feat/portal-ui`. Pages deploys only `feat/portal-ui` and `main`, so the live site is safe until you merge.
+
+| Phase | Work | Done when |
+|---|---|---|
+| 0. Target | Import the G1 model locally as a comparison overlay; run `tools/regression_guard.py` (it is on the wave 5 branch, so bring it over) | Guard passes |
+| 1. Skeleton | New `cad/templates/streamlined.py`: joint positions, motor cylinders and simple links only. Do not edit `biped.py` or `humanoid.py` | Widths and heights in section 4 met; no collisions in squat, stride and arm poses |
+| 2. Sizing | Run `engine/sizing` with the realistic poses; settle the motors | Every joint at 1.5x, or a written exception |
+| 3. Structure | Aluminium spines, brackets and bearings around the motors. Add `aluminium_6061` and `aluminium_7075` to mass and cost | 38 kg or less; strength check on hip, knee and ankle |
+| 4. Covers | Chest, thigh, shin, arm, pelvis, foot and head covers; silver and black finish | At least 3 mm clearance over the full joint ranges; motors have airflow |
+| 5. Outputs | Spec, GLB, `sim/build.py`, `sim/checks.py`, portal card | Stands in MuJoCo; validator passes |
+| 6. Walking | New training TOML and policy | Passes the sim-to-sim check |
+| 7. Publish | Merge into `feat/portal-ui` | Visible on GitHub Pages |
+
+**Review after phase 1.** A skeleton already shows whether the silhouette is right, before the expensive CAD.
+
+### Where existing code needs care
+
+- `engine/sizing/sizing.py` (around lines 587-612) balances poses by adjusting hip roll and hip pitch. Test it with the new hip order.
+- `sim/capabilities.py` line 249 lists leg joints by name. Keep the current names (`hip_yaw_left` and so on) and only change the order in the tree.
+- Covers need their own part layer, so the portal can hide them and the simulation can skip them for collisions.
+- The existing walking policy will not transfer.
+
+## 6. Decisions needed
+
+1. Option B, or start from RP1 (C)?
+2. Pause wave 5 before its phase 3, or give its dynamic legs the new hip? Recommended: pause, then apply its knee, CAN and motor findings here.
+3. ~~Knee motor~~ Closed: the slim X10-200 passes at 1.76x.
+4. Machined aluminium raises part cost. Get quotes after phase 3, before ordering anything.
+
+## 7. Not verified
+
+- The motor margins in section 4 are hand estimates.
+- G1 and RP1 dimensions come from public simulation models, not physical robots.
+- The GitHub Pages site itself was not opened; the branch was confirmed from its deployment history.
+- Licence notes are a reading of the repositories, not legal advice.
+
+## Phase 1 result (18 Dec 2026)
+
+Built in `cad/templates/streamlined.py`; concept covers (pictures only) in `cad/templates/streamlined_concept.py`.
+
+| Item | Target | Result |
+|---|---|---|
+| Height | 1,320 mm | 1,320 mm |
+| Pelvis width | 150 mm | 129 mm |
+| Chest width | 230 mm or less | 210 mm |
+| Arm line from centre | 160 mm or less | 154 mm |
+| Thigh / shank | 330 / 300 mm | 330 / 300 mm |
+| Part clashes | none | none, built pose and 12 others |
+| Motor margin on rated torque | 1.5x | met by all; lowest is the knee at 1.76x |
+| **Mass** | **36-38 kg** | **41.6 kg, missed** (motors alone 25.8 kg) |
+
+**Carbon fibre.** Used for the thigh tubes, front shank plates and forearm tubes: 0.50 kg in all. It did not lower the
+total mass; the motors are 62 % of the robot, so mass has to come out of them first.
+
+**Motors.** The five MyActuator models were checked on 18 Dec 2026 against the maker's spec sheets (the images cited in
+`actuators/catalog.json`): rated torque, speed, weight, diameter, length and bolt circles all agree. Open points:
+
+- The output turns on one face only. Hip roll, knee, shoulder roll and elbow yokes need an idler bearing on the other side.
+- The hip yaw motor must be held by its output-side ring (10 x M3), so its bracket needs a cup round the motor.
+- The official 3D files were downloaded on 18 Dec 2026 and are kept out of the repo (redistribution terms not stated).
+  Every motor fits inside its catalog cylinder. In the skeleton they clear every bracket at four poses; what is left is flat
+  faces touching.
+- The RH-25 has its connectors on the rear face, and the rear arm of the hip yoke passes 1 mm behind it. That arm must move
+  back or be opened up before phase 3.
+- The pelvis barrel needs an opening for the X10-200 side connectors.
+- Official peak torques differ from the catalog: RH-25 157 N.m (catalog 142), X8-120 120 (105), X10-200 170 with 200 at
+  stall (200). Sizing uses rated torque, so the margins do not change. The shared catalog has not been edited.
+- The X4-36-L is rated at 24 V (20-55 V allowed); on a 48 V bus its speed must stay under 83 rpm.
+
+Not checked yet: strength, stiffness, bearings, cooling, walking in simulation.
+
+**Range of movement.** 24,000 random poses plus 625 single-joint sweeps, fingers at rest, checked on the parts' meshes (15
+poses cross-checked with the exact CAD check, same verdict on all). Clear of clashes: 92.2 % across the full joint limits,
+97.4 % across half of them. No limb hit itself. All the clashes were between limbs, or a limb and the body, which the
+controller has to avoid. Hip roll beyond about 26 degrees needs the arm moved out of the way. This shows the parts can
+reach the poses, not that the robot can balance in them.
+
+## Waist and wrist joints added (18 Dec 2026)
+
+This replaces the mass, knee margin and movement figures above. 31 body joints (the G1 has 29), plus the hands.
+
+- **Waist roll (+/-25 deg) and pitch (20 back, 35 forward):** two X8-120 side by side in the lower torso, driving one universal
+  joint through pushrods, the same linkage and maths as the ankle. Margin 2.08x.
+- **Wrist pitch (+/-70) and yaw (+/-60), each arm:** STS3250 servos through toothed belts, 2.5:1 and 2:1. Margin 1.76x on both,
+  worked out by hand at 95 % belt efficiency. The sizing engine has no belt support, so its report shows these four joints
+  as "fail" (0.74x and 0.93x direct). The wrist roll servo moved inside the forearm tube.
+
+| Item | Before | After |
+|---|---|---|
+| Mass (target 36-38 kg) | 41.6 kg | **45.7 kg** |
+| Knee margin (target 1.5x) | 1.76x | **1.54x**, almost no reserve left |
+| Torso width at the bottom | 140 mm | 180 mm |
+| Elbow to wrist | 140 mm | 181 mm |
+| Random poses clear, full range | 92.2 % | 90.2 % |
+| Random poses clear, half range | 97.4 % | 97.0 % |
+
+Clear of clashes at the built pose and 19 others; every remaining clash in the random poses is between limbs, or a limb and
+the body. Torques agree with MuJoCo (hips and knees within 0.6 N.m, ankles within 2.4, waist and arms the same). The
+leaning and wrist load cases are in `engine/sizing/poses/humanoid_streamlined.realistic.json`.
+
+Open: belts and their tensioners are not modelled; the waist motors need their output-side mounting ring; the waist rods
+need a flexible cover; the hands brush the thighs when a leg swings out past about 26 degrees.
+

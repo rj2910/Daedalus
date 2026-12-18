@@ -75,7 +75,10 @@ FINGER_DAMPING = 2.0                      # N*s/m, same
 # Inputs
 # ---------------------------------------------------------------------------------------------
 def load_spec(robot_id: str) -> dict:
-    return json.loads((REPO / "spec" / "examples" / f"{robot_id}.robot.json").read_text())
+    path = REPO / "spec" / "examples" / f"{robot_id}.robot.json"
+    if not path.exists():                                 # a design still in progress, not yet in the portal
+        path = REPO / "spec" / "drafts" / f"{robot_id}.robot.json"
+    return json.loads(path.read_text())
 
 
 def load_catalog() -> dict[str, dict]:

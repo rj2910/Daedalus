@@ -111,7 +111,7 @@ export interface RobotEntry {
 }
 
 const ENTRIES: Omit<RobotEntry, 'spec'>[] = [
-  { morphology: 'humanoid', id: 'humanoid_streamlined', label: 'Humanoid · streamlined', blurb: 'Newest: slim, 1.32 m, 44 kg. Frame, motors and joints; covers not shown', pending: 'prototype' },
+  { morphology: 'humanoid', id: 'humanoid_streamlined', label: 'Humanoid · streamlined', blurb: 'Newest: slim, 1.32 m, 46 kg. Frame, motors and joints; covers not shown', pending: 'prototype' },
   { morphology: 'arm', label: 'Arm', blurb: '4-joint tabletop arm', pending: 'in progress' },
   { morphology: 'bimanual', label: 'Two arms', blurb: 'Mirrored arms on a torso mount', pending: 'being built' },
   { morphology: 'biped', label: 'Legs', blurb: 'Pelvis and two 6-joint legs', pending: 'being built' },

@@ -315,6 +315,36 @@ def _rib(x0, x1, y, w, z0, z1):
     return bd.Pos(0, y, 0) * bd.extrude(face, w / 2, dir=(0, 1, 0), both=True)
 
 
+# ---- Idler bearings -------------------------------------------------------------------------------
+# A motor's output turns on one face only. The fork arm on the other side runs on a ball bearing, on a pin that stands on a
+# strap from the bracket holding the motor (the motors' rear covers are not structural).
+BEARING = {"hip_roll": "6902", "knee": "6902", "shoulder_roll": "6901", "elbow": "6901"}
+BEARING_MM = {"6901": (12.0, 24.0, 6.0, 0.011), "6902": (15.0, 28.0, 7.0, 0.016)}          # bore, outside, width, kg
+STRAP, IDLER = 4.0, 5.0             # strap thickness; motor's rear face -> fork arm (0.4 + strap + 0.6)
+
+
+def idler_pin(joint, at, axis, sg):
+    """Pin for joint's bearing. `at` is the strap's outer face on the joint axis, `sg` points from the motor to the bearing."""
+    d, _, w, _ = BEARING_MM[BEARING[joint]]
+    i, out = "xyz".index(axis), None
+    for rr, a, b in ((d / 2 + 1.6, -0.5, 0.6), (d / 2, 0.0, 0.6 + w)):          # shoulder for the inner ring, then the seat
+        c = list(at)
+        c[i] += sg * (a + b) / 2
+        out = _cyl(rr, b - a, c, axis) if out is None else out + _cyl(rr, b - a, c, axis)
+    c = list(at)
+    c[i] += sg * (0.6 + w) / 2
+    return out - _cyl(1.65, 12 + w, c, axis)               # M4 thread for the screw and washer that keep the bearing on
+
+
+def idler_bearing(rig, joint, side, arm_part, at, axis, sg):
+    """The bearing itself, pressed into `arm_part`; `at` is the strap's outer face."""
+    d, o, w, _ = BEARING_MM[BEARING[joint]]
+    c = list(at)
+    c["xyz".index(axis)] += sg * (0.6 + w / 2)
+    b = rig.add(_tag(_cyl(o / 2, w, c, axis) - _cyl(d / 2, w + 1, c, axis), f"bearing_{joint}_{side}", "#C9CED2"))
+    rig.fasten(f"bearing_{joint}_{side}_fit", arm_part, b, origin=tuple(c))
+
+
 def leg(rig, pelvis, side):
     s = 1 if side == "left" else -1
     y0 = s * Y_LEG
@@ -335,7 +365,11 @@ def leg(rig, pelvis, side):
     b = _cyl(flange("hip_pitch", 48), PLATE, (0, s * (Y_PLATE - PLATE / 2), Z_HIP), "y")
     b += _box(-32, 32, *Y(Y_PLATE - PLATE, Y_PLATE + 16), Z_HIP - 38, Z_HIP + 42)
     b -= _cyl(24, 60, (0, s * Y_PLATE, Z_HIP), "y")       # only the bolt ring is loaded
-    pitch_br = rig.add(_tag(b - roll_cut + lip("hip_roll", (0, y0, Z_HIP), "x", 1), f"hip_pitch_bracket_{side}", H.C_STRUCT))
+    b = b - roll_cut + lip("hip_roll", (0, y0, Z_HIP), "x", 1)
+    xs = -LEN("hip_roll") / 2 - GAP - REAR_ROOM + 0.6      # strap behind the roll motor; the plugs sit above and below it
+    b += (_box(xs, -24, *Y(Y_PLATE - PLATE, Y_PLATE), Z_HIP - 28, Z_HIP + 28) + _box(xs, -41.5, *Y(Y_PLATE - PLATE, Y_PLATE + 10), Z_HIP - 28, Z_HIP + 28) - roll_cut) + _box(xs, xs + 6, *Y(Y_PLATE - PLATE, Y_LEG), Z_HIP - 15, Z_HIP + 15) + _box(xs, xs + 6, *Y(Y_PLATE, Y_PLATE + 32), Z_HIP - 22, Z_HIP + 22)
+    b += _cyl(15, 6, (xs + 3, y0, Z_HIP), "x") + idler_pin("hip_roll", (xs, y0, Z_HIP), "x", -1)
+    pitch_br = rig.add(_tag(b, f"hip_pitch_bracket_{side}", H.C_STRUCT))
     rev("hip_pitch", pelvis, pitch_br, hp, "y")
     rig.actuator("hip_roll", f"hip_roll_{side}", (0, y0, Z_HIP), "x", pitch_br)
 
@@ -348,13 +382,14 @@ def leg(rig, pelvis, side):
     b += _box(xi, 64, y0 - 20, y0 + 20, zt, zt + 6)       # the yaw motor's cup is screwed under this and the rear end
     b += _cyl(flange("hip_roll", 44), 6, (xi + 3, y0, Z_HIP), "x") + _box(xi, xi + 6, y0 - 25, y0 + 25, zt, Z_HIP)
     b -= _cyl(30, 9, (xi + 3, y0, Z_HIP), "x")
-    b += _cyl(17, 5, (-xr - 2.5, y0, Z_HIP), "x") + _box(-xr - 5, -xr, y0 - 13, y0 + 13, zt, Z_HIP)
-    b -= _cyl(11, 9, (-xr - 2.5, y0, Z_HIP), "x")
+    b += _cyl(19, 7, (-xr - 3.5, y0, Z_HIP), "x") + _box(-xr - 5, -xr, y0 - 13, y0 + 13, zt, Z_HIP)
+    b -= _cyl(14, 12, (-xr - 2.5, y0, Z_HIP), "x")
     for sy in (1, -1):                                    # ribs: the corners carry the whole leg load in bending
         b += _rib(xi + 5, xi + 16, y0 + sy * 22.5, 5, zt, zt + 66) + _rib(-xr - 4, -xr - 13, y0 + sy * 13, 5, zt, zt + 66)
         b += _rib(xi + 1, xi - 13, y0 + sy * 22.5, 5, zt + 5, zt + 22) + _rib(-xr - 1, -xr + 15, y0 + sy * 13, 5, zt + 5, zt + 24)
     roll_br = rig.add(_tag(b, f"hip_roll_bracket_{side}", H.C_STRUCT))
     rev("hip_roll", pitch_br, roll_br, (0, y0, Z_HIP), "x")
+    idler_bearing(rig, "hip_roll", side, roll_br, (xs, y0, Z_HIP), "x", -1)
     zy = zt - LEN("hip_yaw")
     hy, ry = (0, y0, zt - LEN("hip_yaw") / 2), R("hip_yaw")
     rig.actuator("hip_yaw", f"hip_yaw_{side}", hy, "z", roll_br)
@@ -384,6 +419,13 @@ def leg(rig, pelvis, side):
     th += sh - _cyl(kr + BORE, 3 * kh, (0, y0, Z_KNEE), "y")
     k_at = (0, y0, Z_KNEE)
     th += lip("knee", k_at, "y", s) + (lip("knee", k_at, "y", s, kr + 4) & _box(a, kr + 5, y0 - kh, y0 + kh, Z_KNEE + 20, zc))
+    # Strap on the motor's inner side, up and forward to the collar, where the shank never comes; it carries the idler pin.
+    ks = kh + 0.4 + STRAP
+    fan = _cyl(kr + 5, STRAP, (0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE), "y") & _box(a, kr + 5, y0 - 60, y0 + 60, Z_KNEE + 20, zc)
+    arm_ = bd.Pos(0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE) * bd.Rot(0, -45, 0) * _box(0, kr + 4, -STRAP / 2, STRAP / 2, -13, 13)
+    th += (fan - _cyl(kr - 8, 3 * kh, k_at, "y")) + arm_ + _cyl(13, STRAP, (0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE), "y")
+    th += (_cyl(kr + 5, 4, (0, y0 - s * (kh - 1), Z_KNEE), "y") & _box(a, kr + 5, y0 - 60, y0 + 60, Z_KNEE + 20, zc)) - _cyl(kr + BORE, 3 * kh, k_at, "y")
+    th += idler_pin("knee", (0, y0 - s * ks, Z_KNEE), "y", -s)
     thigh = rig.add(_tag(th, f"link_thigh_{side}", H.C_LINK))
     rev("hip_yaw", roll_br, thigh, (0, y0, zy), "z")
     tb = rig.add(_tag(tube, f"thigh_tube_{side}", C_CARBON))
@@ -395,16 +437,16 @@ def leg(rig, pelvis, side):
     za, zb, yi = Z_U0 + H_A, Z_U0 + H_B, kh + GAP
     z_fork = Z_U0 + 28
     tp = 8.0
-    sh = _box(-18, ra + 8, y0 - yi - 6, y0 + yi + 6, KNEE_BOX_TOP - tp, KNEE_BOX_TOP) - _box(-8, 28, y0 - 22, y0 + 22, 0, KNEE_BOX_TOP + 1)
+    sh = _box(-18, ra + 8, *Y(Y_LEG - kh - IDLER - 7, Y_LEG + yi + 6), KNEE_BOX_TOP - tp, KNEE_BOX_TOP) - _box(-8, 28, y0 - 22, y0 + 22, 0, KNEE_BOX_TOP + 1)
     for sy in (1, -1):
-        yp = y0 + sy * (yi + 3)
         out = sy == s                                     # the motor's output turns outboard; the other arm holds a bearing
-        rd, hw, bore = (flange("knee", 42), 24, 27) if out else (18, 16, 12)
-        arm_ = _cyl(rd, 6, (0, yp, Z_KNEE), "y") + _box(-hw - 2, hw - 2, yp - 3, yp + 3, KNEE_BOX_TOP - tp, Z_KNEE)
+        yp = y0 + sy * (yi + 3 if out else kh + IDLER + 3)
+        rd, hw, bore = (flange("knee", 42), 24, 27) if out else (19, 16, 14)
+        arm_ = _cyl(rd, 6 if out else 7, (0, yp + (0 if out else sy * 0.5), Z_KNEE), "y") + _box(-hw - 2, hw - 2, yp - 3, yp + 3, KNEE_BOX_TOP - tp, Z_KNEE)
         for x in (-hw + 0.5, hw - 4.5):                   # edge ribs: the arms bend sideways when the foot is pushed in or out
-            arm_ += _box(x - 2.5, x + 2.5, *sorted((yp + sy * 2, yp + sy * 9)), KNEE_BOX_TOP - tp + (0 if x > 0 else 16), Z_KNEE - rd * 0.5)
+            arm_ += _box(x - 2.5, x + 2.5, *sorted((yp + sy * 2, yp + sy * 9)), KNEE_BOX_TOP - tp + (0 if x > 0 else 16), Z_KNEE - (rd * 0.5 if out else bore + 4))      # clear of the bearing seat
         sh += _box(-8, ra + 8, *sorted((yp + sy * 2, yp + sy * 9)), KNEE_BOX_TOP - tp, KNEE_BOX_TOP)
-        sh += arm_ - _cyl(bore, 9, (0, yp, Z_KNEE), "y")
+        sh += arm_ - _cyl(bore, 12, (0, yp, Z_KNEE), "y")
         yf = y0 + sy * 25
         sh += _cyl(15, 8, (0, yf, Z_U0), "y") + _box(-15, 15, yf - 4, yf + 4, Z_U0, z_fork + 2)
     sh += _box(-17, ra + 8, y0 - 30, y0 + 30, z_fork, z_fork + 8) - _box(17, ra - 4, y0 - 18, y0 + 18, z_fork - 1, z_fork + 9)
@@ -420,6 +462,7 @@ def leg(rig, pelvis, side):
     plate = _box(ra + 8, ra + 24, y0 - 30, y0 + 30, z_fork, KNEE_BOX_TOP) - _box(ra + 12, ra + 25, y0 - 26.5, y0 + 26.5, z_fork - 1, KNEE_BOX_TOP + 1)
     shank = rig.add(_tag(sh, f"link_shank_{side}", H.C_LINK))
     rev("knee", thigh, shank, (0, y0, Z_KNEE), "y")
+    idler_bearing(rig, "knee", side, shank, (0, y0 - s * ks, Z_KNEE), "y", -s)
     pl = rig.add(_tag(plate, f"shank_plate_{side}", C_CARBON))
     rig.fasten(f"shank_plate_{side}_mount", shank, pl)
     rig.actuator("ankle_a", f"ankle_a_{side}", (0, y0, za), "y", shank)
@@ -636,6 +679,9 @@ def arm(rig, torso, side):
     bx = _box(23, LEN("shoulder_roll") / 2, *sorted((s * yp, s * (yp + PLATE + 14))), z - 26, z + 26)
     b = b + bx - _cyl(R("shoulder_roll"), LEN("shoulder_roll"), (0, y, z), "x")
     b += lip("shoulder_roll", (0, y, z), "x", 1) + (lip("shoulder_roll", (0, y, z), "x", 1, R("shoulder_roll") + 4) & bx)
+    xs = -LEN("shoulder_roll") / 2 - 0.4 - STRAP           # strap behind the roll motor for the idler pin
+    b += _box(xs, -23, *sorted((s * yp, s * (yp + PLATE + 3))), z - 20, z + 20) - _cyl(R("shoulder_roll"), LEN("shoulder_roll") + 0.8, (0, y, z), "x")
+    b += _box(xs, xs + STRAP, *sorted((s * yp, y)), z - 18, z + 18) + _cyl(18, STRAP, (xs + STRAP / 2, y, z), "x") + idler_pin("shoulder_roll", (xs, y, z), "x", -1)
     bracket = rig.add(_tag(b, f"shoulder_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"shoulder_pitch_{side}", torso, bracket, sp, "y", limits("shoulder_pitch", side), MOTOR["shoulder_pitch"])
     rig.actuator("shoulder_roll", f"shoulder_roll_{side}", (0, y, z), "x", bracket)
@@ -643,10 +689,11 @@ def arm(rig, torso, side):
     # Everything outboard of the roll joint is built hanging, then leaned out by ARM_TILT about the roll axis.
     p0, j0 = len(rig.parts), len(rig.joints)
     xi, zb = LEN("shoulder_roll") / 2 + GAP, z - R("shoulder_roll") - 2
-    u = _box(-xi - 6, xi + 6, y - 22, y + 22, zb - 8, zb)
-    for sx in (1, -1):
-        u += _cyl(flange("shoulder_roll", 30), 6, (sx * (xi + 3), y, z), "x") + _box(sx * xi, sx * (xi + 6), y - 22, y + 22, zb - 8, z)
+    xb = LEN("shoulder_roll") / 2 + IDLER                  # idler arm, behind the strap
+    u = _box(-xb - 6, xi + 6, y - 22, y + 22, zb - 8, zb) + _cyl(flange("shoulder_roll", 30), 6, (xi + 3, y, z), "x") + _box(xi, xi + 6, y - 22, y + 22, zb - 8, z)
+    u += _cyl(22, 6, (-xb - 3, y, z), "x") + _box(-xb - 6, -xb, y - 22, y + 22, zb - 8, z) - _cyl(12, 12, (-xb - 3, y, z), "x")
     upper = rig.add(_tag(u, f"link_upper_{side}", H.C_LINK))
+    idler_bearing(rig, "shoulder_roll", side, upper, (xs, y, z), "x", -1)
     zy = zb - 8 - LEN("shoulder_yaw")
     sw, rw, lw = (0, y, zy + LEN("shoulder_yaw") / 2), R("shoulder_yaw"), LEN("shoulder_yaw")
     rig.actuator("shoulder_yaw", f"shoulder_yaw_{side}", sw, "z", upper)
@@ -662,24 +709,33 @@ def arm(rig, torso, side):
     b += _box(-20, 20, y - 20, y + 20, ze + re + 6, zy - GAP - 6) - _box(-17, 17, y - 17, y + 17, ze + re + 6, zy - GAP - 6)
     b += _box(-26, 26, y - le + 1, y + le - 1, ze + 8, ze + re + 6) - _cyl(re, 3 * le, el, "y")
     b += lip("elbow", el, "y", s) + (lip("elbow", el, "y", s, re + 4) & _box(-26, 26, y - le, y + le, ze + 8, ze + re + 6))
+    ys = y - s * (le + 0.4 + STRAP / 2)                    # strap down the motor's inner side for the idler pin
+    b += _box(-13, 13, ys - STRAP / 2, ys + STRAP / 2, ze, ze + re + 6) + _cyl(13, STRAP, (0, ys, ze), "y")
+    b += _box(-20, 20, *sorted((ys, y - s * (le - 3))), ze + re + 0.3, ze + re + 6) + idler_pin("elbow", (0, y - s * (le + 0.4 + STRAP), ze), "y", -s)
     elbow_br = rig.add(_tag(b, f"elbow_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"shoulder_yaw_{side}", upper, elbow_br, (0, y, zy), "z", limits("shoulder_yaw", side), MOTOR["shoulder_yaw"])
     rig.actuator("elbow", f"elbow_{side}", el, "y", elbow_br)
 
     z_top, z_wt = ze - H.FOREARM_START, ze - L_FOREARM
-    sleeve = _round_z(_box(-20, 20, y - le - 8.5, y + le + 8.5, z_wt, z_top), 8) - _round_z(_box(-18, 18, y - le - 6.5, y + le + 6.5, z_wt, z_top), 6)
+    def across(e):                                        # 4 mm wider on the inner side, where the idler arm stands further out
+        return sorted((y + s * (le + e), y - s * (le + e + IDLER - GAP)))
+    sleeve = _round_z(_box(-20, 20, *across(8.5), z_wt, z_top), 8) - _round_z(_box(-18, 18, *across(6.5), z_wt, z_top), 6)
     f = None
     for z0, z1 in ((z_wt, z_wt + 4), (z_top - 4, z_top)):
-        web = _round_z(_box(-18, 18, y - le - 6.5, y + le + 6.5, z0, z1), 6)
+        web = _round_z(_box(-18, 18, *across(6.5), z0, z1), 6)
         web -= servo_mount_cut(*roll_servo(s, y, z_wt), 4) if z0 == z_wt else _cyl(12, 400, (0, y, z0), "z")      # the servo screws to the lower web
         f = web if f is None else f + web
     for sy in (1, -1):
-        yc = y + sy * (le + GAP + 3)
-        f += _cyl(flange("elbow", re + 1), 6, (0, yc, ze), "y") + _box(-18, 18, yc - 3, yc + 3, z_top, ze)
+        out = sy == s
+        yc = y + sy * (le + (GAP if out else IDLER) + 3)
+        f += _cyl(flange("elbow", re + 1) if out else 18, 6, (0, yc, ze), "y") + _box(-18, 18, yc - 3, yc + 3, z_top, ze)
+        if not out:
+            f -= _cyl(12, 12, (0, yc, ze), "y")
     fore = rig.add(_tag(f, f"link_forearm_{side}", H.C_LINK))
     sl = rig.add(_tag(sleeve, f"forearm_tube_{side}", C_CARBON))
     rig.fasten(f"forearm_tube_{side}_bond", fore, sl)
     rig.revolute(f"elbow_{side}", elbow_br, fore, el, "y", limits("elbow", side), MOTOR["elbow"])
+    idler_bearing(rig, "elbow", side, fore, (0, y - s * (le + 0.4 + STRAP), ze), "y", -s)
     link, zy = wrist(rig, fore, side, s, y, z_wt)
     H.hand(rig, link, side, s, y, zy - PALM_D, (0, y, zy))
     hand_mount(rig, next(p for p in rig.parts if p.label == f"palm_{side}"), side, y, zy)
@@ -829,6 +885,10 @@ def part_entry(p):
         kg = cc * PRINT_G_CM3 / 1000
         e["printed"] = {"material": "PA12-CF", "grams": round(kg * 1000), "hours": round(kg * 1000 / H.PRINT_G_PER_H, 1)}
         return e, kg, "printed"
+    if lab.startswith("bearing_"):
+        k = BEARING[lab[8:].rsplit("_", 1)[0]]
+        e.update(mass_kg=BEARING_MM[k][3], name=f"{e['name']} ({k}-2RS)")
+        return e, BEARING_MM[k][3], "bearings"
     if lab.startswith("wrist_belt"):
         e["mass_kg"] = 0.003
         return e, 0.003, "electronics"
@@ -908,7 +968,7 @@ def spec(rig):
     return {
         "spec_version": "0.2", "id": "humanoid_streamlined", "name": "Daedalus streamlined humanoid",
         "morphology": "humanoid",
-        "summary": "A slim 1.32 m, 44 kg humanoid with 31 body joints. A design checked in simulation, not built yet; covers not shown.",
+        "summary": "A slim 1.32 m, 46 kg humanoid with 31 body joints. A design checked in simulation, not built yet; covers not shown.",
         "description": (__doc__.split("\n\n")[1].replace("\n", " ") + f" Built arms lean {ARM_TILT:g} deg out; shoulder_roll is "
                         "measured from there. The ankle cranks and rods are recorded as fixed joints (a closed loop is not a tree)."),
         "requirements": {"task": "Stand, walk, squat and pick up light objects with two five-finger hands", "payload_kg": PAYLOAD_KG,

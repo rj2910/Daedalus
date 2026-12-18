@@ -314,10 +314,7 @@ peak torque against a blocked hand. Aluminium 7075-T6 (503 MPa) unless stated. L
 
 - The wrist and hand-mount rows are for a servo drawn as a 35 mm cylinder. The real STS3250 is a 45.2 x 24.7 x 36.5 mm block, so those
   parts (and the neck) are being redrawn and these rows must be repeated.
-- **The shoulder roll and elbow forks need an idler bearing** on the side away from the motor's output. It is not drawn yet. Held by
-  the output side alone, a stalled motor leaves 1.1x in the upper link and 1.7x in the forearm link: not acceptable.
-- Motors are treated as solid and glued to their brackets. Most motor housings sit in a cradle with **no bolted ring drawn yet**
-  (pelvis, hip roll, knee, ankles, waist, shoulder roll, elbow). Those rings are the next design step.
+- The idler bearings and motor rings that were missing here are now drawn: see "Idler bearings and motor rings" at the end.
 
 **Bolts, by hand** (`tools/streamlined_checks/bolts.py`). Class 12.9, tightened to 75 % of proof load, limited by the motor's aluminium
 threads; friction 0.15; peak torque plus bending and side load. "Grip" is friction alone; below 1 the joint would slip.
@@ -370,7 +367,7 @@ at the elbows, shoulders, hips, backside, chest, back and head (the soft column 
 (3) a fall reflex that folds the arms, bends the knees and then lets the motors give way; (4) rubber bump stops at the shoulder
 roll limit. Heavier brackets are not the answer, the knee motor has no margin to carry them.
 
-**Still not checked:** bearings and the idler bearings to add, motor mounting rings, the motors' own output bearings under impact, glue
+**Still not checked:** the motor mounting rings' strength, the motors' own output bearings under impact, glue
 joints, fatigue, carbon tubes as carbon (treated as aluminium), stress concentrations at screw holes, head and neck, hands and fingers.
 Nothing has been tested on real parts. Scripts: `tools/streamlined_checks/`.
 
@@ -378,3 +375,43 @@ Nothing has been tested on real parts. Scripts: `tools/streamlined_checks/`.
 630 mm leg from a 60-90 deg knee bend then gives at most 1.3-1.9 m/s at take-off, a hop of 10-18 cm. A flip needs about 2.8 m/s (40 cm).
 So flips are out of reach with these motors, whatever the controller. Running is doubtful for the same reason. Both need faster knee and
 hip motors, which would cost torque margin or mass.
+
+## Idler bearings and motor rings
+
+A motor's output turns on one face only, so the fork arm on its other side now runs on a ball bearing. The bearing sits on a pin, and the
+pin stands on a strap from the bracket that holds the motor. Both sides of the robot have them.
+
+| Joint | Bearing (bore x outside x width) | Strap on |
+|---|---|---|
+| Hip roll | 6902-2RS, 15 x 28 x 7 mm | hip pitch bracket |
+| Knee | 6902-2RS, 15 x 28 x 7 mm | thigh |
+| Shoulder roll | 6901-2RS, 12 x 24 x 6 mm | shoulder bracket |
+| Elbow | 6901-2RS, 12 x 24 x 6 mm | elbow bracket |
+
+To make room, the knee's and elbow's inner fork arms moved 4 mm inward (the forearm tube is 4 mm wider there), and so did the shoulder
+roll's rear arm. The rings and cups that bolt every motor's housing, with the makers' screw patterns, came with the merge of
+`wave6/streamlined-humanoid`.
+
+**Stress** (`tools/streamlined_checks/bearingparts.py`, aluminium 7075-T6, target 2x). The straps and pins are loaded as if the motor's
+own output bearing took no bending at all, which is harder than reality. Arms: motors at peak torque. Legs: twice body weight on the
+toes of one foot plus a sideways push.
+
+| Part | Load | Lowest safety factor |
+|---|---|---|
+| Shoulder pin and strap | 870 N | 3.7 |
+| Upper arm fork | motors at peak | 8.8 |
+| Elbow pin and strap | 710 N | 3.5 |
+| Forearm fork | motors at peak | 2.2 |
+| Hip roll pin and strap | 480 N | 15 |
+| Hip roll pin and strap | 1,820 N, hip pitch motor stalled at 200 N.m | 4.3 |
+| Hip roll yoke | 2 g on the toes | 2.5 |
+| Knee pin and strap | 850 N | 2.8 |
+| Shank | 2 g on the toes | 3.3 |
+
+**Checks repeated:** no two parts overlap (163 parts, 25 poses). With MyActuator's own 3D models in place of the plain cylinders, the
+straps and bearings clear every motor. Motor sizing: 31 of 31 pass, 45.9 kg with covers allowance; the knee is lowest at 1.505x against the 1.5x target, so there is no room left for more mass.
+
+**Still to do:**
+- The motors' locating pins stand 2 mm into the flat mounting rings (3-73 mm3 each): the rings need small pockets for them.
+- Strength of the mounting rings, their screws at the housing, and the bearing fits (press fit in aluminium, M4 screw and washer on the pin).
+- The simulation model and the website videos still show the parts before this change; the walking and fall results were made with those.

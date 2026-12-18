@@ -29,6 +29,7 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 import humanoid as H  # noqa: E402  (hand, rig and helpers; never edited here)
+import streamlined_bolts  # noqa: E402
 
 rsu = H.legs.rsu
 REPO = H.REPO
@@ -362,7 +363,7 @@ def leg(rig, pelvis, side):
     for n, o, zm in (("a", s, za), ("b", -s, zb)):
         yc = y0 + o * (CRANK_IN + CRANK_T / 2)
         yr = y0 + o * ROD_Y
-        c = _cyl(16, CRANK_T, (0, yc, zm), "y") + _cyl(flange(f"ankle_{n}", 32), CRANK_IN - mh, (0, y0 + o * (CRANK_IN + mh) / 2, zm), "y")
+        c = _cyl(16, CRANK_T, (0, yc, zm), "y") + _cyl(flange(f"ankle_{n}", 32), CRANK_IN + 4 - mh, (0, y0 + o * (CRANK_IN + 4 + mh) / 2, zm), "y")
         c += _box(-CRANK, 0, yc - CRANK_T / 2, yc + CRANK_T / 2, zm - 9, zm + 9) + _cyl(9, CRANK_T, (-CRANK, yc, zm), "y")
         c += _cyl(4, abs(yr - yc), (-CRANK, (yr + yc) / 2, zm), "y") + bd.Pos(-CRANK, yr, zm) * bd.Sphere(6)
         crank = rig.add(_tag(c, f"ankle_crank_{n}_{side}", H.C_STRUCT))
@@ -594,6 +595,7 @@ def build():
     for side in ("left", "right"):
         arm(rig, torso, side)
     neck_and_head(rig, torso)
+    streamlined_bolts.drill(rig, MOTOR, LEN, ARM_TILT)
     return rig
 
 

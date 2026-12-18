@@ -260,9 +260,28 @@ a second encoder at the joint.
 **Cables.** 12 mm behind the hip roll motor for its plugs, and a 52 x 36 mm rear window in the pelvis for the hip pitch
 motors. The maker's own motor models fit (largest overlap 0.003 mm deep, touching faces).
 
-**Clashes.** None at the built pose and 25 named ones. Random poses: 86 % clear over the full range, 97 % over half of it.
+**Clashes.** None at the built pose and 25 named ones. Random poses (24,000, final shape): 87 % clear over the full range, 97 % over half of it.
 
 
-**Walking (first result, simulation).** With a planned gait and balance feedback the model walked 14 steps, 2 m at 0.25 m/s, without
-falling. It drifted 16 cm sideways and the hip and ankle roll motors touched their peak limits. This run used 38.4 kg (no fasteners,
-wiring or covers), not 44.3 kg. It fell after every push tried (100 and 200 N for 0.1 s) and on a floor with half the grip. Not yet robust.
+**Walking (simulation, 44.3 kg, `sim/walk_zmp.py`).** Planned gait with balance feedback, no learning.
+
+| Test | Result |
+|---|---|
+| 14 steps, 2 m at 0.25 m/s | Completed, 2 cm sideways drift, 6 deg largest tilt |
+| 0.17 and 0.33 m/s | Completed, also with a 100 N push to the left |
+| 0.42 m/s and faster | Falls |
+| Pushes of 100-200 N for 0.1 s, at the moment the gains were tuned on | 12 of 12 survived |
+| The same pushes at three other moments | 20 of 24 survived (100 N: 11 of 12, 200 N: 9 of 12) |
+| 300 N, same moment | Forward and back survived, both sides fall |
+| Floor friction at 50 % and 35 % | Completed |
+| Motors limited to half their peak torque | Falls |
+
+Hip roll and ankle roll touch their peak torque for moments (RMS 36 and 16 N.m). Recovery steps were tried and did not work yet.
+Not covered: real sensors and delays, uneven ground, turning, hardware. A learned policy is the next step for speed and
+robustness; the config is `training/locomotion/robots/humanoid_streamlined.toml` (untested), and GPU time needs an explicit go.
+
+![Main views](img/streamlined_main.png)
+
+![More poses](img/streamlined_poses.png)
+
+Computer renders; the covers are a concept.

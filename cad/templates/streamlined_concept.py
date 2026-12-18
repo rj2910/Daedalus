@@ -113,7 +113,8 @@ POSES = {"lean": {"waist_pitch": 20, "waist_roll": -14, "waist_yaw": 20, "should
                  "shoulder_pitch_left": 35, "shoulder_pitch_right": -40, "elbow_left": -80, "elbow_right": -80,
                  "shoulder_roll_left": 6, "shoulder_roll_right": -6},
          "wave": {"shoulder_pitch_right": -150, "shoulder_roll_right": -15, "elbow_right": -45, "elbow_left": -20,
-                  "hip_roll_left": 3, "hip_roll_right": -3, "neck_yaw": -15}}
+                  "hip_roll_left": 3, "hip_roll_right": -3, "neck_yaw": -15},
+         "squat": S.POSES["squat"], "knee_up": S.POSES["knee_up"], "t_pose": S.POSES["t_pose"]}
 
 
 @model

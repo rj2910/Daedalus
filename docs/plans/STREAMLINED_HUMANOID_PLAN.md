@@ -337,3 +337,44 @@ threads; friction 0.15; peak torque plus bending and side load. "Grip" is fricti
 
 No screw would break, and no joint opens, but the three bold rows are below 2x on grip at peak torque. Fix: dowel pins, or a
 diamond-coated friction washer (about doubles the grip). At rated torque all of them are above 2x.
+
+**Falls** (`sim/fall_test.py`, MuJoCo, 44.3 kg, tipped from standing). "Hold": motors keep the pose. "Limp": motors off. The soft
+floor acts like a rubber mat, the hard one like bare parts on concrete; a real floor lies between. Peak force in kN.
+
+| Fall | Soft: total | Parts hit most | Hard: total | Parts hit most |
+|---|---|---|---|---|
+| forward, hold | 5.9 | head 4.1, torso 2.7, pelvis 0.4 | 16.3 | head 15.0, torso 8.4, wrist link left 0.3 |
+| back, hold | 12.1 | torso 5.1, head 3.6, hip roll yoke left 2.5 | 31.0 | torso 15.2, head 13.2, hip roll yoke left 9.1 |
+| left, hold | 5.8 | link forearm left 4.8, hip roll yoke right 2.4, torso 1.6 | 19.2 | link forearm left 17.8, hip roll yoke right 8.2, torso 6.9 |
+| right, hold | 5.6 | link forearm right 4.8, hip roll yoke left 2.4, torso 1.6 | 19.7 | link forearm right 18.3, hip roll yoke left 8.1, torso 6.5 |
+| forward, limp | 5.5 | head 5.0, link thigh left 1.9, link thigh right 1.1 | 17.0 | head 16.4, torso 5.9, link thigh left 5.4 |
+| back, limp | 10.7 | pelvis 5.0, hip roll yoke left 3.8, hip roll yoke right 3.8 | 35.3 | pelvis 20.7, hip roll yoke right 10.7, hip roll yoke left 9.9 |
+| left, limp | 4.1 | hip pitch bracket left 3.5, wrist link left 1.8, pelvis 1.7 | 27.4 | hip pitch bracket left 26.6, torso 4.1, shoulder bracket left 2.6 |
+| right, limp | 3.7 | hip pitch bracket right 3.6, shoulder bracket right 2.2, pelvis 1.7 | 24.9 | hip pitch bracket right 24.5, torso 5.1, shoulder bracket right 3.0 |
+
+What those hits do (linear stress per kN on the spot that lands; "yields at" is where it starts to bend or crack for good):
+
+| Part | Yields at | Worst hit, soft / hard | Verdict |
+|---|---|---|---|
+| Upper arm link, landing on the elbow in a sideways fall | 1.8 kN | 4.8 / 18 kN | **Bends on any floor** |
+| Printed torso, flat on its back | 0.5 kN | 5.1 / 15 kN | **Cracks on any floor** |
+| Pelvis barrel, limp fall on its back | dents at 0.24 kN, then rests on the hip motors | 5.0 / 21 kN | **Barrel dents; the motor housings take the blow** |
+| Hip roll yoke, rear arm | 5.8 kN | 3.8 / 11 kN | Survives a mat, bends on concrete |
+| Waist frame | 26 kN | 5.1 / 15 kN | Survives |
+| Hip pitch bracket | about 70 kN | 3.6 / 27 kN | Survives; the hip roll motor it holds is hit directly |
+| Head (printed) and neck servo | not analysed | 5.0 / 16 kN | Expect breakage |
+
+**So the robot is not fall-proof: expect damage to the arms, torso, pelvis and head from any uncontrolled fall.** What would protect it,
+best value first: (1) a safety tether or gantry for all early tests; (2) 15-20 mm of energy-absorbing foam or TPU under the covers
+at the elbows, shoulders, hips, backside, chest, back and head (the soft column shows the effect: 15-40 % of the hard-floor force);
+(3) a fall reflex that folds the arms, bends the knees and then lets the motors give way; (4) rubber bump stops at the shoulder
+roll limit. Heavier brackets are not the answer, the knee motor has no margin to carry them.
+
+**Still not checked:** bearings and the idler bearings to add, motor mounting rings, the motors' own output bearings under impact, glue
+joints, fatigue, carbon tubes as carbon (treated as aluminium), stress concentrations at screw holes, head and neck, hands and fingers.
+Nothing has been tested on real parts. Scripts: `tools/streamlined_checks/`.
+
+**Flips and running** (hand estimate, not simulated). The knee's X10-200 turns at 80 rpm (8.4 rad/s) with no load. Straightening the
+630 mm leg from a 60-90 deg knee bend then gives at most 1.3-1.9 m/s at take-off, a hop of 10-18 cm. A flip needs about 2.8 m/s (40 cm).
+So flips are out of reach with these motors, whatever the controller. Running is doubtful for the same reason. Both need faster knee and
+hip motors, which would cost torque margin or mass.

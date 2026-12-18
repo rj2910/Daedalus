@@ -20,15 +20,14 @@ To continue from another account: check out this branch, read this file, then `d
 - Site is live: https://rj2910.github.io/Daedalus/design (new robot first, no videos yet).
 - 17 video clips pass in a trial on the previous simulation model, not rendered yet.
 
+- Simulation model rebuilt with the fixed parts; its checks pass; final fall results are in the plan.
+
 ## Half done
-- `uv run sim/build.py humanoid_streamlined` is running with the fixed parts (about 20 min); its output is not committed.
-- Fall numbers so far are from the previous model. Findings: upper arm link, printed torso, pelvis barrel and head do not survive an
-  uncontrolled fall. The text goes into the plan once the final run is in.
+- Videos: `uv run sim/streamlined_clips.py` is rendering them into `portal/public/capabilities/humanoid_streamlined/`.
 
 ## Next
-1. `uv run sim/checks.py humanoid_streamlined`, `uv run sim/fall_test.py sim/humanoid_streamlined/scene.xml out.json`; fall section into the plan.
-2. `uv run sim/streamlined_clips.py`, look at the clips, commit, push (every push to this branch deploys).
-3. Check robot and videos on the live page.
+1. Look at the clips, commit, push (every push to this branch deploys), check them on the live page.
+2. After the wrist redraw is merged: re-export the GLB, rebuild the model, repeat the wrist stress runs, record the clips again.
 
 ## Do not touch here
 The other session redraws the wrist, hand mount and neck: the real STS3250 is a 45.2 x 24.7 x 36.5 mm block with its shaft 10 mm from one

@@ -285,3 +285,53 @@ robustness; the config is `training/locomotion/robots/humanoid_streamlined.toml`
 ![More poses](img/streamlined_poses.png)
 
 Computer renders; the covers are a concept.
+
+## Arms, waist, bolts and falls (18 Dec 2026, later the same day)
+
+Replaces the "not covered" list above for these items. Mass is now 44.4 kg.
+
+**Design faults found and fixed**
+
+- The wrist link was three loose pieces: the servo pocket cut right through it. It is now one clamp, closed under the servo.
+- The waist frame was not joined to the torso (8 mm gap). It now has bolted flanges on the torso's front and back walls.
+- Elbow bracket walls went from 4 to 3 mm.
+
+**Stress, normal use.** "Reach": 1 kg in the hand and the arm's own weight, arm straight out, times 2. "Stall": each motor at its
+peak torque against a blocked hand. Aluminium 7075-T6 (503 MPa) unless stated. Lowest safety factor of each part; target 2x.
+
+| Part | Reach | Stall |
+|---|---|---|
+| Shoulder bracket | over 100 | 42 |
+| Upper link | 25 | 8.6 |
+| Elbow bracket | 36 | 12 |
+| Forearm link and tube | 36 | 10 |
+| Wrist bracket | 9.8 | 4.0 |
+| Wrist link | 6.3 | 2.4 |
+| Hand mount | 10 | 2.3 |
+| Waist frame (2 g upper body / both motors stalled) | 11 | 2.7 |
+| Waist cross | not run | 2.6 |
+| Torso, printed PA12-CF (50 MPa assumed) | 7.2 | 2.4 |
+
+- **The shoulder roll and elbow forks need an idler bearing** on the side away from the motor's output. It is not drawn yet. Held by
+  the output side alone, a stalled motor leaves 1.1x in the upper link and 1.7x in the forearm link: not acceptable.
+- Motors are treated as solid and glued to their brackets. Most motor housings sit in a cradle with **no bolted ring drawn yet**
+  (pelvis, hip roll, knee, ankles, waist, shoulder roll, elbow). Those rings are the next design step.
+
+**Bolts, by hand** (`tools/streamlined_checks/bolts.py`). Class 12.9, tightened to 75 % of proof load, limited by the motor's aluminium
+threads; friction 0.15; peak torque plus bending and side load. "Grip" is friction alone; below 1 the joint would slip.
+
+| Joint | Screws, circle | Grip | Screw shear if it slips |
+|---|---|---|---|
+| Hip pitch, knee output | 12 x M5, 72 mm | 2.4 | 17 |
+| Hip roll output | 16 x M4, 77 mm | 3.3 | 20 |
+| Hip yaw output | 12 x M4, 55 mm | 2.4 | 14 |
+| Ankle / waist motors, output | 12 x M4, 55 mm | 2.0 / 2.1 | 12 |
+| Waist yaw output | 12 x M4, 44 mm | 3.3 | 20 |
+| Shoulder pitch, roll output | 12 x M4, 44 mm | 3.8 | 23 |
+| **Shoulder yaw, elbow output** | 6 x M3, 26 mm | **1.2** | 7 |
+| **Hip yaw housing** | 10 x M3, 88 mm | **1.7** | 10 |
+| **Ankle / waist motor housing** | 10 x M3, 88 mm | **1.3** | 8 |
+| Other housings | | 2.1 or more | 12 or more |
+
+No screw would break, and no joint opens, but the three bold rows are below 2x on grip at peak torque. Fix: dowel pins, or a
+diamond-coated friction washer (about doubles the grip). At rated torque all of them are above 2x.

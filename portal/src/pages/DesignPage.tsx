@@ -117,7 +117,7 @@ export default function DesignPage() {
   const [showGhost, setShowGhost] = useState(() => params.get('ghost') === '1')
   useEffect(() => { setCorrStatus({}); setHighlightedCorr(null) }, [imp?.id])
   const corrected = useMemo(() => (imp ? applyCorrections(imp.imported, imp.corrections?.corrections ?? [], corrStatus) : null), [imp, corrStatus])
-  const morph = imp ? null : (ROBOTS.find(r => (r.id ?? r.morphology) === params.get('robot')) ? params.get('robot')! : 'arm')
+  const morph = imp ? null : (ROBOTS.find(r => (r.id ?? r.morphology) === params.get('robot')) ? params.get('robot')! : 'humanoid_streamlined')
   const entry: RobotEntry = imp
     ? { morphology: imp.imported.morphology, label: 'Imported design', blurb: imp.imported.summary ?? 'An imported design', spec: corrected, pending: '', fixture: imp.fixture }
     : ROBOTS.find(r => (r.id ?? r.morphology) === morph)!

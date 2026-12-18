@@ -13,14 +13,16 @@ To continue from another account: check out this branch, read this file, then `S
 - Bolt hand calculation: `tools/streamlined_checks/bolts.py`.
 - Fall simulation: `uv run sim/fall_test.py sim/humanoid_streamlined/scene.xml out.json`.
 
+- Sizing re-run: all 31 motors pass (`engine/sizing/sizing.py` now understands belt reductions). Knee 1.55x.
+- Website: robot is first in the picker; Pages enabled on the fork; this branch may deploy (every push deploys).
+- Strength results written into the plan.
+
 ## Left
-1. Confirm clash check (`tools/streamlined_checks/clashes.sh`) and the last wrist-link and torso stress runs.
-2. Stress of the worst-hit parts in a fall.
-3. `cad run cad/templates/streamlined.py --spec`, re-run the sizing (motors at or above 1.5x), then `uv run sim/build.py humanoid_streamlined`.
-4. Write the results into the plan.
-5. Website: spec into `spec/examples/`, GLB in `portal/public/models/`, entry in `portal/src/data/robots.ts`, look at it locally,
-   add this branch to `.github/workflows/pages.yml` and to the `github-pages` environment, enable Pages on the fork, check
-   https://rj2910.github.io/Daedalus/.
+1. `uv run sim/build.py humanoid_streamlined` (10 min), then `uv run sim/checks.py humanoid_streamlined`.
+2. `uv run sim/fall_test.py sim/humanoid_streamlined/scene.xml out.json`; write the fall table into the plan.
+   Stress per 1 kN is in `tools/streamlined_checks/out_fall` (rebuild with `fallparts.py` and `CASES=out_fall python3 fe.py`).
+3. Videos: `uv run sim/streamlined_clips.py` writes `portal/public/capabilities/humanoid_streamlined/`; look at them, commit, push.
+4. Open https://rj2910.github.io/Daedalus/ and check the robot and the videos load.
 
 The motor maker's STEP and PDF files are not in the repo (redistribution terms unknown).
 

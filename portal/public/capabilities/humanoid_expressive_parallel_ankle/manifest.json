@@ -127,7 +127,7 @@
    "id": "walk",
    "title": "Walking",
    "category": "Locomotion",
-   "description": "Walks, speeds up to 1 m/s, turns, side-steps, backs up and stops on command. The policy was learned with reinforcement learning in 26 minutes on one GPU, with random pushes in training.",
+   "description": "Walks, speeds up to 1 m/s, turns, side-steps, backs up and stops on command. The policy was learned with reinforcement learning in 29 minutes on one GPU, with random pushes in training, and it also walks in the full robot model, where its legs can collide.",
    "duration_s": 21.0,
    "video": {
     "mp4": "walk.mp4",
@@ -140,16 +140,17 @@
     "physics": true,
     "kinematic_joints": "face, eyes and fingers (locked during training)",
     "facts": [
-     "walked 9.32 m without falling",
-     "policy learned with PPO: 203M steps in 26 min on one RTX 4090",
-     "speed error 0.07 m/s forward, 0.04 m/s sideways"
+     "walked 9.38 m without falling",
+     "policy learned with PPO: 203M steps in 29 min on one RTX 4090",
+     "passes the full-model check (9 of 9 variants)",
+     "speed error 0.07 m/s forward, 0.05 m/s sideways"
     ],
     "checks": {
      "ok": true,
      "fell": false,
-     "max_body_tilt_deg": 5.1,
-     "distance_m": 9.32,
-     "lowest_pelvis_m": 0.695
+     "max_body_tilt_deg": 6.3,
+     "distance_m": 9.38,
+     "lowest_pelvis_m": 0.693
     }
    }
   },

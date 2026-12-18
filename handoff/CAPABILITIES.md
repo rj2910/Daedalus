@@ -103,8 +103,16 @@ The robot walks: run 2 on one RTX 4090 (22 min training, ~$0.40), results in
 `training/locomotion/results/2026-12-18-humanoid-parallel-ankle-rtx4090/`. The walk is the 14th capability
 (`walk`, category Locomotion): `training/locomotion/export_rollout.py <run>` replays the policy on CPU into an
 .npz, then `python3 sim/capabilities.py --walk <npz>` renders it (camera and lights follow the robot) and writes
-`walk.motion.json`. Nothing is "in progress" any more. Runpod: no pods; volume `piap2jylub` (20 GB, EU-RO-1,
-~$1.80/month) holds the checkpoints and can be deleted once nobody needs them.
+`walk.motion.json`. Nothing is "in progress" any more. Runpod: nothing left (no pods; the checkpoint volume
+`piap2jylub` was deleted 2026-12-18). The final policy, video and results are on the owner's Mac in
+`~/Documents/Daedalus-training-results/2026-12-18-humanoid-parallel-ankle-rtx4090/`; the intermediate snapshots
+and `ckpt/` went with the volume, so this run can't be resumed (a new run, or fine-tuning from
+`policy_latest.params`, doesn't need them).
+
+**Sim-to-sim (2026-12-18):** run 2's walk tripped in the full model (its feet crossed). Run 3 (feet-spacing penalty +
+leg-to-leg collision boxes in training) passes 9 of 9 full-model variants, feet never closer than 16.2 cm; the
+site's walking clip is now run 3's. Details: `training/locomotion/results/2026-12-18-humanoid-parallel-ankle-rtx4090-run3/`.
+Runpod: nothing left (pods and volumes deleted).
 
 ## Next steps
 

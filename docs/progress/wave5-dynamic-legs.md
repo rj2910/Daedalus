@@ -267,9 +267,9 @@ half, motor b by its rear half), 20 mm heel corners and 12 mm toe corners. The p
 - 46.9 kg. Static sizing: hip yaw 5.90x, hip roll 1.439x, hip pitch 2.65x, knee 1.375x, ankle a 1.66x, ankle b 1.71x. No
   invalid poses. Hip roll and knee rest on their agreed exceptions (1.4, 1.36).
 - The seven existing leg and humanoid models are still identical.
-- Sim: stand test passes; **12 of 13 capabilities pass, `look_around` fails**: with the arms 4 deg out the fingers touch the
-  thighs during the waist twist (exact shapes: no gap) and the wrist motor reaches its limit. It passes with the arms at 6, 8 or
-  10 deg (gap 10 mm at 6, 27 mm at 8). Open decision. 38 sim tests pass; arm and biped builds are identical to before.
+- Sim: stand test passes; **all 13 capabilities pass**, after one change to `look_around`: with the arms 4 deg out the fingers touched the
+  thighs during the waist twist (exact shapes: no gap) and the wrist motor reached its limit. The user chose 8 deg (27 mm gap), for this
+  robot only (`ARMS_OUT` in `sim/capabilities.py`). 38 sim tests pass; arm and biped builds are identical to before.
 - **Flat contact soles** (`FLAT_SOLES` in `sim/build.py`, this robot only). In the first build with the new toe corners
   the robot rocked 22 mm from side to side while standing. Cause: MuJoCo keeps the
   deepest vertex of a mesh sole and its neighbours as contact points, and on a rounded corner those can all lie on one

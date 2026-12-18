@@ -1,32 +1,29 @@
 # Hand-off: wave 5, dynamic legs (`humanoid_dynamic`)
 
-Snapshot 2026-12-18, at the phase 3 commit. Any Claude account can continue from these files.
+Snapshot 2026-12-18, after phase 3. Any Claude account can continue from these files.
 
 ## Where the work is right now (read this first)
 | What | Where |
 |---|---|
 | Phases 0 and 1 (commit daaffd2) | on `origin` and on the fork, branch `wave5/dynamic-legs` |
-| Phase 3, CAD v0.1 | the commit that contains this file: on the fork |
-| Phase 4 training code (draft, not applied) | `handoff/wave5-phase4-draft.patch`, same commit |
+| Phase 3, CAD v0.1 | done, on the fork |
+| Phase 4 training code (draft, not applied) | `handoff/wave5-phase4-draft.patch`, on the fork |
 | Merge of `feat/portal-ui` (8717627) | **not done**; G0 must be re-run after it |
 
-The user asked for this commit before `look_around` passed, because the account's usage limit was close.
+`look_around` is fixed: the arms are 8 deg out for `humanoid_dynamic` only (`ARMS_OUT` in `sim/capabilities.py`, the user's choice);
+all 13 capabilities, the stand test and the 38 sim tests pass. The parallel-ankle robot also failed this move when run here at
+4 deg, although `handoff/CAPABILITIES.md` records a pass at 89 %; cause not investigated, robot not changed.
 
-**Known failure, fix first:** `look_around` fails (12 of 13 pass; stand test,
-38 sim tests and the arm/biped build comparison pass). With the arms 4 deg out, the fingers touch the thighs during the
-waist twist and the wrist motor reaches its limit. The contact is real: the exact part shapes have no gap at 4 deg, 10 mm at
-6 deg, 27 mm at 8 deg. With 6, 8 or 10 deg the capability passes. The proposed fix is wider arms in this move, for
-`humanoid_dynamic` only (like `MAX_DROP` in `sim/capabilities.py`); it needs the user's OK. v0 passed at 66 % wrist torque
-with the same contact. The parallel-ankle robot also failed this move when run here at 4 deg, although
-`handoff/CAPABILITIES.md` records a pass at 89 %; cause not investigated, robot not changed.
+The pull request is not open: the first Mac's GitHub token may not create one in mkchoithani/Daedalus. Open it in the browser:
+https://github.com/mkchoithani/Daedalus/compare/feat/portal-ui...rj2910:Daedalus:wave5/dynamic-legs?expand=1
 
 Never `git add -A` in the first Mac's folder: `STREAMLINED_HUMANOID_PLAN.md`, `comparison.png`, `concept*.png`, the nested
 `Daedalus/` folder and the branch `wave6/streamlined-humanoid` are separate from this work and stay out.
 
 **What the user has already approved:** pushing phase 3 to the fork; a pull request from
 `rj2910:wave5/dynamic-legs` into `mkchoithani/Daedalus` `feat/portal-ui`; merging `feat/portal-ui` (8717627) into this branch;
-starting phase 4; Runpod GPU runs for phase 4 (post the price and expected total before starting a pod). Remaining order:
-arm angle and its re-check, merge, G0 with `--base 8717627`, commit (ask first), push. Check GitHub for the pull request.
+starting phase 4; Runpod GPU runs for phase 4 (post the price and expected total before starting a pod). Commits for
+phase 4: ask first.
 
 ## Moving the code from the fork to mkchoithani
 On a machine signed in to GitHub as **mkchoithani** (`gh auth status`):
@@ -55,8 +52,10 @@ prompt, step 1) and connect Runpod in the new Claude account.
 - `skills.py` (jump and drop tasks), `demand.py` (torque and speed of every leg motor, checked against its torque-speed
   line), and opt-in changes to `robot.py`, `env.py` and `train.py`.
 - Checked: smoke training of the parallel-ankle robot gives the same metrics and a byte-identical policy with and without it.
-- The training stand test passes on `humanoid_dynamic`. Smoke runs of the four skills were started but their results are
-  not recorded here: run them again (`train.py --preset smoke --skill <name>`), which also exercises `demand.py`.
+- The training stand test passes on `humanoid_dynamic`. Smoke runs of walk, run, jump and drop, with
+  `demand.py`, finish without errors (about a minute of training each, so the motor figures mean nothing yet).
+- **Fix before any GPU run:** `demand.py` calls a drop "worked" if the robot doesn't fall, even when it lands at 27x body weight, as
+  in the smoke run. Add a ground-force limit (the task's `grf_max` is 3x).
 - `runpod/run_on_pod.sh` still clones the mkchoithani repo: point it at whichever repo holds this branch.
 - GPU price seen 2026-12-18: RTX 4090 $0.89/h secure, $0.34/h community. The last 200M-step run took 29 min of training.
 
@@ -65,7 +64,7 @@ prompt, step 1) and connect Runpod in the new Claude account.
 |---|---|
 | 0 guard, 1 feasibility | done |
 | 3 CAD v0, spec, GLB, sim build | done; replaced by v0.1 |
-| 3b layout search, CAD v0.1 | adopted and rebuilt; stands, **12 of 13 capabilities pass** (`look_around` fails) |
+| 3b layout search, CAD v0.1 | adopted and rebuilt; stands, 13 of 13 capabilities pass |
 | 4 demand capture | training code drafted; next after the merge |
 | 5 to 8 | not started |
 
@@ -122,7 +121,7 @@ prompt, step 1) and connect Runpod in the new Claude account.
 1. ~~New ankle layout~~ **Decided 2026-12-18: adopted as CAD v0.1.**
 2. ~~Merge `origin/feat/portal-ui` (8717627) into this branch?~~ **Decided 2026-12-18: yes**, after the phase 3 commit.
    Merge, not rebase: the branch is pushed. Not done yet.
-2b. **Wider arms in `look_around` for `humanoid_dynamic`** (4 to 8 deg, recommended)? Not answered yet.
+2b. ~~Wider arms in `look_around`~~ **Decided 2026-12-18: 8 deg, `humanoid_dynamic` only.**
 3. Flip X12-320 `verified` in the catalog (may change other robots' sizing recommendations).
 4. Send the MyActuator questions (end of the phase 1 section of the progress doc). Two matter most now: whether
    12.9 kg cm2 is the rotor or the output side (the sim assumes rotor: 0.516 kg m2 at the joint, 8x the old estimate), and
@@ -164,8 +163,8 @@ Chats and memory don't carry over; these files do.
    follow "Moving the code from the fork to mkchoithani" and use origin from then on; otherwise push to the fork.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base c51874e (--base 8717627 once feat/portal-ui is merged).
-4. Finish the open steps in the handoff's order. If look_around still fails, ask me about the arm angle first.
-5. Phase 4: apply the draft, run the stand test and a short local smoke run per skill (walk 1 m/s, run 1.5 m/s, squat
+4. Finish the open steps in the handoff's order.
+5. Phase 4: apply the draft, fix the drop check in demand.py, re-run the stand test and the drop smoke run (skills: walk 1 m/s, run 1.5 m/s, squat
    jump 0.25 m, drop landing 0.3 m), then give me the hourly price and expected total before starting a pod.
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0

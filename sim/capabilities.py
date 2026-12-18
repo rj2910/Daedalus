@@ -233,14 +233,20 @@ def capabilities() -> list[Capability]:
 # Deepest pelvis drop (m) per robot and capability, where the shared keyframes ask for more than its legs can reach.
 MAX_DROP = {"humanoid_dynamic": {"reach_low": 0.20}}   # thigh + shank 475 mm (531 on the other humanoids), knee 110 deg
 
+# Shoulder roll (deg, arms outward) per robot and capability, where the shared pose brings the hands against the legs.
+ARMS_OUT = {"humanoid_dynamic": {"look_around": 8}}    # at the shared 4 deg the fingers touch the thighs as the waist twists
+
 
 def capabilities_for(robot_id: str) -> list[Capability]:
-    """capabilities(), with this robot's MAX_DROP applied (no entry: unchanged)."""
+    """capabilities(), with this robot's MAX_DROP and ARMS_OUT applied (no entry: unchanged)."""
     caps = capabilities()
     for c in caps:
         limit = MAX_DROP.get(robot_id, {}).get(c.id)
         for k in c.keys if limit is not None else []:
             k.drop = min(k.drop, limit)
+        roll = ARMS_OUT.get(robot_id, {}).get(c.id)
+        for k in c.keys if roll is not None else []:
+            k.joints = {**k.joints, "shoulder_roll_left": roll, "shoulder_roll_right": -roll}
     return caps
 
 

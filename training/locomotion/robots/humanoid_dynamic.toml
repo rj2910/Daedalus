@@ -1,0 +1,178 @@
+# Wave 5: the expressive humanoid on dynamic legs (X12-320 knee, hip pitch and hip roll; CAD v0.1 ankle layout).
+#   uv run stand_test.py --robot robots/humanoid_dynamic.toml
+#   uv run train.py --preset smoke --robot robots/humanoid_dynamic.toml --skill walk      # or run, jump, drop
+#   uv run train.py --preset gpu --robot robots/humanoid_dynamic.toml --skill walk
+#   uv run demand.py runs/<run>                # torque and speed of every leg motor, from a finished run
+#
+# DEMAND CAPTURE (plan section 8, phase 4): the [skills.*] tables relax the motors to 2x peak torque and 1.5x speed, with
+# an energy penalty, to find out what each skill needs. A policy from them is not proof that the real motors can do it;
+# phase 7 retrains with effort_scale = velocity_scale = 1.
+
+name = "humanoid_dynamic"
+
+[source]
+kind = "local"
+mjcf = "sim/humanoid_dynamic/humanoid_dynamic.xml"
+spec = "spec/examples/humanoid_dynamic.robot.json"
+licence = "MIT"
+
+[model]
+root_body = "pelvis"
+foot_bodies = ["foot_left", "foot_right"]
+foot_geoms = "^foot_(left|right)_c\\d+$"
+foot_shape = "box"
+leg_collision_bodies = ["foot_left", "foot_right", "link_shank_left", "link_shank_right"]
+timestep = 0.005
+ctrl_dt = 0.02
+fall_height = 0.38                        # pelvis is at 0.65 m standing
+policy_joints = "^(hip|knee|ankle)"
+freeze_joints = "^(finger|thumb|eye|eyelid|brow|cheek|lip|upper_lip|lower_lip|jaw)"
+
+# Slightly crouched, rad; the sole stays flat (hip + knee + ankle = 0).
+[default_pose]
+hip_pitch_left = -0.25
+knee_left = 0.50
+ankle_pitch_left = -0.25
+hip_pitch_right = -0.25
+knee_right = 0.50
+ankle_pitch_right = -0.25
+shoulder_roll_left = 0.10
+shoulder_roll_right = -0.10
+elbow_left = -0.25
+elbow_right = -0.25
+
+# effort = catalog peak torque; velocity = catalog rated speed (48 V), rad/s. Ankles are virtual joints: effort is the
+# linkage's smallest capacity at peak motor torque, velocity its speed near the neutral pose at rated motor speed
+# (sim/humanoid_dynamic/build_report.json, engine/ankle/rsu.py); demand.py works out the two real motors from the linkage.
+[[pd]]
+match = "^(hip_pitch|knee)"               # X12-320
+kp = 800.0
+kd = 12.0
+effort = 320.0
+velocity = 10.47
+[[pd]]
+match = "^hip_roll"                       # X12-320
+kp = 600.0
+kd = 10.0
+effort = 320.0
+velocity = 10.47
+[[pd]]
+match = "^hip_yaw"                        # X10-200
+kp = 500.0
+kd = 8.0
+effort = 200.0
+velocity = 7.75
+[[pd]]
+match = "^ankle_pitch"                    # 2x X8-120 through the linkage
+kp = 600.0
+kd = 10.0
+effort = 136.0
+velocity = 12.2
+[[pd]]
+match = "^ankle_roll"
+kp = 450.0
+kd = 8.0
+effort = 148.0
+velocity = 12.7
+[[pd]]
+match = "^waist"
+kp = 200.0
+kd = 5.0
+effort = 60.0
+[[pd]]
+match = "^(shoulder_pitch|shoulder_roll)"
+kp = 60.0
+kd = 1.5
+effort = 105.0
+[[pd]]
+match = "^shoulder_yaw"
+kp = 40.0
+kd = 1.0
+effort = 34.0
+[[pd]]
+match = "^elbow"                          # X6-60
+kp = 40.0
+kd = 1.0
+effort = 60.0
+[[pd]]
+match = "^(wrist|neck)"
+kp = 8.0
+kd = 0.2
+effort = 4.9
+
+[task]
+feet_min_spacing = 0.16
+[task.rewards]
+feet_distance = -50.0
+
+# ---- Skills for demand capture. effort_scale / velocity_scale relax the motors; energy keeps the motion economical.
+[skills.walk]                             # 1 m/s
+effort_scale = 2.0
+velocity_scale = 1.5
+vx = [-0.5, 1.2]
+[skills.walk.rewards]
+energy = -2.0e-4
+
+[skills.run]                              # 1.5 m/s with a flight phase
+effort_scale = 2.0
+velocity_scale = 1.5
+vx = [0.0, 1.8]
+vy = [-0.2, 0.2]
+wz = [-0.6, 0.6]
+easy_vx = [0.0, 1.0]
+gait_hz = 2.4
+stance_frac = 0.4
+swing_height = 0.10
+air_time_target = 0.2
+[skills.run.rewards]
+energy = -2.0e-4
+lin_vel_z = -0.2                          # a run bounces
+base_height = -2.0
+tracking_lin_vel = 2.5
+[skills.run.ppo]
+num_timesteps = 300_000_000
+
+[skills.jump]                             # squat jump, 0.25 m
+kind = "jump"
+effort_scale = 2.0
+velocity_scale = 1.5
+action_scale = 0.6                        # the crouch and the landing need more knee than a walk does
+push_vel = 0.0
+jump_height = [0.10, 0.28]
+[skills.jump.rewards]
+energy = -1.0e-4
+ref_height = 4.0
+ref_speed = 2.0
+feet_lift = 4.0
+gait_phase = 1.5
+hard_landing = -0.5
+joint_speed = -2.0e-3
+tracking_lin_vel = 1.0
+tracking_ang_vel = 0.5
+lin_vel_z = 0.0
+base_height = 0.0
+feet_air_time = 0.0
+feet_clearance = 0.0
+[skills.jump.ppo]
+num_timesteps = 250_000_000
+
+[skills.drop]                             # landing from 0.3 m
+kind = "drop"
+effort_scale = 2.0
+velocity_scale = 1.5
+action_scale = 0.6
+push_vel = 0.0
+drop_height = [0.05, 0.32]
+[skills.drop.rewards]
+energy = -1.0e-4
+hard_landing = -1.0
+joint_speed = -1.0e-3
+tracking_lin_vel = 1.0
+tracking_ang_vel = 0.5
+lin_vel_z = 0.0
+base_height = -10.0
+feet_air_time = 0.0
+feet_clearance = 0.0
+[skills.drop.ppo]
+num_timesteps = 100_000_000
+episode_length = 200                      # 4 s: the landing and the recovery

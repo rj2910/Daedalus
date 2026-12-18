@@ -7,7 +7,7 @@ Snapshot 2026-12-18, after phase 3. Any Claude account can continue from these f
 |---|---|
 | Phases 0 and 1 (commit daaffd2) | on `origin` and on the fork, branch `wave5/dynamic-legs` |
 | Phase 3, CAD v0.1 | done, on the fork |
-| Phase 4 training code (draft, not applied) | `handoff/wave5-phase4-draft.patch`, on the fork |
+| Phase 4 training code | applied in `training/locomotion/`, in the commit that contains this line |
 | Merge of `feat/portal-ui` (8717627) | done; G0 with `--base 8717627` and the sim tests pass after it |
 
 `look_around` is fixed: the arms are 8 deg out for `humanoid_dynamic` only (`ARMS_OUT` in `sim/capabilities.py`, the user's choice);
@@ -44,9 +44,8 @@ instead also brings the code over, but it lands on `feat/portal-ui`, which GitHu
 Chats, Claude memory, the Runpod connection and the installed tools don't move with the code: set up uv and cad again (resume
 prompt, step 1) and connect Runpod in the new Claude account.
 
-## Phase 4 draft
-`handoff/wave5-phase4-draft.patch` applies on top of `origin/feat/portal-ui` (8717627), and the merge is in, so run
-`git apply handoff/wave5-phase4-draft.patch` (it changes only `training/locomotion/`). It contains:
+## Phase 4 training code
+In `training/locomotion/`. It contains:
 - `robots/humanoid_dynamic.toml`: the robot, its motor limits, and the skills walk, run, jump and drop, relaxed to 2x torque and
   1.5x speed.
 - `skills.py` (jump and drop tasks), `demand.py` (torque and speed of every leg motor, checked against its torque-speed
@@ -54,8 +53,8 @@ prompt, step 1) and connect Runpod in the new Claude account.
 - Checked: smoke training of the parallel-ankle robot gives the same metrics and a byte-identical policy with and without it.
 - The training stand test passes on `humanoid_dynamic`. Smoke runs of walk, run, jump and drop, with
   `demand.py`, finish without errors (about a minute of training each, so the motor figures mean nothing yet).
-- **Fix before any GPU run:** `demand.py` calls a drop "worked" if the robot doesn't fall, even when it lands at 27x body weight, as
-  in the smoke run. Add a ground-force limit (the task's `grf_max` is 3x).
+- `demand.py` passes a drop only if the robot stays up **and** the peak ground force is within the task's `grf_max` (3x body
+  weight). The smoke run's drop, 27x, now fails as it should.
 - `runpod/run_on_pod.sh` still clones the mkchoithani repo: point it at whichever repo holds this branch.
 - GPU price seen 2026-12-18: RTX 4090 $0.89/h secure, $0.34/h community. The last 200M-step run took 29 min of training.
 
@@ -65,7 +64,7 @@ prompt, step 1) and connect Runpod in the new Claude account.
 | 0 guard, 1 feasibility | done |
 | 3 CAD v0, spec, GLB, sim build | done; replaced by v0.1 |
 | 3b layout search, CAD v0.1 | adopted and rebuilt; stands, 13 of 13 capabilities pass |
-| 4 demand capture | training code drafted; next after the merge |
+| 4 demand capture | training code in, tested locally; next: the GPU plan and runs |
 | 5 to 8 | not started |
 
 ## Where things are
@@ -164,7 +163,7 @@ Chats and memory don't carry over; these files do.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
-5. Phase 4: apply the draft, fix the drop check in demand.py, re-run the stand test and the drop smoke run (skills: walk 1 m/s, run 1.5 m/s, squat
+5. Phase 4: the training code is in and smoke-tested. Plan the GPU runs (skills: walk 1 m/s, run 1.5 m/s, squat
    jump 0.25 m, drop landing 0.3 m), then give me the hourly price and expected total before starting a pod.
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0

@@ -16,6 +16,7 @@ plus joint friction/armature scaling and observation noise.
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import re
 from dataclasses import dataclass, field
@@ -26,7 +27,7 @@ import numpy as np
 from brax.envs.base import Env, State
 from mujoco import mjx
 
-from robot import Robot
+from robot import Robot, limit_torque
 
 
 @dataclass
@@ -48,6 +49,7 @@ class RewardScales:
     termination: float = -200.0
     alive: float = 1.5           # run 1 used 0.25: staying up earned too little
     feet_distance: float = 0.0    # penalty (m) when the feet come closer sideways than feet_min_spacing; off by default
+    energy: float = 0.0           # mechanical power, sum |torque x speed| (W); off by default
 
 
 @dataclass
@@ -67,6 +69,11 @@ class TaskConfig:
     pose_joints: str = "hip_(roll|yaw)|ankle_roll"
     max_tilt_cos: float = 0.5     # terminate if gravity_z in body frame is above -this
     feet_min_spacing: float = 0.16  # m, sideways distance between the feet in the root frame (feet_distance reward)
+    stance_frac: float = 0.5      # share of the gait cycle each foot is on the floor (< 0.5: a run, with flight)
+    # Motor limits: multiply each joint's torque limit and its `velocity` ([[pd]] key; joints without one have no
+    # speed limit). Above 1 relaxes them, to find out what a skill needs (demand capture).
+    effort_scale: float = 1.0
+    velocity_scale: float = 1.0
     # Domain randomisation.
     randomize: bool = True
     friction: tuple = (0.4, 1.25)
@@ -89,11 +96,12 @@ class TaskConfig:
     easy_vy: tuple = (-0.2, 0.2)
     easy_wz: tuple = (-0.5, 0.5)
     rewards: RewardScales = field(default_factory=RewardScales)
+    rewards_cls = RewardScales    # not a field: the class from_dict builds
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "TaskConfig":
         d = dict(d or {})
-        rewards = RewardScales(**d.pop("rewards", {}))
+        rewards = cls.rewards_cls(**d.pop("rewards", {}))
         out = cls(**{k: tuple(v) if isinstance(v, list) else v for k, v in d.items()})
         out.rewards = rewards
         return out
@@ -114,14 +122,19 @@ class Joystick(Env):
         self.task = task or TaskConfig()
         self.impl = impl
         m = robot.model
+        if self.task.effort_scale != 1.0:  # the model's own control limits must not clip the relaxed torque
+            m = copy.copy(m)
+            m.actuator_ctrlrange[:] *= self.task.effort_scale
         self.sys = mjx.put_model(m, impl=impl)
         self._dt = robot.cfg["model"]["ctrl_dt"]
         self._n_sub = robot.n_substeps
+        self._h = float(m.opt.timestep)
         self._qadr = jp.array(robot.qpos_adr)
         self._vadr = jp.array(robot.qvel_adr)
         self._pol = jp.array(robot.policy_idx)
         self._kp, self._kd = jp.array(robot.kp), jp.array(robot.kd)
-        self._eff = jp.array(robot.effort)
+        self._eff = jp.array(robot.effort * self.task.effort_scale)
+        self._vmax = jp.array(robot.velocity * self.task.velocity_scale) if np.isfinite(robot.velocity).any() else None
         self._q0 = jp.array(robot.default_q)
         self._home = jp.array(robot.home_qpos)
         self._root = robot.root_body
@@ -170,6 +183,7 @@ class Joystick(Env):
         dq = jax.random.uniform(k2, (len(self.robot.joint_names),), minval=-0.05, maxval=0.05)
         qpos = qpos.at[self._qadr].add(dq)
         qvel = jp.zeros(self.sys.nv).at[0:6].set(jax.random.uniform(k3, (6,), minval=-0.1, maxval=0.1))
+        qpos = self._place(qpos, jax.random.fold_in(k1, 1))
         data = mjx.make_data(self.sys)
         data = data.replace(qpos=qpos, qvel=qvel)
         data = mjx.forward(self.sys, data)
@@ -192,6 +206,9 @@ class Joystick(Env):
             "feet_xy": data.xpos[self._feet, :2],
             "phase": jp.array([0.0, 0.5]),
             "tau": jp.zeros(len(self.robot.joint_names)),
+            "power": jp.array(0.0),          # mean over the last policy step, W
+            "com_z": jp.full(2, data.subtree_com[self._root, 2]),  # at the last two physics steps
+            "grf": jp.array(0.0),            # largest ground force in the last policy step, body weights
             "total_steps": jp.array(0),  # never reset; drives the curriculum
         }
         metrics = {f"reward/{k}": jp.array(0.0) for k in dataclasses.asdict(t.rewards)}
@@ -232,11 +249,17 @@ class Joystick(Env):
         def substep(d, _):
             q, qd = d.qpos[self._qadr], d.qvel[self._vadr]
             tau = jp.clip(kp * (q_tgt - q) - kd * qd, -eff, eff)
+            if self._vmax is not None:
+                tau = limit_torque(tau, qd, eff, self._vmax, jp)
             d = mjx.step(self.sys, d.replace(ctrl=tau))
-            return d, tau
+            return d, (tau, jp.sum(jp.abs(tau * qd)), d.subtree_com[self._root, 2])
 
-        data, taus = jax.lax.scan(substep, data, None, length=self._n_sub)
+        data, (taus, powers, com_z) = jax.lax.scan(substep, data, None, length=self._n_sub)
         info["tau"] = taus[-1]
+        info["power"] = jp.mean(powers)
+        z = jp.concatenate([info["com_z"], com_z])  # ground force from the centre of mass's vertical acceleration
+        info["grf"] = jp.max((z[2:] - 2 * z[1:-1] + z[:-2]) / self._h ** 2) / 9.81 + 1.0
+        info["com_z"] = z[-2:]
 
         # Gait clock and foot contact (from foot height, backend-independent).
         info["phase"] = jp.mod(info["phase"] + self._dt * t.gait_hz, 1.0)
@@ -277,8 +300,9 @@ class Joystick(Env):
         for k in scales:
             metrics[f"reward/{k}"] = rewards[k] * scales[k] * self._dt
         v = self._local_linvel(data)
-        metrics["vel_err"] = jp.linalg.norm(v[:2] - info["command"][:2])
-        metrics["yaw_err"] = jp.abs(self._local_angvel(data)[2] - info["command"][2])
+        cmd = self._vel_command(info)
+        metrics["vel_err"] = jp.linalg.norm(v[:2] - cmd[:2])
+        metrics["yaw_err"] = jp.abs(self._local_angvel(data)[2] - cmd[2])
         metrics["cmd_speed"] = jp.linalg.norm(info["command"][:2])
         metrics["curriculum"] = easy.astype(jp.float32)
 
@@ -289,6 +313,14 @@ class Joystick(Env):
                              metrics=metrics, info=info)
 
     # ------------------------------------------------------------------ pieces
+
+    def _place(self, qpos, rng):
+        """Hook for other tasks: change the starting pose."""
+        return qpos
+
+    def _vel_command(self, info):
+        """(vx, vy, wz) to track; other tasks use the command slots for something else."""
+        return info["command"]
 
     def _sample_command(self, rng, easy):
         t = self.task
@@ -310,6 +342,7 @@ class Joystick(Env):
             "last_contact": jp.ones(2, dtype=bool),
             "feet_xy": data.xpos[self._feet, :2],
             "phase": jp.array([0.0, 0.5]),
+            "com_z": jp.full(2, data.subtree_com[self._root, 2]),
             "step": jp.array(0),
             "next_push": self._next_push(k2, jp.array(0)),
         }
@@ -369,7 +402,7 @@ class Joystick(Env):
 
     def _rewards(self, data, info, action, contact, first_contact, foot_z):
         t = self.task
-        cmd = info["command"]
+        cmd = self._vel_command(info)
         v = self._local_linvel(data)
         w = self._local_angvel(data)
         grav = self._gravity(data)
@@ -377,9 +410,14 @@ class Joystick(Env):
         moving = jp.linalg.norm(cmd) > 0.1
 
         # Expected stance from the clock: left in stance for the first half, right offset by half.
-        stance = jp.sin(2 * jp.pi * info["phase"]) >= 0
+        if t.stance_frac == 0.5:
+            stance = jp.sin(2 * jp.pi * info["phase"]) >= 0
+            swing = jp.clip(jp.sin(2 * jp.pi * info["phase"]) * -1, 0, 1)
+        else:
+            stance = info["phase"] < t.stance_frac
+            swing = jp.sin(jp.pi * jp.clip((info["phase"] - t.stance_frac) / (1 - t.stance_frac), 0, 1))
         stance = jp.where(moving, stance, jp.ones(2, dtype=bool))
-        swing_target = t.swing_height * jp.clip(jp.sin(2 * jp.pi * info["phase"]) * -1, 0, 1)
+        swing_target = t.swing_height * swing
         feet_v = (data.xpos[self._feet, :2] - info["feet_xy"]) / self._dt
         # Sideways spacing of the feet in the root frame (first foot body = left): a gait whose feet cross or
         # overlap is only possible in a model without leg-to-leg contacts (run 2's sim-to-sim failure).
@@ -401,6 +439,7 @@ class Joystick(Env):
             "gait_phase": jp.mean((contact == stance).astype(jp.float32)),
             "feet_clearance": jp.sum(~stance * (foot_z - swing_target) ** 2) * moving,
             "feet_distance": jp.clip(t.feet_min_spacing - spacing, 0.0),
+            "energy": info["power"],
         }
 
 

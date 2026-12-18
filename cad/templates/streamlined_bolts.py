@@ -4,7 +4,8 @@ Patterns come from MyActuator's own 3D files (handoff/streamlined/maker_holes), 
 `find(rig)` looks where each output plate has metal for a screw and room for its head, turns the motor to the best angle and writes
 streamlined_bolts.json; `drill(rig)` cuts those holes, mirrored for the right side. Run find() again when an output plate changes:
     STREAMLINED_FIND_BOLTS=1 cad run cad/templates/streamlined.py
-The motors' HOUSING screws are not covered: no part reaches those rings yet (see handoff/streamlined/HANDOFF.md)."""
+`housing(rig, ...)` cuts the screws that hold each motor's body to its ring, and the screws of the rings and cups themselves; these
+follow from the maker's pattern alone, so there is nothing to search for."""
 import json
 import math
 import os
@@ -35,13 +36,20 @@ def _frame(d):
     return a, d.cross(a)
 
 
+def face_centre(motor_part, d):
+    """Centre of the motor's output face: on its axis, at the far end along d (a tilted bounding box would be off)."""
+    c = max((f for f in motor_part.faces() if f.geom_type == bd.GeomType.CYLINDER), key=lambda f: f.area)
+    p = c.axis_of_rotation.position
+    return p + d * (max(V(*e.arc_center).dot(d) for e in motor_part.edges() if e.geom_type == bd.GeomType.CIRCLE) - p.dot(d))
+
+
 def find(rig, motor, length, tilt):
     parts, out = {p.label: p for p in rig.parts}, {}
     for j, (d, child) in JOINTS.items():
         side = "" if j.startswith("waist") else "_left"
         d = V(*d).rotate(bd.Axis.X, tilt) if j in TILTED else V(*d)
         a, b = _frame(d)
-        o = parts[f"actuator_{j}{side}"].bounding_box().center() + d * (length(j) / 2)
+        o = face_centre(parts[f"actuator_{j}{side}"], d)
         part, (pcd, n, size, _, pins) = parts[child + side], OUTPUT[motor[j]]
         rc, (hd, hh) = CLEAR[size] / 2, HEAD[size]
         at = lambda ang, t, r=pcd / 2: o + d * t + (a * math.cos(math.radians(ang)) + b * math.sin(math.radians(ang))) * r
@@ -98,9 +106,64 @@ def drill(rig, motor, length, tilt):
                 cut += [bd.Plane(V(x, m * y, z) + d * g, z_dir=d) * bd.Cylinder(r, h["pocket_to_mm"] - g, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
                         for x, y, z in h["screws"]]
             if cut:
-                loc, base = part.location, bd.Part(part.wrapped)                  # cut in the part's own frame: its joints hang on it
-                base.location = bd.Location()
-                new = base - [loc.inverse() * c for c in cut]
-                assert new.volume < base.volume - 1, f"{j}: the holes missed {part.label}"
-                new.location = loc
-                part.wrapped = new.wrapped
+                cut_holes(part, cut, j)
+
+
+# ---- Housing side ---------------------------------------------------------------------------------
+# Screw size, bolt circle, angles of the threaded holes, angles / circle / diameter of the maker's own cover screws (their heads stand
+# proud and need a hole in our ring). Angles as seen in the maker's file, about the output direction. Countersunk where the ring is 3 mm.
+_GRID = (45, 67.5, 112.5, 135, 157.5, 225, 247.5, 292.5, 315, 337.5)
+HOUSING = {"myactuator-x8-120": (3, 88, [-a for a in _GRID], [-a for a in (78.75, 168.75, 258.75, 348.75)], 7.0, True),
+           "myactuator-x6-60": (3, 72.5, [-a for a in _GRID], [-a for a in (77.5, 167.5, 257.5, 347.5)], 7.0, True),
+           "myactuator-x10-200": (4, 116.5, [22.5 * k for k in range(16)], [], 0, False),
+           "myactuator-x4-36-l": (3, 48, [-50 - 60 * k for k in range(6)], [], 0, True),
+           "myactuator-rh-25": (4, 102, [30, 60, 120, 150, 210, 240, 300, 330], [0, 90, 180, 270], 8.5, False)}
+HOLDER = {"hip_pitch": "hip_pitch_ring", "hip_roll": "hip_pitch_bracket", "hip_yaw": "hip_yaw_cup", "knee": "link_thigh", "ankle_a": "link_shank",
+          "ankle_b": "link_shank", "waist_yaw": "waist_yaw_cup", "waist_a": "waist_frame", "waist_b": "waist_frame", "shoulder_pitch": "shoulder_ring",
+          "shoulder_roll": "shoulder_bracket", "shoulder_yaw": "shoulder_yaw_cup", "elbow": "elbow_bracket"}
+
+
+def cyl(p, d, r, length):
+    return bd.Plane(p, z_dir=d) * bd.Cylinder(r, length, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+
+
+def cone(p, d, r0, r1, length):
+    return bd.Plane(p, z_dir=d) * bd.Cone(r0, r1, length, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+
+
+def cut_holes(part, cut, what):
+    loc, base = part.location, bd.Part(part.wrapped)                              # in the part's own frame: its joints hang on it
+    base.location = bd.Location()
+    new = base - [loc.inverse() * c for c in cut]
+    assert new.volume < base.volume - 1, f"{what}: the holes missed {part.label}"
+    new.location = loc
+    part.wrapped = new.wrapped
+
+
+def _ring_frames(rig, motor, length, tilt):
+    parts = {p.label: p for p in rig.parts}
+    for j, (d, _) in JOINTS.items():
+        for side in ("",) if j.startswith("waist") else ("_left", "_right"):
+            m = -1 if side == "_right" else 1
+            v = V(d[0], m * d[1], d[2])
+            v = v.rotate(bd.Axis.X, m * tilt) if j in TILTED else v
+            yield j, side, v, face_centre(parts[f"actuator_{j}{side}"], v), parts[HOLDER[j] + side]
+
+
+def housing(rig, motor, length, tilt, ring):
+    """Cuts the housing screws; returns, per joint and side, how many of their rims have metal all round."""
+    out, cuts = {}, {}
+    for j, side, d, o, part in _ring_frames(rig, motor, length, tilt):
+        (size, pcd, screws, covers, cov_d, csk), m, (a, b) = HOUSING[motor[j]], ring[motor[j]], _frame(d)
+        at = lambda ang, t, r: o + d * t + (a * math.cos(math.radians(ang)) + b * math.sin(math.radians(ang))) * r
+        t0, thk, rc = -m["back"], m["thk"], CLEAR[size] / 2
+        out[j + side] = sum(all(part.is_inside(at(x, t0 + thk * 0.4, pcd / 2 + q)) for q in (0, rc + 0.6, -rc - 0.6)) for x in screws), len(screws)
+        c = cuts.setdefault(part.label, (part, []))[1]
+        for x in screws:
+            c.append(cyl(at(x, t0 - 0.5, pcd / 2), d, rc, thk + 1))
+            if csk:                                                               # ISO 10642 M3: head 6 mm, 90 deg
+                c.append(cone(at(x, t0 + thk - 1.6, pcd / 2), d, rc - 0.1, rc + 1.6, 1.7))
+        c += [cyl(at(x, t0 - 0.5, pcd / 2), d, cov_d / 2, thk + 1) for x in covers]
+    for part, c in cuts.values():
+        cut_holes(part, c, "housing")
+    return out

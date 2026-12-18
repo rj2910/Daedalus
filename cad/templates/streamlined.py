@@ -676,6 +676,8 @@ def build():
         arm(rig, torso, side)
     neck_and_head(rig, torso)
     streamlined_bolts.drill(rig, MOTOR, LEN, ARM_TILT)
+    found = streamlined_bolts.housing(rig, MOTOR, LEN, ARM_TILT, RING)
+    assert all(a == b for a, b in found.values()), f"housing screws without metal round them: {found}"
     return rig
 
 
@@ -719,6 +721,8 @@ POSES = {
 def humanoid_streamlined():
     rig = build()
     labels = [p.label for p in rig.parts]
+    loose = {p.label: len(p.solids()) for p in rig.parts if len(p.solids()) != 1 and p.label != "head"}
+    print("parts that are not one piece:", loose or "none")
     assert len(labels) == len(set(labels)), "part labels must be unique"
     assembly = bd.Compound(children=rig.parts, label="daedalus_humanoid_streamlined")
     bb = assembly.bounding_box()

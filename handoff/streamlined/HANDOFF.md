@@ -61,9 +61,10 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 push) and `wave6/streamlined-final-look`. Refresh steps: top of `tools/streamlined_checks/pose_pictures.py` there.
 
 ## Next steps, in this order
-1. Simulation model: rebuild with the bearings (`uv run sim/build.py humanoid_streamlined`, about 15 min; the committed model is complete
-   but has no bearings), rerun the walking test, then record the website clips again (`sim/streamlined_clips.py`).
-   Ring pin pockets. The knee has no margin left: take mass out before adding any.
+1. Being done by the session on `claude/streamlined-strength-pages-256158` (it has newer motor rings, 46.4 kg): simulation model, walking and
+   fall tests, the 17 website clips. Use `uv run sim/build_fast.py humanoid_streamlined 7` (same as `build.py`, several cores) and
+   `uv run sim/streamlined_clips.py --jobs 4` (covers on, full weight, walks at 0.5 m/s; it stops if the website model and the simulation
+   model are not the same design). Then merge that branch here. The knee has no margin left: take mass out before adding any.
 2. Walking faster than 0.67 m/s and harder pushes; the learned policy is the likely way there (needs the owner's yes for GPU cost).
 3. Finger drive and servo splines.
 4. Website: 3D models and pictures show the merged design (18 Dec). Still old there: the 17 simulation clips (step 1).

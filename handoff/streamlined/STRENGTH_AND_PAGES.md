@@ -3,8 +3,8 @@
 Branch `claude/streamlined-strength-pages-256158` on the fork `rj2910/Daedalus`. Updated after every finished piece.
 To continue from another account: check out this branch, read this file, then `docs/plans/STREAMLINED_HUMANOID_PLAN.md`.
 
-**Rules:** push to `fork` only, never `origin`. No purchases, no paid GPU. Do not change other robots. Do not edit
-`sim/walk_zmp.py` or `sim/walk_zmp_streamlined.json` (another session tunes them on `wave6/streamlined-humanoid`).
+**Rules:** push to `fork` only, never `origin`. No purchases, no paid GPU. Do not change other robots. The CAD files and the
+spec are being changed on `wave6/assembly-guide`: leave them alone here until that branch is merged.
 
 ## Done
 - Arm, waist and torso stress tests. Scripts: `tools/streamlined_checks/` (`cad run armpart.py`, then `python3 fe.py`).
@@ -32,7 +32,7 @@ To continue from another account: check out this branch, read this file, then `d
 - Motor rings finished: dowel pin holes, and stronger knee ring, shin and waist frame (plan, last section; `ringparts.py`). All at about 2x.
 
 ## Next
-1. Rebuild the simulation model (about 25 min), repeat checks and falls, record the 17 clips again (`sim/streamlined_clips.py`).
+1. Walking gains tuned again on 19 Dec (results in `HANDOFF.md`); 18 clips on the website, the new one is a walk with a sideways push.
 2. Cap ankle push-off torque at about half of peak in the controller: both ankle motors stalled together would overload the shin.
 3. Check the carbon shin channel's screwed joint. Wrist bracket is at 1.6x at servo stall.
 4. The knee is at 1.503x of a 1.5x target: take mass out before adding any.

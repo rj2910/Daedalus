@@ -446,4 +446,53 @@ pass at 46.4 kg; the knee is lowest at 1.503x against the 1.5x target, so there 
 
 **Still to do:**
 - The carbon shin channel is held by 8 x M3 and treated as bonded here: the joint itself needs a check, and carbon its own strength values.
-- The simulation model and the website videos still show the parts before these changes; the walking and fall results were made with those.
+
+## Simulation repeated on the finished design (46.4 kg)
+
+Model rebuilt with the rings, bearings and new mounts (`sim/build_fast.py`; its parts match the ordinary build's to about 1 % in volume). Same
+walking gains as before, not retuned for the new weight and shapes.
+
+| Walking | Before (45.4 kg) | Now (46.4 kg) |
+|---|---|---|
+| Undisturbed | fine to 0.67 m/s, falls at 0.80 | fine to 0.50, **falls at 0.67** |
+| Slippery floor (grip 0.35) | fine to 0.50 | fine to 0.50 |
+| Motors at 60 % | fine to 0.33 | stays up to 0.33, but covers only half the distance there |
+| Pushed 100 / 200 / 300 N at 0.25 m/s, stayed up of 8 | 8, 6, 4 | 8, 8, 5 |
+| at 0.33 m/s | 5, 0, 0 | 4, 3, 3 |
+| at 0.50 m/s | 5, 2, 1 | **2, 0, 0** |
+
+At 0.50 m/s hip pitch and hip roll still reach their peak torque. **That table is one run per
+case, and one run is partly luck:** with the same gains the robot falls at 0.67 m/s at 46.4 kg and walks at 47.0 kg. Use the table below.
+
+**Gains tuned again** (two 25 minute searches, then the full test at several weights). New gains below 0.45 m/s; the old slow set is kept from
+0.45 and the old fast set from 0.6, because the new ones were no better there. Old gains in brackets where they changed:
+
+| Same test at six weights, 46.0 to 47.2 kg | 0.25 m/s | 0.33 m/s | 0.50 m/s | 0.67 m/s |
+|---|---|---|---|---|
+| Undisturbed, stayed up | 6/6 (old 6/6) | 6/6 (6/6) | 6/6 | 4/6 |
+| Slippery floor (grip 0.35), stayed up | 6/6 (6/6) | 6/6 (6/6) | 5/6 | 0/6 |
+| Slippery floor, share of the distance covered | 89 % (61 %) | 88 % (77 %) | 75 % | falls |
+| Motors at 60 %, stayed up | 6/6 (6/6) | 4/6 (2/6) | 0/6 | 0/6 |
+| Pushed 100 N, stayed up | 100 % (100 %) | 94 % (58 %) | 46 % | 27 % |
+| Pushed 200 N | 85 % (98 %) | 85 % (31 %) | 19 % | 6 % |
+| Pushed 300 N | 69 % (60 %) | 29 % (19 %) | 12 % | 2 % |
+
+0.80 and 0.90 m/s always fall. The one loss is 200 N pushes at 0.25 m/s. At 0.50 m/s and above hip pitch and hip roll reach their peak torque, so
+faster walking and harder pushes probably need more than gains: a learned policy or stronger, faster hip motors.
+
+**Falls** (peak force in total, kN; before: 44.3 kg):
+
+| Fall | Soft floor, before / now | Hard floor, before / now |
+|---|---|---|
+| forward, hold | 5.9 / 6.2 | 16.3 / 17.1 |
+| back, hold | 12.1 / 12.1 | 31.0 / 36.0 |
+| left, hold | 5.8 / 7.1 | 19.2 / 18.3 |
+| right, hold | 5.6 / 7.3 | 19.7 / 18.1 |
+| forward, limp | 5.5 / 4.8 | 17.0 / 18.0 |
+| back, limp | 10.7 / 11.6 | 35.3 / 42.0 |
+| left, limp | 4.1 / 3.3 | 27.4 / 23.9 |
+| right, limp | 3.7 / 6.7 | 24.9 / 20.6 |
+
+The verdict stands: an uncontrolled fall damages the robot. Falling on its back on a hard floor is worse than before (up to 42 kN, the hip roll
+brackets now take 15 kN each against 11). The part-by-part table above was not recalculated. All 17 website clips were recorded again on
+this model, with covers on and at full weight; all passed their checks.

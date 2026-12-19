@@ -3,7 +3,7 @@
  "generated_by": "sim/streamlined_clips.py",
  "specs": {
   "height_m": 1.32,
-  "mass_kg": 38.5,
+  "mass_kg": 46.4,
   "motors": 31,
   "moving_joints": 61,
   "face_action_units": 0,
@@ -62,7 +62,7 @@
     150.4
    ],
    "waist_roll": [
-    -28.2,
+    -28.4,
     28.3
    ],
    "waist_pitch": [
@@ -94,7 +94,7 @@
     90.0
    ],
    "wrist_yaw_left": [
-    -53.6,
+    -47.9,
     90.0
    ],
    "shoulder_pitch_right": [
@@ -123,7 +123,7 @@
    ],
    "wrist_yaw_right": [
     -90.0,
-    50.8
+    48.1
    ],
    "neck_yaw": [
     -80.0,
@@ -140,8 +140,8 @@
    "id": "walk",
    "title": "Walking",
    "category": "Locomotion",
-   "description": "Walks at 0.33 m/s. The steps are planned ahead and corrected by balance feedback; nothing here is learned yet. Faster than about 0.4 m/s it still falls.",
-   "duration_s": 10.8,
+   "description": "Walks at 0.5 m/s. The steps are planned ahead and corrected by balance feedback; nothing here is learned yet. 0.67 m/s is borderline, and it falls at 0.8.",
+   "duration_s": 9.4,
    "video": {
     "mp4": "walk.mp4",
     "webm": "walk.webm",
@@ -155,13 +155,42 @@
     "checks": {
      "fell": false,
      "ok": true,
-     "distance_m": 2.01,
-     "max_body_tilt_deg": 7.0
+     "distance_m": 2.95,
+     "max_body_tilt_deg": 5.9
     },
     "facts": [
-     "walked 2.01 m without falling",
-     "body tilt up to 7.0\u00b0",
+     "walked 2.95 m without falling",
+     "body tilt up to 5.9\u00b0",
      "limited to each motor's peak torque"
+    ]
+   }
+  },
+  {
+   "id": "walk_push",
+   "title": "Walking, pushed sideways",
+   "category": "Locomotion",
+   "description": "Walks at 0.33 m/s and is shoved sideways at the hips, then keeps going. In tests from four directions it stayed up in about 8 of 10 shoves this hard, and in fewer than half when they were harder. Nothing here is learned yet.",
+   "duration_s": 10.8,
+   "video": {
+    "mp4": "walk_push.mp4",
+    "webm": "walk_push.webm",
+    "poster": "walk_push.jpg"
+   },
+   "motion": "walk_push.motion.json",
+   "simulation": {
+    "engine": "MuJoCo 4.2.0",
+    "physics": true,
+    "kinematic_joints": null,
+    "checks": {
+     "fell": false,
+     "ok": true,
+     "distance_m": 2.06,
+     "max_body_tilt_deg": 7.3
+    },
+    "facts": [
+     "walked 2.06 m without falling",
+     "pushed sideways with 200 N for 0.1 s",
+     "body tilt up to 7.3\u00b0"
     ]
    }
   },
@@ -183,12 +212,12 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.37,
-     "max_slip_mm": 0.68,
-     "max_torque_ratio": 0.21,
-     "max_tracking_deg": 1.93,
-     "torque_joint": "knee_left",
-     "ik_residual": 0.0121,
+     "max_tilt_dev_deg": 0.44,
+     "max_slip_mm": 1.94,
+     "max_torque_ratio": 0.25,
+     "max_tracking_deg": 2.18,
+     "torque_joint": "knee_right",
+     "ik_residual": 0.01184,
      "ok": true
     }
    }
@@ -211,11 +240,11 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.25,
-     "max_slip_mm": 0.52,
-     "max_torque_ratio": 0.19,
-     "max_tracking_deg": 3.8,
-     "torque_joint": "hip_roll_right",
+     "max_tilt_dev_deg": 0.3,
+     "max_slip_mm": 0.65,
+     "max_torque_ratio": 0.22,
+     "max_tracking_deg": 3.87,
+     "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
     }
@@ -239,10 +268,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.04,
+     "max_tilt_dev_deg": 0.05,
      "max_slip_mm": 0.03,
-     "max_torque_ratio": 0.16,
-     "max_tracking_deg": 10.91,
+     "max_torque_ratio": 0.19,
+     "max_tracking_deg": 10.98,
      "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
@@ -267,10 +296,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.28,
+     "max_tilt_dev_deg": 0.37,
      "max_slip_mm": 0.04,
-     "max_torque_ratio": 0.16,
-     "max_tracking_deg": 3.21,
+     "max_torque_ratio": 0.19,
+     "max_tracking_deg": 3.29,
      "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
@@ -295,10 +324,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.22,
-     "max_slip_mm": 0.43,
-     "max_torque_ratio": 0.19,
-     "max_tracking_deg": 3.9,
+     "max_tilt_dev_deg": 0.25,
+     "max_slip_mm": 0.46,
+     "max_torque_ratio": 0.23,
+     "max_tracking_deg": 3.98,
      "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
@@ -323,10 +352,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.13,
-     "max_slip_mm": 0.25,
-     "max_torque_ratio": 0.17,
-     "max_tracking_deg": 1.93,
+     "max_tilt_dev_deg": 0.15,
+     "max_slip_mm": 0.3,
+     "max_torque_ratio": 0.2,
+     "max_tracking_deg": 1.98,
      "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
@@ -351,11 +380,11 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.8,
-     "max_slip_mm": 0.98,
-     "max_torque_ratio": 0.18,
-     "max_tracking_deg": 1.6,
-     "torque_joint": "waist_pitch",
+     "max_tilt_dev_deg": 0.81,
+     "max_slip_mm": 0.94,
+     "max_torque_ratio": 0.22,
+     "max_tracking_deg": 1.66,
+     "torque_joint": "hip_yaw_left",
      "ik_residual": 1e-05,
      "ok": true
     }
@@ -379,10 +408,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.39,
+     "max_tilt_dev_deg": 0.4,
      "max_slip_mm": 0.08,
-     "max_torque_ratio": 0.16,
-     "max_tracking_deg": 1.9,
+     "max_torque_ratio": 0.19,
+     "max_tracking_deg": 1.94,
      "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
@@ -409,8 +438,8 @@
      "fell": false,
      "max_tilt_dev_deg": 0.69,
      "max_slip_mm": 0.07,
-     "max_torque_ratio": 0.16,
-     "max_tracking_deg": 0.92,
+     "max_torque_ratio": 0.19,
+     "max_tracking_deg": 1.1,
      "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
@@ -435,10 +464,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.12,
-     "max_slip_mm": 0.17,
-     "max_torque_ratio": 0.16,
-     "max_tracking_deg": 4.89,
+     "max_tilt_dev_deg": 0.13,
+     "max_slip_mm": 0.19,
+     "max_torque_ratio": 0.2,
+     "max_tracking_deg": 4.9,
      "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
@@ -463,11 +492,11 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.03,
+     "max_tilt_dev_deg": 0.04,
      "max_slip_mm": 0.02,
-     "max_torque_ratio": 0.18,
-     "max_tracking_deg": 12.01,
-     "torque_joint": "neck_yaw",
+     "max_torque_ratio": 0.19,
+     "max_tracking_deg": 12.02,
+     "torque_joint": "hip_roll_left",
      "ik_residual": 1e-05,
      "ok": true
     }
@@ -491,10 +520,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 3.59,
-     "max_slip_mm": 3.57,
-     "max_torque_ratio": 0.54,
-     "max_tracking_deg": 4.0,
+     "max_tilt_dev_deg": 3.09,
+     "max_slip_mm": 3.56,
+     "max_torque_ratio": 0.63,
+     "max_tracking_deg": 4.53,
      "torque_joint": "hip_roll_left",
      "ik_residual": 0.00329,
      "ok": true
@@ -519,11 +548,11 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 3.57,
+     "max_tilt_dev_deg": 3.85,
      "max_slip_mm": 0.0,
-     "max_torque_ratio": 0.72,
-     "max_tracking_deg": 8.04,
-     "torque_joint": "hip_roll_left",
+     "max_torque_ratio": 0.67,
+     "max_tracking_deg": 8.09,
+     "torque_joint": "hip_roll_right",
      "ik_residual": 0.00327,
      "ok": true
     }
@@ -547,10 +576,10 @@
     "kinematic_joints": "fingers",
     "checks": {
      "fell": false,
-     "max_tilt_dev_deg": 0.37,
-     "max_slip_mm": 2.74,
-     "max_torque_ratio": 0.36,
-     "max_tracking_deg": 2.27,
+     "max_tilt_dev_deg": 0.47,
+     "max_slip_mm": 3.18,
+     "max_torque_ratio": 0.43,
+     "max_tracking_deg": 2.59,
      "torque_joint": "hip_roll_right",
      "ik_residual": 1e-05,
      "ok": true

@@ -26,7 +26,7 @@ def fepart():
         out[f"thigh_{n}"]=b
     ky=S.LEN("knee")/2+S.GAP
     b=P["link_shank_left"]+P["shank_plate_left"]+ring(31,41,1,(0,y+ky-.5,ZK),"y")+ring(12,17,1,(0,y-ky+.5,ZK),"y")
-    b+=C(6,66,(0,y,ZU),"y")+C(9,30,(0,y,ZU),"y")+B(-10,10,y-10,y+10,ZU-30,ZU)
+    b+=C(7,66,(0,y,ZU),"y")+C(9,30,(0,y,ZU),"y")+B(-10,10,y-10,y+10,ZU-30,ZU)
     for s,h in ((1,S.H_A),(-1,S.H_B)):
         z=ZU+h
         b+=C(S.R("ankle_a")+S.BORE,2*S.CRANK_IN-10,(0,y,z),"y")+B(-68,0,y+s*35-6+s*0,y+s*35+6,z-8,z+8)+B(-68,-52,min(y+s*35,y+s*58),max(y+s*35,y+s*58),z-8,z+8)

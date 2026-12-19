@@ -40,14 +40,14 @@ def ringparts():
     F = 105 / S.CRANK * 1000
 
     def joint(f):                                          # the ankle joint pushes up on the fork with everything the rods pull and the ground pushes
-        return [(("bore", 6, (0, y + o * 25, ZU)), [0, 0, f / 2]) for o in (1, -1)]
+        return [(("bore", 7, (0, y + o * 25, ZU)), [0, 0, f / 2]) for o in (1, -1)]
     out["ankles"] = (b, [("-Y", {"x": 0, "y": y + kh + S.GAP - 1, "z": ZK})], [],
                      {"peak_push_off": [(r, [0, 0, -F]) for r, _ in rods] + joint(2 * F + 2 * F * S.CRANK / 108),        # ground force at the toe
                       "toe_2g": [(r, [0, 0, -794]) for r, _ in rods] + joint(2 * 794 + 882),
                       "foot_edge_2g": [(r, [0, 0, -o * 400]) for r, o in rods] + joint(882)})
     # waist lean
     xm, zm, xw = S.W_CRANK - S.W_BX, S.Z_UW + S.W_H, S.TORSO_LOW[0] / 2 - S.WALL - .2
-    b, rods, F = P["waist_frame"], [], 105 / S.W_CRANK * 1000
+    b, rods, F = P["waist_frame"] + P["waist_ring_b"], [], 105 / S.W_CRANK * 1000
 
     def joint(f):
         return [(("bore", 6, (0, o * 22.5, S.Z_UW)), [0, 0, f / 2]) for o in (1, -1)]

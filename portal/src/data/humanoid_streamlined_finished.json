@@ -3,6 +3,9 @@
  "glb": "models/humanoid_streamlined_finished.glb",
  "hidden": [
   "torso",
+  "torso_back",
+  "electronics_tray",
+  "horn_neck_pitch",
   "head",
   "battery",
   "driver_board",
@@ -74,6 +77,22 @@
    ]
   },
   {
+   "name": "hip_strap_left_fix",
+   "type": "fixed",
+   "parent": "hip_pitch_bracket_left",
+   "child": "hip_strap_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -54.164,
+    96.742,
+    682.0
+   ]
+  },
+  {
    "name": "hip_pitch_left",
    "type": "revolute",
    "parent": "pelvis",
@@ -132,7 +151,23 @@
     1
    ],
    "origin_mm": [
-    -61.25,
+    -57.15,
+    128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "pin_hip_roll_left_fix",
+   "type": "fixed",
+   "parent": "hip_strap_left",
+   "child": "pin_hip_roll_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -57.15,
     128.5,
     682.0
    ]
@@ -167,6 +202,22 @@
     0.821,
     128.5,
     544.508
+   ]
+  },
+  {
+   "name": "knee_strap_left_fix",
+   "type": "fixed",
+   "parent": "link_thigh_left",
+   "child": "knee_strap_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    21.529,
+    94.336,
+    381.935
    ]
   },
   {
@@ -245,7 +296,23 @@
    ],
    "origin_mm": [
     0,
-    88.25,
+    92.35,
+    352.0
+   ]
+  },
+  {
+   "name": "pin_knee_left_fix",
+   "type": "fixed",
+   "parent": "knee_strap_left",
+   "child": "pin_knee_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    92.35,
     352.0
    ]
   },
@@ -325,6 +392,134 @@
    ],
    "origin_mm": [
     0.0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "pin_ankle_shaft_left_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_left",
+   "child": "pin_ankle_shaft_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "clip_ankle_left_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_left",
+   "child": "clip_ankle_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "pin_ankle_a_left_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_left",
+   "child": "pin_ankle_a_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_front_left_fit",
+   "type": "fixed",
+   "parent": "foot_left",
+   "child": "bushing_ankle_front_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_a_left_fit",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "bushing_ankle_a_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "pin_ankle_b_left_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_left",
+   "child": "pin_ankle_b_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_rear_left_fit",
+   "type": "fixed",
+   "parent": "foot_left",
+   "child": "bushing_ankle_rear_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_b_left_fit",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "bushing_ankle_b_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
     128.5,
     52.0
    ]
@@ -426,6 +621,22 @@
    ]
   },
   {
+   "name": "hip_strap_right_fix",
+   "type": "fixed",
+   "parent": "hip_pitch_bracket_right",
+   "child": "hip_strap_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -54.164,
+    -96.742,
+    682.0
+   ]
+  },
+  {
    "name": "hip_pitch_right",
    "type": "revolute",
    "parent": "pelvis",
@@ -484,7 +695,23 @@
     1
    ],
    "origin_mm": [
-    -61.25,
+    -57.15,
+    -128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "pin_hip_roll_right_fix",
+   "type": "fixed",
+   "parent": "hip_strap_right",
+   "child": "pin_hip_roll_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -57.15,
     -128.5,
     682.0
    ]
@@ -519,6 +746,22 @@
     0.821,
     -128.5,
     544.508
+   ]
+  },
+  {
+   "name": "knee_strap_right_fix",
+   "type": "fixed",
+   "parent": "link_thigh_right",
+   "child": "knee_strap_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    21.529,
+    -94.336,
+    381.935
    ]
   },
   {
@@ -597,7 +840,23 @@
    ],
    "origin_mm": [
     0,
-    -88.25,
+    -92.35,
+    352.0
+   ]
+  },
+  {
+   "name": "pin_knee_right_fix",
+   "type": "fixed",
+   "parent": "knee_strap_right",
+   "child": "pin_knee_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -92.35,
     352.0
    ]
   },
@@ -677,6 +936,134 @@
    ],
    "origin_mm": [
     0.0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "pin_ankle_shaft_right_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_right",
+   "child": "pin_ankle_shaft_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "clip_ankle_right_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_right",
+   "child": "clip_ankle_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "pin_ankle_b_right_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_right",
+   "child": "pin_ankle_b_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_front_right_fit",
+   "type": "fixed",
+   "parent": "foot_right",
+   "child": "bushing_ankle_front_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_b_right_fit",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "bushing_ankle_b_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "pin_ankle_a_right_fix",
+   "type": "fixed",
+   "parent": "ankle_cross_right",
+   "child": "pin_ankle_a_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_rear_right_fit",
+   "type": "fixed",
+   "parent": "foot_right",
+   "child": "bushing_ankle_rear_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "bushing_ankle_a_right_fit",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "bushing_ankle_a_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
     -128.5,
     52.0
    ]
@@ -826,6 +1213,150 @@
    ]
   },
   {
+   "name": "pin_waist_shaft_fix",
+   "type": "fixed",
+   "parent": "waist_cross",
+   "child": "pin_waist_shaft",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "clip_waist_fix",
+   "type": "fixed",
+   "parent": "waist_cross",
+   "child": "clip_waist",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "pin_waist_a_fix",
+   "type": "fixed",
+   "parent": "waist_cross",
+   "child": "pin_waist_a",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "bushing_waist_front_fit",
+   "type": "fixed",
+   "parent": "waist_bracket",
+   "child": "bushing_waist_front",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "bushing_waist_a_fit",
+   "type": "fixed",
+   "parent": "waist_frame",
+   "child": "bushing_waist_a",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "pin_waist_b_fix",
+   "type": "fixed",
+   "parent": "waist_cross",
+   "child": "pin_waist_b",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "bushing_waist_rear_fit",
+   "type": "fixed",
+   "parent": "waist_bracket",
+   "child": "bushing_waist_rear",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "bushing_waist_b_fit",
+   "type": "fixed",
+   "parent": "waist_frame",
+   "child": "bushing_waist_b",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "waist_ring_b_fix",
+   "type": "fixed",
+   "parent": "waist_frame",
+   "child": "waist_ring_b",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    33.799,
+    -68.142,
+    908.312
+   ]
+  },
+  {
    "name": "waist_a_mount",
    "type": "fixed",
    "parent": "waist_frame",
@@ -876,7 +1407,7 @@
   {
    "name": "waist_b_mount",
    "type": "fixed",
-   "parent": "waist_frame",
+   "parent": "waist_ring_b",
    "child": "actuator_waist_b",
    "axis": [
     0,
@@ -932,15 +1463,47 @@
     1
    ],
    "origin_mm": [
-    0.051,
+    13.404,
     0.0,
-    1015.645
+    1017.24
+   ]
+  },
+  {
+   "name": "torso_back_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "torso_back",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -71.608,
+    -0.0,
+    1005.489
+   ]
+  },
+  {
+   "name": "electronics_tray_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "electronics_tray",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    -2.413,
+    1006.05
    ]
   },
   {
    "name": "battery_mount",
    "type": "fixed",
-   "parent": "torso",
+   "parent": "electronics_tray",
    "child": "battery",
    "axis": [
     0,
@@ -950,13 +1513,13 @@
    "origin_mm": [
     -0.0,
     0.0,
-    986.1
+    986.2
    ]
   },
   {
    "name": "driver_board_mount",
    "type": "fixed",
-   "parent": "torso",
+   "parent": "electronics_tray",
    "child": "driver_board",
    "axis": [
     0,
@@ -966,13 +1529,13 @@
    "origin_mm": [
     -0.0,
     47.0,
-    1018.0
+    1019.8
    ]
   },
   {
    "name": "compute_mount",
    "type": "fixed",
-   "parent": "torso",
+   "parent": "electronics_tray",
    "child": "compute",
    "axis": [
     0,
@@ -982,13 +1545,13 @@
    "origin_mm": [
     -0.0,
     -42.0,
-    1023.0
+    1024.8
    ]
   },
   {
    "name": "imu_mount",
    "type": "fixed",
-   "parent": "torso",
+   "parent": "electronics_tray",
    "child": "imu",
    "axis": [
     0,
@@ -998,7 +1561,7 @@
    "origin_mm": [
     -0.0,
     15.0,
-    1046.0
+    1047.8
    ]
   },
   {
@@ -1031,6 +1594,22 @@
     -0.0,
     103.5,
     1080.678
+   ]
+  },
+  {
+   "name": "shoulder_strap_left_fix",
+   "type": "fixed",
+   "parent": "shoulder_bracket_left",
+   "child": "shoulder_strap_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -36.163,
+    136.112,
+    1085.0
    ]
   },
   {
@@ -1076,7 +1655,23 @@
     0.961262
    ],
    "origin_mm": [
-    -41.75,
+    -38.15,
+    154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "pin_shoulder_roll_left_fix",
+   "type": "fixed",
+   "parent": "shoulder_strap_left",
+   "child": "pin_shoulder_roll_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -38.15,
     154.0,
     1085.0
    ]
@@ -1111,6 +1706,22 @@
     -0.0,
     176.278,
     1007.309
+   ]
+  },
+  {
+   "name": "elbow_strap_left_fix",
+   "type": "fixed",
+   "parent": "elbow_bracket_left",
+   "child": "elbow_strap_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -0.0,
+    172.315,
+    901.695
    ]
   },
   {
@@ -1162,6 +1773,22 @@
    ]
   },
   {
+   "name": "forearm_end_left_fix",
+   "type": "fixed",
+   "parent": "link_forearm_left",
+   "child": "forearm_end_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -0.0,
+    231.807,
+    789.858
+   ]
+  },
+  {
    "name": "elbow_left",
    "type": "revolute",
    "parent": "elbow_bracket_left",
@@ -1189,14 +1816,30 @@
    ],
    "origin_mm": [
     0,
-    172.119,
-    882.136
+    175.579,
+    883.128
+   ]
+  },
+  {
+   "name": "pin_elbow_left_fix",
+   "type": "fixed",
+   "parent": "elbow_strap_left",
+   "child": "pin_elbow_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    175.579,
+    883.128
    ]
   },
   {
    "name": "wrist_roll_left_mount",
    "type": "fixed",
-   "parent": "link_forearm_left",
+   "parent": "forearm_end_left",
    "child": "actuator_wrist_roll_left",
    "axis": [
     0,
@@ -1212,7 +1855,7 @@
   {
    "name": "wrist_roll_left",
    "type": "revolute",
-   "parent": "link_forearm_left",
+   "parent": "forearm_end_left",
    "child": "wrist_bracket_left",
    "axis": [
     0,
@@ -1333,8 +1976,8 @@
    ],
    "origin_mm": [
     0.0,
-    240.377,
-    710.114
+    239.086,
+    709.744
    ]
   },
   {
@@ -1722,6 +2365,22 @@
    ]
   },
   {
+   "name": "palm_back_left_fix",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "palm_back_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.3,
+    300.099,
+    625.974
+   ]
+  },
+  {
    "name": "hand_mount_left_fix",
    "type": "fixed",
    "parent": "palm_left",
@@ -1818,6 +2477,22 @@
    ]
   },
   {
+   "name": "shoulder_strap_right_fix",
+   "type": "fixed",
+   "parent": "shoulder_bracket_right",
+   "child": "shoulder_strap_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -36.163,
+    -136.112,
+    1085.0
+   ]
+  },
+  {
    "name": "shoulder_pitch_right",
    "type": "revolute",
    "parent": "torso",
@@ -1860,7 +2535,23 @@
     0.961262
    ],
    "origin_mm": [
-    -41.75,
+    -38.15,
+    -154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "pin_shoulder_roll_right_fix",
+   "type": "fixed",
+   "parent": "shoulder_strap_right",
+   "child": "pin_shoulder_roll_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -38.15,
     -154.0,
     1085.0
    ]
@@ -1895,6 +2586,22 @@
     -0.0,
     -176.278,
     1007.309
+   ]
+  },
+  {
+   "name": "elbow_strap_right_fix",
+   "type": "fixed",
+   "parent": "elbow_bracket_right",
+   "child": "elbow_strap_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -0.0,
+    -172.315,
+    901.695
    ]
   },
   {
@@ -1946,6 +2653,22 @@
    ]
   },
   {
+   "name": "forearm_end_right_fix",
+   "type": "fixed",
+   "parent": "link_forearm_right",
+   "child": "forearm_end_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -0.0,
+    -231.807,
+    789.858
+   ]
+  },
+  {
    "name": "elbow_right",
    "type": "revolute",
    "parent": "elbow_bracket_right",
@@ -1973,14 +2696,30 @@
    ],
    "origin_mm": [
     0,
-    -172.119,
-    882.136
+    -175.579,
+    883.128
+   ]
+  },
+  {
+   "name": "pin_elbow_right_fix",
+   "type": "fixed",
+   "parent": "elbow_strap_right",
+   "child": "pin_elbow_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    -175.579,
+    883.128
    ]
   },
   {
    "name": "wrist_roll_right_mount",
    "type": "fixed",
-   "parent": "link_forearm_right",
+   "parent": "forearm_end_right",
    "child": "actuator_wrist_roll_right",
    "axis": [
     0,
@@ -1996,7 +2735,7 @@
   {
    "name": "wrist_roll_right",
    "type": "revolute",
-   "parent": "link_forearm_right",
+   "parent": "forearm_end_right",
    "child": "wrist_bracket_right",
    "axis": [
     0,
@@ -2117,8 +2856,8 @@
    ],
    "origin_mm": [
     0.0,
-    -240.377,
-    710.114
+    -239.086,
+    709.744
    ]
   },
   {
@@ -2506,6 +3245,22 @@
    ]
   },
   {
+   "name": "palm_back_right_fix",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "palm_back_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.3,
+    -300.099,
+    625.974
+   ]
+  },
+  {
    "name": "hand_mount_right_fix",
    "type": "fixed",
    "parent": "palm_right",
@@ -2630,6 +3385,22 @@
    "origin_mm": [
     0.0,
     0,
+    1147.2
+   ]
+  },
+  {
+   "name": "horn_neck_pitch_fix",
+   "type": "fixed",
+   "parent": "head",
+   "child": "horn_neck_pitch",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    17.606,
     1147.2
    ]
   },

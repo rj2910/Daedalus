@@ -90,7 +90,22 @@ def find(rig, motor, length, tilt):
     DATA.write_text(json.dumps(out, indent=1) + "\n")
 
 
-def drill(rig, motor, length, tilt):
+def pad(part, h, d, m, boss):
+    """Where the plate stands 1 mm off the motor's turning face, a raised ring under the screws touches it; it stays inside the turning boss."""
+    f, pcd, size = V(h["face"][0], m * h["face"][1], h["face"][2]), OUTPUT[h["motor"]][0], h["size"]
+    q = h["screws"][0]
+    if part.is_inside(V(q[0], m * q[1], q[2]) + d * 0.5):
+        return
+    r0, r1 = pcd / 2 - size / 2 - 2.5, min(boss - 0.3, pcd / 2 + size / 2 + 2.5)
+    ring = bd.Plane(f, z_dir=d) * (bd.Cylinder(r1, 1.2, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) - bd.Cylinder(r0, 4))
+    loc, base = part.location, bd.Part(part.wrapped)
+    base.location = bd.Location()
+    new = base + loc.inverse() * ring
+    new.location = loc
+    part.wrapped = new.wrapped
+
+
+def drill(rig, motor, length, tilt, ring):
     if os.environ.get("STREAMLINED_FIND_BOLTS"):
         find(rig, motor, length, tilt)
     parts = {p.label: p for p in rig.parts}
@@ -98,6 +113,7 @@ def drill(rig, motor, length, tilt):
         for m in (1, -1) if j.endswith("_left") else (1,):                        # right side: mirrored across y
             f, part = V(1, m, 1), parts[h["part"] if m == 1 else h["part"].replace("_left", "_right")]
             d = V(h["dir"][0], m * h["dir"][1], h["dir"][2])
+            pad(part, h, d, m, ring[motor[j.replace("_left", "")]]["boss"])
             cut = [bd.Plane(V(x, m * y, z), z_dir=d) * bd.Cylinder(r, L, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
                    for pts, r, L in ((h["screws"], CLEAR[h["size"]] / 2, max(h["plate_mm"], default=1) + 2), (h["pins"], h["pin_d"] / 2, 5))
                    for x, y, z in pts]
@@ -121,7 +137,7 @@ HOUSING = {"myactuator-x8-120": (3, 88, [-a for a in _GRID], [-a for a in (78.75
 # Two round pins of 5 mm on the motor's mounting face, opposite each other: angle, circle (they stand 2 to 2.5 mm proud).
 MOTOR_PINS = {"myactuator-x8-120": (-22.5, 88.0), "myactuator-x6-60": (-22.5, 72.5)}
 HOLDER = {"hip_pitch": "hip_pitch_ring", "hip_roll": "hip_pitch_bracket", "hip_yaw": "hip_yaw_cup", "knee": "link_thigh", "ankle_a": "link_shank",
-          "ankle_b": "link_shank", "waist_yaw": "waist_yaw_cup", "waist_a": "waist_frame", "waist_b": "waist_frame", "shoulder_pitch": "shoulder_ring",
+          "ankle_b": "link_shank", "waist_yaw": "waist_yaw_cup", "waist_a": "waist_frame", "waist_b": "waist_ring_b", "shoulder_pitch": "shoulder_ring",
           "shoulder_roll": "shoulder_bracket", "shoulder_yaw": "shoulder_yaw_cup", "elbow": "elbow_bracket"}
 
 

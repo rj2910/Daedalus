@@ -1,0 +1,771 @@
+{
+ "seconds": 364.0,
+ "steps": [
+  {
+   "chapter": "Legs",
+   "title": "Press in the ankle bushings",
+   "text": "Press a plain bushing into each side of the ankle fork at the bottom of the shin frame, from the inside, until its collar sits flat.",
+   "check": "Both collars face each other and sit flat.",
+   "times": 2,
+   "start": 7.0,
+   "screws": [],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Fit the two ankle motors",
+   "text": "Slide the upper motor in from the inner side and the lower one from the outer side. Line up the two round pins, then put in the countersunk screws from the output side.",
+   "check": "Both motors sit flat on their rings. Screw heads are flush.",
+   "times": 2,
+   "start": 14.65,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 20,
+     "key": 2,
+     "torque": 1.5
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Screw on the shin plate",
+   "text": "Set the carbon shin plate against the front of the frame and fasten it with eight screws. Tighten crosswise.",
+   "check": "No gap between plate and frame.",
+   "times": 2,
+   "start": 24.35,
+   "screws": [
+    {
+     "size": "M3 x 12",
+     "head": "cap head",
+     "count": 8,
+     "key": 2.5,
+     "torque": 2.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Add the ankle cranks",
+   "text": "Turn both motor outputs to zero, then screw one crank to each output so that both arms point straight back.",
+   "check": "Both arms are level and point to the heel.",
+   "times": 2,
+   "start": 29.94,
+   "screws": [
+    {
+     "size": "M4 x 12",
+     "head": "cap head",
+     "count": 22,
+     "key": 3,
+     "torque": 5.0
+    },
+    {
+     "size": "M4 x 16",
+     "head": "cap head",
+     "count": 2,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Build the ankle joint on the foot",
+   "text": "Press the two bushings into the foot's lugs. Drop the cross between them, slide the hollow steel shaft through from the front and snap the clip on behind. Lock the shaft with the M4 set screw in the cross.",
+   "check": "The cross rocks freely, with no play.",
+   "times": 2,
+   "start": 37.14,
+   "screws": [],
+   "note": "1 x M4 set screw"
+  },
+  {
+   "chapter": "Legs",
+   "title": "Join foot and shin",
+   "text": "Bring the foot up into the ankle fork. Screw one steel pin into the cross from each side, with thread lock, until its head stops.",
+   "check": "The foot tips up and down and side to side without scraping.",
+   "times": 2,
+   "start": 48.61,
+   "screws": [],
+   "note": "2 screw-in steel pins"
+  },
+  {
+   "chapter": "Legs",
+   "title": "Clip in the ankle rods",
+   "text": "Connect each crank to the ball on the heel with its rod: the long rod on the outer side, the short one on the inner side.",
+   "check": "With both cranks level, the foot is level too.",
+   "times": 2,
+   "start": 55.96,
+   "screws": [],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Prepare the hip turning motor",
+   "text": "Lower the motor into its cup from above and screw it in from below. Then set the hip bracket on top and fasten the cup's feet with four M5 screws.",
+   "check": "The motor's plugs are free and point the same way.",
+   "times": 2,
+   "start": 63.61,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 10,
+     "key": 2,
+     "torque": 1.5
+    },
+    {
+     "size": "M5 x 12",
+     "head": "cap head",
+     "count": 4,
+     "key": 4,
+     "torque": 10.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Screw the thigh to the hip motor",
+   "text": "The carbon thigh tube comes already bonded to its metal ends. Hold the hip unit on top and put in the screws from below, through the empty knee, with a long 3 mm key (at least 150 mm).",
+   "check": "Do this before the knee motor goes in: afterwards the screws cannot be reached.",
+   "times": 2,
+   "start": 72.44,
+   "screws": [
+    {
+     "size": "M4 x 14",
+     "head": "cap head",
+     "count": 8,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Fit the knee motor and its strap",
+   "text": "Slide the knee motor in from the inner side and screw it in from the outer side. Then close the back of the motor with the strap.",
+   "check": "The strap does not touch the motor: you can pass a sheet of paper between them.",
+   "times": 2,
+   "start": 83.61,
+   "screws": [
+    {
+     "size": "M4 x 10",
+     "head": "cap head",
+     "count": 16,
+     "key": 3,
+     "torque": 5.0
+    },
+    {
+     "size": "M4 x 14",
+     "head": "cap head",
+     "count": 4,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Legs",
+   "title": "Hang the shin on the knee",
+   "text": "Push the shin up over the motor and screw its outer arm to the motor's output. On the inner side, press the bearing into the arm, then screw the steel pin through it into the strap, with thread lock.",
+   "check": "The knee swings freely through its whole range.",
+   "times": 2,
+   "start": 91.55,
+   "screws": [
+    {
+     "size": "M5 x 12",
+     "head": "cap head",
+     "count": 11,
+     "key": 4,
+     "torque": 10.0
+    },
+    {
+     "size": "M5 x 18",
+     "head": "cap head",
+     "count": 1,
+     "key": 4,
+     "torque": 10.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Pelvis and hips",
+   "title": "Fit the hip swing motors",
+   "text": "Screw each motor to its ring on the bench. Slide one into each side of the pelvis and fasten the ring with eight screws around the rim.",
+   "check": "Plugs line up with the window at the back of the pelvis.",
+   "times": 1,
+   "start": 103.02,
+   "screws": [
+    {
+     "size": "M3 x 10",
+     "head": "cap head",
+     "count": 16,
+     "key": 2.5,
+     "torque": 2.0
+    },
+    {
+     "size": "M4 x 10",
+     "head": "cap head",
+     "count": 32,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Pelvis and hips",
+   "title": "Add the hip brackets",
+   "text": "Screw a bracket to each motor's output. These screws sit behind the next motor, so use thread lock and check each one twice.",
+   "check": "All screws tightened and marked with paint.",
+   "times": 1,
+   "start": 110.96,
+   "screws": [
+    {
+     "size": "M5 x 14",
+     "head": "cap head",
+     "count": 24,
+     "key": 4,
+     "torque": 10.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Pelvis and hips",
+   "title": "Fit the hip side motors and straps",
+   "text": "Slide each motor in from behind and screw it in from the front. Close it from behind with the strap: two M5 screws outside, two M4 inside.",
+   "check": "The plugs come out above and below the strap.",
+   "times": 1,
+   "start": 117.73,
+   "screws": [
+    {
+     "size": "M4 x 14",
+     "head": "cap head",
+     "count": 16,
+     "key": 3,
+     "torque": 5.0
+    },
+    {
+     "size": "M4 x 16",
+     "head": "cap head",
+     "count": 4,
+     "key": 3,
+     "torque": 5.0
+    },
+    {
+     "size": "M5 x 16",
+     "head": "cap head",
+     "count": 4,
+     "key": 4,
+     "torque": 10.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Pelvis and hips",
+   "title": "Hang the legs",
+   "text": "Support the pelvis on a stand. Lift each leg from below over its motor and screw the front arm to the output. Press the bearing in behind and screw in the steel pin. Two people: each leg weighs almost 9 kg.",
+   "check": "Both legs swing freely out and back.",
+   "times": 1,
+   "start": 125.67,
+   "screws": [
+    {
+     "size": "M4 x 12",
+     "head": "cap head",
+     "count": 32,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Waist",
+   "title": "Fit the waist turning motor",
+   "text": "Push the motor into its cup from below and screw it in from above. Stand the cup on the pelvis and fasten its four corners.",
+   "check": "The cup sits flat on the pelvis.",
+   "times": 1,
+   "start": 137.73,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 10,
+     "key": 2,
+     "torque": 1.5
+    },
+    {
+     "size": "M5 x 10",
+     "head": "cap head",
+     "count": 4,
+     "key": 4,
+     "torque": 10.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Waist",
+   "title": "Add the waist bracket",
+   "text": "Screw the bracket to the motor's output, with the two ball posts to the back.",
+   "check": "Do this before the cross goes in: it covers the screws.",
+   "times": 1,
+   "start": 145.08,
+   "screws": [
+    {
+     "size": "M4 x 12",
+     "head": "cap head",
+     "count": 8,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Waist",
+   "title": "Build the waist joint",
+   "text": "Press in the two bushings, drop in the cross, slide the steel shaft through from the front and snap the clip on behind. Lock it with the set screw.",
+   "check": "The cross rocks freely, with no play.",
+   "times": 1,
+   "start": 149.88,
+   "screws": [],
+   "note": "1 x M4 set screw"
+  },
+  {
+   "chapter": "Waist",
+   "title": "Start the waist frame",
+   "text": "Press the two bushings into the frame. Slide the first motor in from the open side, through to its ring on the robot's left, and screw it in from outside.",
+   "check": "Bushing collars face each other.",
+   "times": 1,
+   "start": 158.41,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 10,
+     "key": 2,
+     "torque": 1.5
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Waist",
+   "title": "Close the frame with the second motor",
+   "text": "Screw the second motor to the loose ring on the bench. Slide both into the frame together and fasten the ring with one M5 and two M4 screws.",
+   "check": "The two motors sit back to back with a 2 mm gap.",
+   "times": 1,
+   "start": 167.24,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 10,
+     "key": 2,
+     "torque": 1.5
+    },
+    {
+     "size": "M4 x 22",
+     "head": "cap head",
+     "count": 2,
+     "key": 3,
+     "torque": 5.0
+    },
+    {
+     "size": "M5 x 25",
+     "head": "cap head",
+     "count": 1,
+     "key": 4,
+     "torque": 10.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Waist",
+   "title": "Add the waist cranks",
+   "text": "With both motors at zero, screw on the cranks so that their arms point straight back.",
+   "check": "Both arms are level.",
+   "times": 1,
+   "start": 175.47,
+   "screws": [
+    {
+     "size": "M4 x 12",
+     "head": "cap head",
+     "count": 24,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Waist",
+   "title": "Set the frame on the waist joint",
+   "text": "Lower the frame over the cross. Screw in one steel pin from each side, with thread lock.",
+   "check": "The frame tips in all directions without scraping.",
+   "times": 1,
+   "start": 182.67,
+   "screws": [],
+   "note": "2 screw-in steel pins"
+  },
+  {
+   "chapter": "Waist",
+   "title": "Clip in the waist rods",
+   "text": "Connect each crank to the ball post below it.",
+   "check": "With both cranks level, the frame is level.",
+   "times": 1,
+   "start": 188.97,
+   "screws": [],
+   "note": null
+  },
+  {
+   "chapter": "Torso",
+   "title": "Fit the neck servo",
+   "text": "Reach in through the open back, push the servo up against the roof and screw it in from above with four M2 screws.",
+   "check": "The shaft stands in the middle of the hole.",
+   "times": 1,
+   "start": 193.97,
+   "screws": [],
+   "note": "4 x M2, supplied with the servo"
+  },
+  {
+   "chapter": "Torso",
+   "title": "Fit the shoulder motors",
+   "text": "Screw each motor to its ring on the bench, push it into the side of the torso and fasten the ring with eight countersunk screws. The torso is printed: tighten these gently.",
+   "check": "The ring is flush with the torso's wall.",
+   "times": 1,
+   "start": 200.74,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 20,
+     "key": 2,
+     "torque": 1.5
+    },
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 16,
+     "key": 2,
+     "torque": 0.6
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Torso",
+   "title": "Lower the torso onto the waist",
+   "text": "Lower the torso over the waist frame. Fasten it with six screws at the front and four at the back.",
+   "check": "Start all ten screws by hand before tightening any.",
+   "times": 1,
+   "start": 210.15,
+   "screws": [
+    {
+     "size": "M4 x 10",
+     "head": "cap head",
+     "count": 10,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Torso",
+   "title": "Load the electronics tray",
+   "text": "On the bench, strap the battery under the tray. Fix the motor driver board, the computer and the motion sensor on top. Leave the battery unplugged.",
+   "check": "Straps tight, battery connector free.",
+   "times": 1,
+   "start": 216.03,
+   "screws": [],
+   "note": "Battery straps and board screws"
+  },
+  {
+   "chapter": "Torso",
+   "title": "Slide the tray into the torso",
+   "text": "Slide the tray into the grooves from behind until it stops.",
+   "check": "It slides without force and does not touch the shoulder motors.",
+   "times": 1,
+   "start": 223.68,
+   "screws": [],
+   "note": null
+  },
+  {
+   "chapter": "Arms",
+   "title": "Add the shoulder brackets",
+   "text": "Screw a bracket to each shoulder motor's output. The next motor covers these screws, so use thread lock and check each one twice.",
+   "check": "All screws tightened and marked with paint.",
+   "times": 1,
+   "start": 227.38,
+   "screws": [
+    {
+     "size": "M4 x 14",
+     "head": "cap head",
+     "count": 24,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Arms",
+   "title": "Fit the shoulder side motors and straps",
+   "text": "Slide each motor in from behind and screw it in from the front. Close it from behind with the strap.",
+   "check": "The strap does not touch the motor.",
+   "times": 1,
+   "start": 234.14,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 20,
+     "key": 2,
+     "torque": 1.5
+    },
+    {
+     "size": "M4 x 14",
+     "head": "cap head",
+     "count": 8,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Arms",
+   "title": "Build the elbow",
+   "text": "Slide the elbow motor into its bracket from the inner side and screw it in from the outer side. Close it with the strap and four countersunk screws.",
+   "check": "Screw heads are flush: the forearm passes close over them.",
+   "times": 2,
+   "start": 241.34,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 6,
+     "key": 2,
+     "torque": 1.5
+    },
+    {
+     "size": "M3 x 12",
+     "head": "countersunk",
+     "count": 4,
+     "key": 2,
+     "torque": 1.5
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Arms",
+   "title": "Add the upper-arm turning motor",
+   "text": "Push the motor into its cup and screw it in. Screw the elbow to its output with a short key, then fasten the upper link to the cup's feet.",
+   "check": "The elbow turns freely under the cup.",
+   "times": 2,
+   "start": 249.58,
+   "screws": [
+    {
+     "size": "M3 x 8",
+     "head": "countersunk",
+     "count": 6,
+     "key": 2,
+     "torque": 1.5
+    },
+    {
+     "size": "M3 x 12",
+     "head": "cap head",
+     "count": 6,
+     "key": 2.5,
+     "torque": 2.0
+    },
+    {
+     "size": "M4 x 10",
+     "head": "cap head",
+     "count": 4,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Arms",
+   "title": "Hang the upper arms",
+   "text": "Push each arm up over its shoulder motor and screw the front arm to the output. Press in the bearing from behind and screw in the steel pin.",
+   "check": "The arm swings out to the side freely.",
+   "times": 1,
+   "start": 259.18,
+   "screws": [
+    {
+     "size": "M4 x 12",
+     "head": "cap head",
+     "count": 24,
+     "key": 3,
+     "torque": 5.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Fit the wrist turning servo",
+   "text": "Screw the servo to the forearm's end plate with four M2 screws. The carbon forearm tube comes already bonded to its upper end; set it aside.",
+   "check": "The shaft points down, out of the plate.",
+   "times": 2,
+   "start": 267.41,
+   "screws": [],
+   "note": "4 x M2, supplied with the servo"
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Fit the two wrist servos",
+   "text": "Slide one servo into the wrist bracket from behind, then 3 mm sideways onto its plate. Screw the other servo to the wrist link. Four M2 screws each.",
+   "check": "Set both servos to their middle position first.",
+   "times": 2,
+   "start": 275.06,
+   "screws": [],
+   "note": "8 x M2, supplied with the servos"
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Join the wrist",
+   "text": "Hold the link between the bracket's arms. Push in the pin from the inner side. From the outer side, push in the large pulley together with its belt and the small pulley on the servo.",
+   "check": "The link swings freely. The belt gives 2 to 3 mm when pressed.",
+   "times": 2,
+   "start": 283.29,
+   "screws": [
+    {
+     "size": "M2.5 x 16",
+     "head": "cap head",
+     "count": 3,
+     "key": 2,
+     "torque": 0.8
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Put the servos in the palm",
+   "text": "Lay the six small servos into their pockets in the open palm. Their ears drop into slots, so they need no screws.",
+   "check": "All six lie flush. Cables run out at the wrist.",
+   "times": 2,
+   "start": 293.59,
+   "screws": [],
+   "note": null
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Close the palm",
+   "text": "Close the palm with four long M2.5 screws. Screw the two wrist feet on top. The fingers are shown in place only: how they are held and driven is still being designed.",
+   "check": "No cable is trapped between the halves.",
+   "times": 2,
+   "start": 301.49,
+   "screws": [
+    {
+     "size": "M2.5 x 16",
+     "head": "cap head",
+     "count": 4,
+     "key": 2,
+     "torque": 0.6
+    },
+    {
+     "size": "M3 x 6",
+     "head": "cap head",
+     "count": 6,
+     "key": 2.5,
+     "torque": 0.6
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Join hand and wrist",
+   "text": "Lay the belt over the hand's pulley. Bring the hand up to the wrist link, slide the axle through from the front, then fit the small pulley and the belt.",
+   "check": "The hand swings side to side. The belt gives 2 to 3 mm when pressed.",
+   "times": 2,
+   "start": 311.09,
+   "screws": [],
+   "note": null
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Close the forearm",
+   "text": "Screw the wrist to the servo's shaft. Slide the whole unit up into the forearm tube and fasten it with four screws through the tube.",
+   "check": "Pull the servo cables through first.",
+   "times": 2,
+   "start": 319.91,
+   "screws": [
+    {
+     "size": "M3 x 6",
+     "head": "cap head",
+     "count": 4,
+     "key": 2.5,
+     "torque": 2.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Forearms and hands",
+   "title": "Hang the forearms",
+   "text": "Push each forearm up over the elbow motor and screw the outer arm to the output. On the inner side, press in the bearing and screw in the steel pin. Swing the upper arm out for room.",
+   "check": "The elbow bends freely through its whole range.",
+   "times": 1,
+   "start": 327.26,
+   "screws": [
+    {
+     "size": "M3 x 12",
+     "head": "cap head",
+     "count": 12,
+     "key": 2.5,
+     "torque": 2.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Head and closing",
+   "title": "Fit the neck and head",
+   "text": "Push the neck bracket onto the neck servo's shaft. Screw the second servo to it, press the round horn onto its shaft, then lower the head over it and screw the head to the horn.",
+   "check": "The head nods and turns freely.",
+   "times": 1,
+   "start": 338.15,
+   "screws": [],
+   "note": "M2 servo and horn screws, supplied with the servo"
+  },
+  {
+   "chapter": "Head and closing",
+   "title": "Close the back",
+   "text": "Connect the battery last, then close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
+   "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
+   "times": 1,
+   "start": 348.44,
+   "screws": [
+    {
+     "size": "M3 x 10",
+     "head": "cap head",
+     "count": 8,
+     "key": 2.5,
+     "torque": 0.6
+    }
+   ],
+   "note": null
+  }
+ ]
+}

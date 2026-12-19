@@ -27,6 +27,8 @@ function StageLoading() {
   )
 }
 import { InspectorOverlay, LayersOverlay } from '@/components/viewer/Overlays'
+import { PosesPanel } from '@/components/PosesPanel'
+import { finishFor, finishUrl, stageSpecFor } from '@/data/finish'
 import { CorrectionsPanel } from '@/components/CorrectionsPanel'
 import { CapabilitiesPanel, capabilitiesBase, ReplayBar, useCapabilities, type CapabilityEntry } from '@/components/CapabilitiesPanel'
 import { applyCorrections, correctionPart, importById, type CorrectionStatus, type ImportEntry } from '@/data/imports'
@@ -122,7 +124,13 @@ export default function DesignPage() {
     ? { morphology: imp.imported.morphology, label: 'Imported design', blurb: imp.imported.summary ?? 'An imported design', spec: corrected, pending: '', fixture: imp.fixture }
     : ROBOTS.find(r => (r.id ?? r.morphology) === morph)!
   const spec = entry.spec
-  const stageSpec = imp ? imp.imported : spec
+  // Finished look: covers on (the default where a robot has them), or off to see the frame. ?look=frame&pose=squat
+  const finish = imp ? null : finishFor(spec?.id)
+  const [covers, setCovers] = useState(() => params.get('look') !== 'frame' && !params.get('part'))
+  const [poseId, setPoseId] = useState<string | null>(() => params.get('pose'))
+  const finished = !!finish && covers
+  const bodyPose = useMemo(() => finish?.poses.find(p => p.id === poseId) ?? null, [finish, poseId])
+  const stageSpec = useMemo(() => (imp ? imp.imported : spec && finish ? stageSpecFor(spec, finish, covers) : spec), [imp, spec, finish, covers])
   const sectionRef = useRef<HTMLElement>(null)
   const ghostTint = useMemo(() => {
     if (!imp?.corrections) return []
@@ -131,7 +139,7 @@ export default function DesignPage() {
       .map(c => correctionPart(imp.imported, c))
       .filter((p): p is string => !!p)
   }, [imp, corrStatus])
-  const url = spec ? glbUrl(spec) : null
+  const url = spec ? (finished ? finishUrl(finish) : glbUrl(spec)) : null
   const glb = useGlbStatus(url)
   const [loadFailed, setLoadFailed] = useState<string | null>(null)
   const status = !spec ? 'missing' : loadFailed === url ? 'missing' : glb
@@ -155,12 +163,14 @@ export default function DesignPage() {
   const [command, setCommand] = useState<StageCommand>({ n: 0, kind: 'fitRobot' })
   const send = (kind: StageCommand['kind']) => setCommand(c => ({ n: c.n + 1, kind }))
   const update = (id: LayerId, p: Partial<LayerStates[LayerId]>) => setLayers(l => ({ ...l, [id]: { ...l[id], ...p } }))
-  const defs = useMemo(() => layerDefsFor(spec), [spec])
+  const defs = useMemo(() => layerDefsFor(stageSpec), [stageSpec])
 
   const pick = (m: string) => {
     setSelected(null)
     setExplode(0)
     setFacePanel(false)
+    setPoseId(null)
+    setCovers(true)
     setLayers(initialLayerStates())
     setParams(m === 'arm' ? {} : { robot: m }, { replace: true })
   }
@@ -213,7 +223,7 @@ export default function DesignPage() {
     const joints = new Set(units.flatMap(u => u.drives.map(d => d.joint)))
     return new Set(spec.joints.filter(j => joints.has(j.name) || (j.mimic && joints.has(j.mimic.joint))).map(j => j.child))
   }, [spec, mech, units])
-  const hasFace = !!faceHost || mech
+  const hasFace = (!!faceHost && !finish) || mech
   const rows = useMemo(() => (spec ? actuatorRows(spec) : []), [spec])
   const target = spec?.requirements.torque_margin_target ?? MARGIN_TARGET
   const margins = rows.map(rowMargin).filter((m): m is number => m !== null)
@@ -222,7 +232,7 @@ export default function DesignPage() {
   const sizing = spec ? sizingFor(spec.id) : null
   const stats = spec ? statsFor(spec, { worst, target, rows: rows.length, sizedMassKg: sizing?.totalMassKg ?? null }) : []
   const dof = spec ? spec.joints.filter(j => j.type !== 'fixed').length : 0
-  const selectedPart = spec?.parts.find(p => p.label === selected)
+  const selectedPart = stageSpec?.parts.find(p => p.label === selected)
 
   return (
     <Page>
@@ -244,14 +254,14 @@ export default function DesignPage() {
         <RobotStage key={imp ? `import-${imp.id}` : (entry.id ?? entry.morphology)} spec={stageSpec ?? PLACEHOLDER_SPEC} url={url ?? ''} status={status} onError={() => setLoadFailed(url)}
           layers={layers} selected={selected} onSelect={select} colorByMargin={colorByMargin} explode={explode}
           autoRotate={autoRotate && !selected} onInteract={() => setAutoRotate(false)} command={command}
-          face={faceHost && status === 'ready' ? { ...faceHost, emotion, gaze } : null} pose={pose}
+          face={faceHost && !finished && status === 'ready' ? { ...faceHost, emotion, gaze } : null} pose={bodyPose ? bodyPose.q : pose} groundPose={!!finish}
           replay={replay && status === 'ready' ? { motion: replay.motion, clock: replayClock } : null}
           ghost={imp && showGhost && status === 'ready' ? { spec: imp.imported, url: glbUrl(imp.imported), tint: ghostTint } : null} />
         </Suspense>
 
         <div className="pointer-events-none absolute inset-4 flex items-start justify-between gap-4">
-          <LayersOverlay spec={spec} defs={defs} layers={layers} onChange={update} selected={selected} onSelect={p => select(p === selected ? null : p)} compact={!wide} />
-          <InspectorOverlay spec={spec} part={selected} onClose={() => setSelected(null)} hint={status === 'ready'}
+          <LayersOverlay spec={stageSpec} defs={defs} layers={layers} onChange={update} selected={selected} onSelect={p => select(p === selected ? null : p)} compact={!wide} />
+          <InspectorOverlay spec={stageSpec} part={selected} onClose={() => setSelected(null)} hint={status === 'ready'}
             extra={faceHost && selected === faceHost.label ? (
               <div className="mt-4 border-t border-white/5 pt-3">
                 <p className="mb-2 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-teal">Face{faceHost.preview ? ' · preview' : ''}</p>
@@ -326,9 +336,27 @@ export default function DesignPage() {
           )}
         </AnimatePresence>
 
+        {finish && !replay && !facePanel && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-16 flex justify-center">
+            <div className="glass pointer-events-auto flex items-center gap-1 rounded-full p-1">
+              {([[true, 'Finished look'], [false, 'Frame only']] as const).map(([on, label]) => (
+                <button key={label} aria-pressed={covers === on} onClick={() => { setCovers(on); setSelected(null); if (on) setColorByMargin(false) }}
+                  className={cn('rounded-full px-3.5 py-1.5 text-xs font-medium transition', covers === on ? 'bg-teal/15 text-teal ring-1 ring-teal/40' : 'text-muted-foreground hover:text-foreground')}>
+                  {label}
+                </button>
+              ))}
+              <span className="mx-1 h-4 w-px bg-white/10" />
+              <select aria-label="Pose" value={bodyPose?.id ?? finish.poses[0].id} onChange={e => { setPoseId(e.target.value); setExplode(0) }}
+                className="rounded-full border border-line bg-ink/60 px-2.5 py-1 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-teal">
+                {finish.poses.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </div>
+          </div>
+        )}
+
         <div className="glass absolute bottom-4 left-1/2 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full p-1">
           <Toggle compact={!wide} on={autoRotate && !selected} onClick={() => setAutoRotate(v => !v)} icon={RotateCw}>Turntable</Toggle>
-          {margins.length > 0 && <Toggle compact={!wide} on={colorByMargin} onClick={() => setColorByMargin(v => !v)} icon={Gauge}>Torque margin</Toggle>}
+          {margins.length > 0 && <Toggle compact={!wide} on={colorByMargin} onClick={() => { setColorByMargin(v => !v); setCovers(false) }} icon={Gauge}>Torque margin</Toggle>}
           <span className="mx-1 h-4 w-px bg-white/10" />
           <button onClick={() => setExplode(e => (e > 0.5 ? 0 : 1))} disabled={status !== 'ready'}
             aria-label={explode > 0.5 ? 'Assemble' : 'Explode'} title={explode > 0.5 ? 'Assemble' : 'Explode'}
@@ -371,6 +399,13 @@ export default function DesignPage() {
             setHighlightedCorr(c.id)
             if (part) { select(part); sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
           }} />
+      )}
+
+      {finish && (
+        <PosesPanel finish={finish} active={bodyPose?.id ?? null} onPick={id => {
+          setReplay(null); setPoseId(id); setCovers(true); setSelected(null); setExplode(0)
+          sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }} />
       )}
 
       {!imp && <CapabilitiesPanel robotId={spec?.id} manifest={capabilities} onReplay={c => startReplay(c)} />}

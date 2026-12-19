@@ -1,6 +1,6 @@
 # Streamlined humanoid: hand-off
 
-Updated 18 Dec 2026, 17:20. To continue from any account: check out `wave6/streamlined-humanoid` from `rj2910/Daedalus` and tell
+Updated 18 Dec 2026, 22:20. To continue from any account: check out `wave6/streamlined-humanoid` from `rj2910/Daedalus` and tell
 Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 
 ## Rules from the owner
@@ -18,25 +18,27 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 | Walking check | `sim/walk_zmp.py`, gains `sim/walk_zmp_streamlined.json` |
 | Check scripts; maker files | run `handoff/streamlined/setup.sh` (then `chk.sh` = clashes, `go2.sh` = spec and motor sizing, `fe*.py` = stress) |
 | Screw holes read from the motor files | `handoff/streamlined/maker_holes/` |
-| Strength tests and website | separate session, branch `claude/streamlined-strength-pages-256158` (see its own commits) |
+| Strength tests and website | `STRENGTH_AND_PAGES.md` here. Merged 18 Dec (bearings, website). The site deploys from `claude/streamlined-strength-pages-256158` |
 
 ## Done
-- Robot at 45.4 kg estimated (47.4 kg if every allowance is counted; the motor check uses the higher one), 31 body joints, 155 parts.
+- Robot at 45.9 kg estimated (47.9 kg if every allowance is counted; the motor check uses the higher one), 31 body joints, 163 parts.
 - **Motor mounts:** every one of the 23 MyActuator bodies is screwed to a ring in our parts (`housing()` in `streamlined_bolts.py`), and
   the rings and cups have their own screws (`attachments()` in `streamlined.py`, cut by `attach()`). The build stops if a screw misses metal.
 - **Wrist and neck** redrawn round the real STS3250 (`STS`, `servo_mount_cut`, `wrist`, `neck_and_head`), screwed on with 4 x M2 each.
 - **Palm** 35 mm thick, with ledges and screw holes for six real STS3032 per hand (`palm_hand`). The shared hand in `humanoid.py` is untouched.
-- No clashes as built and in 25 poses. In 38 extreme poses the only hits are limb against limb: hand into belly, leg into a
+- **Idler bearings** on hip roll, knee, shoulder roll and elbow, merged with the hoops and slimmer arm links from this branch.
+- No clashes as built and in 25 poses (rechecked after the merge). Before the bearings, in 38 extreme poses the only hits are limb against limb: hand into belly, leg into a
   hanging hand, legs crossed. The controller must avoid those.
-- All 31 sized motor joints pass. Tightest: knee 1.52x, wrist pitch 1.72x, wrist yaw 1.74x, hip roll 1.76x (limit 1.5x).
-- Stress, 7075-T6 at yield: hip yaw cup 4.3x, hip pitch bracket 2.1x, hip yoke 2.4x, thigh 2.9x, shank 3.0x (all at twice body
-  weight on the toe); waist yaw cup 5.2x; at full motor stall: shoulder bracket 2.2x, shoulder yaw cup 7.2x, elbow bracket 3.3x,
-  wrist bracket 1.6x, wrist link 2.8x, hand mount 5.8x, upper link 2.5x, forearm link 1.6x.
-  Scripts: `tools/streamlined_checks/` (`cad run mountparts.py`, then `CASES=out_mounts python3 fe.py`; `armpart.py` for the two links).
+- All 31 sized motor joints pass. Tightest: knee 1.505x, wrist pitch 1.72x, wrist yaw 1.74x, hip roll 1.75x (limit 1.5x).
+- Stress, 7075-T6 at yield, rerun on the merged parts: hip yaw cup 4.3x, hip pitch bracket 3.3x, hip yoke 2.2x, shank 3.1x, knee bearing
+  pin 2.8x (all at twice body weight on the toe); waist yaw cup 5.2x; at full motor stall: shoulder bracket 2.5x, shoulder bearing pin
+  3.6x, shoulder yaw cup 7.2x, elbow bracket 3.3x, elbow bearing pin 3.0x, upper link 2.2x, forearm link 2.2x, wrist bracket 1.6x.
+  Not changed by the merge, earlier run: wrist link 2.8x, hand mount 5.8x.
+  Scripts: `tools/streamlined_checks/` (`cad run mountparts.py` and `bearingparts.py`, then `CASES=out_mounts python3 fe.py` and
+  `CASES=out_bearing python3 fe.py`).
 
 ## Still open
-1. **Idler bearings for the shoulder roll and elbow forks are needed but not drawn.** Without them the upper link and the
-   forearm link drop to 0.9x at motor stall. The figures above assume they are there. Knee and hip roll have one in the same way.
+1. Mounting rings have no pockets yet for the motors' 2 mm locating pins.
 2. **Finger drive is not designed.** The servos sit in the palm; the tendons and pulleys to the fingers do not exist yet.
 3. **Servo output:** the hubs and pulleys have a plain hole and an M3 screw. They need the 25-tooth spline or the maker's horn.
 4. Pulleys are plain cylinders (no teeth), no belt tensioners, no cable paths, sharp inner corners where a cutter needs a radius.
@@ -59,11 +61,12 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 push) and `wave6/streamlined-final-look`. Refresh steps: top of `tools/streamlined_checks/pose_pictures.py` there.
 
 ## Next steps, in this order
-1. Idler bearings (item 1): being drawn by the session "Strength tests and GitHub Pages site" on `claude/streamlined-strength-pages-256158`,
-   so do not draw them here. After merging its branch: rerun clashes, sizing (knee is at 1.52x, limit 1.5x) and the two arm stress cases.
+1. Simulation model: rebuild with the bearings (`uv run sim/build.py humanoid_streamlined`, about 15 min; the committed model is complete
+   but has no bearings), rerun the walking test, then record the website clips again (`sim/streamlined_clips.py`).
+   Ring pin pockets. The knee has no margin left: take mass out before adding any.
 2. Walking faster than 0.67 m/s and harder pushes; the learned policy is the likely way there (needs the owner's yes for GPU cost).
 3. Finger drive and servo splines.
-4. Refresh the website's model and spec from this branch (session "Strength tests and GitHub Pages site").
+4. Publish the merged design: refresh the website models (top of `tools/streamlined_checks/pose_pictures.py`), push to the deploying branch.
 
 ## Not checked by anyone
 Real hardware, prices and delivery times, cooling, wiring, bearings, fatigue.

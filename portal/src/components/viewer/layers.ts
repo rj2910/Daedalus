@@ -48,7 +48,7 @@ export function layerDefsFor(spec: RobotSpec | null): LayerDef[] {
     const parts = spec!.parts.filter(p => p.layer === l.id)
     const names = parts.slice(0, 3).map(p => p.name ?? p.label).join(', ')
     return {
-      id: l.id, name: l.name, kind: 'model', color: LAYER_COLORS[l.id],
+      id: l.id, name: l.id === 'skin' && parts.every(p => p.label.startsWith('cover_')) ? 'Covers' : l.name, kind: 'model', color: LAYER_COLORS[l.id],
       description: `${parts.length} part${parts.length === 1 ? '' : 's'} · ${names}${parts.length > 3 ? '…' : ''}`,
     }
   })

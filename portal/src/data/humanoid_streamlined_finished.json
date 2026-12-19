@@ -1,0 +1,3335 @@
+{
+ "robot": "humanoid_streamlined",
+ "glb": "models/humanoid_streamlined_finished.glb",
+ "hidden": [
+  "torso",
+  "head",
+  "battery",
+  "driver_board",
+  "compute",
+  "imu"
+ ],
+ "covers": [
+  "cover_hip_left",
+  "cover_thigh_left",
+  "cover_thigh_band_left",
+  "cover_knee_left",
+  "cover_shin_left",
+  "cover_shoe_left",
+  "cover_shoulder_left",
+  "cover_upper_left",
+  "cover_elbow_left",
+  "cover_forearm_left",
+  "cover_hip_right",
+  "cover_thigh_right",
+  "cover_thigh_band_right",
+  "cover_knee_right",
+  "cover_shin_right",
+  "cover_shoe_right",
+  "cover_shoulder_right",
+  "cover_upper_right",
+  "cover_elbow_right",
+  "cover_forearm_right",
+  "cover_pelvis",
+  "cover_waist",
+  "cover_gaiter",
+  "cover_chest",
+  "cover_chest_name",
+  "cover_chest_band",
+  "cover_collar",
+  "cover_skull",
+  "cover_light_ring"
+ ],
+ "joints": [
+  {
+   "name": "hip_pitch_left_mount",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "actuator_hip_pitch_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    32.75,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_pitch_ring_left_fix",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "hip_pitch_ring_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    57.5,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_pitch_left",
+   "type": "revolute",
+   "parent": "pelvis",
+   "child": "hip_pitch_bracket_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    32.75,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_roll_left_mount",
+   "type": "fixed",
+   "parent": "hip_pitch_bracket_left",
+   "child": "actuator_hip_roll_left",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_roll_left",
+   "type": "revolute",
+   "parent": "hip_pitch_bracket_left",
+   "child": "hip_roll_bracket_left",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "bearing_hip_roll_left_fit",
+   "type": "fixed",
+   "parent": "hip_roll_bracket_left",
+   "child": "bearing_hip_roll_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -61.25,
+    128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_yaw_left_mount",
+   "type": "fixed",
+   "parent": "hip_roll_bracket_left",
+   "child": "actuator_hip_yaw_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    552.0
+   ]
+  },
+  {
+   "name": "hip_yaw_cup_left_fix",
+   "type": "fixed",
+   "parent": "hip_roll_bracket_left",
+   "child": "hip_yaw_cup_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    1.048,
+    128.5,
+    547.409
+   ]
+  },
+  {
+   "name": "hip_yaw_left",
+   "type": "revolute",
+   "parent": "hip_roll_bracket_left",
+   "child": "link_thigh_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    514.0
+   ]
+  },
+  {
+   "name": "thigh_tube_left_bond",
+   "type": "fixed",
+   "parent": "link_thigh_left",
+   "child": "thigh_tube_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    17.0,
+    128.5,
+    464.5
+   ]
+  },
+  {
+   "name": "knee_left_mount",
+   "type": "fixed",
+   "parent": "link_thigh_left",
+   "child": "actuator_knee_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    352.0
+   ]
+  },
+  {
+   "name": "knee_left",
+   "type": "revolute",
+   "parent": "link_thigh_left",
+   "child": "link_shank_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    352.0
+   ]
+  },
+  {
+   "name": "bearing_knee_left_fit",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "bearing_knee_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    88.25,
+    352.0
+   ]
+  },
+  {
+   "name": "shank_plate_left_mount",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "shank_plate_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    60.074,
+    128.5,
+    184.0
+   ]
+  },
+  {
+   "name": "ankle_a_left_mount",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "actuator_ankle_a_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    231.0
+   ]
+  },
+  {
+   "name": "ankle_b_left_mount",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "actuator_ankle_b_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    128.5,
+    134.0
+   ]
+  },
+  {
+   "name": "ankle_pitch_left",
+   "type": "revolute",
+   "parent": "link_shank_left",
+   "child": "ankle_cross_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "ankle_roll_left",
+   "type": "revolute",
+   "parent": "ankle_cross_left",
+   "child": "foot_left",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "ankle_a_left",
+   "type": "revolute",
+   "parent": "link_shank_left",
+   "child": "ankle_crank_a_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    231.0
+   ]
+  },
+  {
+   "name": "ankle_rod_a_left",
+   "type": "revolute",
+   "parent": "ankle_crank_a_left",
+   "child": "ankle_rod_a_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    -60.0,
+    180.5,
+    231.0
+   ]
+  },
+  {
+   "name": "ankle_b_left",
+   "type": "revolute",
+   "parent": "link_shank_left",
+   "child": "ankle_crank_b_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    134.0
+   ]
+  },
+  {
+   "name": "ankle_rod_b_left",
+   "type": "revolute",
+   "parent": "ankle_crank_b_left",
+   "child": "ankle_rod_b_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    -60.0,
+    76.5,
+    134.0
+   ]
+  },
+  {
+   "name": "hip_pitch_right_mount",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "actuator_hip_pitch_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    -32.75,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_pitch_ring_right_fix",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "hip_pitch_ring_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    -57.5,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_pitch_right",
+   "type": "revolute",
+   "parent": "pelvis",
+   "child": "hip_pitch_bracket_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -32.75,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_roll_right_mount",
+   "type": "fixed",
+   "parent": "hip_pitch_bracket_right",
+   "child": "actuator_hip_roll_right",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_roll_right",
+   "type": "revolute",
+   "parent": "hip_pitch_bracket_right",
+   "child": "hip_roll_bracket_right",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "bearing_hip_roll_right_fit",
+   "type": "fixed",
+   "parent": "hip_roll_bracket_right",
+   "child": "bearing_hip_roll_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -61.25,
+    -128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "hip_yaw_right_mount",
+   "type": "fixed",
+   "parent": "hip_roll_bracket_right",
+   "child": "actuator_hip_yaw_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    552.0
+   ]
+  },
+  {
+   "name": "hip_yaw_cup_right_fix",
+   "type": "fixed",
+   "parent": "hip_roll_bracket_right",
+   "child": "hip_yaw_cup_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    1.048,
+    -128.5,
+    547.409
+   ]
+  },
+  {
+   "name": "hip_yaw_right",
+   "type": "revolute",
+   "parent": "hip_roll_bracket_right",
+   "child": "link_thigh_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    514.0
+   ]
+  },
+  {
+   "name": "thigh_tube_right_bond",
+   "type": "fixed",
+   "parent": "link_thigh_right",
+   "child": "thigh_tube_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    17.0,
+    -128.5,
+    464.5
+   ]
+  },
+  {
+   "name": "knee_right_mount",
+   "type": "fixed",
+   "parent": "link_thigh_right",
+   "child": "actuator_knee_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    352.0
+   ]
+  },
+  {
+   "name": "knee_right",
+   "type": "revolute",
+   "parent": "link_thigh_right",
+   "child": "link_shank_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    352.0
+   ]
+  },
+  {
+   "name": "bearing_knee_right_fit",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "bearing_knee_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    -88.25,
+    352.0
+   ]
+  },
+  {
+   "name": "shank_plate_right_mount",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "shank_plate_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    60.074,
+    -128.5,
+    184.0
+   ]
+  },
+  {
+   "name": "ankle_a_right_mount",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "actuator_ankle_a_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    231.0
+   ]
+  },
+  {
+   "name": "ankle_b_right_mount",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "actuator_ankle_b_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    -128.5,
+    134.0
+   ]
+  },
+  {
+   "name": "ankle_pitch_right",
+   "type": "revolute",
+   "parent": "link_shank_right",
+   "child": "ankle_cross_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "ankle_roll_right",
+   "type": "revolute",
+   "parent": "ankle_cross_right",
+   "child": "foot_right",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    52.0
+   ]
+  },
+  {
+   "name": "ankle_a_right",
+   "type": "revolute",
+   "parent": "link_shank_right",
+   "child": "ankle_crank_a_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    231.0
+   ]
+  },
+  {
+   "name": "ankle_rod_a_right",
+   "type": "revolute",
+   "parent": "ankle_crank_a_right",
+   "child": "ankle_rod_a_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    -60.0,
+    -180.5,
+    231.0
+   ]
+  },
+  {
+   "name": "ankle_b_right",
+   "type": "revolute",
+   "parent": "link_shank_right",
+   "child": "ankle_crank_b_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    134.0
+   ]
+  },
+  {
+   "name": "ankle_rod_b_right",
+   "type": "revolute",
+   "parent": "ankle_crank_b_right",
+   "child": "ankle_rod_b_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    -60.0,
+    -76.5,
+    134.0
+   ]
+  },
+  {
+   "name": "waist_yaw_mount",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "actuator_waist_yaw",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    786.75
+   ]
+  },
+  {
+   "name": "waist_yaw_cup_fix",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "waist_yaw_cup",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    0.0,
+    786.261
+   ]
+  },
+  {
+   "name": "waist_yaw",
+   "type": "revolute",
+   "parent": "pelvis",
+   "child": "waist_bracket",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    0,
+    820.5
+   ]
+  },
+  {
+   "name": "waist_roll",
+   "type": "revolute",
+   "parent": "waist_bracket",
+   "child": "waist_cross",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "waist_pitch",
+   "type": "revolute",
+   "parent": "waist_cross",
+   "child": "waist_frame",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    0,
+    847.5
+   ]
+  },
+  {
+   "name": "waist_a_mount",
+   "type": "fixed",
+   "parent": "waist_frame",
+   "child": "actuator_waist_a",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    18.0,
+    39.0,
+    916.3
+   ]
+  },
+  {
+   "name": "waist_a",
+   "type": "revolute",
+   "parent": "waist_frame",
+   "child": "waist_crank_a",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    18.0,
+    0,
+    916.3
+   ]
+  },
+  {
+   "name": "waist_rod_a",
+   "type": "revolute",
+   "parent": "waist_crank_a",
+   "child": "waist_rod_a",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    -50.0,
+    64.0,
+    916.3
+   ]
+  },
+  {
+   "name": "waist_b_mount",
+   "type": "fixed",
+   "parent": "waist_frame",
+   "child": "actuator_waist_b",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    18.0,
+    -39.0,
+    916.3
+   ]
+  },
+  {
+   "name": "waist_b",
+   "type": "revolute",
+   "parent": "waist_frame",
+   "child": "waist_crank_b",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    18.0,
+    0,
+    916.3
+   ]
+  },
+  {
+   "name": "waist_rod_b",
+   "type": "revolute",
+   "parent": "waist_crank_b",
+   "child": "waist_rod_b",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    -50.0,
+    -64.0,
+    916.3
+   ]
+  },
+  {
+   "name": "torso_mount",
+   "type": "fixed",
+   "parent": "waist_frame",
+   "child": "torso",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.051,
+    0.0,
+    1015.645
+   ]
+  },
+  {
+   "name": "battery_mount",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "battery",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    0.0,
+    986.1
+   ]
+  },
+  {
+   "name": "driver_board_mount",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "driver_board",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    47.0,
+    1018.0
+   ]
+  },
+  {
+   "name": "compute_mount",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "compute",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    -42.0,
+    1023.0
+   ]
+  },
+  {
+   "name": "imu_mount",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "imu",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    15.0,
+    1046.0
+   ]
+  },
+  {
+   "name": "shoulder_pitch_left_mount",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "actuator_shoulder_pitch_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    71.25,
+    1085.0
+   ]
+  },
+  {
+   "name": "shoulder_ring_left_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "shoulder_ring_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    103.5,
+    1080.678
+   ]
+  },
+  {
+   "name": "shoulder_pitch_left",
+   "type": "revolute",
+   "parent": "torso",
+   "child": "shoulder_bracket_left",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    71.25,
+    1085.0
+   ]
+  },
+  {
+   "name": "shoulder_roll_left_mount",
+   "type": "fixed",
+   "parent": "shoulder_bracket_left",
+   "child": "actuator_shoulder_roll_left",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0,
+    154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "bearing_shoulder_roll_left_fit",
+   "type": "fixed",
+   "parent": "link_upper_left",
+   "child": "bearing_shoulder_roll_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -41.75,
+    154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "shoulder_yaw_left_mount",
+   "type": "fixed",
+   "parent": "link_upper_left",
+   "child": "actuator_shoulder_yaw_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    176.189,
+    1007.618
+   ]
+  },
+  {
+   "name": "shoulder_yaw_cup_left_fix",
+   "type": "fixed",
+   "parent": "link_upper_left",
+   "child": "shoulder_yaw_cup_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -0.0,
+    176.278,
+    1007.309
+   ]
+  },
+  {
+   "name": "shoulder_yaw_left",
+   "type": "revolute",
+   "parent": "link_upper_left",
+   "child": "elbow_bracket_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    184.596,
+    978.3
+   ]
+  },
+  {
+   "name": "elbow_left_mount",
+   "type": "fixed",
+   "parent": "elbow_bracket_left",
+   "child": "actuator_elbow_left",
+   "axis": [
+    0,
+    0.961262,
+    0.275637
+   ],
+   "origin_mm": [
+    0,
+    209.127,
+    892.748
+   ]
+  },
+  {
+   "name": "forearm_tube_left_bond",
+   "type": "fixed",
+   "parent": "link_forearm_left",
+   "child": "forearm_tube_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    229.532,
+    814.334
+   ]
+  },
+  {
+   "name": "elbow_left",
+   "type": "revolute",
+   "parent": "elbow_bracket_left",
+   "child": "link_forearm_left",
+   "axis": [
+    0,
+    0.961262,
+    0.275637
+   ],
+   "origin_mm": [
+    0.0,
+    209.127,
+    892.748
+   ]
+  },
+  {
+   "name": "bearing_elbow_left_fit",
+   "type": "fixed",
+   "parent": "link_forearm_left",
+   "child": "bearing_elbow_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    172.119,
+    882.136
+   ]
+  },
+  {
+   "name": "wrist_roll_left_mount",
+   "type": "fixed",
+   "parent": "link_forearm_left",
+   "child": "actuator_wrist_roll_left",
+   "axis": [
+    0,
+    0.275637,
+    -0.961262
+   ],
+   "origin_mm": [
+    0,
+    237.794,
+    792.776
+   ]
+  },
+  {
+   "name": "wrist_roll_left",
+   "type": "revolute",
+   "parent": "link_forearm_left",
+   "child": "wrist_bracket_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    237.794,
+    792.776
+   ]
+  },
+  {
+   "name": "wrist_pitch_left_mount",
+   "type": "fixed",
+   "parent": "wrist_bracket_left",
+   "child": "actuator_wrist_pitch_left",
+   "axis": [
+    0,
+    0.961262,
+    0.275637
+   ],
+   "origin_mm": [
+    13.0,
+    259.238,
+    776.039
+   ]
+  },
+  {
+   "name": "wrist_pulley_pitch_left_fix",
+   "type": "fixed",
+   "parent": "wrist_bracket_left",
+   "child": "wrist_pulley_pitch_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    13.0,
+    243.858,
+    771.629
+   ]
+  },
+  {
+   "name": "wrist_belt_pitch_left_fix",
+   "type": "fixed",
+   "parent": "wrist_bracket_left",
+   "child": "wrist_belt_pitch_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    13.0,
+    243.858,
+    771.629
+   ]
+  },
+  {
+   "name": "wrist_pitch_left",
+   "type": "revolute",
+   "parent": "wrist_bracket_left",
+   "child": "wrist_link_left",
+   "axis": [
+    0,
+    0.961262,
+    0.275637
+   ],
+   "origin_mm": [
+    0.0,
+    259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_yaw_left_mount",
+   "type": "fixed",
+   "parent": "wrist_link_left",
+   "child": "actuator_wrist_yaw_left",
+   "axis": [
+    1,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    14.0,
+    259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_pitch_pulley_left_fix",
+   "type": "fixed",
+   "parent": "wrist_link_left",
+   "child": "wrist_pitch_pulley_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    283.514,
+    723.785
+   ]
+  },
+  {
+   "name": "wrist_pitch_pin_left_fix",
+   "type": "fixed",
+   "parent": "wrist_link_left",
+   "child": "wrist_pitch_pin_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    240.032,
+    711.316
+   ]
+  },
+  {
+   "name": "wrist_pulley_yaw_left_fix",
+   "type": "fixed",
+   "parent": "wrist_link_left",
+   "child": "wrist_pulley_yaw_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_belt_yaw_left_fix",
+   "type": "fixed",
+   "parent": "wrist_link_left",
+   "child": "wrist_belt_yaw_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_yaw_left",
+   "type": "revolute",
+   "parent": "wrist_link_left",
+   "child": "palm_left",
+   "axis": [
+    1,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    0.0,
+    269.48,
+    682.272
+   ]
+  },
+  {
+   "name": "finger_index_mcp_left_mount",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "actuator_finger_index_mcp_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    27.75,
+    293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_index_mcp_left",
+   "type": "revolute",
+   "parent": "palm_left",
+   "child": "finger_index_proximal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    27.75,
+    301.041,
+    572.208
+   ]
+  },
+  {
+   "name": "finger_index_pip_left",
+   "type": "revolute",
+   "parent": "finger_index_proximal_left",
+   "child": "finger_index_middle_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    27.75,
+    295.096,
+    534.676
+   ]
+  },
+  {
+   "name": "finger_index_dip_left",
+   "type": "revolute",
+   "parent": "finger_index_middle_left",
+   "child": "finger_index_distal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    27.75,
+    280.622,
+    516.802
+   ]
+  },
+  {
+   "name": "finger_middle_mcp_left_mount",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "actuator_finger_middle_mcp_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    9.25,
+    293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_middle_mcp_left",
+   "type": "revolute",
+   "parent": "palm_left",
+   "child": "finger_middle_proximal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    9.25,
+    301.041,
+    572.208
+   ]
+  },
+  {
+   "name": "finger_middle_pip_left",
+   "type": "revolute",
+   "parent": "finger_middle_proximal_left",
+   "child": "finger_middle_middle_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    9.25,
+    294.627,
+    531.713
+   ]
+  },
+  {
+   "name": "finger_middle_dip_left",
+   "type": "revolute",
+   "parent": "finger_middle_middle_left",
+   "child": "finger_middle_distal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    9.25,
+    278.265,
+    511.507
+   ]
+  },
+  {
+   "name": "finger_ring_mcp_left_mount",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "actuator_finger_ring_mcp_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -9.25,
+    293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_ring_mcp_left",
+   "type": "revolute",
+   "parent": "palm_left",
+   "child": "finger_ring_proximal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -9.25,
+    301.041,
+    572.208
+   ]
+  },
+  {
+   "name": "finger_ring_pip_left",
+   "type": "revolute",
+   "parent": "finger_ring_proximal_left",
+   "child": "finger_ring_middle_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -9.25,
+    295.096,
+    534.676
+   ]
+  },
+  {
+   "name": "finger_ring_dip_left",
+   "type": "revolute",
+   "parent": "finger_ring_middle_left",
+   "child": "finger_ring_distal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -9.25,
+    279.993,
+    516.024
+   ]
+  },
+  {
+   "name": "finger_little_mcp_left_mount",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "actuator_finger_little_mcp_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -27.75,
+    293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_little_mcp_left",
+   "type": "revolute",
+   "parent": "palm_left",
+   "child": "finger_little_proximal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -27.75,
+    300.765,
+    573.169
+   ]
+  },
+  {
+   "name": "finger_little_pip_left",
+   "type": "revolute",
+   "parent": "finger_little_proximal_left",
+   "child": "finger_little_middle_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -27.75,
+    296.072,
+    543.539
+   ]
+  },
+  {
+   "name": "finger_little_dip_left",
+   "type": "revolute",
+   "parent": "finger_little_middle_left",
+   "child": "finger_little_distal_left",
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -27.75,
+    284.115,
+    528.773
+   ]
+  },
+  {
+   "name": "thumb_rotation_left_mount",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "actuator_thumb_rotation_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    27.75,
+    285.777,
+    625.438
+   ]
+  },
+  {
+   "name": "thumb_mcp_left_mount",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "actuator_thumb_mcp_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    9.25,
+    285.777,
+    625.438
+   ]
+  },
+  {
+   "name": "thumb_rotation_left",
+   "type": "revolute",
+   "parent": "palm_left",
+   "child": "finger_thumb_metacarpal_left",
+   "axis": [
+    0.0,
+    0.275637,
+    -0.961262
+   ],
+   "origin_mm": [
+    48.5,
+    279.707,
+    617.585
+   ]
+  },
+  {
+   "name": "thumb_mcp_left",
+   "type": "revolute",
+   "parent": "finger_thumb_metacarpal_left",
+   "child": "finger_thumb_proximal_left",
+   "axis": [
+    -0.766044,
+    0.617887,
+    0.177176
+   ],
+   "origin_mm": [
+    67.651,
+    264.259,
+    613.156
+   ]
+  },
+  {
+   "name": "thumb_ip_left",
+   "type": "revolute",
+   "parent": "finger_thumb_proximal_left",
+   "child": "finger_thumb_distal_left",
+   "axis": [
+    -0.766044,
+    0.617887,
+    0.177176
+   ],
+   "origin_mm": [
+    60.176,
+    264.503,
+    579.989
+   ]
+  },
+  {
+   "name": "hand_mount_left_fix",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "hand_mount_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -12.946,
+    273.214,
+    669.251
+   ]
+  },
+  {
+   "name": "hand_mount_front_left_fix",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "hand_mount_front_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    25.398,
+    270.341,
+    679.271
+   ]
+  },
+  {
+   "name": "wrist_yaw_pin_left_fix",
+   "type": "fixed",
+   "parent": "palm_left",
+   "child": "wrist_yaw_pin_left",
+   "axis": [
+    0,
+    -0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.9,
+    269.48,
+    682.272
+   ]
+  },
+  {
+   "name": "shoulder_roll_left",
+   "type": "revolute",
+   "parent": "shoulder_bracket_left",
+   "child": "link_upper_left",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "shoulder_pitch_right_mount",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "actuator_shoulder_pitch_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    -71.25,
+    1085.0
+   ]
+  },
+  {
+   "name": "shoulder_ring_right_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "shoulder_ring_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    -103.5,
+    1080.678
+   ]
+  },
+  {
+   "name": "shoulder_pitch_right",
+   "type": "revolute",
+   "parent": "torso",
+   "child": "shoulder_bracket_right",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -71.25,
+    1085.0
+   ]
+  },
+  {
+   "name": "shoulder_roll_right_mount",
+   "type": "fixed",
+   "parent": "shoulder_bracket_right",
+   "child": "actuator_shoulder_roll_right",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0,
+    -154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "bearing_shoulder_roll_right_fit",
+   "type": "fixed",
+   "parent": "link_upper_right",
+   "child": "bearing_shoulder_roll_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -41.75,
+    -154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "shoulder_yaw_right_mount",
+   "type": "fixed",
+   "parent": "link_upper_right",
+   "child": "actuator_shoulder_yaw_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    -176.189,
+    1007.618
+   ]
+  },
+  {
+   "name": "shoulder_yaw_cup_right_fix",
+   "type": "fixed",
+   "parent": "link_upper_right",
+   "child": "shoulder_yaw_cup_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -0.0,
+    -176.278,
+    1007.309
+   ]
+  },
+  {
+   "name": "shoulder_yaw_right",
+   "type": "revolute",
+   "parent": "link_upper_right",
+   "child": "elbow_bracket_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    -184.596,
+    978.3
+   ]
+  },
+  {
+   "name": "elbow_right_mount",
+   "type": "fixed",
+   "parent": "elbow_bracket_right",
+   "child": "actuator_elbow_right",
+   "axis": [
+    0,
+    0.961262,
+    -0.275637
+   ],
+   "origin_mm": [
+    0,
+    -209.127,
+    892.748
+   ]
+  },
+  {
+   "name": "forearm_tube_right_bond",
+   "type": "fixed",
+   "parent": "link_forearm_right",
+   "child": "forearm_tube_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    -229.532,
+    814.334
+   ]
+  },
+  {
+   "name": "elbow_right",
+   "type": "revolute",
+   "parent": "elbow_bracket_right",
+   "child": "link_forearm_right",
+   "axis": [
+    0,
+    0.961262,
+    -0.275637
+   ],
+   "origin_mm": [
+    0.0,
+    -209.127,
+    892.748
+   ]
+  },
+  {
+   "name": "bearing_elbow_right_fit",
+   "type": "fixed",
+   "parent": "link_forearm_right",
+   "child": "bearing_elbow_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    -172.119,
+    882.136
+   ]
+  },
+  {
+   "name": "wrist_roll_right_mount",
+   "type": "fixed",
+   "parent": "link_forearm_right",
+   "child": "actuator_wrist_roll_right",
+   "axis": [
+    0,
+    -0.275637,
+    -0.961262
+   ],
+   "origin_mm": [
+    0,
+    -237.794,
+    792.776
+   ]
+  },
+  {
+   "name": "wrist_roll_right",
+   "type": "revolute",
+   "parent": "link_forearm_right",
+   "child": "wrist_bracket_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    -237.794,
+    792.776
+   ]
+  },
+  {
+   "name": "wrist_pitch_right_mount",
+   "type": "fixed",
+   "parent": "wrist_bracket_right",
+   "child": "actuator_wrist_pitch_right",
+   "axis": [
+    0,
+    -0.961262,
+    0.275637
+   ],
+   "origin_mm": [
+    13.0,
+    -259.238,
+    776.039
+   ]
+  },
+  {
+   "name": "wrist_pulley_pitch_right_fix",
+   "type": "fixed",
+   "parent": "wrist_bracket_right",
+   "child": "wrist_pulley_pitch_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    13.0,
+    -243.858,
+    771.629
+   ]
+  },
+  {
+   "name": "wrist_belt_pitch_right_fix",
+   "type": "fixed",
+   "parent": "wrist_bracket_right",
+   "child": "wrist_belt_pitch_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    13.0,
+    -243.858,
+    771.629
+   ]
+  },
+  {
+   "name": "wrist_pitch_right",
+   "type": "revolute",
+   "parent": "wrist_bracket_right",
+   "child": "wrist_link_right",
+   "axis": [
+    0,
+    0.961262,
+    -0.275637
+   ],
+   "origin_mm": [
+    0.0,
+    -259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_yaw_right_mount",
+   "type": "fixed",
+   "parent": "wrist_link_right",
+   "child": "actuator_wrist_yaw_right",
+   "axis": [
+    1,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    14.0,
+    -259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_pitch_pulley_right_fix",
+   "type": "fixed",
+   "parent": "wrist_link_right",
+   "child": "wrist_pitch_pulley_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    -283.514,
+    723.785
+   ]
+  },
+  {
+   "name": "wrist_pitch_pin_right_fix",
+   "type": "fixed",
+   "parent": "wrist_link_right",
+   "child": "wrist_pitch_pin_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.0,
+    -240.032,
+    711.316
+   ]
+  },
+  {
+   "name": "wrist_pulley_yaw_right_fix",
+   "type": "fixed",
+   "parent": "wrist_link_right",
+   "child": "wrist_pulley_yaw_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    -259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_belt_yaw_right_fix",
+   "type": "fixed",
+   "parent": "wrist_link_right",
+   "child": "wrist_belt_yaw_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0,
+    -259.547,
+    716.912
+   ]
+  },
+  {
+   "name": "wrist_yaw_right",
+   "type": "revolute",
+   "parent": "wrist_link_right",
+   "child": "palm_right",
+   "axis": [
+    1,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    0.0,
+    -269.48,
+    682.272
+   ]
+  },
+  {
+   "name": "finger_index_mcp_right_mount",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "actuator_finger_index_mcp_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    27.75,
+    -293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_index_mcp_right",
+   "type": "revolute",
+   "parent": "palm_right",
+   "child": "finger_index_proximal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    27.75,
+    -301.041,
+    572.208
+   ]
+  },
+  {
+   "name": "finger_index_pip_right",
+   "type": "revolute",
+   "parent": "finger_index_proximal_right",
+   "child": "finger_index_middle_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    27.75,
+    -295.096,
+    534.676
+   ]
+  },
+  {
+   "name": "finger_index_dip_right",
+   "type": "revolute",
+   "parent": "finger_index_middle_right",
+   "child": "finger_index_distal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    27.75,
+    -280.622,
+    516.802
+   ]
+  },
+  {
+   "name": "finger_middle_mcp_right_mount",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "actuator_finger_middle_mcp_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    9.25,
+    -293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_middle_mcp_right",
+   "type": "revolute",
+   "parent": "palm_right",
+   "child": "finger_middle_proximal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    9.25,
+    -301.041,
+    572.208
+   ]
+  },
+  {
+   "name": "finger_middle_pip_right",
+   "type": "revolute",
+   "parent": "finger_middle_proximal_right",
+   "child": "finger_middle_middle_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    9.25,
+    -294.627,
+    531.713
+   ]
+  },
+  {
+   "name": "finger_middle_dip_right",
+   "type": "revolute",
+   "parent": "finger_middle_middle_right",
+   "child": "finger_middle_distal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    9.25,
+    -278.265,
+    511.507
+   ]
+  },
+  {
+   "name": "finger_ring_mcp_right_mount",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "actuator_finger_ring_mcp_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -9.25,
+    -293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_ring_mcp_right",
+   "type": "revolute",
+   "parent": "palm_right",
+   "child": "finger_ring_proximal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -9.25,
+    -301.041,
+    572.208
+   ]
+  },
+  {
+   "name": "finger_ring_pip_right",
+   "type": "revolute",
+   "parent": "finger_ring_proximal_right",
+   "child": "finger_ring_middle_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -9.25,
+    -295.096,
+    534.676
+   ]
+  },
+  {
+   "name": "finger_ring_dip_right",
+   "type": "revolute",
+   "parent": "finger_ring_middle_right",
+   "child": "finger_ring_distal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -9.25,
+    -279.993,
+    516.024
+   ]
+  },
+  {
+   "name": "finger_little_mcp_right_mount",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "actuator_finger_little_mcp_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -27.75,
+    -293.84,
+    597.321
+   ]
+  },
+  {
+   "name": "finger_little_mcp_right",
+   "type": "revolute",
+   "parent": "palm_right",
+   "child": "finger_little_proximal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -27.75,
+    -300.765,
+    573.169
+   ]
+  },
+  {
+   "name": "finger_little_pip_right",
+   "type": "revolute",
+   "parent": "finger_little_proximal_right",
+   "child": "finger_little_middle_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -27.75,
+    -296.072,
+    543.539
+   ]
+  },
+  {
+   "name": "finger_little_dip_right",
+   "type": "revolute",
+   "parent": "finger_little_middle_right",
+   "child": "finger_little_distal_right",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "origin_mm": [
+    -27.75,
+    -284.115,
+    528.773
+   ]
+  },
+  {
+   "name": "thumb_rotation_right_mount",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "actuator_thumb_rotation_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    27.75,
+    -285.777,
+    625.438
+   ]
+  },
+  {
+   "name": "thumb_mcp_right_mount",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "actuator_thumb_mcp_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    9.25,
+    -285.777,
+    625.438
+   ]
+  },
+  {
+   "name": "thumb_rotation_right",
+   "type": "revolute",
+   "parent": "palm_right",
+   "child": "finger_thumb_metacarpal_right",
+   "axis": [
+    0.0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    48.5,
+    -279.707,
+    617.585
+   ]
+  },
+  {
+   "name": "thumb_mcp_right",
+   "type": "revolute",
+   "parent": "finger_thumb_metacarpal_right",
+   "child": "finger_thumb_proximal_right",
+   "axis": [
+    0.766044,
+    0.617887,
+    -0.177176
+   ],
+   "origin_mm": [
+    67.651,
+    -264.259,
+    613.156
+   ]
+  },
+  {
+   "name": "thumb_ip_right",
+   "type": "revolute",
+   "parent": "finger_thumb_proximal_right",
+   "child": "finger_thumb_distal_right",
+   "axis": [
+    0.766044,
+    0.617887,
+    -0.177176
+   ],
+   "origin_mm": [
+    60.176,
+    -264.503,
+    579.989
+   ]
+  },
+  {
+   "name": "hand_mount_right_fix",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "hand_mount_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    -12.946,
+    -273.214,
+    669.251
+   ]
+  },
+  {
+   "name": "hand_mount_front_right_fix",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "hand_mount_front_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    25.398,
+    -270.341,
+    679.271
+   ]
+  },
+  {
+   "name": "wrist_yaw_pin_right_fix",
+   "type": "fixed",
+   "parent": "palm_right",
+   "child": "wrist_yaw_pin_right",
+   "axis": [
+    0,
+    0.275637,
+    0.961262
+   ],
+   "origin_mm": [
+    0.9,
+    -269.48,
+    682.272
+   ]
+  },
+  {
+   "name": "shoulder_roll_right",
+   "type": "revolute",
+   "parent": "shoulder_bracket_right",
+   "child": "link_upper_right",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    -154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "neck_yaw_mount",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "actuator_neck_yaw",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0,
+    0,
+    1126.0
+   ]
+  },
+  {
+   "name": "neck_yaw",
+   "type": "revolute",
+   "parent": "torso",
+   "child": "neck_bracket",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    0,
+    1130.0
+   ]
+  },
+  {
+   "name": "neck_pitch_mount",
+   "type": "fixed",
+   "parent": "neck_bracket",
+   "child": "actuator_neck_pitch",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0,
+    14.5,
+    1147.2
+   ]
+  },
+  {
+   "name": "neck_pitch",
+   "type": "revolute",
+   "parent": "neck_bracket",
+   "child": "head",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "origin_mm": [
+    0.0,
+    0,
+    1147.2
+   ]
+  },
+  {
+   "name": "cover_hip_left_fix",
+   "type": "fixed",
+   "parent": "hip_pitch_bracket_left",
+   "child": "cover_hip_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "cover_thigh_left_fix",
+   "type": "fixed",
+   "parent": "link_thigh_left",
+   "child": "cover_thigh_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    2.818,
+    128.5,
+    500.078
+   ]
+  },
+  {
+   "name": "cover_thigh_band_left_fix",
+   "type": "fixed",
+   "parent": "link_thigh_left",
+   "child": "cover_thigh_band_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    3.182,
+    130.042,
+    499.002
+   ]
+  },
+  {
+   "name": "cover_knee_left_fix",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "cover_knee_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    128.5,
+    352.0
+   ]
+  },
+  {
+   "name": "cover_shin_left_fix",
+   "type": "fixed",
+   "parent": "link_shank_left",
+   "child": "cover_shin_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    5.797,
+    128.5,
+    192.597
+   ]
+  },
+  {
+   "name": "cover_shoe_left_fix",
+   "type": "fixed",
+   "parent": "foot_left",
+   "child": "cover_shoe_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    15.926,
+    128.5,
+    24.68
+   ]
+  },
+  {
+   "name": "cover_shoulder_left_fix",
+   "type": "fixed",
+   "parent": "shoulder_bracket_left",
+   "child": "cover_shoulder_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.013,
+    154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "cover_upper_left_fix",
+   "type": "fixed",
+   "parent": "link_upper_left",
+   "child": "cover_upper_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    172.614,
+    1020.086
+   ]
+  },
+  {
+   "name": "cover_elbow_left_fix",
+   "type": "fixed",
+   "parent": "elbow_bracket_left",
+   "child": "cover_elbow_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    209.127,
+    892.748
+   ]
+  },
+  {
+   "name": "cover_forearm_left_fix",
+   "type": "fixed",
+   "parent": "link_forearm_left",
+   "child": "cover_forearm_left",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    226.493,
+    832.187
+   ]
+  },
+  {
+   "name": "cover_hip_right_fix",
+   "type": "fixed",
+   "parent": "hip_pitch_bracket_right",
+   "child": "cover_hip_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    -128.5,
+    682.0
+   ]
+  },
+  {
+   "name": "cover_thigh_right_fix",
+   "type": "fixed",
+   "parent": "link_thigh_right",
+   "child": "cover_thigh_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    2.818,
+    -128.5,
+    500.078
+   ]
+  },
+  {
+   "name": "cover_thigh_band_right_fix",
+   "type": "fixed",
+   "parent": "link_thigh_right",
+   "child": "cover_thigh_band_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    3.182,
+    -130.042,
+    499.002
+   ]
+  },
+  {
+   "name": "cover_knee_right_fix",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "cover_knee_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    -128.5,
+    352.0
+   ]
+  },
+  {
+   "name": "cover_shin_right_fix",
+   "type": "fixed",
+   "parent": "link_shank_right",
+   "child": "cover_shin_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    5.797,
+    -128.5,
+    192.597
+   ]
+  },
+  {
+   "name": "cover_shoe_right_fix",
+   "type": "fixed",
+   "parent": "foot_right",
+   "child": "cover_shoe_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    15.926,
+    -128.5,
+    24.68
+   ]
+  },
+  {
+   "name": "cover_shoulder_right_fix",
+   "type": "fixed",
+   "parent": "shoulder_bracket_right",
+   "child": "cover_shoulder_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.013,
+    -154.0,
+    1085.0
+   ]
+  },
+  {
+   "name": "cover_upper_right_fix",
+   "type": "fixed",
+   "parent": "link_upper_right",
+   "child": "cover_upper_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    -172.614,
+    1020.086
+   ]
+  },
+  {
+   "name": "cover_elbow_right_fix",
+   "type": "fixed",
+   "parent": "elbow_bracket_right",
+   "child": "cover_elbow_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    -209.127,
+    892.748
+   ]
+  },
+  {
+   "name": "cover_forearm_right_fix",
+   "type": "fixed",
+   "parent": "link_forearm_right",
+   "child": "cover_forearm_right",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    -226.493,
+    832.187
+   ]
+  },
+  {
+   "name": "cover_pelvis_fix",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "cover_pelvis",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    -0.0,
+    685.907
+   ]
+  },
+  {
+   "name": "cover_waist_fix",
+   "type": "fixed",
+   "parent": "pelvis",
+   "child": "cover_waist",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -0.0,
+    0.0,
+    786.75
+   ]
+  },
+  {
+   "name": "cover_gaiter_fix",
+   "type": "fixed",
+   "parent": "waist_bracket",
+   "child": "cover_gaiter",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    0.0,
+    -0.0,
+    843.947
+   ]
+  },
+  {
+   "name": "cover_chest_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "cover_chest",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    2.262,
+    0.001,
+    993.701
+   ]
+  },
+  {
+   "name": "cover_chest_name_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "cover_chest_name",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    93.985,
+    -2.033,
+    1029.009
+   ]
+  },
+  {
+   "name": "cover_chest_band_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "cover_chest_band",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    2.735,
+    -0.0,
+    975.502
+   ]
+  },
+  {
+   "name": "cover_collar_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "cover_collar",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -4.366,
+    0.0,
+    1149.607
+   ]
+  },
+  {
+   "name": "cover_skull_fix",
+   "type": "fixed",
+   "parent": "head",
+   "child": "cover_skull",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    -8.708,
+    -0.011,
+    1245.499
+   ]
+  },
+  {
+   "name": "cover_light_ring_fix",
+   "type": "fixed",
+   "parent": "head",
+   "child": "cover_light_ring",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    58.793,
+    0.001,
+    1217.002
+   ]
+  }
+ ],
+ "poses": [
+  {
+   "id": "standing",
+   "name": "Standing",
+   "q": {}
+  },
+  {
+   "id": "lean",
+   "name": "Lean and reach",
+   "q": {
+    "waist_pitch": 20,
+    "waist_roll": -14,
+    "waist_yaw": 20,
+    "shoulder_pitch_left": -75,
+    "elbow_left": -35,
+    "wrist_pitch_left": -45,
+    "shoulder_roll_right": -35,
+    "elbow_right": -50,
+    "wrist_pitch_right": 40,
+    "hip_roll_left": 6,
+    "hip_roll_right": -6,
+    "ankle_roll_left": -6,
+    "ankle_roll_right": 6,
+    "waist_a": -1.2782,
+    "waist_rod_a": 0.083,
+    "waist_b": -27.0102,
+    "waist_rod_b": 23.5442,
+    "ankle_a_left": -5.1497,
+    "ankle_rod_a_left": 5.2232,
+    "ankle_b_left": 5.2468,
+    "ankle_rod_b_left": -5.0902,
+    "ankle_a_right": -5.1497,
+    "ankle_rod_a_right": 5.2232,
+    "ankle_b_right": 5.2468,
+    "ankle_rod_b_right": -5.0902
+   }
+  },
+  {
+   "id": "run",
+   "name": "Running stride",
+   "q": {
+    "hip_pitch_left": -55,
+    "hip_roll_left": 4,
+    "knee_left": 75,
+    "ankle_pitch_left": -10,
+    "hip_pitch_right": 22,
+    "hip_roll_right": -4,
+    "knee_right": 35,
+    "ankle_pitch_right": 12,
+    "shoulder_pitch_left": 35,
+    "shoulder_pitch_right": -40,
+    "elbow_left": -80,
+    "elbow_right": -80,
+    "shoulder_roll_left": 6,
+    "shoulder_roll_right": -6,
+    "ankle_a_left": -9.8607,
+    "ankle_rod_a_left": 9.3266,
+    "ankle_b_left": -9.869,
+    "ankle_rod_b_left": 8.7728,
+    "ankle_a_right": 12.2018,
+    "ankle_rod_a_right": -11.558,
+    "ankle_b_right": 12.1895,
+    "ankle_rod_b_right": -10.8687
+   }
+  },
+  {
+   "id": "squat",
+   "name": "Squat",
+   "q": {
+    "hip_pitch_left": -85,
+    "knee_left": 125,
+    "ankle_pitch_left": -40,
+    "shoulder_pitch_left": -60,
+    "elbow_left": -40,
+    "hip_pitch_right": -85,
+    "knee_right": 125,
+    "ankle_pitch_right": -40,
+    "shoulder_pitch_right": -60,
+    "elbow_right": -40,
+    "ankle_a_left": -37.3536,
+    "ankle_rod_a_left": 34.8792,
+    "ankle_b_left": -37.5635,
+    "ankle_rod_b_left": 32.5588,
+    "ankle_a_right": -37.3536,
+    "ankle_rod_a_right": 34.8792,
+    "ankle_b_right": -37.5635,
+    "ankle_rod_b_right": 32.5588
+   }
+  },
+  {
+   "id": "knee_up",
+   "name": "Knee up",
+   "q": {
+    "hip_pitch_left": -110,
+    "knee_left": 130,
+    "ankle_pitch_left": 40,
+    "ankle_a_left": 42.7438,
+    "ankle_rod_a_left": -40.2187,
+    "ankle_b_left": 42.5112,
+    "ankle_rod_b_left": -37.4215
+   }
+  },
+  {
+   "id": "t_pose",
+   "name": "T-pose",
+   "q": {
+    "shoulder_roll_left": 77,
+    "shoulder_roll_right": -77
+   }
+  },
+  {
+   "id": "wave",
+   "name": "Wave",
+   "q": {
+    "shoulder_pitch_right": -150,
+    "shoulder_roll_right": -15,
+    "elbow_right": -45,
+    "elbow_left": -20,
+    "hip_roll_left": 3,
+    "hip_roll_right": -3,
+    "neck_yaw": -15
+   }
+  },
+  {
+   "id": "arms_raised",
+   "name": "Arms raised",
+   "q": {
+    "shoulder_pitch_left": -175,
+    "shoulder_pitch_right": -175
+   }
+  },
+  {
+   "id": "carry",
+   "name": "Carry",
+   "q": {
+    "elbow_left": -90,
+    "elbow_right": -90
+   }
+  },
+  {
+   "id": "bow",
+   "name": "Bow",
+   "q": {
+    "waist_pitch": 40,
+    "shoulder_pitch_left": -40,
+    "shoulder_pitch_right": -40,
+    "waist_a": -26.4362,
+    "waist_rod_a": 17.6798,
+    "waist_b": -26.4362,
+    "waist_rod_b": 17.6798
+   }
+  },
+  {
+   "id": "lean_back",
+   "name": "Lean back",
+   "q": {
+    "waist_pitch": -30,
+    "elbow_left": -20,
+    "elbow_right": -20,
+    "waist_a": 22.9114,
+    "waist_rod_a": -19.6009,
+    "waist_b": 22.9114,
+    "waist_rod_b": -19.6009
+   }
+  },
+  {
+   "id": "lean_side",
+   "name": "Lean sideways",
+   "q": {
+    "waist_roll": 30,
+    "shoulder_roll_left": 30,
+    "shoulder_roll_right": -30,
+    "waist_a": -28.195,
+    "waist_rod_a": 34.0219,
+    "waist_b": 29.135,
+    "waist_rod_b": -23.0193
+   }
+  },
+  {
+   "id": "twist",
+   "name": "Waist turn",
+   "q": {
+    "waist_yaw": 60,
+    "neck_yaw": 60,
+    "neck_pitch": 25,
+    "elbow_left": -20,
+    "elbow_right": -20
+   }
+  },
+  {
+   "id": "legs_wide",
+   "name": "Legs wide",
+   "q": {
+    "elbow_left": -30,
+    "hip_roll_left": 45,
+    "elbow_right": -30,
+    "hip_roll_right": -45
+   }
+  },
+  {
+   "id": "stride",
+   "name": "Long step",
+   "q": {
+    "hip_pitch_left": -50,
+    "knee_left": 60,
+    "ankle_pitch_left": -10,
+    "hip_pitch_right": 25,
+    "knee_right": 20,
+    "ankle_pitch_right": -30,
+    "shoulder_pitch_left": 30,
+    "shoulder_pitch_right": -30,
+    "elbow_left": -60,
+    "elbow_right": -60,
+    "ankle_a_left": -9.8607,
+    "ankle_rod_a_left": 9.3266,
+    "ankle_b_left": -9.869,
+    "ankle_rod_b_left": 8.7728,
+    "ankle_a_right": -28.627,
+    "ankle_rod_a_right": 26.8976,
+    "ankle_b_right": -28.7227,
+    "ankle_rod_b_right": 25.1982
+   }
+  },
+  {
+   "id": "wrists",
+   "name": "Wrists bent",
+   "q": {
+    "elbow_left": -90,
+    "wrist_pitch_left": 90,
+    "elbow_right": -90,
+    "wrist_pitch_right": 90
+   }
+  }
+ ]
+}

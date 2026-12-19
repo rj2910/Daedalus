@@ -1,7 +1,7 @@
 # Handoff: strength tests and website for `humanoid_streamlined`
 
 Branch `claude/streamlined-strength-pages-256158` on the fork `rj2910/Daedalus`. Updated after every finished piece.
-To continue from another account: check out this branch, read this file, then `STREAMLINED_HUMANOID_PLAN.md`.
+To continue from another account: check out this branch, read this file, then `docs/plans/STREAMLINED_HUMANOID_PLAN.md`.
 
 **Rules:** push to `fork` only, never `origin`. No purchases, no paid GPU. Do not change other robots. Do not edit
 `sim/walk_zmp.py` or `sim/walk_zmp_streamlined.json` (another session tunes them on `wave6/streamlined-humanoid`).
@@ -17,12 +17,20 @@ To continue from another account: check out this branch, read this file, then `S
 - Website: robot is first in the picker; Pages enabled on the fork; this branch may deploy (every push deploys).
 - Strength results written into the plan.
 
-## Left
-1. `uv run sim/build.py humanoid_streamlined` (10 min), then `uv run sim/checks.py humanoid_streamlined`.
-2. `uv run sim/fall_test.py sim/humanoid_streamlined/scene.xml out.json`; write the fall table into the plan.
-   Stress per 1 kN is in `tools/streamlined_checks/out_fall` (rebuild with `fallparts.py` and `CASES=out_fall python3 fe.py`).
-3. Videos: `uv run sim/streamlined_clips.py` writes `portal/public/capabilities/humanoid_streamlined/`; look at them, commit, push.
-4. Open https://rj2910.github.io/Daedalus/ and check the robot and the videos load.
+- Site is live: https://rj2910.github.io/Daedalus/design (new robot first).
+
+- Simulation model rebuilt with the fixed parts; its checks pass; final fall results are in the plan.
+
+- 17 videos recorded, checked and published.
+
+- Merged `wave6/streamlined-humanoid` (motor rings, screw holes, wrist and neck around the real servo).
+- Idler bearings drawn and stress-tested on hip roll, knee, shoulder roll and elbow (plan, last section; `tools/streamlined_checks/bearingparts.py`).
+- Website shows the **finished look** (covers on) by default, with "Frame only", 16 poses and a picture gallery. Covers and poses come from
+  `cad/templates/streamlined_concept.py`. **After any change to the frame, refresh them:** the three commands at the top of
+  `tools/streamlined_checks/pose_pictures.py`. The covers are a design preview: no clearance, wall thickness or fixings checked.
+
+## Next
+Merged into `wave6/streamlined-humanoid` on 18 Dec; the one list of next steps is in `HANDOFF.md`. Wrist, hand mount and neck stress are done there.
 
 The motor maker's STEP and PDF files are not in the repo (redistribution terms unknown).
 

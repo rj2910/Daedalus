@@ -71,6 +71,8 @@ export interface StageProps {
   face?: FaceState | null
   /** Joint positions to move to (deg / mm), e.g. from an expression; the stage eases toward them. */
   pose?: Record<string, number> | null
+  /** Stand the posed robot on the floor from its actual box (whole-body poses such as a squat). */
+  groundPose?: boolean
   /** A recorded motion to play exactly, frame by frame (overrides `pose` while set). */
   replay?: ReplayState | null
   /** Imported designs: the original, drawn as a wireframe ghost behind the corrected design. */
@@ -368,12 +370,13 @@ interface ModelProps extends Omit<StageProps, 'url' | 'autoRotate' | 'onInteract
   onReady: (p: Prepared) => void
 }
 
-function RobotModel({ spec, url, layers, selected, onSelect, colorByMargin, explode, explodeRef, onReady, face, pose, replay }: ModelProps) {
+function RobotModel({ spec, url, layers, selected, onSelect, colorByMargin, explode, explodeRef, onReady, face, pose, groundPose, replay }: ModelProps) {
   const { scene } = useGLTF(url)
   const prep = useMemo(() => prepare(scene, spec), [scene, spec])
   const [hovered, setHovered] = useState<string | null>(null)
   const vel = useRef(0)
   const layerOfPart = useMemo(() => new Map(spec.parts.map(p => [p.label, p.layer])), [spec])
+  const hiddenParts = useMemo(() => new Set(spec.parts.filter(p => p.hidden).map(p => p.label)), [spec])
 
   useEffect(() => { onReady(prep) }, [prep, onReady])
 
@@ -387,7 +390,7 @@ function RobotModel({ spec, url, layers, selected, onSelect, colorByMargin, expl
       const part = m.userData.part as string
       const ls = layers[layerOfPart.get(part)!]
       const mat = m.material as THREE.MeshPhysicalMaterial
-      m.visible = ls?.visible ?? true
+      m.visible = (ls?.visible ?? true) && !hiddenParts.has(part)
       const mg = marginByPart.get(part)
       const tint = colorByMargin && mg !== undefined ? new THREE.Color(marginColor(mg)) : null
       const isAct = layerOfPart.get(part) === 'actuators'
@@ -397,7 +400,7 @@ function RobotModel({ spec, url, layers, selected, onSelect, colorByMargin, expl
       const light = m.userData.light as boolean
       mat.emissiveIntensity = part === selected ? (light ? 0.1 : 1.1) : part === hovered ? (light ? 0.08 : 0.45) : tint ? 0.5 : isAct ? 0.12 : 0
     })
-  }, [prep, spec, layers, selected, hovered, colorByMargin, layerOfPart])
+  }, [prep, spec, layers, selected, hovered, colorByMargin, layerOfPart, hiddenParts])
 
   useFrame((_, dt) => {
     // Explode: a critically damped spring toward the target, solved exactly per frame so it takes the
@@ -415,7 +418,7 @@ function RobotModel({ spec, url, layers, selected, onSelect, colorByMargin, expl
     else {
     // Leaving a replay: the body turn and posed floor go; joints ease back to the requested pose below.
     prep.rootTurn = null
-    prep.floorFromPose = false
+    prep.floorFromPose = !!groundPose && Object.keys(prep.q).length > 0
     // Ease joints toward the requested pose (expressions); exact at rest.
     const kq = 1 - Math.exp(-Math.min(dt, 0.1) * 7)
     for (const name of new Set([...Object.keys(prep.q), ...Object.keys(pose ?? {})])) {
@@ -516,8 +519,8 @@ function fitBox(c: CameraControlsImpl, box: THREE.Box3, fill: number, smooth: bo
   c.setLookAt(eye.x, eye.y, eye.z, centre.x, centre.y, centre.z, smooth)
 }
 
-function CameraRig({ prep, selected, autoRotate, onInteract, command, explode, frontal }: {
-  prep: Prepared | null; selected: string | null; autoRotate: boolean; onInteract: () => void; command: StageCommand; explode: number; frontal?: boolean
+function CameraRig({ prep, selected, autoRotate, onInteract, command, explode, pose, frontal }: {
+  prep: Prepared | null; selected: string | null; autoRotate: boolean; onInteract: () => void; command: StageCommand; explode: number; pose?: Record<string, number> | null; frontal?: boolean
 }) {
   const ref = useRef<CameraControlsImpl>(null)
   const dragging = useRef(false)
@@ -526,7 +529,13 @@ function CameraRig({ prep, selected, autoRotate, onInteract, command, explode, f
     const c = ref.current
     if (!c || !prep) return
     // Framed for where the explode is heading, not where the spring is now, so slow frames can't crop it.
-    fitBox(c, boxAt(prep, explode), 0.78, smooth)
+    // The same for a whole-body pose: framed for the pose it is moving to.
+    const q = prep.q, floor = prep.floorFromPose
+    if (pose) { prep.q = { ...pose }; prep.floorFromPose = true }
+    const box = boxAt(prep, explode)
+    prep.q = q
+    prep.floorFromPose = floor
+    fitBox(c, box, pose ? 0.7 : 0.78, smooth)
   }
   const fitPart = (label: string) => {
     const c = ref.current
@@ -580,6 +589,15 @@ function CameraRig({ prep, selected, autoRotate, onInteract, command, explode, f
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [explode, prep])
+
+  // A new whole-body pose: raised arms and long steps need more room.
+  const lastPose = useRef(pose)
+  useEffect(() => {
+    if (!prep || pose === lastPose.current) return
+    lastPose.current = pose
+    if (!selected) fitRobot()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pose, prep])
 
   useFrame((_, dt) => {
     if (autoRotate && !dragging.current && ref.current) ref.current.rotate(dt * 0.1, 0, false)
@@ -740,7 +758,7 @@ export default function RobotStage(props: StageProps & { status: 'checking' | 'r
       )}
       <ContactShadows position={[0, 0.4, 0]} opacity={0.6} scale={r * 4.5} blur={2.6} far={r * 1.5} />
 
-      <CameraRig prep={status === 'ready' ? prep : null} selected={props.selected} autoRotate={autoRotate} onInteract={onInteract} command={command} explode={props.explode} frontal={spec.morphology === 'head'} />
+      <CameraRig prep={status === 'ready' ? prep : null} selected={props.selected} autoRotate={autoRotate} onInteract={onInteract} command={command} explode={props.explode} pose={props.groundPose ? props.pose : null} frontal={spec.morphology === 'head'} />
 
       <EffectComposer multisampling={4}>
         <Bloom intensity={0.9} luminanceThreshold={1} luminanceSmoothing={0.12} mipmapBlur radius={0.7} />

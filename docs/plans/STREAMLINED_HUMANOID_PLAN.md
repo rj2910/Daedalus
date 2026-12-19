@@ -312,10 +312,9 @@ peak torque against a blocked hand. Aluminium 7075-T6 (503 MPa) unless stated. L
 | Waist cross | not run | 2.6 |
 | Torso, printed PA12-CF (50 MPa assumed) | 7.2 | 2.4 |
 
-- **The shoulder roll and elbow forks need an idler bearing** on the side away from the motor's output. It is not drawn yet. Held by
-  the output side alone, a stalled motor leaves 1.1x in the upper link and 1.7x in the forearm link: not acceptable.
-- Motors are treated as solid and glued to their brackets. Most motor housings sit in a cradle with **no bolted ring drawn yet**
-  (pelvis, hip roll, knee, ankles, waist, shoulder roll, elbow). Those rings are the next design step.
+- The wrist and hand-mount rows are for a servo drawn as a 35 mm cylinder. The real STS3250 is a 45.2 x 24.7 x 36.5 mm block, so those
+  parts (and the neck) are being redrawn and these rows must be repeated.
+- The idler bearings and motor rings that were missing here are now drawn: see "Idler bearings and motor rings" at the end.
 
 **Bolts, by hand** (`tools/streamlined_checks/bolts.py`). Class 12.9, tightened to 75 % of proof load, limited by the motor's aluminium
 threads; friction 0.15; peak torque plus bending and side load. "Grip" is friction alone; below 1 the joint would slip.
@@ -340,3 +339,84 @@ diamond-coated friction washer (about doubles the grip). At rated torque all of 
 maker's files; this replaces the round stand-ins described above. 45.4 kg. First stress run found three weak mounts, since fixed:
 hip yaw cup 1.3x to 4.3x and elbow bracket 1.2x to 3.3x (a hoop behind the 3 mm ring), shoulder bracket 1.0x to 2.2x (a bigger
 corner block, and no paper-thin wall beside a screw pocket). Full list and what is open: `handoff/streamlined/HANDOFF.md`.
+
+**Falls** (`sim/fall_test.py`, MuJoCo, 44.3 kg, tipped from standing). "Hold": motors keep the pose. "Limp": motors off. The soft
+floor acts like a rubber mat, the hard one like bare parts on concrete; a real floor lies between. Peak force in kN.
+
+| Fall | Soft: total | Parts hit most | Hard: total | Parts hit most |
+|---|---|---|---|---|
+| forward, hold | 5.9 | head 4.1, torso 2.7, pelvis 0.4 | 16.3 | head 15.0, torso 8.4, wrist link left 0.3 |
+| back, hold | 12.1 | torso 5.1, head 3.6, hip roll yoke left 2.5 | 31.0 | torso 15.2, head 13.2, hip roll yoke left 9.1 |
+| left, hold | 5.8 | link forearm left 4.8, hip roll yoke right 2.4, torso 1.6 | 19.2 | link forearm left 17.8, hip roll yoke right 8.2, torso 6.9 |
+| right, hold | 5.6 | link forearm right 4.8, hip roll yoke left 2.4, torso 1.6 | 19.7 | link forearm right 18.3, hip roll yoke left 8.1, torso 6.5 |
+| forward, limp | 5.5 | head 5.0, link thigh left 1.9, link thigh right 1.1 | 17.0 | head 16.4, torso 5.9, link thigh left 5.4 |
+| back, limp | 10.7 | pelvis 5.0, hip roll yoke left 3.8, hip roll yoke right 3.8 | 35.3 | pelvis 20.7, hip roll yoke right 10.7, hip roll yoke left 9.9 |
+| left, limp | 4.1 | hip pitch bracket left 3.5, wrist link left 1.8, pelvis 1.7 | 27.4 | hip pitch bracket left 26.6, torso 4.1, shoulder bracket left 2.6 |
+| right, limp | 3.7 | hip pitch bracket right 3.6, shoulder bracket right 2.2, pelvis 1.7 | 24.9 | hip pitch bracket right 24.5, torso 5.1, shoulder bracket right 3.0 |
+
+What those hits do (linear stress per kN on the spot that lands; "yields at" is where it starts to bend or crack for good):
+
+| Part | Yields at | Worst hit, soft / hard | Verdict |
+|---|---|---|---|
+| Upper arm link, landing on the elbow in a sideways fall | 1.8 kN | 4.8 / 18 kN | **Bends on any floor** |
+| Printed torso, flat on its back | 0.5 kN | 5.1 / 15 kN | **Cracks on any floor** |
+| Pelvis barrel, limp fall on its back | dents at 0.24 kN, then rests on the hip motors | 5.0 / 21 kN | **Barrel dents; the motor housings take the blow** |
+| Hip roll yoke, rear arm | 5.8 kN | 3.8 / 11 kN | Survives a mat, bends on concrete |
+| Waist frame | 26 kN | 5.1 / 15 kN | Survives |
+| Hip pitch bracket | about 70 kN | 3.6 / 27 kN | Survives; the hip roll motor it holds is hit directly |
+| Head (printed) and neck servo | not analysed | 5.0 / 16 kN | Expect breakage |
+
+**So the robot is not fall-proof: expect damage to the arms, torso, pelvis and head from any uncontrolled fall.** What would protect it,
+best value first: (1) a safety tether or gantry for all early tests; (2) 15-20 mm of energy-absorbing foam or TPU under the covers
+at the elbows, shoulders, hips, backside, chest, back and head (the soft column shows the effect: 15-40 % of the hard-floor force);
+(3) a fall reflex that folds the arms, bends the knees and then lets the motors give way; (4) rubber bump stops at the shoulder
+roll limit. Heavier brackets are not the answer, the knee motor has no margin to carry them.
+
+**Still not checked:** the motor mounting rings' strength, the motors' own output bearings under impact, glue
+joints, fatigue, carbon tubes as carbon (treated as aluminium), stress concentrations at screw holes, head and neck, hands and fingers.
+Nothing has been tested on real parts. Scripts: `tools/streamlined_checks/`.
+
+**Flips and running** (hand estimate, not simulated). The knee's X10-200 turns at 80 rpm (8.4 rad/s) with no load. Straightening the
+630 mm leg from a 60-90 deg knee bend then gives at most 1.3-1.9 m/s at take-off, a hop of 10-18 cm. A flip needs about 2.8 m/s (40 cm).
+So flips are out of reach with these motors, whatever the controller. Running is doubtful for the same reason. Both need faster knee and
+hip motors, which would cost torque margin or mass.
+
+## Idler bearings and motor rings
+
+A motor's output turns on one face only, so the fork arm on its other side now runs on a ball bearing. The bearing sits on a pin, and the
+pin stands on a strap from the bracket that holds the motor. Both sides of the robot have them.
+
+| Joint | Bearing (bore x outside x width) | Strap on |
+|---|---|---|
+| Hip roll | 6902-2RS, 15 x 28 x 7 mm | hip pitch bracket |
+| Knee | 6902-2RS, 15 x 28 x 7 mm | thigh |
+| Shoulder roll | 6901-2RS, 12 x 24 x 6 mm | shoulder bracket |
+| Elbow | 6901-2RS, 12 x 24 x 6 mm | elbow bracket |
+
+To make room, the knee's and elbow's inner fork arms moved 4 mm inward (the forearm tube is 4 mm wider there), and so did the shoulder
+roll's rear arm. The rings and cups that bolt every motor's housing, with the makers' screw patterns, came with the merge of
+`wave6/streamlined-humanoid`.
+
+**Stress** (`tools/streamlined_checks/bearingparts.py`, aluminium 7075-T6, target 2x). The straps and pins are loaded as if the motor's
+own output bearing took no bending at all, which is harder than reality. Arms: motors at peak torque. Legs: twice body weight on the
+toes of one foot plus a sideways push.
+
+| Part | Load | Lowest safety factor |
+|---|---|---|
+| Shoulder pin and strap | 870 N | 3.7 |
+| Upper arm fork | motors at peak | 8.8 |
+| Elbow pin and strap | 710 N | 3.5 |
+| Forearm fork | motors at peak | 2.2 |
+| Hip roll pin and strap | 480 N | 15 |
+| Hip roll pin and strap | 1,820 N, hip pitch motor stalled at 200 N.m | 4.3 |
+| Hip roll yoke | 2 g on the toes | 2.5 |
+| Knee pin and strap | 850 N | 2.8 |
+| Shank | 2 g on the toes | 3.3 |
+
+**Checks repeated:** no two parts overlap (163 parts, 25 poses). With MyActuator's own 3D models in place of the plain cylinders, the
+straps and bearings clear every motor. Motor sizing: 31 of 31 pass, 45.9 kg with covers allowance; the knee is lowest at 1.505x against the 1.5x target, so there is no room left for more mass.
+
+**Still to do:**
+- The motors' locating pins stand 2 mm into the flat mounting rings (3-73 mm3 each): the rings need small pockets for them.
+- Strength of the mounting rings, their screws at the housing, and the bearing fits (press fit in aluminium, M4 screw and washer on the pin).
+- The simulation model and the website videos still show the parts before this change; the walking and fall results were made with those.

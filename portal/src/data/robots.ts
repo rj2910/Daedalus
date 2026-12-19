@@ -20,6 +20,8 @@ export interface SpecPart {
   /** For actuator parts: the joint this actuator drives (spec 0.2). */
   drives?: string
   mass_kg?: number
+  /** Not drawn (replaced by a cover in the finished look). */
+  hidden?: boolean
   /** Imported parts: where the part came from (Wave 3). */
   source?: { file?: string; original_label?: string }
 }
@@ -111,7 +113,7 @@ export interface RobotEntry {
 }
 
 const ENTRIES: Omit<RobotEntry, 'spec'>[] = [
-  { morphology: 'humanoid', id: 'humanoid_streamlined', label: 'Humanoid · streamlined', blurb: 'Newest: slim, 1.32 m, 44 kg. Frame, motors and joints; covers not shown', pending: 'prototype' },
+  { morphology: 'humanoid', id: 'humanoid_streamlined', label: 'Humanoid · streamlined', blurb: 'Newest: slim, 1.32 m, 46 kg. Shown finished; take the covers off to see frame and motors', pending: 'prototype' },
   { morphology: 'arm', label: 'Arm', blurb: '4-joint tabletop arm', pending: 'in progress' },
   { morphology: 'bimanual', label: 'Two arms', blurb: 'Mirrored arms on a torso mount', pending: 'being built' },
   { morphology: 'biped', label: 'Legs', blurb: 'Pelvis and two 6-joint legs', pending: 'being built' },

@@ -108,6 +108,9 @@ def main():
     b += C(S.R("shoulder_pitch") + .3, 20, (0, yt - 12, z), "y") + C(32, 214, (0, yt + 95, z), "y") + B(-60, 60, yt + 201, yt + 229, z - 34, z + 34)
     ar = ("-Z", {"x": 0, "y": yt + 215, "z": z - 34}); e = [("+X", {"x": 60, "y": yt + 215, "z": z}), ("-X", {"x": -60, "y": yt + 215, "z": z})]
     out["torso"] = (b, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    # the same with the back panel on, as one shell: in use its eight screws hold it tight on the strips
+    shut = S.torso_part(False)[0] + (b - S.torso_part()[0])
+    out["torso_closed"] = (b + shut, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
     J = {}
     for k, (b, fx, ro, cs) in out.items():
         ss = sorted(b.solids(), key=lambda q: -q.volume); print(k, "solids", len(ss), [round(q.volume) for q in ss[:3]])

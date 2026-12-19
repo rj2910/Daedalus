@@ -40,7 +40,7 @@ STEPS = [
  ("Waist", "Add the waist cranks", ["waist_crank_a", "waist_crank_b"], (150, 18), "With both motors at zero, screw on the cranks so that their arms point straight back.", "Both arms are level.", 1),
  ("Waist", "Set the frame on the waist joint", ["frame*", "pin_waist_a", "pin_waist_b"], (60, 14), "Lower the frame over the cross. Screw in one steel pin from each side, with thread lock.", "The frame tips in all directions without scraping.", 1),
  ("Waist", "Clip in the waist rods", ["waist_rod_a", "waist_rod_b"], (145, 12), "Connect each crank to the ball post below it.", "With both cranks level, the frame is level.", 1),
- ("Torso", "Fit the neck servo", ["torso", "actuator_neck_yaw"], (150, 22), "Reach in through the open back, push the servo up against the roof and screw it in from above with four M2 screws.", "The shaft stands in the middle of the hole.", 1),
+ ("Torso", "Fit the neck servo", ["torso", "actuator_neck_yaw"], (160, -12), "Reach in through the open back, push the servo up against the roof and screw it in from above with four M2 screws.", "The shaft stands in the middle of the hole.", 1),
  ("Torso", "Fit the shoulder motors", ["shoulder_ring", "actuator_shoulder_pitch", "sring*"], (55, 16), "Screw each motor to its ring on the bench, push it into the side of the torso and fasten the ring with eight countersunk screws. The torso is printed: tighten these gently.", "The ring is flush with the torso's wall.", 1),
  ("Torso", "Lower the torso onto the waist", ["torso*"], (50, 14), "Lower the torso over the waist frame. Fasten it with six screws at the front and four at the back.", "Start all ten screws by hand before tightening any.", 1),
  ("Torso", "Load the electronics tray", ["electronics_tray", "battery", "driver_board", "compute", "imu"], (140, 28), "On the bench, strap the battery under the tray. Fix the motor driver board, the computer and the motion sensor on top. Leave the battery unplugged.", "Straps tight, battery connector free.", 1),
@@ -63,6 +63,10 @@ STEPS = [
 ]
 EXTRA = {"Screw the thigh to the hip motor": dict(glass=["thigh_tube", "link_thigh"])}                            # drawn see-through
 for _t in ("Fit the neck servo", "Fit the wrist turning servo"): EXTRA[_t] = dict(note="4 x M2, supplied with the servo")
+for _t in ("Build the ankle joint on the foot", "Build the waist joint"): EXTRA[_t] = dict(note="1 x M4 set screw")
+for _t in ("Join foot and shin", "Set the frame on the waist joint"): EXTRA[_t] = dict(note="2 screw-in steel pins")
+EXTRA["Load the electronics tray"] = dict(note="Battery straps and board screws")
+EXTRA["Fit the neck and head"] = dict(note="M2 servo and horn screws, supplied with the servo")
 EXTRA["Fit the two wrist servos"] = dict(note="8 x M2, supplied with the servos")
 TWO_SIDED = ("pelvis", "torso")                            # units on which the right side's twin goes in at the same time
 

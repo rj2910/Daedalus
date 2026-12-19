@@ -579,11 +579,13 @@ def leg(rig, pelvis, side):
 
 
 # ---- Upper body -----------------------------------------------------------------------------------
+SIDE, SIDE_Z = 5.0, 962.0
 PANEL_X, PANEL_Z = -58.0, (896.0, 1114.0)                # torso back panel: everything behind this plane, between these heights
 TRAY_Z, TRAY_T = 1004.9, 2.3
 
 
-def torso_part():
+def torso_part(window=True):
+    """Chest shell and its back panel. window=False: one closed shell, for the strength test of the robot in use."""
     def section(size, z, inset=0.0):
         return bd.Pos(0, 0, z) * bd.RectangleRounded(size[0] - 2 * inset, size[1] - 2 * inset, 20 - inset)      # corners tight enough for the waist motors to pass
 
@@ -595,9 +597,15 @@ def torso_part():
         return low + bd.extrude(section(TORSO_CHEST, z_chest, inset), amount=b - z_chest)
 
     t = body(0) - body(WALL)
-    t += (body(WALL + 0.2) - body(WALL + 2.2)) & _box(-64, PANEL_X + 6, -120, 120, PANEL_Z[0] - 4, PANEL_Z[1] + 4)       # lip the panel's edges rest on
-    for z0, z1 in ((PANEL_Z[0] - 3, PANEL_Z[0] + 9), (PANEL_Z[1] - 9, PANEL_Z[1] + 3)):                                  # strips for its screws
+    if window: t += (body(WALL + 0.2) - body(WALL + 2.2)) & _box(-64, PANEL_X + 6, -120, 120, PANEL_Z[0] - 4, PANEL_Z[1] + 4)       # lip the panel's edges rest on
+    for z0, z1 in ((PANEL_Z[0] - 3, PANEL_Z[0] + 9), (PANEL_Z[1] - 9, PANEL_Z[1] + 3)) * window:                                  # strips for its screws
         t += (body(WALL + 0.2) - body(WALL + 8)) & _box(-80, -62, -120, 120, z0, z1)
+    for s in (1, -1):                                     # side walls around the shoulder motors: 5 mm, they carry the arms
+        for w, z in ((SIDE - 0.5, SIDE_Z - 36), (SIDE, SIDE_Z)):    # in two steps, so that the wall does not change at once
+            t += (body(WALL - 0.5) - body(w)) & _box(PANEL_X + 2, 62, *sorted((s * 70, s * 120)), z, Z_TORSO1 - WALL + 0.5)
+    flange = Z_UW + W_H - 26                              # around the waist frame's rear flange: 5.5 mm, the wall would bend over its edge
+    rim = _box(-85, -50, -56, 56, Z_TORSO0 + 14, flange + 14) - _box(-90, -40, -46, 46, 0, flange + 1)
+    t += (body(WALL - 0.5) - body(5.5)) & rim
     for z0, z1 in ((TRAY_Z - 4.2, TRAY_Z - 0.1), (TRAY_Z + TRAY_T + 0.2, TRAY_Z + TRAY_T + 3.2)):                         # grooves for the electronics tray
         t += (body(WALL - 0.5) & _box(PANEL_X + 2, 52, -120, 120, z0, z1)) - _box(-90, 90, -87.5, 87.5, z0 - 1, z1 + 1)
     t -= _box(-TORSO_LOW[0] / 2 + WALL, TORSO_LOW[0] / 2 - WALL, -TORSO_LOW[1] / 2 + WALL, TORSO_LOW[1] / 2 - WALL, Z_TORSO0 - 1, Z_TORSO0 + WALL + 1)   # open below
@@ -605,7 +613,7 @@ def torso_part():
     t += (_cyl(6.5, 10, (xw + 5, 53, zm), "x") + _cyl(6.5, 10, (xw + 5, -53, zm), "x")) & body(1)
     t -= servo_mount_cut((0, 0, Z_TORSO1 - WALL), (0, 0, 1), (-1, 0, 0), WALL)            # neck yaw servo, screwed on from above
     for s in (1, -1):                                     # side openings for the shoulder pitch outputs
-        t -= _cyl(R("shoulder_pitch"), 2 * WALL, (0, s * TORSO_HW, Z_SHOULDER), "y")
+        t -= _cyl(R("shoulder_pitch") + 0.5, 2 * SIDE + 2, (0, s * TORSO_HW, Z_SHOULDER), "y")
         t += _cyl(R("shoulder_pitch") + 4, 24, (0, s * (TORSO_HW - 14), Z_SHOULDER), "y") \
             - _cyl(R("shoulder_pitch"), 60, (0, s * (TORSO_HW - 14), Z_SHOULDER), "y")
         t += (_cyl(R("shoulder_pitch") + 15, 10, (0, s * (TORSO_HW - 8), Z_SHOULDER), "y") - _cyl(R("shoulder_pitch"), 60, (0, s * TORSO_HW, Z_SHOULDER), "y")) \
@@ -614,7 +622,7 @@ def torso_part():
     t -= _box(PANEL_X - 4, 56, -87.5, 87.5, TRAY_Z - 2, ELEC["compute"][3] + ELEC["compute"][0][2] + 0.5)                # the boards pass under the shoulder motors
     win = _box(-90, PANEL_X, -120, 120, *PANEL_Z)
     panel = (body(0) - body(WALL)) & _box(-90, PANEL_X - 0.3, -120, 120, PANEL_Z[0] + 0.3, PANEL_Z[1] - 0.3)
-    t -= win & (body(0) - body(WALL))
+    if window: t -= win & (body(0) - body(WALL))
     return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
 
 

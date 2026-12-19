@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Box, Download, Lock } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -9,8 +10,33 @@ import { HARDWARE, HARDWARE_TOTAL, PRINT_PARTS, WIRING_STEPS } from '@/data/proj
 import { useProject } from '@/data/ProjectContext'
 import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat } from '@/components/kit'
 import { Page, Stagger } from '@/components/motion'
+import AssemblyGuide from '@/components/AssemblyGuide'
+
+const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', label: 'Tabletop arm' }]
 
 export default function BuildPage() {
+  const [params, setParams] = useSearchParams()
+  const kit = params.get('kit') === 'arm' ? 'arm' : 'humanoid'
+  const tabs = (
+    <div role="group" aria-label="Robot to build" className="flex flex-wrap gap-2">
+      {KITS.map(k => (
+        <button key={k.id} type="button" aria-pressed={kit === k.id} onClick={() => setParams(k.id === 'arm' ? { kit: 'arm' } : {}, { replace: true })}
+          className={cn('rounded-full border px-4 py-2 text-sm transition', kit === k.id ? 'border-teal bg-teal/15 text-teal' : 'border-line text-muted-foreground hover:text-foreground')}>{k.label}</button>
+      ))}
+    </div>
+  )
+  if (kit === 'arm') return <ArmKit tabs={tabs} />
+  return (
+    <Page>
+      <PageHeader eyebrow="03 · Build" title="Put the robot together, step by step"
+        subtitle="A captioned video, a picture for every step, and the exact screws with how tight to make them." />
+      {tabs}
+      <AssemblyGuide />
+    </Page>
+  )
+}
+
+function ArmKit({ tabs }: { tabs: ReactNode }) {
   const { groupStatus } = useProject()
   const [done, setDone] = useState<boolean[]>(WIRING_STEPS.map(() => false))
   const grams = PRINT_PARTS.reduce((s, p) => s + p.grams * p.qty, 0)
@@ -23,6 +49,7 @@ export default function BuildPage() {
       <PageHeader eyebrow="03 · Build" title="Everything you need to make it"
         subtitle="Print-ready files, a parts list with prices, and wiring steps in the order you do them."
         right={locked ? <GlowPill tone="warn">Unlocks after design approval</GlowPill> : <GlowPill>Ready to build</GlowPill>} />
+      {tabs}
 
       <Stagger className="grid grid-cols-2 gap-6 md:grid-cols-4" delay={0.1}>
         <Stat value={PRINT_PARTS.reduce((s, p) => s + p.qty, 0)} label="Printed parts" />

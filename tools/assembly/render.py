@@ -167,12 +167,22 @@ def film(job):
     if fixed and moving:                                   # tiny parts on a big one: come closer
         a = np.vstack([np.array(st.info[n]["v"]) + w for n in moving for w in (0, o.get(n, 0))]); b = np.vstack([np.array(st.info[n]["v"]) for n in fixed])
         if np.linalg.norm(np.ptp(a, 0)) < 0.45 * np.linalg.norm(np.ptp(b, 0)): q = b[((b > a.min(0) - 45) & (b < a.max(0) + 45)).all(1)]; pts = [a] + ([q] if len(q) else [])
-    Q = np.vstack(pts); c = (Q.min(0) + Q.max(0)) / 2
-    right = np.cross((0, 0, 1), d); right /= np.linalg.norm(right); up = np.cross(d, right); c = c + right * ((Q - c) @ right).min() / 2 + right * ((Q - c) @ right).max() / 2 + up * (((Q - c) @ up).min() + ((Q - c) @ up).max()) / 2
-    half = max(np.abs((Q - c) @ up).max(), np.abs((Q - c) @ right).max() * (H - BAR) / W) * 1.13; fov = 24.0; dist = half / math.tan(math.radians(fov / 2)) + np.abs((Q - c) @ d).max()
+    right = np.cross((0, 0, 1), d); right /= np.linalg.norm(right); up = np.cross(d, right); fov = 24.0
+
+    def frame(q):
+        c = (q.min(0) + q.max(0)) / 2; r, u = (q - c) @ right, (q - c) @ up; c = c + right * (r.min() + r.max()) / 2 + up * (u.min() + u.max()) / 2
+        return c, max(np.abs((q - c) @ up).max(), np.abs((q - c) @ right).max() * (H - BAR) / W) * 1.13, np.abs((q - c) @ d).max()
+    Q = np.vstack(pts); A = frame(Q); home = [np.array(st.info[n]["v"])[::7] for n in (moving or focus)]; b0, b1 = np.vstack(home).min(0) - 60, np.vstack(home).max(0) + 60
+    for n in base + fixed: q = np.array(st.info[n]["v"])[::7]; q = q[((q > b0) & (q < b1)).all(1)]; home.append(q) if len(q) else None
+    Z = frame(np.vstack(home)); Z = (Z[0], max(Z[1], 0.62 * A[1]), Z[2])
+
+    def aim(s):
+        """Camera between the pulled-apart view (0) and the closed one (1)."""
+        c, half, deep = (A[i] * (1 - s) + Z[i] * s for i in range(3)); dist = half / math.tan(math.radians(fov / 2)) + deep
+        p.camera.position, p.camera.focal_point, p.camera.up, p.camera.view_angle = c + d * dist, c, (0, 0, 1), fov; p.camera.clipping_range = (dist * 0.05, dist * 4)
     for n in step.get("glass", []):
         for q in (n + "_left",): st.actors[q][0].prop.opacity = 0.22
-    p.camera.position, p.camera.focal_point, p.camera.up, p.camera.view_angle = c + d * dist, c, (0, 0, 1), fov; p.camera.clipping_range = (dist * 0.05, dist * 4)
+    aim(0)
     sc = []
     for i, m in enumerate(moves):
         g = {}
@@ -205,7 +215,7 @@ def film(job):
         N = int(round(dur * FPS)); still = None
         for q in range(1, N + 1):
             t = ease(q / N)
-            if kind == "move": prog[i] = t; place(prog)
+            if kind == "move": prog[i] = t; place(prog); w = [x for x, z in zip(prog, moves) if z["path"]]; aim(sum(w) / len(w))
             if kind == "screw":
                 for u, a_ in sc[i]:
                     a_.visibility = True; s = next(z for z in moves[i]["screws"] if tuple(np.round(z["dir"], 3)) == tuple(u)); M = np.eye(4); M[:3, 3] = offsets(prog).get(s["under"], np.zeros(3)) - u * (1 - t) * (24 + s["length"]); a_.user_matrix = M
@@ -257,5 +267,5 @@ if __name__ == "__main__":
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{A.out}/list.txt", "-c", "copy", "-movflags", "+faststart", f"{A.out}/assembly.mp4"], check=True)
         t = e["00"]; steps = []
         for k in want:
-            s = g[k - 1]; steps.append(dict(chapter=s["chapter"], title=s["title"], text=s["text"], check=s["check"], times=s["times"], start=round(t, 2), screws=s["screws"])); t += times[k]
+            s = g[k - 1]; steps.append(dict(chapter=s["chapter"], title=s["title"], text=s["text"], check=s["check"], times=s["times"], start=round(t, 2), screws=s["screws"], note=s.get("note"))); t += times[k]
         json.dump(dict(seconds=round(t + e["99"], 1), steps=steps), open(f"{A.out}/guide.json", "w"), indent=1); print("video", round(t + e["99"]), "s")

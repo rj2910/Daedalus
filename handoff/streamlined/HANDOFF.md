@@ -66,7 +66,7 @@ push) and `wave6/streamlined-final-look`. Refresh steps: top of `tools/streamlin
    Ring pin pockets. The knee has no margin left: take mass out before adding any.
 2. Walking faster than 0.67 m/s and harder pushes; the learned policy is the likely way there (needs the owner's yes for GPU cost).
 3. Finger drive and servo splines.
-4. Publish the merged design: refresh the website models (top of `tools/streamlined_checks/pose_pictures.py`), push to the deploying branch.
+4. Website: 3D models and pictures show the merged design (18 Dec). Still old there: the 17 simulation clips (step 1).
 
 ## Not checked by anyone
 Real hardware, prices and delivery times, cooling, wiring, bearings, fatigue.

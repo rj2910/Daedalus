@@ -439,6 +439,8 @@ no help from its cradle). 7075-T6 at yield, the carbon treated as aluminium. Thr
 - Hip pitch ring (8 radial M3) 8.6x; shoulder ring's screws in the printed torso 3.4x (pull-out); idler bearings 1.2x to 4.6x of their static
   rating, the lowest only with the hip pitch motor stalled (by hand, `bolts.py`). Bearing seats need about 12 um press to stay tight at +60 C.
 
+- Links and bearing pins run again on these shapes: lowest are the forearm 2.2x, hip yoke 2.4x, upper arm 2.5x; knee pin 3.0x, elbow pin 3.0x.
+
 **Checks repeated:** no two parts overlap (163 parts, 25 poses); MyActuator's own 3D models now fit every ring. Motor sizing: 31 of 31
 pass at 46.4 kg; the knee is lowest at 1.503x against the 1.5x target, so there is no room left for more mass.
 

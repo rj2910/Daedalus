@@ -12,8 +12,8 @@ not quotes; MyActuator has not been asked for a price. State of the checks: see 
 | 2 | MyActuator EPS-RH-25-100-E-N-D | hip roll | fits | cut: 16 x M4 | 8 x M4, through |
 | 8 | Feetech STS3250 (ST-3250-C001), 12 V | wrists, neck | fits (parts redrawn) | hole for the M3 shaft screw; spline still to be cut | 4 x M2 |
 | 12 | Feetech STS3032 (ST-3032-C001), 6 V | fingers and thumbs | fits (palm now 35 mm) | finger drive not designed | 4 x M2 |
-| 4 | Ball bearing 6902-2RS, 15 x 28 x 7 mm | hip roll, knee (side away from the motor's output) | standard size | press fit, M4 screw and washer | - |
-| 4 | Ball bearing 6901-2RS, 12 x 24 x 6 mm | shoulder roll, elbow (same) | standard size | press fit, M4 screw and washer | - |
+| 4 | Ball bearing 6902-2RS, 15 x 28 x 7 mm | hip roll, knee (side away from the motor's output) | standard size | - | press fit, M4 screw and washer |
+| 4 | Ball bearing 6901-2RS, 12 x 24 x 6 mm | shoulder roll, elbow (same) | standard size | - | press fit, M4 screw and washer |
 
 Screws: class 12.9, dry, tightened to 75 % of proof load. Friction alone then holds 2.0 to 4.2 times peak torque, except the X4 joints
 at 1.1 times, which is why their three pins must be fitted. Hand calculation with friction 0.15, torque only (no bending from the limb).

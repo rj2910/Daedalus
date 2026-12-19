@@ -335,6 +335,11 @@ threads; friction 0.15; peak torque plus bending and side load. "Grip" is fricti
 No screw would break, and no joint opens, but the three bold rows are below 2x on grip at peak torque. Fix: dowel pins, or a
 diamond-coated friction washer (about doubles the grip). At rated torque all of them are above 2x.
 
+**Motor mounts, wrist, neck and palm (18 Dec 2026).** All motor bodies are now screwed on, and the Feetech servos are drawn from the
+maker's files; this replaces the round stand-ins described above. 45.4 kg. First stress run found three weak mounts, since fixed:
+hip yaw cup 1.3x to 4.3x and elbow bracket 1.2x to 3.3x (a hoop behind the 3 mm ring), shoulder bracket 1.0x to 2.2x (a bigger
+corner block, and no paper-thin wall beside a screw pocket). Full list and what is open: `handoff/streamlined/HANDOFF.md`.
+
 **Falls** (`sim/fall_test.py`, MuJoCo, 44.3 kg, tipped from standing). "Hold": motors keep the pose. "Limp": motors off. The soft
 floor acts like a rubber mat, the hard one like bare parts on concrete; a real floor lies between. Peak force in kN.
 
@@ -408,10 +413,35 @@ toes of one foot plus a sideways push.
 | Knee pin and strap | 850 N | 2.8 |
 | Shank | 2 g on the toes | 3.3 |
 
-**Checks repeated:** no two parts overlap (163 parts, 25 poses). With MyActuator's own 3D models in place of the plain cylinders, the
-straps and bearings clear every motor. Motor sizing: 31 of 31 pass, 45.9 kg with covers allowance; the knee is lowest at 1.505x against the 1.5x target, so there is no room left for more mass.
+## Motor rings finished
+
+**Dowel pins.** MyActuator's X8 and X6 motors have two 5 mm dowel pins on the mounting face, standing 2 to 2.5 mm proud. Our rings were
+flat there, so the motors would not have seated. The rings now have two holes reamed 5 H7. Being a close fit, the pins also take motor
+torque: they alone hold 2.8x at the ankles and waist lean, where screw friction alone gave 1.3x. Ream them to the pins measured on a real motor.
+
+**Strength of the mounts** that had not been tested (`tools/streamlined_checks/ringparts.py`; the motor is a block touching its ring only,
+no help from its cradle). 7075-T6 at yield, the carbon treated as aluminium. Three were far too weak and have been reshaped:
+
+| Mount | Load | Before | Now | Change |
+|---|---|---|---|---|
+| Knee ring | 2 g on the toes | 0.4 | 2.1 | a band round more of the ring, tapered at its ends |
+| Knee ring | motor stalled, 200 N.m | 0.4 | 2.4 | |
+| Shin and ankle rings | 2 g on the toes, heel up | 0.7 (estimate) | 2.0 | deeper shin channel, webs under the lower motor, side beam at the knee |
+| Shin and ankle rings | 2 g on the foot's edge | not run | 2.2 | |
+| Waist frame | both lean motors stalled | 0.4 | 2.0 | full hoop behind each ring, a second row of screws to the torso's front wall, wider lugs |
+| Shoulder pitch ring | motor stalled | not run | 5.8 | none |
+
+- **The earlier shank figure (3.3x) was too kind:** its test piece had the ankle motors glued in as solid blocks, which braced the shin.
+- Both ankle motors stalled at once would need about 4 times body weight on the toes. The shin then reaches 0.9x, so the controller should
+  cap ankle push-off torque at about half of peak. Walking and squatting need under a quarter of it.
+- Mounts tested by the other session hold on the merged design: hip yaw 4.2x, hip roll 3.3x, waist yaw 5.3x, shoulder roll 2.5x, shoulder
+  yaw 7.2x, elbow 3.3x. Its wrist bracket is at 1.6x at servo stall.
+- Hip pitch ring (8 radial M3) 8.6x; shoulder ring's screws in the printed torso 3.4x (pull-out); idler bearings 1.2x to 4.6x of their static
+  rating, the lowest only with the hip pitch motor stalled (by hand, `bolts.py`). Bearing seats need about 12 um press to stay tight at +60 C.
+
+**Checks repeated:** no two parts overlap (163 parts, 25 poses); MyActuator's own 3D models now fit every ring. Motor sizing: 31 of 31
+pass at 46.4 kg; the knee is lowest at 1.503x against the 1.5x target, so there is no room left for more mass.
 
 **Still to do:**
-- The motors' locating pins stand 2 mm into the flat mounting rings (3-73 mm3 each): the rings need small pockets for them.
-- Strength of the mounting rings, their screws at the housing, and the bearing fits (press fit in aluminium, M4 screw and washer on the pin).
-- The simulation model and the website videos still show the parts before this change; the walking and fall results were made with those.
+- The carbon shin channel is held by 8 x M3 and treated as bonded here: the joint itself needs a check, and carbon its own strength values.
+- The simulation model and the website videos still show the parts before these changes; the walking and fall results were made with those.

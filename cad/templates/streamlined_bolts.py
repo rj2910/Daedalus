@@ -118,6 +118,8 @@ HOUSING = {"myactuator-x8-120": (3, 88, [-a for a in _GRID], [-a for a in (78.75
            "myactuator-x10-200": (4, 116.5, [22.5 * k for k in range(16)], [], 0, False),
            "myactuator-x4-36-l": (3, 48, [-50 - 60 * k for k in range(6)], [], 0, True),
            "myactuator-rh-25": (4, 102, [30, 60, 120, 150, 210, 240, 300, 330], [0, 90, 180, 270], 8.5, False)}
+# Two round pins of 5 mm on the motor's mounting face, opposite each other: angle, circle (they stand 2 to 2.5 mm proud).
+MOTOR_PINS = {"myactuator-x8-120": (-22.5, 88.0), "myactuator-x6-60": (-22.5, 72.5)}
 HOLDER = {"hip_pitch": "hip_pitch_ring", "hip_roll": "hip_pitch_bracket", "hip_yaw": "hip_yaw_cup", "knee": "link_thigh", "ankle_a": "link_shank",
           "ankle_b": "link_shank", "waist_yaw": "waist_yaw_cup", "waist_a": "waist_frame", "waist_b": "waist_frame", "shoulder_pitch": "shoulder_ring",
           "shoulder_roll": "shoulder_bracket", "shoulder_yaw": "shoulder_yaw_cup", "elbow": "elbow_bracket"}
@@ -164,6 +166,35 @@ def housing(rig, motor, length, tilt, ring):
             if csk:                                                               # ISO 10642 M3: head 6 mm, 90 deg
                 c.append(cone(at(x, t0 + thk - 1.6, pcd / 2), d, rc - 0.1, rc + 1.6, 1.7))
         c += [cyl(at(x, t0 - 0.5, pcd / 2), d, cov_d / 2, thk + 1) for x in covers]
+        if motor[j] in MOTOR_PINS:
+            x, pc = MOTOR_PINS[motor[j]]
+            c += [cyl(at(x + k, t0 - 0.5, pc / 2), d, 2.51, thk + 1) for k in (0, 180)]                # reamed 5 H7: they locate the motor and take torque
     for part, c in cuts.values():
         cut_holes(part, c, "housing")
     return out
+
+
+TAP = {2.5: 2.1, 3: 2.5, 4: 3.3, 5: 4.2}
+
+
+def attach(rig, specs):
+    """Screws between our own parts; every screw must find metal (or plastic) in both."""
+    parts, cuts = {p.label: p for p in rig.parts}, {}
+    for a, b, size, pts, d, la, lb, csk in specs:
+        clear = CLEAR.get(size, size + 0.3) / 2
+        pairs = (a.endswith("_left") or b.endswith("_left"))
+        for m in (1, -1) if pairs else (1,):
+            side = (lambda n: n.replace("_left", "_right")) if m == -1 else (lambda n: n)
+            pa, pb, v = parts[side(a)], parts[side(b)], V(d[0], m * d[1], d[2])
+            for x, y, z in pts:
+                p = V(x, m * y, z)
+                rim = _frame(v)[0] * (TAP[size] / 2 + 0.5)
+                assert any(pa.is_inside(p + v * (la * q)) for q in (0.5, 0.8)), f"screw misses {pa.label} at {p}"
+                assert any(pb.is_inside(p + v * (la + lb * q) + rim) for q in (0.15, 0.4)), f"screw misses {pb.label} at {p}"
+                ca, cb = cuts.setdefault(pa.label, (pa, []))[1], cuts.setdefault(pb.label, (pb, []))[1]
+                ca.append(cyl(p - v * 1, v, clear, la + 1))
+                cb.append(cyl(p + v * (la - 0.3), v, TAP[size] / 2, lb + 0.3))
+                if csk:
+                    ca.append(cone(p + v * 1.7, -v, clear - 0.1, clear + 1.6, 1.75))
+    for part, c in cuts.values():
+        cut_holes(part, c, "attachment")

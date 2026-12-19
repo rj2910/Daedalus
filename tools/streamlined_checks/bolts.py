@@ -34,3 +34,28 @@ check("ankle/waist housing (10 x M3)",10,3,88,105,35,1750,5)
 check("waist yaw housing (10 x M3)",10,3,72.5,60,210,700,6)
 check("shoulder pitch/roll housing (10 x M3)",10,3,72.5,60,60,220,6)
 check("shoulder yaw housing (6 x M3 48)",6,3,48,34,48.7,110,6)
+
+# The X6 and X8 housings also have two 5 mm dowel pins, a close fit (5 H7) in our 3 mm rings. Here the pins carry everything, no friction.
+print("\n| housing pins | torque / shear | load per pin N | crushing the ring | shearing the pin |")
+def pins(name, r, deep, T, F):
+    p = T / r / 2 + F / 2
+    print(f"| {name} | {T:g} / {F:g} | {p:.0f} | {deep * 5 * 503 / p:.1f} | {math.pi * 6.25 * 300 / p:.1f} |")      # ring 7075 at yield; pin as mild steel
+pins("ankles, waist lean (X8)", .044, 2.5, 105, 1750)
+pins("hip yaw (X8)", .044, 2.5, 105, 900)
+pins("waist yaw (X6)", .03625, 2.0, 60, 700)
+pins("shoulder pitch, roll (X6)", .03625, 2.0, 60, 220)
+
+# Screws that hold the two separate rings to the body
+def ringscrews(name, n, r, T, M, F, cap, pull=None, radial=False):
+    t = T / r / n + F / n; a = 4 * M / (n * 2 * r)          # sideways, along the axis
+    s = math.hypot(t, a) if radial else t
+    print(f"| {name} | {n} x M3 | sideways {s:.0f} N, {cap / s:.1f}x" + ("" if radial else f" | pull {a:.0f} N, {pull / a:.1f}x") + " |")
+print("\n| ring | screws | load per screw, margin |")
+ringscrews("hip pitch ring, radial through the barrel (4 mm wall, crushing at yield)", 8, .0625, 200, 120, 900, 3 * 4 * 503, radial=True)
+ringscrews("shoulder pitch ring into the printed torso (6 mm thread, plastic at 25 MPa shear, 50 MPa crushing)", 8, .0475, 60, 60, 220, 3 * 6 * 50, math.pi * 3 * 6 * .75 * 25)
+
+# Idler bearings: load from bearingparts.py; static ratings of the common 6901 / 6902
+print("\n| bearing | worst load N | static rating N | margin | press fit that stays tight at +60 C |")
+for n, p, c0, d in (("shoulder roll 6901", 867, 1340, 24), ("elbow 6901", 713, 1340, 24), ("hip roll 6902, walking", 484, 2240, 28),
+                    ("hip roll 6902, hip pitch motor stalled", 1818, 2240, 28), ("knee 6902", 853, 2240, 28)):
+    print(f"| {n} | {p} | {c0} | {c0 / p:.1f} | {d * (23.4e-6 - 12.5e-6) * 40 * 1000:.0f} um |")

@@ -26,11 +26,13 @@ To continue from another account: check out this branch, read this file, then `d
 - Merged `wave6/streamlined-humanoid` (motor rings, screw holes, wrist and neck around the real servo).
 - Idler bearings drawn and stress-tested on hip roll, knee, shoulder roll and elbow (plan, last section; `tools/streamlined_checks/bearingparts.py`).
 
+- Motor rings finished: dowel pin holes, and stronger knee ring, shin and waist frame (plan, last section; `ringparts.py`). All at about 2x.
+
 ## Next
-1. Pockets in the mounting rings for the motors' 2 mm locating pins; strength of the rings and their screws.
-2. Repeat the wrist, hand mount and neck stress runs on the redrawn parts.
-3. Rebuild the simulation model (about 25 min), repeat checks and falls, record the 17 clips again (`sim/streamlined_clips.py`).
-4. The knee is at 1.505x of a 1.5x target: take mass out before adding any.
+1. Rebuild the simulation model (about 25 min), repeat checks and falls, record the 17 clips again (`sim/streamlined_clips.py`).
+2. Cap ankle push-off torque at about half of peak in the controller: both ankle motors stalled together would overload the shin.
+3. Check the carbon shin channel's screwed joint. Wrist bracket is at 1.6x at servo stall.
+4. The knee is at 1.503x of a 1.5x target: take mass out before adding any.
 
 ## Do not touch here
 The other session redraws the wrist, hand mount and neck: the real STS3250 is a 45.2 x 24.7 x 36.5 mm block with its shaft 10 mm from one

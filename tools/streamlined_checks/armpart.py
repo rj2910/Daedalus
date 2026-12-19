@@ -17,9 +17,16 @@ def loads(y,z,d,m,fx=0,fy=0,tz=0,tag=""):
        "peak_fwd":[(bot,[fx/D,0,0])],"peak_side":[(bot,[0,fy/D,0])]}
     f=tz/0.120; c["peak_twist"]=[(e[0],[0,f,0]),(e[1],[0,-f,0])]
     return c
+TILT=S.ARM_TILT
+LEAN=("link_upper","shoulder_yaw_cup","elbow_bracket","link_forearm","forearm_tube","wrist_bracket","wrist_link","wrist_pitch_pulley",
+      "wrist_pitch_pin","hand_mount","hand_mount_front","wrist_yaw_pin","palm")
 def parts():
-    P={}
-    for p in S.build().parts: P[p.label]=p
+    """The robot as built, with the left arm's leaning parts turned upright. Do not build with ARM_TILT = 0: the holes in
+    streamlined_bolts.json are stored for the built lean."""
+    S.ARM_TILT=TILT; P={p.label:p for p in S.build().parts}; S.ARM_TILT=0.0
+    up=bd.Pos(0,S.Y_ARM,S.Z_SHOULDER)*bd.Rot(-TILT,0,0)*bd.Pos(0,-S.Y_ARM,-S.Z_SHOULDER)
+    for n in LEAN:
+        P[n+"_left"]=up*bd.Part(P[n+"_left"].wrapped)
     return P
 @model
 def armpart():

@@ -1,5 +1,5 @@
 {
- "seconds": 360.4,
+ "seconds": 364.0,
  "steps": [
   {
    "chapter": "Legs",
@@ -752,8 +752,8 @@
   {
    "chapter": "Head and closing",
    "title": "Close the back",
-   "text": "Connect the battery last, then close the back with eight screws. The torso is printed: tighten gently.",
-   "check": "The robot hangs from a safety line before it is switched on for the first time.",
+   "text": "Connect the battery last, then close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
+   "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
    "times": 1,
    "start": 348.44,
    "screws": [

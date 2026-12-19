@@ -1,9 +1,11 @@
-"""Second opinion for shapes the usual mesher cannot handle: fTetWild mesh, solved in scipy (10-node tetrahedra).
-    uv run --no-project --python 3.12 --with pytetwild --with pyvista --with scipy python second.py out_straps torso_closed 6
+"""Second opinion for shapes the usual mesher cannot handle: fTetWild mesh, solved by CalculiX (10-node tetrahedra).
+    uv run --no-project --python 3.12 --with pytetwild --with pyvista python second.py out_straps torso_closed 11 CCX
 Reads an STL beside the STEP and the same cases.json as fe.py. Prints per case the largest stress, the 99.9 % stress by volume and where the worst places are."""
-import json, sys
+import json, os, subprocess, sys, tempfile
 from pathlib import Path
-import numpy as np, pytetwild, pyvista as pv, scipy.sparse as sp, scipy.sparse.linalg as sl
+import numpy as np, pytetwild, pyvista as pv
+
+
 
 D, name, h = Path(sys.argv[1]), sys.argv[2], float(sys.argv[3]); MAT = (3500.0, 0.38, 50.0) if name.startswith(("torso", "palm")) else (71700.0, 0.33, 503.0)
 c = json.loads((D / "cases.json").read_text())[name]
@@ -41,16 +43,33 @@ def Bmat(L):
 
 
 u, v = 0.5854101966, 0.1381966011; Bs = [Bmat([u if i == k else v for i in range(4)]) for k in range(4)]
-Ke = sum(np.einsum("eji,jk,ekl->eil", B, C, B) for B in Bs) * (vol / 4)[:, None, None]
 dof = (T[:, :, None] * 3 + np.arange(3)).reshape(len(T), 30); n = 3 * len(X)
-K = sp.coo_matrix((Ke.ravel(), (np.repeat(dof, 30, 1).ravel(), np.tile(dof, (1, 30)).ravel())), (n, n)).tocsr()
-fixed = np.unique(np.concatenate([face(s) for s in c["fix"]])); free = np.setdiff1d(np.arange(n), (fixed[:, None] * 3 + np.arange(3)).ravel())
-A = K[free][:, free]; M = sp.diags(1 / A.diagonal())
+fixed = np.unique(np.concatenate([face(s) for s in c["fix"]]))
+CCX = sys.argv[4]                                                        # CalculiX, for the solving
+
+
+def solve():
+    """Displacements for every case, one step each."""
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(f"{tmp}/a.inp", "w") as o:
+            o.write("*NODE, NSET=ALL\n" + "".join(f"{i + 1},{p[0]:.5f},{p[1]:.5f},{p[2]:.5f}\n" for i, p in enumerate(X)) + "*ELEMENT, TYPE=C3D10, ELSET=E\n")
+            good = np.linalg.det(J) > 0
+            for i, q in enumerate(T[:, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]]):
+                if not good[i]: q = q[[1, 0, 2, 3, 4, 6, 5, 8, 7, 9]]
+                o.write(f"{i + 1}," + ",".join(str(z + 1) for z in q) + "\n")
+            o.write("*NSET, NSET=FIX\n" + "".join(f"{z + 1}\n" for z in fixed) + f"*MATERIAL, NAME=M\n*ELASTIC\n{E},{nu}\n*SOLID SECTION, ELSET=E, MATERIAL=M\n*BOUNDARY\nFIX,1,3\n")
+            for loads in c["cases"].values():
+                f = np.zeros((len(X), 3))
+                for sel, F in loads: q = face(sel); f[q] += np.array(F, float) / len(q)
+                o.write("*STEP\n*STATIC\n*CLOAD, OP=NEW\n" + "".join(f"{a + 1},{b + 1},{f[a, b]:.6f}\n" for a, b in np.argwhere(f)) + "*NODE PRINT, NSET=ALL\nU\n*END STEP\n")
+        r = subprocess.run([CCX, "-i", "a"], cwd=tmp, capture_output=True, text=True, env={**os.environ, "OMP_NUM_THREADS": "4"}); dat = Path(f"{tmp}/a.dat").read_text()
+        assert "displacements" in dat, r.stdout[-800:]
+    return [np.array([l.split()[1:4] for l in b.splitlines()[1:] if len(l.split()) == 4], float) for b in dat.split("displacements")[1:]]
+
+
 print(f"{name}: {len(T)} elements, {n} unknowns, {len(fixed)} held nodes, volume {vol.sum():.0f} mm3", flush=True)
-for case, loads in c["cases"].items():
-    f = np.zeros(n)
-    for sel, F in loads: q = face(sel); f[(q[:, None] * 3 + np.arange(3)).ravel()] += np.tile(np.array(F, float) / len(q), len(q))
-    x = np.zeros(n); x[free], info = sl.cg(A, f[free], rtol=1e-6, maxiter=20000, M=M); assert info == 0, info
+for case, U in zip(c["cases"], solve()):
+    x = U.ravel()
     s = np.stack([np.einsum("ij,ejk,ek->ei", C, B, x[dof]) for B in Bs], 1)
     vm = np.sqrt(0.5 * ((s[..., 0] - s[..., 1]) ** 2 + (s[..., 1] - s[..., 2]) ** 2 + (s[..., 2] - s[..., 0]) ** 2) + 3 * (s[..., 3:] ** 2).sum(-1)); m = vm.mean(1)
     o = np.argsort(m)[::-1]; cum = np.cumsum(vol[o]); p999 = m[o[np.searchsorted(cum, 0.001 * vol.sum())]]; spots, cen = [], P.mean(1)

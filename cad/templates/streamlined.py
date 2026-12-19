@@ -597,9 +597,9 @@ def torso_part(window=True):
         return low + bd.extrude(section(TORSO_CHEST, z_chest, inset), amount=b - z_chest)
 
     t = body(0) - body(WALL)
-    if window: t += (body(WALL + 0.2) - body(WALL + 2.2)) & _box(-64, PANEL_X + 6, -120, 120, PANEL_Z[0] - 4, PANEL_Z[1] + 4)       # lip the panel's edges rest on
+    if window: t += (body(WALL - 0.5) - body(WALL + 2.2)) & _box(-64, PANEL_X + 6, -120, 120, PANEL_Z[0] - 4, PANEL_Z[1] + 4)       # lip the panel's edges rest on
     for z0, z1 in ((PANEL_Z[0] - 3, PANEL_Z[0] + 9), (PANEL_Z[1] - 9, PANEL_Z[1] + 3)) * window:                                  # strips for its screws
-        t += (body(WALL + 0.2) - body(WALL + 8)) & _box(-80, -62, -120, 120, z0, z1)
+        t += (body(WALL - 0.5) - body(WALL + 8)) & _box(-80, -62, -120, 120, z0, z1)
     for s in (1, -1):                                     # side walls around the shoulder motors: 5 mm, they carry the arms
         for w, z in ((SIDE - 0.5, SIDE_Z - 36), (SIDE, SIDE_Z)):    # in two steps, so that the wall does not change at once
             t += (body(WALL - 0.5) - body(w)) & _box(PANEL_X + 2, 62, *sorted((s * 70, s * 120)), z, Z_TORSO1 - WALL + 0.5)
@@ -620,9 +620,14 @@ def torso_part(window=True):
             & _box(-70, 70, -TORSO_HW, TORSO_HW, Z_TORSO0, Z_TORSO1)
         t -= _cyl(R("shoulder_pitch") + 14.2, 6, (0, s * TORSO_HW, Z_SHOULDER), "y") & _box(-70, 70, -TORSO_HW - 5, TORSO_HW + 5, Z_TORSO0, Z_TORSO1 - 3)
     t -= _box(PANEL_X - 4, 56, -87.5, 87.5, TRAY_Z - 2, ELEC["compute"][3] + ELEC["compute"][0][2] + 0.5)                # the boards pass under the shoulder motors
-    win = _box(-90, PANEL_X, -120, 120, *PANEL_Z)
-    panel = (body(0) - body(WALL)) & _box(-90, PANEL_X - 0.3, -120, 120, PANEL_Z[0] + 0.3, PANEL_Z[1] - 0.3)
-    if window: t -= win & (body(0) - body(WALL))
+    def opening(gap):                                     # its upper corners are round (14 mm): the arms' load runs around them
+        y, (z0, z1), r = 101.0 - gap, PANEL_Z, 14.0
+        b = _box(-90, PANEL_X - gap, -y, y, z0 + gap, z1 - gap)
+        for s in (1, -1):
+            b -= _box(-95, -50, *sorted((s * (y - r), s * (y + 1))), z1 - gap - r, z1 + 1) - _cyl(r, 60, (-75, s * (y - r), z1 - gap - r), "x")
+        return b
+    win, panel = opening(0.0), (body(0) - body(WALL)) & opening(0.3)
+    if window: t -= win & (body(0) - body(WALL + 0.2))                                # strips and lip stay joined to the wall all round it
     return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
 
 

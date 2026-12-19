@@ -46,12 +46,17 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 7. Walking: see below.
 
 <!-- walk -->
-**Walking** (simulation, no learning, `sim/walk_zmp.py`; two sets of gains chosen by speed, the fast one from 0.6 m/s). Measured with the
-model from BEFORE the mounts (44.3 kg). Walks undisturbed at 0.25, 0.33, 0.50 and 0.67 m/s; falls at 0.80 and 0.90. Stayed up when pushed
-with 100 / 200 / 300 N, of 8: 0.25 m/s 8, 7, 5; 0.33 m/s 5, 2, 1; 0.50 m/s 4, 2, 2; 0.67 m/s 2, 1, 0. Recovery steps now help a little
-(0.25 m/s, 200 N: 7 of 8 with them, 3 of 4 without). Still to do: rebuild `sim/humanoid_streamlined` (`uv run sim/build.py
-humanoid_streamlined`, about 10 min) and repeat the `test` mode at 45.4 kg.
+**Walking** (simulation, no learning, `sim/walk_zmp.py`; two sets of gains chosen by speed, the fast one from 0.6 m/s). Measured at
+45.4 kg with the model that has the motor mounts and new wrists, but NOT the idler bearings (46 kg, on the other branch).
+- Walks undisturbed at 0.25, 0.33, 0.50 and 0.67 m/s; falls at 0.80 and 0.90.
+- Slippery floor (grip 0.35): fine to 0.50, falls at 0.67. Motors at 60 %: fine to 0.33, falls at 0.50 and 0.67.
+- Stayed up when pushed with 100 / 200 / 300 N, of 8: 0.25 m/s 8, 6, 4; 0.33 m/s 5, 0, 0; 0.50 m/s 5, 2, 1; 0.67 m/s 4, 2, 0.
+- Recovery steps show no clear gain: 0.25 m/s at 200 N is 6 of 8 with them and 3 of 4 without (sideways pushes only).
+- Hip pitch (200 N.m) and hip roll (142 N.m) reach their peak torque at 0.50 m/s and above.
 <!-- /walk -->
+
+**Website:** shows the finished look with 16 poses since 18 Dec; code on `claude/streamlined-strength-pages-256158` (it deploys on every
+push) and `wave6/streamlined-final-look`. Refresh steps: top of `tools/streamlined_checks/pose_pictures.py` there.
 
 ## Next steps, in this order
 1. Idler bearings (item 1): being drawn by the session "Strength tests and GitHub Pages site" on `claude/streamlined-strength-pages-256158`,

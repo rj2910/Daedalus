@@ -461,8 +461,24 @@ walking gains as before, not retuned for the new weight and shapes.
 | at 0.33 m/s | 5, 0, 0 | 4, 3, 3 |
 | at 0.50 m/s | 5, 2, 1 | **2, 0, 0** |
 
-At 0.50 m/s hip pitch and hip roll still reach their peak torque. Slow walking is as good or better, fast walking is worse; the gains need
-tuning again for this model.
+At 0.50 m/s hip pitch and hip roll still reach their peak torque. **That table is one run per
+case, and one run is partly luck:** with the same gains the robot falls at 0.67 m/s at 46.4 kg and walks at 47.0 kg. Use the table below.
+
+**Gains tuned again** (two 25 minute searches, then the full test at several weights). New gains below 0.45 m/s; the old slow set is kept from
+0.45 and the old fast set from 0.6, because the new ones were no better there. Old gains in brackets where they changed:
+
+| Same test at six weights, 46.0 to 47.2 kg | 0.25 m/s | 0.33 m/s | 0.50 m/s | 0.67 m/s |
+|---|---|---|---|---|
+| Undisturbed, stayed up | 6/6 (old 6/6) | 6/6 (6/6) | 6/6 | 4/6 |
+| Slippery floor (grip 0.35), stayed up | 6/6 (6/6) | 6/6 (6/6) | 5/6 | 0/6 |
+| Slippery floor, share of the distance covered | 89 % (61 %) | 88 % (77 %) | 75 % | falls |
+| Motors at 60 %, stayed up | 6/6 (6/6) | 4/6 (2/6) | 0/6 | 0/6 |
+| Pushed 100 N, stayed up | 100 % (100 %) | 94 % (58 %) | 46 % | 27 % |
+| Pushed 200 N | 85 % (98 %) | 85 % (31 %) | 19 % | 6 % |
+| Pushed 300 N | 69 % (60 %) | 29 % (19 %) | 12 % | 2 % |
+
+0.80 and 0.90 m/s always fall. The one loss is 200 N pushes at 0.25 m/s. At 0.50 m/s and above hip pitch and hip roll reach their peak torque, so
+faster walking and harder pushes probably need more than gains: a learned policy or stronger, faster hip motors.
 
 **Falls** (peak force in total, kN; before: 44.3 kg):
 

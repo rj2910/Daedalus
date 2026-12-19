@@ -140,7 +140,7 @@
    "id": "walk",
    "title": "Walking",
    "category": "Locomotion",
-   "description": "Walks at 0.5 m/s. The steps are planned ahead and corrected by balance feedback; nothing here is learned yet. It falls at 0.67 m/s and above.",
+   "description": "Walks at 0.5 m/s. The steps are planned ahead and corrected by balance feedback; nothing here is learned yet. 0.67 m/s is borderline, and it falls at 0.8.",
    "duration_s": 9.4,
    "video": {
     "mp4": "walk.mp4",
@@ -162,6 +162,35 @@
      "walked 2.95 m without falling",
      "body tilt up to 5.9\u00b0",
      "limited to each motor's peak torque"
+    ]
+   }
+  },
+  {
+   "id": "walk_push",
+   "title": "Walking, pushed sideways",
+   "category": "Locomotion",
+   "description": "Walks at 0.33 m/s and is shoved sideways at the hips, then keeps going. In tests from four directions it stayed up in about 8 of 10 shoves this hard, and in fewer than half when they were harder. Nothing here is learned yet.",
+   "duration_s": 10.8,
+   "video": {
+    "mp4": "walk_push.mp4",
+    "webm": "walk_push.webm",
+    "poster": "walk_push.jpg"
+   },
+   "motion": "walk_push.motion.json",
+   "simulation": {
+    "engine": "MuJoCo 4.2.0",
+    "physics": true,
+    "kinematic_joints": null,
+    "checks": {
+     "fell": false,
+     "ok": true,
+     "distance_m": 2.06,
+     "max_body_tilt_deg": 7.3
+    },
+    "facts": [
+     "walked 2.06 m without falling",
+     "pushed sideways with 200 N for 0.1 s",
+     "body tilt up to 7.3\u00b0"
     ]
    }
   },

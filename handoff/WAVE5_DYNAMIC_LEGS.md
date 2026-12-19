@@ -39,8 +39,10 @@ Results and the motor table: `training/locomotion/results/2026-12-18-humanoid-dy
 - **Decided 2026-12-18:** the drop's pass limit is 5x body weight averaged over 20 ms (`DROP_LIMIT_BW` in `demand.py`).
 - The copy loop to the Mac stopped at 18:17 EST, before the drop ended; cause not looked into.
 
-**Next, needs the user's go and a price first:** retrain run and jump
-with `effort_scale = velocity_scale = 1` to see whether the real ankle motors are enough, before choosing bigger ones. Then phase 5.
+- **Real motor limits** (`motors.py`, `train.py --real-motors`): walk, run and drop work on them without retraining, also with motors at 90 %.
+  Only the jump fails. Its retraining with `SKILLS=jump EXTRA_ARGS=--real-motors` was started on 2026-12-19 (pod `daedalus-jump`, stops itself);
+  results go to `training/locomotion/runs/wave5-phase4-jump2/` on the first Mac. Check `list-pods`, copy the results, then delete that pod (approved).
+- If the jump works: keep the X8-120 ankles. If not: evidence for stronger ankle motors in phase 5.
 
 ## Moving the code from the fork to mkchoithani
 On a machine signed in to GitHub as **mkchoithani** (`gh auth status`):

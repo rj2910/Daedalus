@@ -76,6 +76,8 @@ def main():
     ap.add_argument("--impl", default="jax", choices=["jax", "warp"], help="MJX backend")
     ap.add_argument("--restore", help="a ckpt/<step> folder to resume from")
     ap.add_argument("--no-randomize", action="store_true")
+    ap.add_argument("--real-motors", action="store_true",
+                    help="the legs' real motor limits (motors.py) instead of the skill's relaxed ones")
     ap.add_argument("--no-video", action="store_true")
     a = ap.parse_args()
 
@@ -90,6 +92,9 @@ def main():
 
     robot = build(cfg)
     kind, task = make_task(skill_table(cfg, a.skill))
+    if a.real_motors:
+        task.effort_scale = task.velocity_scale = 1.0
+        task.motor_limits = True
     task.episode_length = ppo["episode_length"]
     # Curriculum: the first CURRICULUM_STEPS env steps (all envs together) are easy.
     task.curriculum_steps_per_env = int(ppo.get("curriculum_steps", 0) // ppo["num_envs"])

@@ -33,7 +33,8 @@ import jax
 import mujoco
 import numpy as np
 
-from robot import REPO_ROOT, build, limit_torque, load_config
+from motors import MotorLimits, limited_torque, line_points
+from robot import REPO_ROOT, build, load_config
 from sim2sim import Runner, full_model, load_policy
 from skills import fall_command, make_task
 
@@ -57,10 +58,7 @@ def script(skill: str, kind: str, period: float):
 
 def motor_line(a: dict, speed):
     """Torque available (N m) at |speed| (rad/s) on the actuator's torque-speed line."""
-    ts = a.get("torque_speed")
-    pts = ts["points_rpm_nm"] if ts else [[0, a["peak_torque_nm"]], [a["rated_speed_rpm"], a["rated_torque_nm"]],
-                                          [1.25 * a["rated_speed_rpm"], 0]]
-    x, y = np.array(pts, float).T
+    x, y = np.array(line_points(a), float).T
     return np.interp(np.abs(speed), x * 2 * math.pi / 60, y)
 
 
@@ -80,6 +78,10 @@ def capture(run: Path, full: bool = False, video: bool = True, drop_m: float = 0
     else:
         m = build(cfg).model
         m.actuator_ctrlrange[:] *= task.effort_scale
+    motors_real = MotorLimits(robot) if task.motor_limits else None
+    if motors_real is not None and not full:
+        m.actuator_ctrlrange[motors_real.legs] = [-1e4, 1e4]
+    strength = np.ones(len(robot.joint_names))
     r = Runner(robot, meta["task"], policy, m, int(round(dt / h)))
     d = r.d
     r.reset()
@@ -103,7 +105,7 @@ def capture(run: Path, full: bool = False, video: bool = True, drop_m: float = 0
             target[r.pol] += task.action_scale * a
             for _ in range(r.n_sub):
                 q, qd = d.qpos[r.qadr].copy(), d.qvel[r.vadr].copy()
-                tau = limit_torque(r.kp * (target - q) - r.kd * qd, qd, eff, vmax)
+                tau = limited_torque(r.kp * (target - q) - r.kd * qd, q, qd, eff, vmax, motors_real, strength)
                 d.ctrl[r.act] = tau
                 for (qa, va), v in zip(r.others, r.others_q):
                     d.qpos[qa], d.qvel[va] = v, 0.0
@@ -195,7 +197,8 @@ def capture(run: Path, full: bool = False, video: bool = True, drop_m: float = 0
         result.update(target_m_s=float(log["cmd"].max()), speed_m_s=round(v, 2), flight_share=round(air, 3),
                       worked=not fell and v >= 0.9 * float(log["cmd"].max()) and (skill != "run" or air > 0.02))
     report = {"skill": skill, "model": "full" if full else "training", "effort_scale": task.effort_scale,
-              "velocity_scale": task.velocity_scale, "mass_kg": round(weight / G, 1), "result": result, "motors": rows}
+              "velocity_scale": task.velocity_scale,
+              "motor_limits": task.motor_limits, "mass_kg": round(weight / G, 1), "result": result, "motors": rows}
     stem = "demand_full" if full else "demand"
     (run / f"{stem}.json").write_text(json.dumps(report, indent=1))
     names = list(motors)

@@ -1,0 +1,151 @@
+{
+ "skill": "jump",
+ "model": "training",
+ "effort_scale": 1.0,
+ "velocity_scale": 1.0,
+ "motor_limits": true,
+ "mass_kg": 42.6,
+ "result": {
+  "fell": true,
+  "seconds": 5.26,
+  "peak_ground_force_bw": 15.32,
+  "jumps": 0,
+  "com_rise_m": [],
+  "feet_lift_m": [],
+  "worked": false
+ },
+ "motors": {
+  "hip_yaw_left": {
+   "actuator": "myactuator-x10-200",
+   "peak_torque_nm": 149.2,
+   "peak_of_limit": 0.75,
+   "rms_torque_nm": 24.3,
+   "rms_of_rated": 0.41,
+   "peak_speed_rad_s": 8.0,
+   "speed_of_rated": 1.03,
+   "peak_power_w": 373,
+   "time_outside_line": 0.0
+  },
+  "hip_roll_left": {
+   "actuator": "myactuator-x12-320",
+   "peak_torque_nm": 216.7,
+   "peak_of_limit": 0.68,
+   "rms_torque_nm": 54.9,
+   "rms_of_rated": 0.65,
+   "peak_speed_rad_s": 2.9,
+   "speed_of_rated": 0.28,
+   "peak_power_w": 295,
+   "time_outside_line": 0.0
+  },
+  "hip_pitch_left": {
+   "actuator": "myactuator-x12-320",
+   "peak_torque_nm": 320.0,
+   "peak_of_limit": 1.0,
+   "rms_torque_nm": 89.1,
+   "rms_of_rated": 1.05,
+   "peak_speed_rad_s": 6.1,
+   "speed_of_rated": 0.58,
+   "peak_power_w": 932,
+   "time_outside_line": 0.0
+  },
+  "knee_left": {
+   "actuator": "myactuator-x12-320",
+   "peak_torque_nm": 242.2,
+   "peak_of_limit": 0.76,
+   "rms_torque_nm": 67.2,
+   "rms_of_rated": 0.79,
+   "peak_speed_rad_s": 8.9,
+   "speed_of_rated": 0.85,
+   "peak_power_w": 1140,
+   "time_outside_line": 0.0
+  },
+  "hip_yaw_right": {
+   "actuator": "myactuator-x10-200",
+   "peak_torque_nm": 200.0,
+   "peak_of_limit": 1.0,
+   "rms_torque_nm": 44.1,
+   "rms_of_rated": 0.74,
+   "peak_speed_rad_s": 9.5,
+   "speed_of_rated": 1.22,
+   "peak_power_w": 482,
+   "time_outside_line": 0.0044
+  },
+  "hip_roll_right": {
+   "actuator": "myactuator-x12-320",
+   "peak_torque_nm": 221.7,
+   "peak_of_limit": 0.69,
+   "rms_torque_nm": 66.1,
+   "rms_of_rated": 0.78,
+   "peak_speed_rad_s": 3.9,
+   "speed_of_rated": 0.37,
+   "peak_power_w": 293,
+   "time_outside_line": 0.0
+  },
+  "hip_pitch_right": {
+   "actuator": "myactuator-x12-320",
+   "peak_torque_nm": 188.0,
+   "peak_of_limit": 0.59,
+   "rms_torque_nm": 38.4,
+   "rms_of_rated": 0.45,
+   "peak_speed_rad_s": 7.5,
+   "speed_of_rated": 0.71,
+   "peak_power_w": 656,
+   "time_outside_line": 0.0
+  },
+  "knee_right": {
+   "actuator": "myactuator-x12-320",
+   "peak_torque_nm": 320.0,
+   "peak_of_limit": 1.0,
+   "rms_torque_nm": 86.5,
+   "rms_of_rated": 1.02,
+   "peak_speed_rad_s": 10.4,
+   "speed_of_rated": 1.0,
+   "peak_power_w": 1139,
+   "time_outside_line": 0.0022
+  },
+  "ankle_a_left": {
+   "actuator": "myactuator-x8-120",
+   "peak_torque_nm": 105.1,
+   "peak_of_limit": 1.0,
+   "rms_torque_nm": 21.2,
+   "rms_of_rated": 0.49,
+   "peak_speed_rad_s": 25.1,
+   "speed_of_rated": 1.89,
+   "peak_power_w": 520,
+   "time_outside_line": 0.0044
+  },
+  "ankle_b_left": {
+   "actuator": "myactuator-x8-120",
+   "peak_torque_nm": 105.1,
+   "peak_of_limit": 1.0,
+   "rms_torque_nm": 36.2,
+   "rms_of_rated": 0.84,
+   "peak_speed_rad_s": 20.7,
+   "speed_of_rated": 1.56,
+   "peak_power_w": 590,
+   "time_outside_line": 0.0509
+  },
+  "ankle_a_right": {
+   "actuator": "myactuator-x8-120",
+   "peak_torque_nm": 105.0,
+   "peak_of_limit": 1.0,
+   "rms_torque_nm": 18.2,
+   "rms_of_rated": 0.42,
+   "peak_speed_rad_s": 20.0,
+   "speed_of_rated": 1.5,
+   "peak_power_w": 590,
+   "time_outside_line": 0.0133
+  },
+  "ankle_b_right": {
+   "actuator": "myactuator-x8-120",
+   "peak_torque_nm": 105.0,
+   "peak_of_limit": 1.0,
+   "rms_torque_nm": 13.6,
+   "rms_of_rated": 0.32,
+   "peak_speed_rad_s": 20.1,
+   "speed_of_rated": 1.51,
+   "peak_power_w": 366,
+   "time_outside_line": 0.0
+  }
+ }
+}

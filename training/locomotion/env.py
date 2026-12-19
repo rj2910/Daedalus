@@ -27,6 +27,7 @@ import numpy as np
 from brax.envs.base import Env, State
 from mujoco import mjx
 
+from motors import MotorLimits, limited_torque
 from robot import Robot, limit_torque
 
 
@@ -74,6 +75,7 @@ class TaskConfig:
     # speed limit). Above 1 relaxes them, to find out what a skill needs (demand capture).
     effort_scale: float = 1.0
     velocity_scale: float = 1.0
+    motor_limits: bool = False    # legs: the real motors' torque-speed lines, ankles at their crank motors (motors.py)
     # Domain randomisation.
     randomize: bool = True
     friction: tuple = (0.4, 1.25)
@@ -125,6 +127,10 @@ class Joystick(Env):
         if self.task.effort_scale != 1.0:  # the model's own control limits must not clip the relaxed torque
             m = copy.copy(m)
             m.actuator_ctrlrange[:] *= self.task.effort_scale
+        self._motors = MotorLimits(robot) if self.task.motor_limits else None
+        if self._motors is not None:  # motors.py limits the legs, not the model's control ranges
+            m = copy.copy(m)
+            m.actuator_ctrlrange[self._motors.legs] = [-1e4, 1e4]
         self.sys = mjx.put_model(m, impl=impl)
         self._dt = robot.cfg["model"]["ctrl_dt"]
         self._n_sub = robot.n_substeps
@@ -253,6 +259,10 @@ class Joystick(Env):
 
         def substep(d, _):
             q, qd = d.qpos[self._qadr], d.qvel[self._vadr]
+            if self._motors is not None:
+                tau = limited_torque(kp * (q_tgt - q) - kd * qd, q, qd, eff, self._vmax, self._motors, info["strength"], jp)
+                d = mjx.step(self.sys, d.replace(ctrl=tau))
+                return d, (tau, jp.sum(jp.abs(tau * qd)), d.subtree_com[self._root, 2])
             tau = jp.clip(kp * (q_tgt - q) - kd * qd, -eff, eff)
             if self._vmax is not None:
                 tau = limit_torque(tau, qd, eff, self._vmax, jp)

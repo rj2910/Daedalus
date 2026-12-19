@@ -59,6 +59,20 @@ Same hardware, commit ef39932, 101.6M steps. Landing from 0.3 m, in body weights
 - The score dips every 20-25M steps and recovers: pick a checkpoint, not simply the last policy.
 - Hip yaw holds up to 84 % of rated torque (RMS over the 4 s clip): the robot ends in an awkward stance. Needs a longer check for heating.
 
+## The same policies on the real motors
+Without retraining, with each leg motor held to its own torque-speed line and the ankles limited at their two crank motors (`motors.py`,
+`motor_limits = true`):
+
+| Skill | Training model | Full model, all motors at 90 % |
+|---|---|---|
+| walk | works, 0.96 m/s | works, 0.93 m/s |
+| run | works, 1.53 m/s (full model: 1.53) | works, 1.51 m/s |
+| drop | works, 3.7x averaged over 20 ms | works, 3.4x |
+| jump | **falls** on the first jump | not run |
+
+So the walk, run and drop don't need stronger ankle motors in these flat-floor checks: the peaks above 100 % were not needed. Ankle motor a still touches its
+limit in the run and drop. The X8-120 line is assumed, not published. The jump is being retrained on the real limits.
+
 ## Files
 Per skill: `run.json`, `metrics.jsonl`, `demand.json` (training model), `demand_full.json` (full model); curves for the finished ones. The drop's files come from its
 checkpoint at 50.8M steps, evaluated on the Mac. Policies, traces and videos are git-ignored on the first Mac, in

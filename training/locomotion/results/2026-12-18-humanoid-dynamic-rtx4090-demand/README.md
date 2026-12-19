@@ -30,10 +30,16 @@ Peak torque / RMS torque / top speed, as % of the real motor's peak torque / rat
 
 ## The drop
 The landing is really hard, not a measurement spike: 10.6x body weight averaged over 20 ms, knees bending only 10-15 deg, the body
-sinking 36 mm. `hard_landing` cost at most about 0.5 of a 15-point episode, because it counts only in the one or two policy steps of the impact
-(and is clipped at 10). The score was flat from 30M steps. Its motor figures say nothing about a soft landing. Raise that reward (and
-reward knee bend after contact) before retraining. The limit of 3x on a single 5 ms step may also be too strict: the working jump peaks at 5.8 to
-7.3x. A 20 ms average would be fairer.
+sinking 36 mm. Its motor figures say nothing about a soft landing. Causes, found afterwards on the Mac:
+- **The penalty was cut off.** `only_positive_rewards` floors each step's score at zero, so an impact of one or two policy steps cost at most those
+  steps' rewards, whatever its size. Now `hard_landing` is outside that floor for the drop, squared, and on the force averaged over 20 ms.
+- **The policy couldn't see the floor coming.** A soft landing starts bending the knees 70-100 ms before touch-down. Now it is told its foot height
+  and falling speed (`sees_height`), which the real robot will have to estimate.
+
+What is possible (scripted landings from 0.3 m, searched for the softest): 4.1-4.2x body weight averaged over 20 ms at real motor limits with free
+gains; with the policy's own gains and 20 ms targets 3.9-4.4x (relaxed motors) and about 5.9x (real limits). Landing without bending: 13.4x.
+On a single 5 ms step none got below 5.4x, so the 3x pass limit on that figure in `demand.py` looks out of reach. `demand.py` now also reports the
+20 ms figure. Not retrained yet.
 
 ## Files
 Per skill: `run.json`, `metrics.jsonl`, `demand.json` (training model), `demand_full.json` (full model); curves for the finished ones. The drop's files come from its

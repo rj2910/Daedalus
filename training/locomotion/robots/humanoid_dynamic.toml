@@ -163,9 +163,10 @@ velocity_scale = 1.5
 action_scale = 0.6
 push_vel = 0.0
 drop_height = [0.05, 0.32]
+sees_height = true
 [skills.drop.rewards]
 energy = -1.0e-4
-hard_landing = -1.0
+hard_landing = -5.0                       # on the squared mean force above grf_max
 joint_speed = -1.0e-3
 tracking_lin_vel = 1.0
 tracking_ang_vel = 0.5

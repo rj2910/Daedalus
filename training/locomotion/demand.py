@@ -35,7 +35,7 @@ import numpy as np
 
 from robot import REPO_ROOT, build, limit_torque, load_config
 from sim2sim import Runner, full_model, load_policy
-from skills import make_task
+from skills import fall_command, make_task
 
 sys.path.insert(0, str(REPO_ROOT / "engine" / "ankle"))
 import rsu  # noqa: E402
@@ -95,6 +95,8 @@ def capture(run: Path, full: bool = False, video: bool = True, drop_m: float = 0
         cmd = np.array(cmd, dtype=np.float32)
         for _ in range(int(round(secs / dt))):
             rng, k = jax.random.split(rng)
+            if kind == "drop" and task.sees_height:
+                cmd = fall_command((d.xpos[r.feet, 2] - r.foot_z0).min(), d.qvel[2], np).astype(np.float32)
             a = np.clip(np.asarray(policy(r.obs(cmd), k)[0]), -1.0, 1.0)
             target = r.q0.copy()
             target[r.pol] += task.action_scale * a
@@ -180,6 +182,8 @@ def capture(run: Path, full: bool = False, video: bool = True, drop_m: float = 0
                       worked=not fell and len(rise) == 4 and min(rise) >= 0.9 * 0.25)
     elif kind == "drop":
         # Staying up isn't enough: the landing must also be soft, by the same limit that training penalises.
+        n = int(round(0.02 / h))
+        result.update(peak_ground_force_20ms_bw=round(float(np.convolve(log["grf"], np.ones(n) / n, "valid").max()), 2))
         result.update(drop_m=drop_m, ground_force_limit_bw=task.grf_max,
                       worked=not fell and result["peak_ground_force_bw"] <= task.grf_max)
     else:

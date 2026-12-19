@@ -27,16 +27,17 @@ phase 4: ask first.
 
 ## GPU training: done except the drop (2026-12-18)
 Results and the motor table: `training/locomotion/results/2026-12-18-humanoid-dynamic-rtx4090-demand/README.md`.
-- **Walk, run and jump worked**, also in the full robot model. **The drop did not**: it lands at 23x body weight, because its landing penalty was too weak.
+- **Walk, run and jump worked**, also in the full robot model. **The drop did not**: it lands at 23x body weight, because the reward floor cut off its landing
+  penalty and the policy couldn't see its height. Both are fixed and smoke-tested, not retrained (results README, "The drop").
 - **Finding for phase 5:** the ankle motors (X8-120), mainly motor a, are the limit: 118 % of peak torque in the run, 226 % in the jump.
   The knee reaches 109 % in the jump. Everything else has room. The motors were relaxed, so retraining at real limits may avoid these peaks.
-- **Pod `8n0fhag9d90e3v` is stopped, not deleted**: it bills a little for its disk. It holds nothing needed except the drop's last 49M steps,
-  which need retraining anyway. Delete it once the user agrees, then check `list-pods`.
+- The pod was deleted on 2026-12-18 with the user's OK; nothing is left on Runpod. The runs cost $2.29.
 - Policies, traces and videos are only on the first Mac, in `training/locomotion/runs/wave5-phase4/` (git-ignored). Copy that folder to
   continue on another machine; they can't be fetched from GitHub.
+- **Open decision:** the drop's pass limit (3x on a single step) looks unreachable. Proposed: 5x averaged over 20 ms.
 - The copy loop to the Mac stopped at 18:17 EST, before the drop ended; cause not looked into.
 
-**Next, needs the user's go and a price first:** (1) fix the drop rewards and retrain it (100M steps, about 20 minutes); (2) retrain run and jump
+**Next, needs the user's go and a price first:** (1) retrain the drop (100M steps, about 25 minutes with setup, about $0.40); (2) retrain run and jump
 with `effort_scale = velocity_scale = 1` to see whether the real ankle motors are enough, before choosing bigger ones. Then phase 5.
 
 ## Moving the code from the fork to mkchoithani
@@ -172,8 +173,8 @@ Chats and memory don't carry over; these files do.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
-5. Phase 4: walk, run and jump are done. Read "GPU training: done except the drop" in the handoff and the results README, ask me
-   whether the old pod may be deleted, fix the drop rewards, test locally, then give me a price before any new GPU run.
+5. Phase 4: walk, run and jump are done. Read "GPU training: done except the drop" in the handoff and the results README, then
+   give me a price before any new GPU run (first the drop, whose rewards are fixed).
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0
 must stay green. Don't push, buy anything, or start paid GPU/Runpod work without my explicit go. Ask me before each

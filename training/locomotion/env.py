@@ -174,6 +174,8 @@ class Joystick(Env):
     def backend(self) -> str:
         return "mjx"
 
+    unclipped = ("termination",)  # rewards that only_positive_rewards doesn't cut off at zero
+
     def reset(self, rng: jax.Array) -> State:
         t = self.task
         rng, k1, k2, k3, k4, k5, k6, k7 = jax.random.split(rng, 8)
@@ -209,8 +211,11 @@ class Joystick(Env):
             "power": jp.array(0.0),          # mean over the last policy step, W
             "com_z": jp.full(2, data.subtree_com[self._root, 2]),  # at the last two physics steps
             "grf": jp.array(0.0),            # largest ground force in the last policy step, body weights
+            "com_acc": jp.zeros(self._n_sub),  # vertical, at the physics steps of the last policy step
+            "grf_mean": jp.array(0.0),       # largest ground force averaged over ctrl_dt, body weights
             "total_steps": jp.array(0),  # never reset; drives the curriculum
         }
+        info["command"] = self._command_now(data, info["command"])
         metrics = {f"reward/{k}": jp.array(0.0) for k in dataclasses.asdict(t.rewards)}
         metrics.update({"vel_err": jp.array(0.0), "yaw_err": jp.array(0.0), "cmd_speed": jp.array(0.0),
                         "curriculum": jp.array(0.0)})
@@ -258,7 +263,11 @@ class Joystick(Env):
         info["tau"] = taus[-1]
         info["power"] = jp.mean(powers)
         z = jp.concatenate([info["com_z"], com_z])  # ground force from the centre of mass's vertical acceleration
-        info["grf"] = jp.max((z[2:] - 2 * z[1:-1] + z[:-2]) / self._h ** 2) / 9.81 + 1.0
+        acc = (z[2:] - 2 * z[1:-1] + z[:-2]) / self._h ** 2
+        info["grf"] = jp.max(acc) / 9.81 + 1.0
+        c = jp.cumsum(jp.concatenate([jp.zeros(1), info["com_acc"], acc]))  # every policy-step-long window that ends now
+        info["grf_mean"] = jp.max(c[self._n_sub + 1:] - c[1:-self._n_sub]) / self._n_sub / 9.81 + 1.0
+        info["com_acc"] = acc
         info["com_z"] = z[-2:]
 
         # Gait clock and foot contact (from foot height, backend-independent).
@@ -281,16 +290,17 @@ class Joystick(Env):
         rewards["alive"] = 1.0 - done.astype(jp.float32)
 
         scales = dataclasses.asdict(t.rewards)
-        shaped = sum(rewards[k] * scales[k] for k in scales if k != "termination")
+        shaped = sum(rewards[k] * scales[k] for k in scales if k not in self.unclipped)
         if t.only_positive_rewards:
             shaped = jp.maximum(shaped, 0.0)
-        reward = (shaped + rewards["termination"] * scales["termination"]) * self._dt
+        reward = (shaped + sum(rewards[k] * scales[k] for k in self.unclipped)) * self._dt
         reward = jp.where(bad, -1.0, reward)
 
         # Command resampling and bookkeeping.
         info["step"] = info["step"] + 1
         resample = jp.mod(info["step"], self._resample_steps) == 0
         info["command"] = jp.where(resample, self._sample_command(k_cmd, easy), info["command"])
+        info["command"] = self._command_now(data, info["command"])
         info["total_steps"] = info["total_steps"] + 1
         info["last_act"] = action
         info["act_buf"] = buf
@@ -318,6 +328,10 @@ class Joystick(Env):
         """Hook for other tasks: change the starting pose."""
         return qpos
 
+    def _command_now(self, data, command):
+        """Hook for other tasks: command slots that follow the robot's state."""
+        return command
+
     def _vel_command(self, info):
         """(vx, vy, wz) to track; other tasks use the command slots for something else."""
         return info["command"]
@@ -343,6 +357,7 @@ class Joystick(Env):
             "feet_xy": data.xpos[self._feet, :2],
             "phase": jp.array([0.0, 0.5]),
             "com_z": jp.full(2, data.subtree_com[self._root, 2]),
+            "com_acc": jp.zeros(self._n_sub),
             "step": jp.array(0),
             "next_push": self._next_push(k2, jp.array(0)),
         }

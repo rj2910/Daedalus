@@ -4,7 +4,8 @@ A robot TOML opts in with [skills.<name>] tables. A skill's `kind` picks the tas
   joystick   env.Joystick (walking; running is the same task with faster commands and stance_frac < 0.5)
   jump       jump on the spot to the commanded height, over and over: a clock runs through stand, crouch, push, flight,
              landing and recovery, and the pelvis follows a reference height and speed worked out from the height
-  drop       start with the feet in the air at a random height, land softly and stay standing
+  drop       start with the feet in the air at a random height, land softly and stay standing (sees_height: the policy
+             is told its height and falling speed, which a real robot must estimate)
 Every other key overrides [task]; [skills.<name>.rewards] overrides [task.rewards]; [skills.<name>.ppo] overrides the
 gpu preset. Observations, actions, PD law, randomisation and motor limits are those of env.py.
 """
@@ -41,6 +42,7 @@ class SkillTask(TaskConfig):
     crouch_m: float = 0.15              # pelvis drop before the push
     land_tau_s: float = 0.12            # landing: time to the deepest point
     drop_height: tuple = (0.05, 0.32)   # m, feet above the floor at the start
+    sees_height: bool = False           # drop: the command slots hold fall_command()
     grf_max: float = 3.0                # body weights
     rewards: SkillRewards = field(default_factory=SkillRewards)
     rewards_cls = SkillRewards
@@ -63,6 +65,12 @@ def jump_reference(t, h, task: SkillTask, xp=jp):
         t < t2, a * tp, xp.where(t < t3, v0 - G * tf, -v0 * (1 - tl / task.land_tau_s) * e)))
     on = h >= 0.02
     return xp.where(on, z, 0.0), xp.where(on, v, 0.0), on & (t >= t2) & (t < t3)
+
+
+def fall_command(foot_height, speed, xp=jp):
+    """What a drop policy is told (TaskConfig.sees_height): height of the lower foot above the floor (m) and the pelvis's
+    vertical speed (m/s). Without them it can't start bending the knees before touch-down."""
+    return xp.array([xp.maximum(foot_height, 0.0), speed, 0.0])
 
 
 class Skill(Joystick):
@@ -103,6 +111,22 @@ class Jump(Skill):
 
 
 class Drop(Skill):
+    """The landing penalty must not be cut off by only_positive_rewards: the impact lasts one or two policy steps, so a
+    clipped one costs no more than the rewards of those steps, however hard the landing (the first GPU run)."""
+
+    unclipped = ("termination", "hard_landing")
+
+    def _command_now(self, data, command):
+        if not self.task.sees_height:
+            return command
+        return fall_command(jp.min(data.xpos[self._feet, 2] - self._foot_z0), data.qvel[2], jp)
+
+    def _rewards(self, data, info, action, contact, first_contact, foot_z):
+        out = super()._rewards(data, info, action, contact, first_contact, foot_z)
+        # Squared, averaged over ctrl_dt: the impulse is fixed, so this rewards spreading it out.
+        out["hard_landing"] = jp.clip(info["grf_mean"] - self.task.grf_max, 0.0, 10.0) ** 2
+        return out
+
     def _place(self, qpos, rng):
         lo, hi = self.task.drop_height
         return qpos.at[2].add(lo + (hi - lo) * jax.random.uniform(rng))
@@ -137,7 +161,7 @@ def make_task(table: dict) -> tuple[str, TaskConfig]:
     if kind == "jump":
         task.gait_hz = 1.0 / task.period_s
     else:
-        task.gait_hz = 0.0              # no clock: the drop is a surprise
+        task.gait_hz = 0.0              # no clock
     return kind, task
 
 

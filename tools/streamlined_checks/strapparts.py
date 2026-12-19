@@ -62,6 +62,7 @@ def main():
         gap -= C(.75 * s + .3 * 14, 60, (x, -S.W_SPLIT, zm + dz), "y")
     b = P["waist_frame"] + P["waist_ring_b"] - gap
     for x, dz, s in S.WAIST_RING_AT: b += C(s / 2 + .3, 16, (x, -S.W_SPLIT - 2, zm + dz), "y")          # the screw fills its hole
+    for x, dz in S.WAIST_PIN_AT: b += C(2.6, 15.5, (x, -S.W_SPLIT, zm + dz), "y")                      # the locating pins fill theirs
     rods = []
     for j, o in (("waist_a", 1), ("waist_b", -1)):
         at, yr = (xm, o * (1 + lm / 2), zm), o * S.W_Y

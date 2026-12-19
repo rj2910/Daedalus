@@ -11,7 +11,10 @@ import { useProject } from '@/data/ProjectContext'
 import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat } from '@/components/kit'
 import { Page, Stagger } from '@/components/motion'
 import AssemblyGuide from '@/components/AssemblyGuide'
+import HumanoidParts from '@/components/HumanoidParts'
+import HumanoidWiring from '@/components/HumanoidWiring'
 
+const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'wiring', label: 'Connection plan' }]
 const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', label: 'Tabletop arm' }]
 
 export default function BuildPage() {
@@ -29,9 +32,14 @@ export default function BuildPage() {
   return (
     <Page>
       <PageHeader eyebrow="03 · Build" title="Put the robot together, step by step"
-        subtitle="A captioned video, a picture for every step, and the exact screws with how tight to make them." />
+        subtitle="A captioned video, a picture for every step, the exact screws, what to buy with links and prices, and how the parts connect." />
       {tabs}
-      <AssemblyGuide />
+      <nav aria-label="On this page" className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        {SECTIONS.map(s => <button key={s.id} type="button" onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth' })} className="py-2 text-teal hover:underline">{s.label}</button>)}
+      </nav>
+      <div id="steps" className="flex scroll-mt-24 flex-col gap-8"><AssemblyGuide /></div>
+      <div id="parts" className="scroll-mt-24 pt-6"><HumanoidParts /></div>
+      <div id="wiring" className="scroll-mt-24 pt-6"><HumanoidWiring /></div>
     </Page>
   )
 }

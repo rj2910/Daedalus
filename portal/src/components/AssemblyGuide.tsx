@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Panel, PanelTitle, Stat } from '@/components/kit'
 import { Stagger } from '@/components/motion'
 import ScrewDrawing from '@/components/ScrewDrawing'
+import ScrewPicture from '@/components/ScrewPicture'
 import { cn } from '@/lib/utils'
 import { CHAPTERS, GUIDE, OPEN_ITEMS, POSTER, SCREWS, SCREW_TOTAL, TOOLS, VIDEO, clock, picture, screwShape, stepsUsing } from '@/data/assembly'
 
@@ -113,7 +114,7 @@ export default function AssemblyGuide() {
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {SCREWS.map(r => (
             <li key={r.size + r.head} className="overflow-hidden rounded-xl border border-line">
-              <img src={screwShape(r.size, r.head).img} alt={`3D picture of the ${r.size.replace(' x ', '×')} ${r.head} screw`} loading="lazy" width={480} height={216} className="w-full" />
+              <ScrewPicture size={r.size} head={r.head} hex={r.key} />
               <div className="px-3 pt-2"><ScrewDrawing size={r.size} head={r.head} hex={r.key} /></div>
               <div className="space-y-1 p-4 pt-1 text-sm">
                 <div className="flex items-baseline justify-between gap-3">

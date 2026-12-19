@@ -1,0 +1,127 @@
+[run_on_pod] start 2026-12-18T21:08:39Z, cap 3 h, branch wave5/dynamic-legs, robot robots/humanoid_dynamic.toml
+[run_on_pod] commit ec4c323
+[run_on_pod] skill walk at 2026-12-18T21:09:15Z, 10800 s left
+[     99s] step           0  reward    -2.50  len     72  vel_err 0.863 m/s  sps nan
+[    266s] step  10,158,080  reward    27.74  len    534  vel_err 0.291 m/s  sps 85,674
+[    373s] step  20,316,160  reward    21.50  len    366  vel_err 0.260 m/s  sps 101,535
+[    454s] step  30,474,240  reward    27.05  len    416  vel_err 0.246 m/s  sps 136,351
+[    536s] step  40,632,320  reward    22.70  len    353  vel_err 0.229 m/s  sps 136,353
+[    617s] step  50,790,400  reward    22.59  len    362  vel_err 0.267 m/s  sps 136,376
+[    699s] step  60,948,480  reward    72.47  len    921  vel_err 0.194 m/s  sps 136,254
+[    780s] step  71,106,560  reward    79.04  len    975  vel_err 0.166 m/s  sps 136,378
+[    862s] step  81,264,640  reward    80.31  len    975  vel_err 0.150 m/s  sps 136,427
+[    943s] step  91,422,720  reward    83.10  len    995  vel_err 0.141 m/s  sps 136,647
+[   1024s] step 101,580,800  reward    83.23  len    995  vel_err 0.143 m/s  sps 136,619
+[   1106s] step 111,738,880  reward    83.68  len    991  vel_err 0.136 m/s  sps 136,575
+[   1187s] step 121,896,960  reward    83.75  len    994  vel_err 0.131 m/s  sps 136,603
+[   1269s] step 132,055,040  reward    84.05  len    995  vel_err 0.135 m/s  sps 136,565
+[   1350s] step 142,213,120  reward    83.66  len    991  vel_err 0.135 m/s  sps 136,463
+[   1432s] step 152,371,200  reward    84.55  len    997  vel_err 0.133 m/s  sps 136,492
+[   1514s] step 162,529,280  reward    84.86  len    999  vel_err 0.134 m/s  sps 136,372
+[   1595s] step 172,687,360  reward    84.93  len    998  vel_err 0.133 m/s  sps 136,250
+[   1677s] step 182,845,440  reward    84.53  len    994  vel_err 0.133 m/s  sps 136,359
+[   1758s] step 193,003,520  reward    84.84  len    997  vel_err 0.129 m/s  sps 136,392
+[   1840s] step 203,161,600  reward    84.33  len    991  vel_err 0.132 m/s  sps 136,502
+training done in 1840 s
+walk: worked {"fell": false, "seconds": 17.0, "peak_ground_force_bw": 2.8, "target_m_s": 1.0, "speed_m_s": 0.96, "flight_share": 0.01, "worked": true}
+motor               peak N m of limit    RMS of rated  rad/s of rated      W  outside
+hip_yaw_left            38.2     0.19    6.6     0.11    3.8     0.49     65     0.0%
+hip_roll_left           54.8     0.17   21.7     0.26    1.5     0.14     42     0.0%
+hip_pitch_left          52.3     0.16   24.4     0.29    3.3     0.31    127     0.0%
+knee_left              101.8     0.32   28.2     0.33    4.9     0.47    289     0.0%
+hip_yaw_right           16.3     0.08    4.9     0.08    1.8     0.24     15     0.0%
+hip_roll_right          47.8     0.15   21.7     0.26    1.5     0.14     54     0.0%
+hip_pitch_right         58.8     0.18   22.8     0.27    2.8     0.27    104     0.0%
+knee_right             119.7     0.37   31.1     0.37    5.9     0.56    383     0.0%
+ankle_a_left            47.1     0.45   17.6     0.41    6.2     0.47    159     0.0%
+ankle_b_left            35.2     0.33   11.6     0.27    6.1     0.46     25     0.0%
+ankle_a_right           74.1     0.71   22.3     0.52    7.9     0.59    262     0.0%
+ankle_b_right           41.4     0.39   10.5     0.25    7.5     0.57    113     0.0%
+[run_on_pod] skill walk ended with status 0
+[run_on_pod] skill run at 2026-12-18T21:44:32Z, 8683 s left
+[     96s] step           0  reward    -2.44  len     72  vel_err 1.255 m/s  sps nan
+[    305s] step  15,073,280  reward    67.22  len    846  vel_err 0.267 m/s  sps 96,391
+[    450s] step  30,146,560  reward    64.59  len    721  vel_err 0.208 m/s  sps 109,582
+[    568s] step  45,219,840  reward    61.48  len    666  vel_err 0.183 m/s  sps 136,707
+[    685s] step  60,293,120  reward    97.19  len    985  vel_err 0.145 m/s  sps 136,744
+[    802s] step  75,366,400  reward    99.67  len    995  vel_err 0.134 m/s  sps 136,780
+[    919s] step  90,439,680  reward   100.36  len    995  vel_err 0.126 m/s  sps 137,036
+[   1036s] step 105,512,960  reward   101.06  len    995  vel_err 0.122 m/s  sps 137,013
+[   1153s] step 120,586,240  reward   101.12  len    995  vel_err 0.122 m/s  sps 137,097
+[   1271s] step 135,659,520  reward   101.91  len    997  vel_err 0.117 m/s  sps 136,932
+[   1389s] step 150,732,800  reward   101.98  len   1000  vel_err 0.122 m/s  sps 136,776
+[   1506s] step 165,806,080  reward   102.37  len   1000  vel_err 0.119 m/s  sps 137,013
+[   1623s] step 180,879,360  reward   101.11  len    991  vel_err 0.122 m/s  sps 137,090
+[   1741s] step 195,952,640  reward   100.90  len    990  vel_err 0.121 m/s  sps 136,911
+[   1858s] step 211,025,920  reward   102.64  len   1000  vel_err 0.117 m/s  sps 136,869
+[   1975s] step 226,099,200  reward   102.26  len    999  vel_err 0.122 m/s  sps 136,727
+[   2093s] step 241,172,480  reward   102.47  len    999  vel_err 0.117 m/s  sps 136,799
+[   2210s] step 256,245,760  reward   102.48  len    998  vel_err 0.117 m/s  sps 136,891
+[   2327s] step 271,319,040  reward   102.17  len    995  vel_err 0.115 m/s  sps 136,880
+[   2444s] step 286,392,320  reward   102.86  len   1000  vel_err 0.115 m/s  sps 137,004
+[   2561s] step 301,465,600  reward   102.94  len   1000  vel_err 0.115 m/s  sps 137,009
+training done in 2562 s
+run: worked {"fell": false, "seconds": 17.0, "peak_ground_force_bw": 4.09, "target_m_s": 1.5, "speed_m_s": 1.53, "flight_share": 0.052, "worked": true}
+motor               peak N m of limit    RMS of rated  rad/s of rated      W  outside
+hip_yaw_left            71.8     0.36   14.2     0.24    6.0     0.77    172     0.0%
+hip_roll_left           54.9     0.17   22.5     0.26    1.8     0.17     95     0.0%
+hip_pitch_left          87.5     0.27   34.5     0.41    5.1     0.49    324     0.0%
+knee_left              154.6     0.48   40.2     0.47    6.6     0.63    453     0.0%
+hip_yaw_right           67.2     0.34   11.5     0.19    6.5     0.84    186     0.0%
+hip_roll_right          97.3     0.30   27.5     0.32    2.6     0.24    142     0.0%
+hip_pitch_right         89.0     0.28   34.5     0.41    4.8     0.46    239     0.0%
+knee_right             139.2     0.44   41.9     0.49    6.3     0.60    431     0.0%
+ankle_a_left           102.6     0.98   19.5     0.45   17.9     1.35    337     0.0%
+ankle_b_left            72.7     0.69   15.9     0.37   15.2     1.14    205     0.0%
+ankle_a_right          123.7     1.18   24.7     0.58   18.9     1.42    561     0.1%
+ankle_b_right           75.2     0.72   14.0     0.32   11.8     0.89    183     0.0%
+[run_on_pod] skill run ended with status 0
+[run_on_pod] skill jump at 2026-12-18T22:29:49Z, 5966 s left
+[     98s] step           0  reward    -2.33  len     36  vel_err 0.567 m/s  sps nan
+[    283s] step  12,615,680  reward   127.14  len    885  vel_err 0.273 m/s  sps 91,160
+[    407s] step  25,231,360  reward   126.30  len    778  vel_err 0.296 m/s  sps 108,019
+[    506s] step  37,847,040  reward   113.92  len    638  vel_err 0.184 m/s  sps 137,317
+[    605s] step  50,462,720  reward     9.76  len    102  vel_err 0.313 m/s  sps 137,176
+[    704s] step  63,078,400  reward   202.56  len   1000  vel_err 0.111 m/s  sps 137,274
+[    802s] step  75,694,080  reward   206.42  len   1000  vel_err 0.088 m/s  sps 137,318
+[    901s] step  88,309,760  reward   207.89  len   1000  vel_err 0.081 m/s  sps 137,285
+[   1001s] step 100,925,440  reward   208.65  len   1000  vel_err 0.077 m/s  sps 137,093
+[   1099s] step 113,541,120  reward   209.12  len   1000  vel_err 0.073 m/s  sps 137,275
+[   1199s] step 126,156,800  reward   209.35  len    999  vel_err 0.073 m/s  sps 137,191
+[   1298s] step 138,772,480  reward   209.65  len   1000  vel_err 0.072 m/s  sps 137,297
+[   1397s] step 151,388,160  reward   209.82  len   1000  vel_err 0.073 m/s  sps 137,310
+[   1496s] step 164,003,840  reward   210.08  len   1000  vel_err 0.072 m/s  sps 136,726
+[   1595s] step 176,619,520  reward   208.58  len    996  vel_err 0.074 m/s  sps 137,251
+[   1694s] step 189,235,200  reward   208.46  len    994  vel_err 0.072 m/s  sps 136,863
+[   1793s] step 201,850,880  reward   209.83  len    997  vel_err 0.071 m/s  sps 137,172
+[   1892s] step 214,466,560  reward   209.77  len    998  vel_err 0.068 m/s  sps 137,169
+[   1990s] step 227,082,240  reward   210.16  len   1000  vel_err 0.071 m/s  sps 137,245
+[   2089s] step 239,697,920  reward   210.50  len   1000  vel_err 0.069 m/s  sps 137,299
+[   2188s] step 252,313,600  reward   210.57  len   1000  vel_err 0.068 m/s  sps 137,057
+training done in 2189 s
+jump: worked {"fell": false, "seconds": 15.0, "peak_ground_force_bw": 7.3, "jumps": 4, "com_rise_m": [0.338, 0.278, 0.339, 0.312], "feet_lift_m": [0.326, 0.328, 0.316, 0.332], "worked": true}
+motor               peak N m of limit    RMS of rated  rad/s of rated      W  outside
+hip_yaw_left            49.8     0.25   10.0     0.17    3.5     0.45     48     0.0%
+hip_roll_left          117.9     0.37   35.6     0.42    2.6     0.25    100     0.0%
+hip_pitch_left         114.1     0.36   18.6     0.22    4.1     0.39    316     0.0%
+knee_left              247.1     0.77   47.6     0.56   10.1     0.97   1372     0.5%
+hip_yaw_right           91.4     0.46   11.4     0.19    9.4     1.21    377     0.0%
+hip_roll_right         141.3     0.44   34.0     0.40    3.3     0.32    150     0.0%
+hip_pitch_right        133.8     0.42   26.0     0.31    4.6     0.44    364     0.0%
+knee_right             329.4     1.03   48.2     0.57   11.6     1.11   1300     0.5%
+ankle_a_left           111.6     1.06   13.5     0.31   31.6     2.38     83     0.1%
+ankle_b_left           141.7     1.35   14.7     0.34   26.1     1.96   2371     1.5%
+ankle_a_right          237.4     2.26   17.6     0.41   53.1     4.00   3187     1.3%
+ankle_b_right           64.8     0.62    8.2     0.19   21.5     1.61    203     0.0%
+[run_on_pod] skill jump ended with status 0
+[run_on_pod] skill drop at 2026-12-18T23:07:19Z, 3716 s left
+[     90s] step           0  reward    -3.95  len     40  vel_err 0.565 m/s  sps nan
+[    209s] step   5,079,040  reward    -2.58  len    145  vel_err 0.633 m/s  sps 65,226
+[    271s] step  10,158,080  reward     4.84  len    200  vel_err 0.299 m/s  sps 84,268
+[    309s] step  15,237,120  reward    12.58  len    200  vel_err 0.126 m/s  sps 137,213
+[    348s] step  20,316,160  reward    14.06  len    200  vel_err 0.076 m/s  sps 137,251
+[    386s] step  25,395,200  reward    14.74  len    200  vel_err 0.056 m/s  sps 137,183
+[    425s] step  30,474,240  reward    14.99  len    200  vel_err 0.048 m/s  sps 137,053
+[    464s] step  35,553,280  reward    15.07  len    200  vel_err 0.046 m/s  sps 137,104
+[    502s] step  40,632,320  reward    15.17  len    200  vel_err 0.042 m/s  sps 137,094
+[    541s] step  45,711,360  reward    15.17  len    200  vel_err 0.041 m/s  sps 136,952

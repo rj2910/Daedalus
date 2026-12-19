@@ -25,24 +25,19 @@ Never `git add -A` in the first Mac's folder: `STREAMLINED_HUMANOID_PLAN.md`, `c
 starting phase 4; Runpod GPU runs for phase 4 (post the price and expected total before starting a pod). Commits for
 phase 4: ask first.
 
-## GPU training started 2026-12-18 21:07 UTC (check this before anything else)
-The user approved it: RTX 4090, $0.89/h, about $2-3 in total. It trains the skills walk, run, jump and drop, in that order, from this branch
-on the fork (commit ec4c323).
-- **Pod** `8n0fhag9d90e3v` (`daedalus-phase4`, secure cloud, EUR-NO-1). It stops itself 15 minutes after the last skill, and Runpod stops it at
-  **2026-12-19 00:27 UTC** at the latest, so GPU billing ends without anyone watching. A stopped pod still bills a little for its disk
-  and keeps the results until it is **deleted**.
-- **Results copy themselves to the first Mac** every 3 minutes: `~/Daedalus/training/locomotion/runs/wave5-phase4/` (git-ignored, without the
-  training checkpoints). `sync-finished.txt` there means everything arrived; `last-sync.txt` is the last copy; `train.log` shows progress.
-  The Mac has to stay awake and online for this.
-- **From another machine or account:** you need access to the same Runpod account. While the pod runs, read `/workspace/train.log` and
-  `/workspace/runs/<skill>/demand.json` with the Runpod tools (`exec-pod`). Once it has stopped, start it again first (this bills
-  $0.89/h and needs a free GPU on that host; the script doesn't restart by itself), or copy the folder from the Mac instead.
-- **Then:** check that every skill has `policy_latest.params`, `demand.json` and `demand.npz` locally, **delete the pod** (ask the user; this erases its
-  disk), and confirm with `list-pods` that nothing is left.
-- **What to report:** for each skill, whether it worked (`result.worked`) and each leg motor's peak and RMS torque and peak speed against
-  its limits. A skill that didn't work says nothing about the motors: fix its rewards and retrain only with a new go and price. These policies
-  use relaxed motors (2x torque, 1.5x speed), so they don't prove the real motors can do it. Save small result files under
-  `training/locomotion/results/`, then phase 5 (final motor sizing).
+## GPU training: done except the drop (2026-12-18)
+Results and the motor table: `training/locomotion/results/2026-12-18-humanoid-dynamic-rtx4090-demand/README.md`.
+- **Walk, run and jump worked**, also in the full robot model. **The drop did not**: it lands at 23x body weight, because its landing penalty was too weak.
+- **Finding for phase 5:** the ankle motors (X8-120), mainly motor a, are the limit: 118 % of peak torque in the run, 226 % in the jump.
+  The knee reaches 109 % in the jump. Everything else has room. The motors were relaxed, so retraining at real limits may avoid these peaks.
+- **Pod `8n0fhag9d90e3v` is stopped, not deleted**: it bills a little for its disk. It holds nothing needed except the drop's last 49M steps,
+  which need retraining anyway. Delete it once the user agrees, then check `list-pods`.
+- Policies, traces and videos are only on the first Mac, in `training/locomotion/runs/wave5-phase4/` (git-ignored). Copy that folder to
+  continue on another machine; they can't be fetched from GitHub.
+- The copy loop to the Mac stopped at 18:17 EST, before the drop ended; cause not looked into.
+
+**Next, needs the user's go and a price first:** (1) fix the drop rewards and retrain it (100M steps, about 20 minutes); (2) retrain run and jump
+with `effort_scale = velocity_scale = 1` to see whether the real ankle motors are enough, before choosing bigger ones. Then phase 5.
 
 ## Moving the code from the fork to mkchoithani
 On a machine signed in to GitHub as **mkchoithani** (`gh auth status`):
@@ -83,7 +78,7 @@ In `training/locomotion/`. It contains:
 | 0 guard, 1 feasibility | done |
 | 3 CAD v0, spec, GLB, sim build | done; replaced by v0.1 |
 | 3b layout search, CAD v0.1 | adopted and rebuilt; stands, 13 of 13 capabilities pass |
-| 4 demand capture | training code in; **GPU runs started**, see above |
+| 4 demand capture | walk, run and jump captured; **drop must be retrained**, see above |
 | 5 to 8 | not started |
 
 ## Where things are
@@ -158,11 +153,6 @@ In `training/locomotion/`. It contains:
 - Ball stud a is 6.0 mm from the sole's side edge and 11.3 mm from its front edge: boss or metal insert in phase 6.
 - No portal entry or capability videos yet (phase 7).
 
-## Next: decision 2, then phase 4 (plan section 8): demand capture
-- Phase 4: `training/locomotion/robots/humanoid_dynamic.toml`; relaxed limits (2x peak torque, 1.5x speed) with a torque and
-  energy penalty, all opt-in in the TOML; a smoke run; then a **priced GPU quote for the user's go** before any paid run
-  (walk 1 m/s, run 1.5 m/s, squat jump 0.25 m, drop landing 0.3 m). Record joint torque and speed per skill.
-
 ## Rules (from the user)
 - Don't change any existing robot's files or behaviour; shared code changes are additive and opt-in.
 - No pushes, no purchases, no paid GPU/Runpod work without an explicit go.
@@ -182,8 +172,8 @@ Chats and memory don't carry over; these files do.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
-5. Phase 4: GPU training was started on 2026-12-18. Follow "GPU training started" in the handoff: check the pod and the
-   results, report the motor demand per skill, and ask me before deleting the pod. Don't start another pod without my go.
+5. Phase 4: walk, run and jump are done. Read "GPU training: done except the drop" in the handoff and the results README, ask me
+   whether the old pod may be deleted, fix the drop rewards, test locally, then give me a price before any new GPU run.
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0
 must stay green. Don't push, buy anything, or start paid GPU/Runpod work without my explicit go. Ask me before each

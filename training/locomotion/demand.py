@@ -42,6 +42,7 @@ import rsu  # noqa: E402
 
 LEG = ("hip_yaw", "hip_roll", "hip_pitch", "knee")
 G = 9.81
+DROP_LIMIT_BW = 5.0  # a drop passes up to this ground force, body weights averaged over 20 ms (user's decision, 2026-12-18)
 
 
 def script(skill: str, kind: str, period: float):
@@ -181,11 +182,11 @@ def capture(run: Path, full: bool = False, video: bool = True, drop_m: float = 0
         result.update(jumps=len(rise), com_rise_m=[round(x, 3) for x in rise], feet_lift_m=[round(x, 3) for x in lift],
                       worked=not fell and len(rise) == 4 and min(rise) >= 0.9 * 0.25)
     elif kind == "drop":
-        # Staying up isn't enough: the landing must also be soft, by the same limit that training penalises.
+        # Staying up isn't enough: the landing must also be soft. The peak of a single step is mostly the foot's first tap.
         n = int(round(0.02 / h))
         result.update(peak_ground_force_20ms_bw=round(float(np.convolve(log["grf"], np.ones(n) / n, "valid").max()), 2))
-        result.update(drop_m=drop_m, ground_force_limit_bw=task.grf_max,
-                      worked=not fell and result["peak_ground_force_bw"] <= task.grf_max)
+        result.update(drop_m=drop_m, limit_20ms_bw=DROP_LIMIT_BW,
+                      worked=not fell and result["peak_ground_force_20ms_bw"] <= DROP_LIMIT_BW)
     else:
         top = log["cmd"] == log["cmd"].max()
         top &= log["t"] > log["t"][top][0] + 2.0            # after 2 s at full speed

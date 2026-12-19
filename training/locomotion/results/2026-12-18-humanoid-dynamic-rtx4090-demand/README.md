@@ -8,7 +8,8 @@ show demand; they don't prove that the real motors can do the skills. Commit ec4
 | walk, 1 m/s | 200M | worked / worked: 0.96 m/s in both |
 | run, 1.5 m/s | 300M | worked / worked: 1.53 m/s, airborne 5 % / 4 % of the time |
 | squat jump, 0.25 m | 250M | worked / worked: 4 of 4 jumps, lowest rise 0.278 / 0.275 m; lands at 7.3 / 5.8x body weight |
-| drop, 0.3 m | 50.8M of 100M | **did not work**: stays up, lands at 23x body weight (limit 3x) |
+| drop, 0.3 m | 50.8M of 100M | **did not work**: stays up, lands at 23x body weight |
+| drop, 0.3 m, second run | 96.5M of 101.6M | worked / worked: 3.7x / 3.5x body weight averaged over 20 ms (limit 5x) |
 
 One scripted flat-floor rollout per skill and model, no pushes.
 
@@ -20,6 +21,7 @@ Peak torque / RMS torque / top speed, as % of the real motor's peak torque / rat
 | walk | 19 / 11 / 49 | 17 / 26 / 14 | 18 / 29 / 32 | 38 / 37 / 56 | 71 / 52 / 59 | 39 / 27 / 57 |
 | run | 36 / 24 / 86 | 31 / 33 / 24 | 29 / 41 / 49 | 49 / 49 / 63 | **118** / 58 / **142** | 72 / 37 / **114** |
 | jump | 55 / 22 / **125** | 45 / 45 / 32 | 56 / 35 / 48 | **109** / 58 / **111** | **226** / 41 / **400** | **140** / 34 / **208** |
+| drop, second run, 96.5M-step policy | 31 / 84 / 38 | 14 / 29 / 13 | 49 / 32 / 54 | 47 / 36 / 74 | 102 / 33 / 218 | 56 / 26 / 89 |
 
 - **The ankle motors (X8-120) are the limit**, above all motor a. In the jump they are outside their torque-speed line about 1.5 % of the time,
   in the run 0.1 %. The peaks include landing impacts.
@@ -39,7 +41,23 @@ sinking 36 mm. Its motor figures say nothing about a soft landing. Causes, found
 What is possible (scripted landings from 0.3 m, searched for the softest): 4.1-4.2x body weight averaged over 20 ms at real motor limits with free
 gains; with the policy's own gains and 20 ms targets 3.9-4.4x (relaxed motors) and about 5.9x (real limits). Landing without bending: 13.4x.
 On a single 5 ms step none got below 5.4x, so the 3x pass limit on that figure in `demand.py` looks out of reach. `demand.py` now also reports the
-20 ms figure. Not retrained yet.
+20 ms figure.
+
+## The drop, second run
+Same hardware, commit ef39932, 101.6M steps. Landing from 0.3 m, in body weights (training model / full model); none fell in this check:
+
+| Policy | Peak, one step | Averaged over 20 ms | Training score |
+|---|---|---|---|
+| first run, 50.8M | 23.4 / 22.6 | 10.6 / 10.6 | 15.2 |
+| **second run, 96.5M (use this one)** | 5.2 / 5.1 | 3.7 / 3.5 | 15.35 |
+| second run, 101.6M (last) | 3.6 / 3.8 | 3.1 / 3.2 | 4.8 (falls often in the training tests) |
+
+- The pass limit is 5x averaged over 20 ms (the user's decision, made after these results; before it was 3x on a single step, which no policy
+  meets). The training penalty still aims at 3x averaged over 20 ms. The last policy lands softest but ended on a dip in training, and
+  uses up to 150 % of the knee's real peak torque. The 96.5M one keeps every motor at or just over its real peak torque (ankle motor a 102 %).
+- The last policy got below the 5.4x that the scripted search reached, so that search was not a true lower bound.
+- The score dips every 20-25M steps and recovers: pick a checkpoint, not simply the last policy.
+- Hip yaw holds up to 84 % of rated torque (RMS over the 4 s clip): the robot ends in an awkward stance. Needs a longer check for heating.
 
 ## Files
 Per skill: `run.json`, `metrics.jsonl`, `demand.json` (training model), `demand_full.json` (full model); curves for the finished ones. The drop's files come from its

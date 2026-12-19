@@ -1,0 +1,40 @@
+[run_on_pod] start 2026-12-19T03:09:19Z, cap 1 h, branch wave5/dynamic-legs, robot robots/humanoid_dynamic.toml
+[run_on_pod] commit ef39932
+[run_on_pod] skill drop at 2026-12-19T03:09:53Z, 3600 s left
+[    118s] step           0  reward    -7.14  len     40  vel_err 0.558 m/s  sps nan
+[    262s] step   5,079,040  reward    -4.29  len    125  vel_err 0.637 m/s  sps 54,942
+[    333s] step  10,158,080  reward     5.70  len    200  vel_err 0.275 m/s  sps 73,147
+[    371s] step  15,237,120  reward    13.12  len    200  vel_err 0.113 m/s  sps 138,991
+[    410s] step  20,316,160  reward    14.65  len    200  vel_err 0.064 m/s  sps 139,028
+[    448s] step  25,395,200  reward    -4.71  len     44  vel_err 0.634 m/s  sps 138,919
+[    486s] step  30,474,240  reward    13.59  len    200  vel_err 0.105 m/s  sps 138,875
+[    524s] step  35,553,280  reward    14.64  len    200  vel_err 0.069 m/s  sps 138,922
+[    562s] step  40,632,320  reward    15.06  len    200  vel_err 0.048 m/s  sps 139,045
+[    600s] step  45,711,360  reward    15.23  len    200  vel_err 0.039 m/s  sps 139,233
+[    638s] step  50,790,400  reward    15.33  len    200  vel_err 0.034 m/s  sps 139,270
+[    676s] step  55,869,440  reward    13.62  len    199  vel_err 0.110 m/s  sps 139,235
+[    714s] step  60,948,480  reward    14.92  len    200  vel_err 0.057 m/s  sps 139,231
+[    752s] step  66,027,520  reward    15.22  len    200  vel_err 0.044 m/s  sps 139,214
+[    790s] step  71,106,560  reward    15.34  len    200  vel_err 0.039 m/s  sps 139,218
+[    828s] step  76,185,600  reward    12.00  len    193  vel_err 0.137 m/s  sps 139,229
+[    866s] step  81,264,640  reward    14.65  len    200  vel_err 0.063 m/s  sps 139,217
+[    904s] step  86,343,680  reward    15.16  len    200  vel_err 0.043 m/s  sps 139,221
+[    942s] step  91,422,720  reward    15.32  len    200  vel_err 0.034 m/s  sps 139,234
+[    980s] step  96,501,760  reward    15.35  len    200  vel_err 0.032 m/s  sps 139,215
+[   1019s] step 101,580,800  reward     4.76  len    124  vel_err 0.140 m/s  sps 139,196
+drop: DID NOT WORK {"fell": false, "seconds": 4.0, "peak_ground_force_bw": 3.61, "peak_ground_force_20ms_bw": 3.11, "drop_m": 0.3, "ground_force_limit_bw": 3.0, "worked": false}
+motor               peak N m of limit    RMS of rated  rad/s of rated      W  outside
+hip_yaw_left           141.4     0.71   34.0     0.57    8.0     1.03    382     0.0%
+hip_roll_left          162.1     0.51   23.2     0.27    4.0     0.38    341     0.0%
+hip_pitch_left         461.5     1.44   74.6     0.88    7.8     0.74   1537     0.5%
+knee_left              479.5     1.50   74.0     0.87   11.8     1.12   2299     0.9%
+hip_yaw_right          270.5     1.35   46.9     0.78   15.4     1.98   1533     0.2%
+hip_roll_right         247.2     0.77   37.0     0.43    6.7     0.64    873     0.0%
+hip_pitch_right        466.6     1.46   49.9     0.59    8.1     0.78   2083     0.5%
+knee_right             458.3     1.43   33.6     0.40   13.9     1.32   2552     1.0%
+ankle_a_left           101.4     0.97   15.2     0.35   35.0     2.63   1274     0.4%
+ankle_b_left           193.1     1.84   17.7     0.41   46.3     3.48   2400     0.4%
+ankle_a_right          129.3     1.23   12.6     0.29   32.3     2.43   1101     0.6%
+ankle_b_right          129.6     1.23    9.0     0.21   23.1     1.74    913     0.4%
+[run_on_pod] skill drop ended with status 0
+[run_on_pod] finished with status 0 at 2026-12-19T03:29:43Z

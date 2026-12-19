@@ -25,19 +25,21 @@ Never `git add -A` in the first Mac's folder: `STREAMLINED_HUMANOID_PLAN.md`, `c
 starting phase 4; Runpod GPU runs for phase 4 (post the price and expected total before starting a pod). Commits for
 phase 4: ask first.
 
-## GPU training: done except the drop (2026-12-18)
+## GPU training: all four skills run (2026-12-18)
 Results and the motor table: `training/locomotion/results/2026-12-18-humanoid-dynamic-rtx4090-demand/README.md`.
-- **Walk, run and jump worked**, also in the full robot model. **The drop did not**: it lands at 23x body weight, because the reward floor cut off its landing
-  penalty and the policy couldn't see its height. Both are fixed and smoke-tested, not retrained (results README, "The drop").
+- **Walk, run and jump worked**, also in the full robot model. The first drop run landed at 23x body
+  weight; the second, with fixed rewards, at 3.5-3.7x averaged over 20 ms (5.2x peak). Use its 96.5M-step policy
+  (`runs/wave5-phase4-drop2/best/`), not the last one. It passes in both models.
 - **Finding for phase 5:** the ankle motors (X8-120), mainly motor a, are the limit: 118 % of peak torque in the run, 226 % in the jump.
   The knee reaches 109 % in the jump. Everything else has room. The motors were relaxed, so retraining at real limits may avoid these peaks.
-- The pod was deleted on 2026-12-18 with the user's OK; nothing is left on Runpod. The runs cost $2.29.
-- Policies, traces and videos are only on the first Mac, in `training/locomotion/runs/wave5-phase4/` (git-ignored). Copy that folder to
+- The pod was deleted on 2026-12-18 with the user's OK; nothing is left on Runpod. The runs cost $2.29, the second
+  drop run about $0.40 (its pod is deleted too).
+- Policies, traces and videos are only on the first Mac, in `training/locomotion/runs/wave5-phase4/` and `wave5-phase4-drop2/` (git-ignored). Copy them to
   continue on another machine; they can't be fetched from GitHub.
-- **Open decision:** the drop's pass limit (3x on a single step) looks unreachable. Proposed: 5x averaged over 20 ms.
+- **Decided 2026-12-18:** the drop's pass limit is 5x body weight averaged over 20 ms (`DROP_LIMIT_BW` in `demand.py`).
 - The copy loop to the Mac stopped at 18:17 EST, before the drop ended; cause not looked into.
 
-**Next, needs the user's go and a price first:** (1) retrain the drop (100M steps, about 25 minutes with setup, about $0.40); (2) retrain run and jump
+**Next, needs the user's go and a price first:** retrain run and jump
 with `effort_scale = velocity_scale = 1` to see whether the real ankle motors are enough, before choosing bigger ones. Then phase 5.
 
 ## Moving the code from the fork to mkchoithani
@@ -68,8 +70,7 @@ In `training/locomotion/`. It contains:
 - Checked: smoke training of the parallel-ankle robot gives the same metrics and a byte-identical policy with and without it.
 - The training stand test passes on `humanoid_dynamic`. Smoke runs of walk, run, jump and drop, with
   `demand.py`, finish without errors (about a minute of training each, so the motor figures mean nothing yet).
-- `demand.py` passes a drop only if the robot stays up **and** the peak ground force is within the task's `grf_max` (3x body
-  weight). The smoke run's drop, 27x, now fails as it should.
+- `demand.py` passes a drop only if the robot stays up **and** the ground force averaged over 20 ms is at most 5x body weight.
 - `runpod/run_on_pod.sh` takes `REPO_URL` (default: the mkchoithani repo) and `SKILLS="walk run jump drop"`; defaults are unchanged.
 - GPU price seen 2026-12-18: RTX 4090 $0.89/h secure, $0.34/h community. The last 200M-step run took 29 min of training.
 
@@ -79,7 +80,7 @@ In `training/locomotion/`. It contains:
 | 0 guard, 1 feasibility | done |
 | 3 CAD v0, spec, GLB, sim build | done; replaced by v0.1 |
 | 3b layout search, CAD v0.1 | adopted and rebuilt; stands, 13 of 13 capabilities pass |
-| 4 demand capture | walk, run and jump captured; **drop must be retrained**, see above |
+| 4 demand capture | all four skills captured, see above; open: retraining run and jump at real limits |
 | 5 to 8 | not started |
 
 ## Where things are
@@ -173,8 +174,8 @@ Chats and memory don't carry over; these files do.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
-5. Phase 4: walk, run and jump are done. Read "GPU training: done except the drop" in the handoff and the results README, then
-   give me a price before any new GPU run (first the drop, whose rewards are fixed).
+5. Phase 4: the demand of all four skills is captured. Read "GPU training: all four skills run" in the handoff and the results README, then
+   give me a price before any new GPU run (run and jump at real motor limits).
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0
 must stay green. Don't push, buy anything, or start paid GPU/Runpod work without my explicit go. Ask me before each

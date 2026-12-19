@@ -70,7 +70,7 @@ push) and `wave6/streamlined-final-look`. Refresh steps: top of `tools/streamlin
 ## Next steps, in this order
 1. Simulation model, walking, falls and all website clips are done on the 46.4 kg design (19 Dec). The CAD is being changed for assembly on
    `wave6/assembly-guide` (46.5 to 47 kg): when it is final, rebuild (`uv run sim/build_fast.py humanoid_streamlined 8`, about 1 h) and record
-   again (`uv run sim/streamlined_clips.py --jobs 4`) only if the owner wants it. The knee has no margin left: take mass out before adding any.
+   and publish all 18 clips again (`uv run sim/streamlined_clips.py --jobs 4`). The owner said yes to both on 19 Dec. First check the knee margin. The knee has no margin left: take mass out before adding any.
 2. Walking faster than 0.67 m/s and harder pushes; the learned policy is the likely way there (needs the owner's yes for GPU cost).
 3. Finger drive and servo splines.
 4. Website: models, pictures and all 18 clips show the 46.4 kg design (19 Dec).

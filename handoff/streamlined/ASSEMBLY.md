@@ -1,7 +1,11 @@
 # Assembly guide: state on 19 Dec 2026
 
-Branch `wave6/assembly-guide`. The robot can now be put together, and the guide for customers exists: 43 steps in 8 chapters, a picture
-each, one six-minute captioned video, and all 637 screws. It is on the website's Build page (`/build`) of this branch. **Not published yet.**
+Branch `wave6/assembly-guide`. The robot can now be put together, and the guide for customers exists: 43 steps in 7 chapters, a picture
+each, one six-minute captioned video, and all 637 screws. It is on the website's Build page: https://rj2910.github.io/Daedalus/build (published 19 Dec 2026 from 622f0b5).
+
+**After that, not yet on the site:** two 5 x 16 mm locating pins in the second waist motor's ring (`WAIST_PIN_AT`). Its three screws alone would slip
+at the waist motor's peak (grip 0.3); the pins carry it with 2.5 to spare (`bolts.py`). To publish: merge this branch into
+`claude/streamlined-strength-pages-256158` and push that to `fork`.
 
 ## What changed in the design so that it can be assembled
 Screwed straps and loose steel pins at hip roll, knee, shoulder roll and elbow; cross joints with bushings and pins at ankles and waist; second
@@ -30,6 +34,7 @@ After a design change: dump, the three checks, 25 poses (`cad model interference
 - Torso with its back panel held by eight screws (`tools/streamlined_checks/second.py`): full reach 3.1, peak forward 5.2, peak sideways 1.6
   averaged over one element, 1.06 at a single point at the edge of the opening near the shoulder. **Without the panel it is 0.9 at peak: never
   run the robot with the back open.** A carbon or aluminium torso would add margin; not designed.
+- Screws by hand (`bolts.py`): hip yaw with 8 screws grip 1.6, shear 9.9.
 - Some brackets were tested without their screw holes (`PLAIN=1`) because the mesher could not handle them.
 
 ## Still open (the page says so too)
@@ -40,4 +45,4 @@ screws are not designed. Tightening values are calculated for 12.9 screws: confi
 - This branch: CAD, spec, guide. Session `build-page-parts` (branch `claude/build-page-parts-e0780b`): realistic screw pictures, parts to buy
   with links and prices, connection plan.
 - `claude/streamlined-strength-pages-256158`: simulation and the published site. It rebuilds the simulation and re-records its videos from the
-  final commit of this branch. Merging this branch into it publishes the guide: only on the owner's yes.
+  final commit of this branch. Pushing it publishes the site.

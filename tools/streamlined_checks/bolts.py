@@ -59,3 +59,30 @@ print("\n| bearing | worst load N | static rating N | margin | press fit that st
 for n, p, c0, d in (("shoulder roll 6901", 867, 1340, 24), ("elbow 6901", 713, 1340, 24), ("hip roll 6902, walking", 484, 2240, 28),
                     ("hip roll 6902, hip pitch motor stalled", 1818, 2240, 28), ("knee 6902", 853, 2240, 28)):
     print(f"| {n} | {p} | {c0} | {c0 / p:.1f} | {d * (23.4e-6 - 12.5e-6) * 40 * 1000:.0f} um |")
+
+# Groups that are not a full circle, with the screws where they really are (tools/assembly/screws.json): elastic share per screw
+def group(name, pts, sizes, centre, F, T, M, deep):
+    """In-plane force F (2 numbers) at `centre` with torque T, and bending M (N.m) about the group's weakest axis. Friction alone, then shear alone."""
+    k = [AS[s] for s in sizes]; K = sum(k); c = [sum(a * p[i] for a, p in zip(k, pts)) / K for i in (0, 1)]
+    q = [(p[0] - c[0], p[1] - c[1]) for p in pts]; J = sum(a * (x * x + y * y) for a, (x, y) in zip(k, q))
+    t = T * 1000 + (centre[0] - c[0]) * F[1] - (centre[1] - c[1]) * F[0]
+    load = [math.hypot(a * F[0] / K - t * a * y / J, a * F[1] / K + t * a * x / J) for a, (x, y) in zip(k, q)]
+    pre = [min(.75 * SP * AS[s], .75 * math.pi * s * deep * 200 / 1.5) for s in sizes]
+    pull = [0] * len(pts)
+    if M:
+        for deg in range(0, 180, 5):
+            w = math.radians(deg); u = [x * math.cos(w) + y * math.sin(w) for x, y in q]; I = sum(a * z * z for a, z in zip(k, u))
+            pull = [max(o, M * 1000 * a * abs(z) / I) for o, a, z in zip(pull, k, u)]
+    grip = min(MU * p / l for p, l in zip(pre, load)); shear = min(TAU * MIN[s] / l for s, l in zip(sizes, load)); open_ = min(p / max(z, 1) for p, z in zip(pre, pull))
+    print(f"| {name} | worst screw {max(load):.0f} N sideways, {max(pull):.0f} N pull | grip {grip:.1f} | shear {shear:.1f} | stays closed {open_:.1f} |")
+print("\n| group | load | grip | shear | closed |")
+hy = [(27.4, 126.1), (22.5, 112.7), (-15.8, 106.0), (-24.9, 116.9), (-27.4, 130.9), (-22.5, 144.3), (15.8, 151.0), (24.9, 140.1)]
+group("hip yaw output, 8 x M4", hy, [4] * 8, (0, 128.5), (900, 0), 105, 121.5, 5)
+# Loose ring of the second waist motor: the rod pulls 1544 N (motor peak) at x = -58, level with the motor axis. The rod's sideways lever is
+# taken by the motor ring's faces; the torso screw at the top of the tab is left out, so this is on the safe side.
+WR = [(48.0, -46.2), (55.8, -36.4), (-4.0, -47.4)]
+group("waist ring b, 1 x M5 + 2 x M4", WR, [5, 4, 4], (-58, 0), (0, -1544), 0, 0, 9)
+group("waist ring b, at 46 % of motor peak", WR, [5, 4, 4], (-58, 0), (0, -710), 0, 0, 9)
+# so two 5 mm pins, far apart, take all of it, as if there were no friction
+(xa, _), (xb, _) = PINS = [(57.0, -47.0), (-17.5, -45.5)]; far = 1544 * (xa + 58) / (xa - xb); near = far - 1544
+print(f"| waist ring b, two 5 mm pins | {far:.0f} and {near:.0f} N | shearing the pin {math.pi * 6.25 * 300 / far:.1f} | crushing the aluminium {5 * 6 * 503 / far:.1f} |")

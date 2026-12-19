@@ -643,6 +643,7 @@ def tray_part():
 
 
 W_SPLIT = 57.5                      # waist frame: motor b's ring starts here
+WAIST_PIN_AT = [(57.0, -47.0), (-17.5, -45.5)]                                              # its locating pins, 5 x 16
 WAIST_RING_AT = [(48.0, -46.2, 5), (55.8, -36.4, 4), (-4.0, -47.4, 4)]                        # its screws: x, z from the motor axis, size
 
 
@@ -696,11 +697,17 @@ def waist(rig, pelvis):
         f += ring_band(j, c, "y", sy, 2.5, 8, _box(xm - 80, xw - 0.5, -lm + 2, lm - 2, zm - 80, zm + 80) + _box(xm - 80, xw - 3, -lm - 2, lm + 2, zm - 80, zm + 80))      # full hoop; its outer 3 mm shaved where the torso wall curves in
     # Motor b's ring is a part of its own: both motors go in from that side, then the ring (screwed to motor b first) closes the frame.
     loose = _box(xm - 90, xw + 1, -lm - 10, -W_SPLIT, zm - 90, zm + 90) + _box(xw - 4.01, xw + 3, -lm - 10, -45, zm - 25.99, zm + 90)
+    for y0, y1 in ((-lm - 1, -W_SPLIT), (-W_SPLIT, -29)):                                       # room for the second locating pin, behind the third screw
+        wing = _box(-21.5, -7.5, y0, y1, zm - rm - 1.5, zm - 36) - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
+        f += wing - bd.Pos(-21.5, (y0 + y1) / 2, zm - rm - 1.5) * bd.Rotation(0, 45, 0) * bd.Box(5, 60, 5)              # corner off: the bracket passes below in a side lean
     for x0, x1, z0 in ((40, 61, zm - rm - 3), (-7.9, 10, zm - rm - 3)):                       # beams that carry its three screws
         f += _box(x0, x1, -(lm + 1 if x0 > 0 else W_SPLIT + 8), -27, z0, zm - (28 if x0 > 0 else 38)) - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
     ring_b, f = f & loose, f - loose
     for x, dz, sz in WAIST_RING_AT:                       # sunk heads: the crank passes in front of them
         ring_b -= _cyl(4.7 if sz == 5 else 3.8, 12, (x, -lm - 1 + (5 if sz == 5 else 4) - 6, zm + dz), "y")
+    for x, dz in WAIST_PIN_AT:                            # 5 mm steel pins, pressed into the frame, a close fit in the ring: they carry the motor's twist
+        hole = _cyl(2.5, 16, (x, -W_SPLIT, zm + dz), "y")
+        ring_b, f = ring_b - hole, f - hole
     f -= _cyl(6, 70, (0, 0, u), "y")
     frame = rig.add(_tag(f, "waist_frame", H.C_STRUCT))
 

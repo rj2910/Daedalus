@@ -7,7 +7,7 @@ show demand; they don't prove that the real motors can do the skills. Commit ec4
 |---|---|---|
 | walk, 1 m/s | 200M | worked / worked: 0.96 m/s in both |
 | run, 1.5 m/s | 300M | worked / worked: 1.53 m/s, airborne 5 % / 4 % of the time |
-| squat jump, 0.25 m | 250M | worked / worked: 4 of 4 jumps, lowest rise 0.278 / 0.275 m; lands at 7.3 / 5.8x body weight |
+| squat jump, 0.25 m | 250M | **just short** / just short: 4 of 4 jumps, lowest rise 0.210 / 0.202 m (needs 0.225); lands at 7.3 / 5.8x body weight. Corrected, see "The jump on the real motors" |
 | drop, 0.3 m | 50.8M of 100M | **did not work**: stays up, lands at 23x body weight |
 | drop, 0.3 m, second run | 96.5M of 101.6M | worked / worked: 3.7x / 3.5x body weight averaged over 20 ms (limit 5x) |
 
@@ -71,7 +71,25 @@ Without retraining, with each leg motor held to its own torque-speed line and th
 | jump | **falls** on the first jump | not run |
 
 So the walk, run and drop don't need stronger ankle motors in these flat-floor checks: the peaks above 100 % were not needed. Ankle motor a still touches its
-limit in the run and drop. The X8-120 line is assumed, not published. The jump is being retrained on the real limits.
+limit in the run and drop. The X8-120 line is assumed, not published.
+
+## The jump on the real motors
+Retrained with `--real-motors` (commit cdc295c, 252M steps, 36 min). Never falls in these checks. Rise of the centre of mass in flight, lowest of 4
+jumps, training / full model (pass: 0.225 m):
+
+| Policy | Asked for 0.25 m | Asked for 0.30 m |
+|---|---|---|
+| first run, relaxed motors (2x torque) | 0.210 / 0.202 m | not run |
+| second run, real motors | 0.203 / 0.195 m | **0.238 / 0.227 m** (0.30 is above its training range, 0.10-0.28) |
+| second run, real motors at 90 % | not run | 0.225 (rounded; just fails) / 0.218 m |
+
+- **Correction:** the first run was reported as 0.278 / 0.275 m and passing. `demand.py` took the moment the feet unload while dropping into
+  the crouch for the take-off. It now uses the longest flight. Neither policy reaches the pass height when asked for 0.25 m.
+- **The motors are not the main reason:** with twice the torque the jump is only about 0.01 m higher. The policy jumps about 0.05 m lower
+  than asked, and asking for more gives more.
+- At 0.25-0.30 m the knee and both ankle motors touch their limits, so there is little margin. Giving this policy 1.4x stronger ankles
+  raises the lowest rise to 0.220 m, knees 0.212 m, both 0.235 m (training model, not retrained).
+- Landings are hard: 7-10x body weight on one step, 5.1-5.5x averaged over 20 ms. There is no pass limit for the jump's landing.
 
 ## Files
 Per skill: `run.json`, `metrics.jsonl`, `demand.json` (training model), `demand_full.json` (full model); curves for the finished ones. The drop's files come from its

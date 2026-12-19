@@ -3,6 +3,7 @@
  "model": "training",
  "effort_scale": 2.0,
  "velocity_scale": 1.5,
+ "motor_limits": false,
  "mass_kg": 42.6,
  "result": {
   "fell": false,
@@ -10,10 +11,10 @@
   "peak_ground_force_bw": 7.3,
   "jumps": 4,
   "com_rise_m": [
-   0.338,
-   0.278,
-   0.339,
-   0.312
+   0.21,
+   0.219,
+   0.215,
+   0.222
   ],
   "feet_lift_m": [
    0.326,
@@ -21,7 +22,7 @@
    0.316,
    0.332
   ],
-  "worked": true
+  "worked": false
  },
  "motors": {
   "hip_yaw_left": {

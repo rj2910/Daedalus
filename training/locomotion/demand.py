@@ -178,8 +178,10 @@ def capture(run: Path, full: bool = False, video: bool = True, drop_m: float = 0
         for i in range(1, 5):
             c = slice(i * n, (i + 1) * n)
             if len(log["t"]) >= (i + 1) * n:
-                air = log["grf"][c] < 1e-6
-                rise.append(float((log["com_z"][c][air].max() - log["com_z"][c][air][0]) if air.any() else 0.0))
+                # The flight is the longest stretch without ground contact: dropping into the crouch can unload the feet too.
+                edge = np.flatnonzero(np.diff(np.r_[0, (log["grf"][c] < 1e-6).astype(int), 0]))
+                s, e = max(zip(edge[::2], edge[1::2]), key=lambda r: r[1] - r[0], default=(0, 1))
+                rise.append(float(log["com_z"][c][s:e].max() - log["com_z"][c][s]))
                 lift.append(float(log["foot_z"][c].max()))
         result.update(jumps=len(rise), com_rise_m=[round(x, 3) for x in rise], feet_lift_m=[round(x, 3) for x in lift],
                       worked=not fell and len(rise) == 4 and min(rise) >= 0.9 * 0.25)

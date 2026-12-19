@@ -1,6 +1,6 @@
 # Hand-off: wave 5, dynamic legs (`humanoid_dynamic`)
 
-Snapshot 2026-12-18, after phase 3. Any Claude account can continue from these files.
+Snapshot 2026-12-19, after phase 4. Any Claude account can continue from these files.
 
 ## Where the work is right now (read this first)
 | What | Where |
@@ -27,7 +27,7 @@ phase 4: ask first.
 
 ## GPU training: all four skills run (2026-12-18)
 Results and the motor table: `training/locomotion/results/2026-12-18-humanoid-dynamic-rtx4090-demand/README.md`.
-- **Walk, run and jump worked**, also in the full robot model. The first drop run landed at 23x body
+- **Walk and run worked**, also in the full robot model; the jump falls just short of its pass height (see below). The first drop run landed at 23x body
   weight; the second, with fixed rewards, at 3.5-3.7x averaged over 20 ms (5.2x peak). Use its 96.5M-step policy
   (`runs/wave5-phase4-drop2/best/`), not the last one. It passes in both models.
 - **Finding for phase 5:** the ankle motors (X8-120), mainly motor a, are the limit: 118 % of peak torque in the run, 226 % in the jump.
@@ -40,9 +40,17 @@ Results and the motor table: `training/locomotion/results/2026-12-18-humanoid-dy
 - The copy loop to the Mac stopped at 18:17 EST, before the drop ended; cause not looked into.
 
 - **Real motor limits** (`motors.py`, `train.py --real-motors`): walk, run and drop work on them without retraining, also with motors at 90 %.
-  Only the jump fails. Its retraining with `SKILLS=jump EXTRA_ARGS=--real-motors` was started on 2026-12-19 (pod `daedalus-jump`, stops itself);
-  results go to `training/locomotion/runs/wave5-phase4-jump2/` on the first Mac. Check `list-pods`, copy the results, then delete that pod (approved).
-- If the jump works: keep the X8-120 ankles. If not: evidence for stronger ankle motors in phase 5.
+- **Jump, retrained on the real limits (2026-12-18, pod deleted, about $0.60):** stays up, rises 0.20 m when asked for 0.25 (pass: 0.225 m);
+  asked for 0.30 it passes in both models (0.238 / 0.227 m), but not with motors at 90 %. The first, relaxed jump was no better (0.21 / 0.20 m):
+  its reported 0.278 m was a measuring error in `demand.py`, now fixed. So the motors are not the main reason for the shortfall.
+- Local files: `training/locomotion/runs/wave5-phase4-jump2/` on the first Mac (git-ignored).
+- **Decided 2026-12-19:** keep the X8-120 ankles (plan decision 13). Before buying, ask MyActuator for their torque-speed curve: ours is assumed.
+
+**Next: phase 5**, dynamic sizing on the captured demand. Use the captures on real motor limits: `real_motors/` (walk, run, drop) and
+`jump2/` in the results folder. Points to carry in:
+- Little margin in the jump: the knee and both ankle motors touch their limits.
+- Hip yaw holds up to 84 % of rated torque at the end of the drop: check heating over a longer stand.
+- The jump's landing has no pass limit: 5.1-5.5x body weight averaged over 20 ms, above the drop's 5x. A question for the user.
 
 ## Moving the code from the fork to mkchoithani
 On a machine signed in to GitHub as **mkchoithani** (`gh auth status`):
@@ -82,8 +90,9 @@ In `training/locomotion/`. It contains:
 | 0 guard, 1 feasibility | done |
 | 3 CAD v0, spec, GLB, sim build | done; replaced by v0.1 |
 | 3b layout search, CAD v0.1 | adopted and rebuilt; stands, 13 of 13 capabilities pass |
-| 4 demand capture | all four skills captured, see above; open: retraining run and jump at real limits |
-| 5 to 8 | not started |
+| 4 demand capture | done: demand captured, checked on real motor limits; X8-120 ankles stay |
+| 5 dynamic sizing | next |
+| 6 to 8 | not started |
 
 ## Where things are
 - **Branch `wave5/dynamic-legs`**, made from `feat/portal-ui` @ c51874e. GitHub Pages deploys only `feat/portal-ui`, so the
@@ -176,8 +185,8 @@ Chats and memory don't carry over; these files do.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
-5. Phase 4: the demand of all four skills is captured. Read "GPU training: all four skills run" in the handoff and the results README, then
-   give me a price before any new GPU run (run and jump at real motor limits).
+5. Phase 4 is done. Start phase 5 (dynamic sizing) as described under "Next: phase 5" in the handoff and in sections 5, 6
+   and 8 of the plan. The ankle motors stay X8-120 (decision 13). Give me a price before any new GPU run.
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0
 must stay green. Don't push, buy anything, or start paid GPU/Runpod work without my explicit go. Ask me before each

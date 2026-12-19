@@ -1,0 +1,40 @@
+[run_on_pod] start 2026-12-19T03:50:41Z, cap 1 h, branch wave5/dynamic-legs, robot robots/humanoid_dynamic.toml
+[run_on_pod] commit cdc295c
+[run_on_pod] skill jump at 2026-12-19T03:51:07Z, 3600 s left
+[     83s] step           0  reward    -1.26  len     39  vel_err 0.553 m/s  sps nan
+[    256s] step  12,615,680  reward   107.75  len    827  vel_err 0.312 m/s  sps 97,782
+[    377s] step  25,231,360  reward   163.23  len    968  vel_err 0.218 m/s  sps 109,935
+[    475s] step  37,847,040  reward    64.01  len    402  vel_err 0.329 m/s  sps 138,011
+[    574s] step  50,462,720  reward   110.34  len    605  vel_err 0.164 m/s  sps 138,016
+[    672s] step  63,078,400  reward   204.00  len   1000  vel_err 0.108 m/s  sps 137,858
+[    771s] step  75,694,080  reward   207.22  len   1000  vel_err 0.084 m/s  sps 136,607
+[    869s] step  88,309,760  reward   207.95  len   1000  vel_err 0.084 m/s  sps 137,974
+[    967s] step 100,925,440  reward   206.58  len    995  vel_err 0.090 m/s  sps 138,003
+[   1065s] step 113,541,120  reward   208.03  len   1000  vel_err 0.081 m/s  sps 138,021
+[   1163s] step 126,156,800  reward   208.86  len   1000  vel_err 0.076 m/s  sps 138,001
+[   1261s] step 138,772,480  reward   208.14  len    995  vel_err 0.079 m/s  sps 137,971
+[   1359s] step 151,388,160  reward   209.06  len   1000  vel_err 0.077 m/s  sps 137,867
+[   1457s] step 164,003,840  reward   208.85  len    995  vel_err 0.072 m/s  sps 137,919
+[   1555s] step 176,619,520  reward   206.68  len    986  vel_err 0.074 m/s  sps 138,010
+[   1653s] step 189,235,200  reward   209.89  len   1000  vel_err 0.070 m/s  sps 137,929
+[   1752s] step 201,850,880  reward   204.10  len    981  vel_err 0.081 m/s  sps 137,856
+[   1850s] step 214,466,560  reward   209.21  len    996  vel_err 0.066 m/s  sps 137,807
+[   1948s] step 227,082,240  reward   208.14  len    991  vel_err 0.068 m/s  sps 137,847
+[   2046s] step 239,697,920  reward   210.58  len   1000  vel_err 0.066 m/s  sps 137,864
+[   2144s] step 252,313,600  reward   209.52  len    997  vel_err 0.068 m/s  sps 137,873
+jump: DID NOT WORK {"fell": false, "seconds": 15.0, "peak_ground_force_bw": 9.95, "jumps": 4, "com_rise_m": [0.212, 0.205, 0.203, 0.213], "feet_lift_m": [0.306, 0.304, 0.305, 0.308], "worked": false}
+motor               peak N m of limit    RMS of rated  rad/s of rated      W  outside
+hip_yaw_left           130.9     0.65   12.0     0.20   11.2     1.44    548     0.0%
+hip_roll_left          111.7     0.35   28.6     0.34    3.9     0.37    148     0.0%
+hip_pitch_left         269.2     0.84   28.9     0.34    6.1     0.58    922     0.0%
+knee_left              312.4     0.98   49.7     0.58   10.3     0.98   1140     0.2%
+hip_yaw_right           89.7     0.45    7.6     0.13    4.2     0.54    147     0.0%
+hip_roll_right         199.1     0.62   35.1     0.41    5.9     0.56    839     0.0%
+hip_pitch_right        257.8     0.81   32.2     0.38    3.7     0.35    504     0.0%
+knee_right             241.2     0.75   45.8     0.54    9.4     0.90   1141     0.1%
+ankle_a_left           102.3     0.97   12.4     0.29   23.2     1.74    591     0.3%
+ankle_b_left           105.0     1.00   15.0     0.35   28.9     2.18    591     0.5%
+ankle_a_right          105.0     1.00   11.7     0.27   19.0     1.43    589     0.2%
+ankle_b_right           50.3     0.48    6.5     0.15   14.3     1.08    121     0.0%
+[run_on_pod] skill jump ended with status 0
+[run_on_pod] finished with status 0 at 2026-12-19T04:28:44Z

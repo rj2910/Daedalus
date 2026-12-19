@@ -3,6 +3,7 @@
  "model": "full",
  "effort_scale": 2.0,
  "velocity_scale": 1.5,
+ "motor_limits": false,
  "mass_kg": 42.6,
  "result": {
   "fell": false,
@@ -10,10 +11,10 @@
   "peak_ground_force_bw": 5.82,
   "jumps": 4,
   "com_rise_m": [
-   0.331,
-   0.287,
-   0.3,
-   0.275
+   0.216,
+   0.22,
+   0.225,
+   0.202
   ],
   "feet_lift_m": [
    0.326,
@@ -21,7 +22,7 @@
    0.329,
    0.319
   ],
-  "worked": true
+  "worked": false
  },
  "motors": {
   "hip_yaw_left": {

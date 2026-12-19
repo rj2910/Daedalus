@@ -27,6 +27,8 @@ It is built on its own branch, and **nothing about the existing robots changes**
 | 11 | Ankle-motor layout (275 mm shank kept): **CAD v0.1**, motor b in front of the shank, from `tools/feasibility/layout_search.py`; ankle motors 1.66× / 1.71× in sizing, push-off speed as today (decided after CAD v0, replaces the layout of row 10) | §6.1, `docs/progress/wave5-dynamic-legs.md` |
 | 12 | Drop landing (0.3 m) passes when the robot stays up and the ground force averaged over 20 ms is at most **5× body weight** (decided after the phase 4 training; the first limit, 3× on a single 5 ms step, was met by no policy) | `training/locomotion/demand.py` |
 | 13 | **Ankle motors stay X8-120** (decided after the phase 4 checks on real motor limits: walk, run and drop work, also at 90 % strength; the squat jump reaches its pass height only when asked for 0.30 m, with no margin) | `training/locomotion/results/2026-12-18-humanoid-dynamic-rtx4090-demand/README.md` |
+| 14 | The jump's landing passes at up to **5× body weight averaged over 20 ms**, like the drop (decided after phase 5; the first real-motor jump policy lands at 5.1–5.9×) | `training/locomotion/demand.py` |
+| 15 | **Hip yaw stays X10-200.** The heat after the drop comes from twisted feet, so the drop is retrained to stand relaxed. The **jump is retrained** for 40 V, 15 % margin and 46.9 kg | `[skills.drop_relaxed]` and `[skills.jump_low_battery]` in `training/locomotion/robots/humanoid_dynamic.toml` |
 
 **Still open:** D2 battery cell count. Simulation uses a **provisional 12S pack** (lowest-risk choice for an unknown motor
 voltage limit); the bench test in phase 8 confirms or changes it.

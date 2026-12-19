@@ -61,10 +61,37 @@ uv run engine/sizing/mujoco_check.py spec/examples/biped.robot.json sim/biped/bi
 - Joints with no gravity load in any pose (a vertical yaw axis) get a note: size them with a trajectory or MuJoCo.
 - `--strict` makes the script exit with status 1 if any joint fails.
 
+## Dynamic checks (`--dynamic`)
+
+Checks the leg motors against motions captured by `training/locomotion/demand.py` (`demand*.npz`). Off unless asked for; without it
+nothing in the report changes. Needs numpy:
+
+```bash
+uv run --python 3.12 --with numpy engine/sizing/size.py spec/examples/humanoid_dynamic.robot.json \
+    --dynamic training/locomotion/runs/<run>/demand_full_40v.npz --out <folder>
+```
+
+Per motor and skill, parallel ankles at their two crank motors:
+
+| Check | Passes when |
+|---|---|
+| Torque-speed | torque stays inside the motor's line at `--bus-voltage` (40 V) with `--dynamic-margin` (15 %) in hand. A braking motor is only held to its peak torque |
+| Thermal | RMS torque is at most `--derating` (75 %) of rated, over 60 s: a walk, run or jump repeated, or one landing and then standing. The worse of standing and walking covers any mix of a 5-minute stand-and-walk |
+| Gearbox | motor torque minus what its own rotor takes to speed up or slow down is at most the momentary limit |
+| Skill | the robot did the skill while the trace was captured |
+
+- A trace captured with the same limits (`demand.py --bus-voltage 40 --margin 0.15`) is inside the line by construction. There the proof is
+  that the skill still worked; `time_at_limit` shows how often a motor had nothing left.
+- If the simulated robot is lighter than `estimates.total_mass_kg`, RMS torque is scaled up by the difference. `demand.py --mass-kg`
+  simulates the real weight instead.
+- Power, bus current and energy fed back are for all leg motors together, without arms, head and electronics.
+- `basis` in the report says for every actuator which values are published and which are estimates. Today every torque-speed line,
+  gearbox limit and loss figure is an estimate.
+
 ## Tests
 
 ```bash
-uv run --with pytest --with mujoco pytest engine/sizing/tests
+uv run --python 3.12 --with pytest --with mujoco --with numpy --with jsonschema pytest engine/sizing/tests
 ```
 
 The tests use hand-computed cases: pendulum at 0°, 30° and 90°, a limit sweep that finds the horizontal worst case, a two-link arm with payload, the centre-of-mass rule, margin pass/fail and the suggestion, re-rooting on a stance foot, a stance foot kept flat while the body tilts, the balance filter capping ankle torque at the sole edge, the default footprint, double support splitting the weight, a hand-computed knee in a squat, single support matching the stance formula after automatic balancing, invalid poses rejected, CoP excursion at the toe, the report schema, the inertia term of a trajectory, relative versus world origins, the bound on the arm example, the CLI never touching the spec, and MuJoCo against the static result. The MuJoCo test is skipped if MuJoCo is not installed.

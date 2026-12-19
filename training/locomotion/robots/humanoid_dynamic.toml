@@ -156,6 +156,36 @@ feet_clearance = 0.0
 [skills.jump.ppo]
 num_timesteps = 250_000_000
 
+[skills.jump_low_battery]                 # the same jump on the real motors, pack nearly empty, at the spec's 46.9 kg
+kind = "jump"
+motor_limits = true
+bus_voltage = 40.0
+torque_margin = 0.15
+mass_scale = [1.0, 1.2]                   # the sim weighs 42.6 kg: 1.1 x that is the spec's weight
+payload_kg = [-1.0, 1.0]
+action_scale = 0.6
+push_vel = 0.0
+jump_height = [0.10, 0.35]                # the first jump policy rises about 0.05 m less than asked
+landing_counts_fully = true
+grf_max = 4.0                             # pass limit: 5 body weights averaged over 20 ms
+[skills.jump_low_battery.rewards]         # as [skills.jump], plus uneven_legs
+energy = -1.0e-4
+ref_height = 4.0
+ref_speed = 2.0
+feet_lift = 4.0
+gait_phase = 1.5
+hard_landing = -5.0
+joint_speed = -2.0e-3
+uneven_legs = -2.0
+tracking_lin_vel = 1.0
+tracking_ang_vel = 0.5
+lin_vel_z = 0.0
+base_height = 0.0
+feet_air_time = 0.0
+feet_clearance = 0.0
+[skills.jump_low_battery.ppo]
+num_timesteps = 250_000_000
+
 [skills.drop]                             # landing from 0.3 m
 kind = "drop"
 effort_scale = 2.0
@@ -177,3 +207,29 @@ feet_clearance = 0.0
 [skills.drop.ppo]
 num_timesteps = 100_000_000
 episode_length = 200                      # 4 s: the landing and the recovery
+
+[skills.drop_relaxed]                     # the same landing at low battery and 46.9 kg, then standing without twisted feet
+kind = "drop"
+motor_limits = true
+bus_voltage = 40.0
+torque_margin = 0.15
+mass_scale = [1.0, 1.2]
+payload_kg = [-1.0, 1.0]
+action_scale = 0.6
+push_vel = 0.0
+drop_height = [0.05, 0.32]
+sees_height = true
+[skills.drop_relaxed.rewards]             # as [skills.drop], plus twisted_stance
+energy = -1.0e-4
+hard_landing = -5.0
+joint_speed = -1.0e-3
+twisted_stance = -2.0
+tracking_lin_vel = 1.0
+tracking_ang_vel = 0.5
+lin_vel_z = 0.0
+base_height = -10.0
+feet_air_time = 0.0
+feet_clearance = 0.0
+[skills.drop_relaxed.ppo]
+num_timesteps = 100_000_000
+episode_length = 200

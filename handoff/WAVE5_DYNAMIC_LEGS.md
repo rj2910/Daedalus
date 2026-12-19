@@ -1,6 +1,6 @@
 # Hand-off: wave 5, dynamic legs (`humanoid_dynamic`)
 
-Snapshot 2026-12-19, after phase 4. Any Claude account can continue from these files.
+Snapshot 2026-12-19, after the phase 5 checks (jump and drop to be retrained). Any Claude account can continue from these files.
 
 ## Where the work is right now (read this first)
 | What | Where |
@@ -46,11 +46,25 @@ Results and the motor table: `training/locomotion/results/2026-12-18-humanoid-dy
 - Local files: `training/locomotion/runs/wave5-phase4-jump2/` on the first Mac (git-ignored).
 - **Decided 2026-12-19:** keep the X8-120 ankles (plan decision 13). Before buying, ask MyActuator for their torque-speed curve: ours is assumed.
 
-**Next: phase 5**, dynamic sizing on the captured demand. Use the captures on real motor limits: `real_motors/` (walk, run, drop) and
-`jump2/` in the results folder. Points to carry in:
-- Little margin in the jump: the knee and both ankle motors touch their limits.
-- Hip yaw holds up to 84 % of rated torque at the end of the drop: check heating over a longer stand.
-- The jump's landing has no pass limit: 5.1-5.5x body weight averaged over 20 ms, above the drop's 5x. A question for the user.
+## Phase 5: dynamic sizing, checks done (2026-12-19)
+Results: `training/locomotion/results/2026-12-19-humanoid-dynamic-phase5-sizing/README.md`. At 40 V, 15 % torque margin and the real 46.9 kg:
+- **Walk and run pass** on every motor. **The drop works**, but in one of the two models the robot ends with twisted feet and the hip yaw motors push against each
+  other at 84 % of rated (limit 75 %).
+- **The jump fails**: 0.18 m (needs 0.225), and it falls in the full model. With a full battery (48 V, no margin) it passes when asked for 0.35 m.
+- No motor, geometry or CAD was changed. `size.py --dynamic` is tested.
+- The policies and traces are only on the first Mac, in `training/locomotion/runs/wave5-phase5/` (git-ignored).
+
+**Decided 2026-12-19** (plan decisions 14 and 15): the jump's landing passes at up to 5x body weight averaged over 20 ms, like the drop; the hip yaw motor
+stays; retrain the jump and the drop. Both are prepared in `humanoid_dynamic.toml`, at 40 V, 15 % margin and a weight centred on 46.9 kg:
+- `jump_low_battery`: heights 0.10-0.35 m, penalties on uneven legs and on landings above 4x.
+- `drop_relaxed`: a penalty on hip yaw and roll torque while both feet are down.
+
+The new rewards are in `skills.py` and off for every other skill. **The GPU run has not started.** It needs this code on the fork and the user's go on the
+price. Run with `SKILLS="jump_low_battery drop_relaxed"`, `REPO_URL` = the fork, `BRANCH=wave5/dynamic-legs`, `CAP_HOURS=2`, and a separate
+stop of the pod after 90 minutes. Expected: about 65 min, $1.00 at $0.89/h (RTX 4090, secure); at most $1.35. Compare several
+checkpoints, copy the results to the Mac during the run, and delete the pod once they are there.
+If the jump still falls short: a lower target at low battery, or stronger motors / option K of plan 6.1. A 14S pack is not recommended: 58.8 V
+when full, and the X8-120 and X10-200 stop at 55 V.
 
 ## Moving the code from the fork to mkchoithani
 On a machine signed in to GitHub as **mkchoithani** (`gh auth status`):
@@ -91,7 +105,7 @@ In `training/locomotion/`. It contains:
 | 3 CAD v0, spec, GLB, sim build | done; replaced by v0.1 |
 | 3b layout search, CAD v0.1 | adopted and rebuilt; stands, 13 of 13 capabilities pass |
 | 4 demand capture | done: demand captured, checked on real motor limits; X8-120 ankles stay |
-| 5 dynamic sizing | next |
+| 5 dynamic sizing | checks done; walk and run pass, jump and drop stance fail at 40 V and are to be retrained |
 | 6 to 8 | not started |
 
 ## Where things are
@@ -154,7 +168,7 @@ In `training/locomotion/`. It contains:
    the torque-speed curve.
 
 ## Known limits of v0.1
-- Knee 1.375x against its 1.36x exception: no room for extra mass. The thermal rule (RMS torque) is not checked yet.
+- Knee 1.375x against its 1.36x exception: no room for extra mass. The thermal rule (RMS torque) passes in simulation (phase 5).
 - The spec has no `margin_target` yet, so sizing prints "fail" for the knee and hip roll.
 - The sim weighs 42.6 kg: like the other robots it leaves out the spec's +10 % for fasteners, bearings and wiring.
 - The torque-speed clamp is not in the sim yet, so motor limits there are optimistic.
@@ -185,8 +199,10 @@ Chats and memory don't carry over; these files do.
 2. Check that git, uv and cad are installed (cad: uv tool install --python 3.12 cad, then cad server start).
 3. Run the G0 guard: uv run tools/regression_guard.py --base 8717627.
 4. Finish the open steps in the handoff's order.
-5. Phase 4 is done. Start phase 5 (dynamic sizing) as described under "Next: phase 5" in the handoff and in sections 5, 6
-   and 8 of the plan. The ankle motors stay X8-120 (decision 13). Give me a price before any new GPU run.
+5. The phase 5 checks are done. Read "Phase 5: dynamic sizing, checks done" in the handoff and the results README it names. Check whether
+   `jump_low_battery` and `drop_relaxed` have been trained; if not, give me the price and wait
+   for my go before starting a GPU. Afterwards repeat the phase 5 checks (commands in the results README) and update decisions, progress notes and handoff.
+   Don't start phase 6 in the same session. The ankle motors stay X8-120 (decision 13).
 
 Rules: don't change any existing robot's files or behaviour; changes to shared code are additive and opt-in, and G0
 must stay green. Don't push, buy anything, or start paid GPU/Runpod work without my explicit go. Ask me before each

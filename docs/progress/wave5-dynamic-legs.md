@@ -278,3 +278,21 @@ half, motor b by its rear half), 20 mm heel corners and 12 mm toe corners. The p
   times, and slip in `expressions` fell from 14 mm to 0.04 mm. Today's parallel-ankle robot has the same weakness (40 % of
   steps) without failing anything; it was not changed.
 - G0: **PASS**.
+
+## Phase 5: dynamic sizing (2026-12-19)
+
+Results, tables and the list of estimates: [training/locomotion/results/2026-12-19-humanoid-dynamic-phase5-sizing/README.md](../../training/locomotion/results/2026-12-19-humanoid-dynamic-phase5-sizing/README.md).
+
+- **Added (opt-in):** `engine/sizing/size.py --dynamic` (`engine/sizing/dynamic.py`, 13 tests); `bus_voltage` and `torque_margin` in `motors.py` and `env.py`;
+  `demand.py --bus-voltage --margin --jump-m --drop-s --mass-kg --bearings --tag`.
+- **Corrected:** no-load speeds of the X8-120 (158 rpm) and X10-200 (80 rpm) now come from the catalog. The X10-200 had been assumed at 92.
+- **Decided afterwards:** plan decisions 14 (jump landing limit 5x) and 15 (hip yaw motor stays; jump and drop retrained).
+- **G3 at 40 V, 15 % margin, 46.9 kg: not passed yet.** Walk and run pass on every motor. The drop works, but its stance overheats the hip yaw in
+  the training model (84 % of rated, limit 75 %). The jump fails: 0.18 m of the 0.225 m needed, and it falls in the full model. At 48 V without margin it passes
+  (0.244 / 0.251 m, asked for 0.35).
+- **Knee and hip roll** pass the thermal part of their exception (plan section 5) in all four skills and the stand-and-walk cycle, on the 75 % assumption.
+- **Knee flexion** with the hip extended never comes closer than 37 deg to contact while the robot stays up.
+- **For phase 6:** 183 A peak in the jump (plan: 50-70 A), up to 2.4 kW fed back, ankle motors spun to twice their no-load speed at landing,
+  tilting moments up to 305 N m on the X12-320 and 436 on the X10-200 bearings (no published limit).
+- **More questions for MyActuator:** momentary gearbox torque of the X12-320 (we see about 430 N m at landing) and X8-120 (about 150); bearing tilting moment of both
+  big motors; what the X8-120's driver does when the output is spun faster than its no-load speed; torque-speed curves at 40 V.

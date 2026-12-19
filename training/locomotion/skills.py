@@ -29,6 +29,9 @@ class SkillRewards(RewardScales):
     feet_lift: float = 0.0       # feet clear of the floor in flight, up to the commanded height
     hard_landing: float = 0.0    # ground force above grf_max, body weights
     joint_speed: float = 0.0     # leg joint speeds squared, while standing is expected
+    uneven_legs: float = 0.0     # squared left-right difference of the hip pitch, knee and ankle pitch angles (rad^2)
+    twisted_stance: float = 0.0  # hip yaw and roll torque squared, shares of rated, with both feet down: planted feet that
+                                 # landed turned make the two legs push against each other through the floor
 
 
 @dataclass
@@ -42,8 +45,10 @@ class SkillTask(TaskConfig):
     crouch_m: float = 0.15              # pelvis drop before the push
     land_tau_s: float = 0.12            # landing: time to the deepest point
     drop_height: tuple = (0.05, 0.32)   # m, feet above the floor at the start
+    hip_rated_nm: tuple = (60.0, 85.0)  # rated torque of hip yaw and hip roll (twisted_stance)
     sees_height: bool = False           # drop: the command slots hold fall_command()
     grf_max: float = 3.0                # body weights
+    landing_counts_fully: bool = False  # jump: penalise landings as the drop does (Drop._rewards); the drop always does
     rewards: SkillRewards = field(default_factory=SkillRewards)
     rewards_cls = SkillRewards
 
@@ -76,6 +81,18 @@ def fall_command(foot_height, speed, xp=jp):
 class Skill(Joystick):
     """Shared by jump and drop: stay on the spot and upright, and land within the ground-force limit."""
 
+    def __init__(self, robot, task=None, impl: str = "jax"):
+        super().__init__(robot, task, impl)
+        names = robot.joint_names
+        self._pairs = jp.array([[names.index(f"{j}_{s}") for j in ("hip_pitch", "knee", "ankle_pitch")] for s in ("left", "right")]) \
+            if self.task.rewards.uneven_legs else None
+        self._twist = None
+        if self.task.rewards.twisted_stance:
+            idx = [names.index(f"{j}_{s}") for j in ("hip_yaw", "hip_roll") for s in ("left", "right")]
+            self._twist = jp.array(idx), jp.array([self.task.hip_rated_nm[0]] * 2 + [self.task.hip_rated_nm[1]] * 2)
+        if self.task.landing_counts_fully:
+            self.unclipped = ("termination", "hard_landing")
+
     def _vel_command(self, info):
         return jp.zeros(3)
 
@@ -84,7 +101,13 @@ class Skill(Joystick):
         out = super()._rewards(data, info, action, contact, first_contact, foot_z)
         qd = data.qvel[self._vadr]
         out.update(ref_height=jp.array(0.0), ref_speed=jp.array(0.0), feet_lift=jp.array(0.0),
-                   hard_landing=jp.clip(info["grf"] - t.grf_max, 0.0, 10.0), joint_speed=jp.sum(qd[self._pol] ** 2))
+                   hard_landing=jp.clip(info["grf"] - t.grf_max, 0.0, 10.0), joint_speed=jp.sum(qd[self._pol] ** 2),
+                   uneven_legs=jp.array(0.0), twisted_stance=jp.array(0.0))
+        if self._twist is not None:
+            out["twisted_stance"] = jp.all(contact) * jp.sum((info["tau"][self._twist[0]] / self._twist[1]) ** 2)
+        if self._pairs is not None:
+            q = data.qpos[self._qadr]
+            out["uneven_legs"] = jp.sum((q[self._pairs[0]] - q[self._pairs[1]]) ** 2)
         return out
 
 
@@ -107,6 +130,8 @@ class Jump(Skill):
         out["gait_phase"] = jp.mean((contact == ~flight).astype(jp.float32))
         out["feet_lift"] = flight * jp.clip(jp.min(foot_z) / jp.maximum(h, 0.02), 0.0, 1.0)
         out["joint_speed"] = out["joint_speed"] * (info["phase"][0] * t.period_s < t.crouch_at_s)
+        if t.landing_counts_fully:
+            out["hard_landing"] = jp.clip(info["grf_mean"] - t.grf_max, 0.0, 10.0) ** 2
         return out
 
 

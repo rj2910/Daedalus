@@ -76,6 +76,8 @@ class TaskConfig:
     effort_scale: float = 1.0
     velocity_scale: float = 1.0
     motor_limits: bool = False    # legs: the real motors' torque-speed lines, ankles at their crank motors (motors.py)
+    bus_voltage: float = 48.0     # with motor_limits: motor speeds scale with it (a 12S pack near empty, under load: 40)
+    torque_margin: float = 0.0    # with motor_limits: 0.15 keeps 15 % in hand
     # Domain randomisation.
     randomize: bool = True
     friction: tuple = (0.4, 1.25)
@@ -127,7 +129,7 @@ class Joystick(Env):
         if self.task.effort_scale != 1.0:  # the model's own control limits must not clip the relaxed torque
             m = copy.copy(m)
             m.actuator_ctrlrange[:] *= self.task.effort_scale
-        self._motors = MotorLimits(robot) if self.task.motor_limits else None
+        self._motors = MotorLimits(robot, self.task.bus_voltage, self.task.torque_margin) if self.task.motor_limits else None
         if self._motors is not None:  # motors.py limits the legs, not the model's control ranges
             m = copy.copy(m)
             m.actuator_ctrlrange[self._motors.legs] = [-1e4, 1e4]

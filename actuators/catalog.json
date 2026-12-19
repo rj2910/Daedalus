@@ -193,6 +193,7 @@
       "peak_torque_nm": 105,
       "rated_torque_nm": 43,
       "rated_speed_rpm": 127,
+      "no_load_speed_rpm": 158,
       "mass_kg": 1.4,
       "size_mm": {
         "diameter": 96,
@@ -241,6 +242,7 @@
       "peak_torque_nm": 200,
       "rated_torque_nm": 60,
       "rated_speed_rpm": 74,
+      "no_load_speed_rpm": 80,
       "mass_kg": 1.64,
       "size_mm": {
         "diameter": 124,

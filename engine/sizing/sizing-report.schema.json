@@ -21,7 +21,8 @@
         "poses": { "type": ["string", "null"] },
         "trajectory": { "type": ["string", "null"] },
         "mjcf": { "type": ["string", "null"] },
-        "inertials_from": { "type": ["string", "null"] }
+        "inertials_from": { "type": ["string", "null"] },
+        "dynamic": { "type": "array", "items": { "type": "string" }, "description": "With --dynamic: captured motions (npz)" }
       }
     },
     "settings": {
@@ -157,9 +158,53 @@
         "failing_joints": { "type": "array", "items": { "type": "string" } }
       }
     },
-    "warnings": { "type": "array", "items": { "type": "string" } }
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "dynamic": {
+      "type": "object",
+      "description": "Only with --dynamic: leg motors checked against captured motions (engine/sizing/dynamic.py)",
+      "required": ["settings", "basis", "traces", "stand_and_walk", "status", "note"],
+      "properties": {
+        "settings": {
+          "type": "object",
+          "required": ["bus_voltage_v", "torque_margin", "derating", "cycle_s"],
+          "additionalProperties": { "type": "number" }
+        },
+        "basis": { "type": "object", "description": "Per actuator: where each value comes from (published or estimate)", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } } },
+        "traces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["trace", "skill", "model", "trace_mass_kg", "torque_scaled_by", "captured_within_limits", "skill_worked", "status", "fails", "motors", "electrical"],
+            "properties": {
+              "torque_scaled_by": { "type": "number", "description": "RMS torque scaled up for a robot simulated lighter than estimates.total_mass_kg" },
+              "captured_within_limits": { "type": "boolean", "description": "Motors were held to the same or tighter limits during capture, so torque_speed passes by construction" },
+              "skill_worked": { "type": "boolean" },
+              "status": { "enum": ["pass", "fail"] },
+              "fails": { "type": "array", "items": { "type": "string" } },
+              "motors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["motor", "actuator", "torque_speed", "thermal", "gearbox", "peak_power_w"],
+                  "properties": {
+                    "torque_speed": { "$ref": "#/$defs/dynamic_check" },
+                    "thermal": { "$ref": "#/$defs/dynamic_check" },
+                    "gearbox": { "$ref": "#/$defs/dynamic_check" }
+                  }
+                }
+              },
+              "electrical": { "type": "object", "description": "All leg motors together, estimates", "additionalProperties": { "type": "number" } }
+            }
+          }
+        },
+        "stand_and_walk": { "type": "array", "items": { "type": "object", "required": ["motor", "status"] } },
+        "status": { "enum": ["pass", "fail"] },
+        "note": { "type": "string" }
+      }
+    }
   },
   "$defs": {
+    "dynamic_check": { "type": "object", "required": ["status"], "properties": { "status": { "enum": ["pass", "fail"] } } },
     "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
   }
 }

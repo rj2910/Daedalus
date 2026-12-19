@@ -19,19 +19,20 @@ LEG = ("hip_yaw", "hip_roll", "hip_pitch", "knee")
 
 
 def line_points(a: dict) -> list:
-    """[[rpm, N m], ...] of a catalog actuator: its `torque_speed`, else straight lines through (0, peak), the rated point and
-    (1.25 x rated speed, 0), which is an assumption."""
+    """[[rpm, N m], ...] of a catalog actuator at its rated 48 V: its `torque_speed`, else straight lines through (0, peak),
+    the rated point and (no-load speed, 0); without a published no-load speed, 1.25 x rated speed."""
     ts = a.get("torque_speed")
     return ts["points_rpm_nm"] if ts else [[0, a["peak_torque_nm"]], [a["rated_speed_rpm"], a["rated_torque_nm"]],
-                                           [1.25 * a["rated_speed_rpm"], 0]]
+                                           [a.get("no_load_speed_rpm") or 1.25 * a["rated_speed_rpm"], 0]]
 
 
 class Lines:
-    """Torque-speed lines of several motors as arrays (they all have three points)."""
+    """Torque-speed lines of several motors as arrays (they all have three points). A lower bus voltage scales the speeds;
+    a margin of 0.15 leaves 15 % of the demand unused."""
 
-    def __init__(self, actuators: list):
+    def __init__(self, actuators: list, voltage: float = 48.0, margin: float = 0.0):
         p = np.array([line_points(a) for a in actuators], float)
-        self.v, self.t = p[:, :, 0] * 2 * math.pi / 60, p[:, :, 1]
+        self.v, self.t = p[:, :, 0] * 2 * math.pi / 60 * voltage / 48.0, p[:, :, 1] / (1.0 + margin)
 
     def clip(self, tau, w, strength, xp):
         v, t = xp.asarray(self.v), xp.asarray(self.t)
@@ -46,13 +47,13 @@ class Lines:
 class MotorLimits:
     DEG = 9  # of the polynomial in (roll, pitch) that stands in for the linkage's Jacobian
 
-    def __init__(self, robot):
+    def __init__(self, robot, voltage: float = 48.0, margin: float = 0.0):
         spec = json.loads((REPO_ROOT / robot.cfg["source"]["spec"]).read_text())
         catalog = {a["id"]: a for a in json.loads((REPO_ROOT / "actuators" / "catalog.json").read_text())["actuators"]}
         act = {j["name"]: j.get("actuator") for j in spec["joints"]}
         col = {n: i for i, n in enumerate(robot.joint_names)}
         self.direct = np.array([col[f"{j}_{s}"] for s in ("left", "right") for j in LEG])
-        self.direct_lines = Lines([catalog[act[robot.joint_names[i]]] for i in self.direct])
+        self.direct_lines = Lines([catalog[act[robot.joint_names[i]]] for i in self.direct], voltage, margin)
         self.ankles, self.fit_error = [], 0.0
         sys.path.insert(0, str(REPO_ROOT / "engine" / "ankle"))
         import rsu
@@ -66,7 +67,7 @@ class MotorLimits:
             coef = np.linalg.lstsq(A.T, J, rcond=None)[0]
             self.fit_error = max(self.fit_error, float(np.abs(A.T @ coef - J).max() / np.abs(J).max()))
             self.ankles.append((np.array([col[n] for n in names]), mid, half, coef,
-                                Lines([catalog[leg["actuator"]] for leg in tr["legs"]])))
+                                Lines([catalog[leg["actuator"]] for leg in tr["legs"]], voltage, margin)))
         self.legs = np.concatenate([self.direct] + [a[0] for a in self.ankles])
 
     def _terms(self, u, xp):

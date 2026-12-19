@@ -7,6 +7,7 @@
     uv run engine/sizing/size.py spec/examples/arm.robot.json
     uv run engine/sizing/size.py spec.json --poses poses.json --trajectory traj.json
     uv run --with mujoco engine/sizing/size.py spec.json --mjcf robot.xml   # inverse dynamics (Wave 2)
+    uv run --with numpy engine/sizing/size.py spec.json --dynamic runs/*/demand_full_40v.npz   # captured motions
 
 Writes <out>/<id>.sized.robot.json (a copy of the spec with required_torque_nm filled in) and
 <out>/<id>.sizing.json (the full report), and prints a table. Never edits the input spec.
@@ -80,6 +81,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-poses", type=int, default=20000, help="cap on swept poses (random sample above it)")
     ap.add_argument("--verified-only", action="store_true", help="suggest only verified catalog entries")
     ap.add_argument("--mjcf", type=Path, help="use MuJoCo inverse dynamics on this MJCF (needs --with mujoco)")
+    ap.add_argument("--dynamic", type=Path, nargs="+", metavar="NPZ",
+                    help="check the leg motors against motions captured by training/locomotion/demand.py (needs --with numpy)")
+    ap.add_argument("--bus-voltage", type=float, default=40.0, help="with --dynamic: volts at the motors (default 40: 12S cut-off minus sag)")
+    ap.add_argument("--dynamic-margin", type=float, default=0.15, help="with --dynamic: torque kept in hand (default 0.15)")
+    ap.add_argument("--derating", type=float, default=0.75, help="with --dynamic: RMS torque limit as a share of rated (default 0.75)")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any joint fails its margin")
     ap.add_argument("--out", type=Path, default=ROOT / "engine" / "sizing" / "out")
     a = ap.parse_args(argv)
@@ -111,6 +117,14 @@ def main(argv: list[str] | None = None) -> int:
     inputs = {"spec": rel(a.spec), "catalog": rel(a.catalog), "overrides": rel(a.overrides),
               "pose_set": rel(a.pose_set), "poses": rel(a.poses), "trajectory": rel(a.trajectory), "mjcf": rel(a.mjcf), "inertials_from": rel(a.inertials_from)}
     report = sizing.size(model, catalog, poses, traj, opts, mj, pose_set, inputs)
+    if a.dynamic:
+        try:
+            import dynamic
+        except ImportError:
+            sys.exit("--dynamic needs numpy: run with `uv run --with numpy engine/sizing/size.py ...`")
+        st = dynamic.Settings(a.bus_voltage, a.dynamic_margin, a.derating)
+        report["inputs"]["dynamic"] = [rel(p) for p in a.dynamic]
+        report["dynamic"] = dynamic.check(spec, catalog, a.dynamic, st, report["inputs"]["dynamic"])
 
     out = a.out.resolve()
     if out.is_relative_to(ROOT / "spec") or out.is_relative_to(ROOT / "actuators"):
@@ -119,8 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     (out / f"{spec['id']}.sized.robot.json").write_text(json.dumps(sizing.sized_spec(spec, report), indent=2) + "\n")
     (out / f"{spec['id']}.sizing.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(sizing.markdown(report))
+    if a.dynamic:
+        print(dynamic.markdown(report["dynamic"]))
     print(f"\nwrote {out / (spec['id'] + '.sized.robot.json')} and {spec['id']}.sizing.json")
-    return 1 if a.strict and any(r.get("status") == "fail" for r in report["joints"]) else 0
+    failed = any(r.get("status") == "fail" for r in report["joints"]) or report.get("dynamic", {}).get("status") == "fail"
+    return 1 if a.strict and failed else 0
 
 
 if __name__ == "__main__":

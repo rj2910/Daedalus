@@ -34,6 +34,7 @@ export const RULES: { text: string; source?: Source }[] = [
   { text: 'The maker advises a direct power cable to each strong motor. Weaker motors may share one cable in a chain.', source: 'manual' },
   { text: 'Braking motors push power back and raise the voltage. Above 55 V a motor’s electronics can fail. A battery can take up this power if it is not full.', source: 'manual' },
   { text: 'Switching motor power on can cause a short voltage peak. The maker shows a capacitor (1000 µF, 100 V as an example) after the switch.', source: 'manual' },
+  { text: 'The four X4-36-L motors (upper-arm turn and elbow) are rated at 24 V and accept 20 to 55 V. On the 48 V line they can turn faster than their rated speed, so limit their speed in the software.', source: 'x4' },
   { text: 'Keep the 12 V and 6 V servos on separate lines. Their cable carries power and data together, so 12 V would reach the 6 V servos.', source: 'sts3032' },
 ]
 

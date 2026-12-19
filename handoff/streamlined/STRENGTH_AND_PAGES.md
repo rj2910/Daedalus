@@ -32,7 +32,8 @@ To continue from another account: check out this branch, read this file, then `d
 - Motor rings finished: dowel pin holes, and stronger knee ring, shin and waist frame (plan, last section; `ringparts.py`). All at about 2x.
 
 ## Next
-1. Rebuild the simulation model (about 25 min), repeat checks and falls, record the 17 clips again (`sim/streamlined_clips.py`).
+1. Tune the walking gains again: at 46.4 kg it now falls at 0.67 m/s and takes pushes worse at 0.50 (plan, last section). Model, falls and
+   all 17 website clips are redone on the finished design.
 2. Cap ankle push-off torque at about half of peak in the controller: both ankle motors stalled together would overload the shin.
 3. Check the carbon shin channel's screwed joint. Wrist bracket is at 1.6x at servo stall.
 4. The knee is at 1.503x of a 1.5x target: take mass out before adding any.

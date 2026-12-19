@@ -3,8 +3,8 @@
 Branch `claude/streamlined-strength-pages-256158` on the fork `rj2910/Daedalus`. Updated after every finished piece.
 To continue from another account: check out this branch, read this file, then `docs/plans/STREAMLINED_HUMANOID_PLAN.md`.
 
-**Rules:** push to `fork` only, never `origin`. No purchases, no paid GPU. Do not change other robots. Do not edit
-`sim/walk_zmp.py` or `sim/walk_zmp_streamlined.json` (another session tunes them on `wave6/streamlined-humanoid`).
+**Rules:** push to `fork` only, never `origin`. No purchases, no paid GPU. Do not change other robots. The CAD files and the
+spec are being changed on `wave6/assembly-guide`: leave them alone here until that branch is merged.
 
 ## Done
 - Arm, waist and torso stress tests. Scripts: `tools/streamlined_checks/` (`cad run armpart.py`, then `python3 fe.py`).

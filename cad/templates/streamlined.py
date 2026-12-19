@@ -160,15 +160,16 @@ H_B = H_A - R("ankle_a") - R("ankle_b") - 1
 HEAD_TOP = 1320.0
 
 ELEC = {  # size (x, y, z), kg, centre (x, y), bottom z: as humanoid.py, re-proportioned to lie over the waist motors
-    "battery": ((130.0, 168.0, 37.2), 1.40, (0.0, 0.0), 967.5), "driver_board": ((110.0, 80.0, 25.0), 0.25, (0.0, 47.0), 1005.5),
-    "compute": ((110.0, 90.0, 35.0), 0.35, (0.0, -42.0), 1005.5), "imu": ((30.0, 30.0, 10.0), 0.02, (0.0, 15.0), 1041.0),
+    "battery": ((130.0, 168.0, 37.2), 1.40, (0.0, 0.0), 967.6), "driver_board": ((110.0, 80.0, 25.0), 0.25, (0.0, 47.0), 1007.3),
+    "compute": ((110.0, 90.0, 35.0), 0.35, (0.0, -42.0), 1007.3), "imu": ((30.0, 30.0, 10.0), 0.02, (0.0, 15.0), 1042.8),
 }
 AL_G_CM3 = 2.70                     # 6061 / 7075
 CF_G_CM3 = 1.60                     # carbon-fibre laminate, about 60 % fibre
-C_CARBON = "#2A2D31"
+C_CARBON, C_STEEL = "#2A2D31", "#B9BEC4"
+STEEL_G_CM3, BUSH_G_CM3 = 7.85, 1.46   # hardened pins; iglidur G bushings
 PRINT_G_CM3 = H.PRINT_G_PER_CM3
 PRINTED = ("torso", "head", "palm_", "finger_")
-CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_")         # every other structural part is aluminium
+CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
 # Allowance for covers (kg per part, left and right alike): not modelled in the skeleton. Total 2.0 kg.
 COVERS = {"torso": 0.60, "pelvis": 0.10, "head": 0.06, "link_thigh": 0.25, "link_shank": 0.25, "link_upper": 0.07,
@@ -316,33 +317,74 @@ def _rib(x0, x1, y, w, z0, z1):
 
 
 # ---- Idler bearings -------------------------------------------------------------------------------
-# A motor's output turns on one face only. The fork arm on the other side runs on a ball bearing, on a pin that stands on a
-# strap from the bracket holding the motor (the motors' rear covers are not structural).
+# A motor's output turns on one face only. The fork arm on the other side runs on a ball bearing. Order of assembly: the motor goes
+# into its ring from behind, the strap is screwed on behind it, the fork slides over both, and the bearing and its pin go in last,
+# from outside. (The motors' rear covers are not structural.)
 BEARING = {"hip_roll": "6902", "knee": "6902", "shoulder_roll": "6901", "elbow": "6901"}
 BEARING_MM = {"6901": (12.0, 24.0, 6.0, 0.011), "6902": (15.0, 28.0, 7.0, 0.016)}          # bore, outside, width, kg
+PIN_THREAD = {"6901": 10.0, "6902": 12.0}                # M10x1 and M12x1, in the strap
 STRAP, IDLER = 4.0, 5.0             # strap thickness; motor's rear face -> fork arm (0.4 + strap + 0.6)
+SEAT = 0.5                          # the strap's boss stands this proud and takes the bearing's inner ring; the fork clears it by 0.1
 
 
-def idler_pin(joint, at, axis, sg):
-    """Pin for joint's bearing. `at` is the strap's outer face on the joint axis, `sg` points from the motor to the bearing."""
-    d, _, w, _ = BEARING_MM[BEARING[joint]]
-    i, out = "xyz".index(axis), None
-    for rr, a, b in ((d / 2 + 1.6, -0.5, 0.6), (d / 2, 0.0, 0.6 + w)):          # shoulder for the inner ring, then the seat
-        c = list(at)
-        c[i] += sg * (a + b) / 2
-        out = _cyl(rr, b - a, c, axis) if out is None else out + _cyl(rr, b - a, c, axis)
+def _along(at, axis, sg, r, a, b):
+    """Cylinder round `axis` from a to b mm past `at`, counted along sg."""
     c = list(at)
-    c[i] += sg * (0.6 + w) / 2
-    return out - _cyl(1.65, 12 + w, c, axis)               # M4 thread for the screw and washer that keep the bearing on
+    c["xyz".index(axis)] += sg * (a + b) / 2
+    return _cyl(r, b - a, c, axis)
 
 
-def idler_bearing(rig, joint, side, arm_part, at, axis, sg):
-    """The bearing itself, pressed into `arm_part`; `at` is the strap's outer face."""
-    d, o, w, _ = BEARING_MM[BEARING[joint]]
-    c = list(at)
-    c["xyz".index(axis)] += sg * (0.6 + w / 2)
-    b = rig.add(_tag(_cyl(o / 2, w, c, axis) - _cyl(d / 2, w + 1, c, axis), f"bearing_{joint}_{side}", "#C9CED2"))
-    rig.fasten(f"bearing_{joint}_{side}_fit", arm_part, b, origin=tuple(c))
+def strap_seat(strap, joint, at, axis, sg, t=STRAP):
+    """The strap with the boss and the threaded hole for joint's pin. `at` is the strap's outer face on the joint axis."""
+    k = BEARING[joint]
+    return strap + _along(at, axis, sg, BEARING_MM[k][0] / 2 + 1.6, -0.5, SEAT) - _along(at, axis, sg, PIN_THREAD[k] / 2, -t - 1, SEAT + 1)
+
+
+def idler_bearing(rig, joint, side, arm_part, strap, at, axis, sg, t=STRAP):
+    """The bearing, pressed into `arm_part`, and the steel pin screwed into `strap` from outside; its head clamps the inner ring."""
+    k = BEARING[joint]
+    d, o, w, _ = BEARING_MM[k]
+    ring = _along(at, axis, sg, o / 2, SEAT, SEAT + w) - _along(at, axis, sg, d / 2, 0, SEAT + w + 1)
+    rig.fasten(f"bearing_{joint}_{side}_fit", arm_part, rig.add(_tag(ring, f"bearing_{joint}_{side}", "#C9CED2")), origin=tuple(at))
+    p = _along(at, axis, sg, PIN_THREAD[k] / 2, -t, SEAT) + _along(at, axis, sg, d / 2, SEAT, SEAT + w) + _along(at, axis, sg, d / 2 + 2, SEAT + w, SEAT + w + 2)
+    p -= _along(at, axis, sg, 3.4, SEAT + w - 3, SEAT + w + 3)                        # 6 mm hexagon socket
+    rig.fasten(f"pin_{joint}_{side}_fix", strap, rig.add(_tag(p, f"pin_{joint}_{side}", C_STEEL)), origin=tuple(at))
+
+
+# ---- Universal joints -----------------------------------------------------------------------------
+# (pin radius, thread radius of the side pins, cross half sizes x y z, lugs' inner and outer faces along x and y, head radius)
+UJOINT = {"ankle": dict(r=6.0, th=5.0, box=(13.0, 20.0, 12.0), x=(14.0, 22.0), y=(21.0, 29.0), head=8.0, bush=1.0, fl=10.0, bore=3.0),
+          "waist": dict(r=5.0, th=4.0, box=(13.0, 19.0, 9.0), x=(14.0, 22.0), y=(20.0, 25.0), head=6.5, bush=1.0, fl=8.5, bore=2.5)}
+
+
+def ujoint(rig, name, at, fork_x, fork_y, join, tail="", sy=1):
+    """Cross of a universal joint: one shaft slides through the x lugs and the cross, two threaded pins enter through the y lugs. All turn
+    in flanged plain bushings. `join(cross)` adds the two joints before anything hangs on the cross; returns the cross."""
+    u, (x0, y0, z0) = UJOINT[name], at
+    bx, by, bz = u["box"]
+    sh = lambda ax, sg, r, a, b: _along(at, ax, sg, r, a, b)
+    c = _box(x0 - bx, x0 + bx, y0 - by, y0 + by, z0 - bz, z0 + bz) - _cyl(u["r"], 2 * bx + 2, at, "x")
+    for s in (1, -1):
+        c -= sh("y", s, u["r"], by - 4, by + 1) + sh("y", s, u["th"], u["r"] + 0.5, by)
+    c -= _along(at, "z", 1, 1.65, 0, bz + 1)                                            # M4 set screw: the shaft turns with the cross
+    cross = rig.add(_tag(c, f"{name}_cross{tail}", H.C_STRUCT))
+    join(cross)
+    sh_ = sh("x", 1, u["r"], -u["x"][1] - 2.5, u["x"][1]) + sh("x", 1, u["head"], u["x"][1], u["x"][1] + 2) - _cyl(u["bore"], 80, at, "x")
+    rig.fasten(f"pin_{name}_shaft{tail}_fix", cross, rig.add(_tag(sh_, f"pin_{name}_shaft{tail}", C_STEEL)), origin=tuple(at))
+    clip = sh("x", -1, u["r"] + 3, u["x"][1] + 0.2, u["x"][1] + 1.2) - _cyl(u["r"], 80, at, "x")
+    rig.fasten(f"clip_{name}{tail}_fix", cross, rig.add(_tag(clip, f"clip_{name}{tail}", C_STEEL)), origin=tuple(at))
+    for s, n in ((1, "a"), (-1, "b")):                                                  # a: left side, b: right side
+        n = n if sy == 1 else {"a": "b", "b": "a"}[n]
+        p = sh("y", s, u["r"], by - 4, u["y"][1]) + sh("y", s, u["th"], u["r"] + 1, by - 4) + sh("y", s, u["head"], u["y"][1], u["y"][1] + 2)
+        p -= sh("y", s, 2.8, u["y"][1] - 3, u["y"][1] + 3)                              # 5 mm hexagon socket
+        rig.fasten(f"pin_{name}_{n}{tail}_fix", cross, rig.add(_tag(p, f"pin_{name}_{n}{tail}", C_STEEL)), origin=tuple(at))
+        for ax, part, m, (a, b) in (("x", fork_x, {"a": "front", "b": "rear"}["a" if s == 1 else "b"], u["x"]), ("y", fork_y, n, u["y"])):
+            q = sh(ax, s, u["r"] + u["bush"], a, b) + sh(ax, s, u["fl"], a - 1, a) - _cyl(u["r"], 120, at, ax)
+            rig.fasten(f"bushing_{name}_{m}{tail}_fit", part, rig.add(_tag(q, f"bushing_{name}_{m}{tail}", "#6B6F45")), origin=tuple(at))
+    return cross
+
+
+KNEE_STRAP_AT = [(67.3 * math.cos(math.radians(q)), 67.3 * math.sin(math.radians(q))) for q in (21, 45, 70, 95)]
 
 
 def ring_band(joint, at, axis, sg, t, depth, window):
@@ -373,15 +415,19 @@ def leg(rig, pelvis, side):
     rig.actuator("hip_pitch", f"hip_pitch_{side}", hp, "y", pelvis)
     # The motor is screwed to this ring first; both slide into the barrel, and screws through the barrel's wall hold the ring.
     rig.fasten(f"hip_pitch_ring_{side}_fix", pelvis, rig.add(_tag(lip("hip_pitch", hp, "y", s), f"hip_pitch_ring_{side}", H.C_STRUCT)))
-    roll_cut = _cyl(R("hip_roll"), LEN("hip_roll"), (0, y0, Z_HIP), "x")
+    roll_cut = _cyl(R("hip_roll"), LEN("hip_roll") + 60, (-30, y0, Z_HIP), "x")       # open behind: the motor comes in from there
     b = _cyl(flange("hip_pitch", 48), PLATE, (0, s * (Y_PLATE - PLATE / 2), Z_HIP), "y")
     b += _box(-32, 32, *Y(Y_PLATE - PLATE, Y_PLATE + 16), Z_HIP - 38, Z_HIP + 42)
     b -= _cyl(24, 60, (0, s * Y_PLATE, Z_HIP), "y")       # only the bolt ring is loaded
     b = b - roll_cut + lip("hip_roll", (0, y0, Z_HIP), "x", 1)
     xs = -LEN("hip_roll") / 2 - GAP - REAR_ROOM + 0.6      # strap behind the roll motor; the plugs sit above and below it
-    b += (_box(xs, -24, *Y(Y_PLATE - PLATE, Y_PLATE), Z_HIP - 28, Z_HIP + 28) + _box(xs, -41.5, *Y(Y_PLATE - PLATE, Y_PLATE + 10), Z_HIP - 28, Z_HIP + 28) - roll_cut) + _box(xs, xs + 6, *Y(Y_PLATE - PLATE, Y_LEG), Z_HIP - 15, Z_HIP + 15) + _box(xs, xs + 6, *Y(Y_PLATE, Y_PLATE + 32), Z_HIP - 22, Z_HIP + 22)
-    b += _cyl(15, 6, (xs + 3, y0, Z_HIP), "x") + idler_pin("hip_roll", (xs, y0, Z_HIP), "x", -1)
+    b += (_box(xs, -24, *Y(Y_PLATE - PLATE, Y_PLATE), Z_HIP - 28, Z_HIP + 28) + _box(xs, -41.5, *Y(Y_PLATE - PLATE, Y_PLATE + 10), Z_HIP - 28, Z_HIP + 28) - roll_cut)
+    b -= _box(xs - 1, xs + 6, *Y(Y_PLATE - PLATE - 1, Y_LEG), Z_HIP - 40, Z_HIP + 40)
+    st = _box(xs, xs + 6, *Y(Y_PLATE - PLATE, Y_LEG), Z_HIP - 15, Z_HIP + 15) + _box(xs, xs + 6, *Y(Y_PLATE - PLATE, Y_PLATE + 32), Z_HIP - 22, Z_HIP + 22)
+    st += _box(xs, xs + 6, *Y(Y_PLATE - PLATE, Y_PLATE + 8), Z_HIP - 28, Z_HIP + 28) + _cyl(15, 6, (xs + 3, y0, Z_HIP), "x")
     pitch_br = rig.add(_tag(b, f"hip_pitch_bracket_{side}", H.C_STRUCT))
+    strap = rig.add(_tag(strap_seat(st, "hip_roll", (xs, y0, Z_HIP), "x", -1, 6), f"hip_strap_{side}", H.C_STRUCT))
+    rig.fasten(f"hip_strap_{side}_fix", pitch_br, strap)
     rev("hip_pitch", pelvis, pitch_br, hp, "y")
     rig.actuator("hip_roll", f"hip_roll_{side}", (0, y0, Z_HIP), "x", pitch_br)
 
@@ -401,7 +447,7 @@ def leg(rig, pelvis, side):
         b += _rib(xi + 1, xi - 13, y0 + sy * 22.5, 5, zt + 5, zt + 22) + _rib(-xr - 1, -xr + 15, y0 + sy * 13, 5, zt + 5, zt + 24)
     roll_br = rig.add(_tag(b, f"hip_roll_bracket_{side}", H.C_STRUCT))
     rev("hip_roll", pitch_br, roll_br, (0, y0, Z_HIP), "x")
-    idler_bearing(rig, "hip_roll", side, roll_br, (xs, y0, Z_HIP), "x", -1)
+    idler_bearing(rig, "hip_roll", side, roll_br, strap, (xs, y0, Z_HIP), "x", -1, 6)
     zy = zt - LEN("hip_yaw")
     hy, ry = (0, y0, zt - LEN("hip_yaw") / 2), R("hip_yaw")
     rig.actuator("hip_yaw", f"hip_yaw_{side}", hy, "z", roll_br)
@@ -439,11 +485,19 @@ def leg(rig, pelvis, side):
     th += ring_band("knee", k_at, "y", s, 1.5, 14, _box(-45, kr - 2, y0 - kh, y0 + kh, Z_KNEE - 52, zc))       # thin run-out at both ends of the band
     ks = kh + 0.4 + STRAP
     fan = _cyl(kr + 5, STRAP, (0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE), "y") & _box(a, kr + 5, y0 - 60, y0 + 60, Z_KNEE + 20, zc)
-    arm_ = bd.Pos(0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE) * bd.Rot(0, -45, 0) * _box(0, kr + 4, -STRAP / 2, STRAP / 2, -13, 13)
-    th += (fan - _cyl(kr - 8, 3 * kh, k_at, "y")) + arm_ + _cyl(13, STRAP, (0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE), "y")
-    th += (_cyl(kr + 5, 4, (0, y0 - s * (kh - 1), Z_KNEE), "y") & _box(a, kr + 5, y0 - 60, y0 + 60, Z_KNEE + 20, zc)) - _cyl(kr + BORE, 3 * kh, k_at, "y")
-    th += idler_pin("knee", (0, y0 - s * ks, Z_KNEE), "y", -s)
+    arm_ = bd.Pos(0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE) * bd.Rot(0, -45, 0) * _box(0, kr + 4, -STRAP / 2, STRAP / 2, -15, 15)
+    th += (_cyl(kr + 5, 3.4, (0, y0 - s * (kh - 1.3), Z_KNEE), "y") & _box(a, kr + 5, y0 - 60, y0 + 60, Z_KNEE + 20, zc)) - _cyl(kr + BORE, 3 * kh, k_at, "y")
+    st = (fan - _cyl(kr - 8, 3 * kh, k_at, "y")) + arm_ + _cyl(13, STRAP, (0, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE), "y")
+    for px, pz in KNEE_STRAP_AT:                          # bosses on the shell for the strap's screws
+        boss = _cyl(4.8, 12, (px, y0 - s * (kh - 5.6), Z_KNEE + pz), "y")
+        low = _box(-99, 99, y0 - 99, y0 + 99, Z_KNEE, zc)       # nothing above the collar: the carbon tube starts there
+        th += (boss & low) - _cyl(kr + BORE, 3 * kh, k_at, "y")
+        st += _cyl(4.8, STRAP, (px, y0 - s * (kh + 0.4 + STRAP / 2), Z_KNEE + pz), "y") & low
+    for x, w in ((15.8, 22.5), (24.9, 11.6)):              # room for the heads of two screws going up to the hip yaw motor
+        th -= _cyl(3.8, zy - GAP - 6 - zc, (x, y0 + s * w, (zy - GAP - 6 + zc) / 2), "z")
     thigh = rig.add(_tag(th, f"link_thigh_{side}", H.C_LINK))
+    strap = rig.add(_tag(strap_seat(st, "knee", (0, y0 - s * ks, Z_KNEE), "y", -s), f"knee_strap_{side}", H.C_STRUCT))
+    rig.fasten(f"knee_strap_{side}_fix", thigh, strap)
     rev("hip_yaw", roll_br, thigh, (0, y0, zy), "z")
     tb = rig.add(_tag(tube, f"thigh_tube_{side}", C_CARBON))
     rig.fasten(f"thigh_tube_{side}_bond", thigh, tb)
@@ -482,22 +536,18 @@ def leg(rig, pelvis, side):
         sh += _box(8, ra + 8, *sorted((y0 + sy * 22, y0 + sy * 29)), z_fork - 11, z_fork + 4)
         sh += _box(16, ra + 4, *sorted((y0 + sy * 22, y0 + sy * 29)), z_fork + 2, zb - 15) - _cyl(rb + 0.8, 2 * mh, (0, y0, zb), "y")      # up along the motor
         sh += _box(ra + 2, ra + 8, *sorted((y0 + sy * 18, y0 + sy * 30)), z_fork - 9, zb - 15)
-    sh -= _cyl(6, 70, (0, y0, Z_U0), "y")
+    sh -= _cyl(7, 70, (0, y0, Z_U0), "y")                # plain bushings, 12 mm bore
     # Carbon channel down the shin, bolted to the clamps: the flanges stop it bending when the toes push.
     plate = _box(ra + 8, ra + 34, y0 - 30, y0 + 30, z_fork, KNEE_BOX_TOP + 18) - _box(ra + 12, ra + 37, y0 - 26.5, y0 + 26.5, z_fork - 1, KNEE_BOX_TOP + 19)
     shank = rig.add(_tag(sh, f"link_shank_{side}", H.C_LINK))
     rev("knee", thigh, shank, (0, y0, Z_KNEE), "y")
-    idler_bearing(rig, "knee", side, shank, (0, y0 - s * ks, Z_KNEE), "y", -s)
+    idler_bearing(rig, "knee", side, shank, strap, (0, y0 - s * ks, Z_KNEE), "y", -s)
     pl = rig.add(_tag(plate, f"shank_plate_{side}", C_CARBON))
     rig.fasten(f"shank_plate_{side}_mount", shank, pl)
     rig.actuator("ankle_a", f"ankle_a_{side}", (0, y0, za), "y", shank)
     rig.actuator("ankle_b", f"ankle_b_{side}", (0, y0, zb), "y", shank)
 
     # Ankle: universal joint, foot, cranks and rods (built at crank angle 0).
-    cr = _box(-12, 12, y0 - 12, y0 + 12, Z_U0 - 12, Z_U0 + 12)
-    cr += _cyl(6, 58, (0, y0, Z_U0), "y") + _cyl(6, 44, (0, y0, Z_U0), "x")
-    cross = rig.add(_tag(cr, f"ankle_cross_{side}", H.C_STRUCT))
-    rev("ankle_pitch", shank, cross, (0, y0, Z_U0), "y", motor=False)
     ft = _round_z(_box(FOOT_X0, FOOT_X1, y0 - FOOT_W / 2, y0 + FOOT_W / 2, 0, FOOT_T), 25)
     # Sole plate 4 mm thick with a 6 mm rim and a centre rib (a rubber sole will fill the pockets).
     for x0, x1 in ((FOOT_X0 + 6, -30), (-24, 24), (30, FOOT_X1 - 6)):
@@ -508,9 +558,13 @@ def leg(rig, pelvis, side):
         ft += bd.Pos(-CRANK, y0 + sx * ROD_Y, Z_U0 + ROD_Z) * bd.Sphere(7)
     for sy in (1, -1):                                    # ribs from the ankle lugs along the sole
         ft += _rib(20, 78, y0 + sy * 10, 5, FOOT_T - 1, FOOT_T + 24) + _rib(-20, -50, y0 + sy * 10, 5, FOOT_T - 1, FOOT_T + 24)
-    ft -= _cyl(6, 46, (0, y0, Z_U0), "x")
+    ft -= _cyl(7, 46, (0, y0, Z_U0), "x")
     foot = rig.add(_tag(ft, f"foot_{side}", H.C_LINK))
-    rev("ankle_roll", cross, foot, (0, y0, Z_U0), "x", motor=False)
+
+    def join(cross):
+        rev("ankle_pitch", shank, cross, (0, y0, Z_U0), "y", motor=False)
+        rev("ankle_roll", cross, foot, (0, y0, Z_U0), "x", motor=False)
+    ujoint(rig, "ankle", (0, y0, Z_U0), foot, shank, join, f"_{side}", s)
     for n, o, zm in (("a", s, za), ("b", -s, zb)):
         yc = y0 + o * (CRANK_IN + CRANK_T / 2)
         yr = y0 + o * ROD_Y
@@ -525,9 +579,13 @@ def leg(rig, pelvis, side):
 
 
 # ---- Upper body -----------------------------------------------------------------------------------
+PANEL_X, PANEL_Z = -58.0, (896.0, 1114.0)                # torso back panel: everything behind this plane, between these heights
+TRAY_Z, TRAY_T = 1004.9, 2.3
+
+
 def torso_part():
     def section(size, z, inset=0.0):
-        return bd.Pos(0, 0, z) * bd.RectangleRounded(size[0] - 2 * inset, size[1] - 2 * inset, 28 - inset)
+        return bd.Pos(0, 0, z) * bd.RectangleRounded(size[0] - 2 * inset, size[1] - 2 * inset, 20 - inset)      # corners tight enough for the waist motors to pass
 
     z_chest = Z_SHOULDER - R("shoulder_pitch") - 12
 
@@ -537,7 +595,14 @@ def torso_part():
         return low + bd.extrude(section(TORSO_CHEST, z_chest, inset), amount=b - z_chest)
 
     t = body(0) - body(WALL)
+    t += (body(WALL + 0.2) - body(WALL + 2.2)) & _box(-64, PANEL_X + 6, -120, 120, PANEL_Z[0] - 4, PANEL_Z[1] + 4)       # lip the panel's edges rest on
+    for z0, z1 in ((PANEL_Z[0] - 3, PANEL_Z[0] + 9), (PANEL_Z[1] - 9, PANEL_Z[1] + 3)):                                  # strips for its screws
+        t += (body(WALL + 0.2) - body(WALL + 8)) & _box(-80, -62, -120, 120, z0, z1)
+    for z0, z1 in ((TRAY_Z - 4.2, TRAY_Z - 0.1), (TRAY_Z + TRAY_T + 0.2, TRAY_Z + TRAY_T + 3.2)):                         # grooves for the electronics tray
+        t += (body(WALL - 0.5) & _box(PANEL_X + 2, 52, -120, 120, z0, z1)) - _box(-90, 90, -87.5, 87.5, z0 - 1, z1 + 1)
     t -= _box(-TORSO_LOW[0] / 2 + WALL, TORSO_LOW[0] / 2 - WALL, -TORSO_LOW[1] / 2 + WALL, TORSO_LOW[1] / 2 - WALL, Z_TORSO0 - 1, Z_TORSO0 + WALL + 1)   # open below
+    xw, zm = TORSO_LOW[0] / 2 - WALL - 0.1, Z_UW + W_H + 38                              # pads for the upper screws of the waist frame
+    t += (_cyl(6.5, 10, (xw + 5, 53, zm), "x") + _cyl(6.5, 10, (xw + 5, -53, zm), "x")) & body(1)
     t -= servo_mount_cut((0, 0, Z_TORSO1 - WALL), (0, 0, 1), (-1, 0, 0), WALL)            # neck yaw servo, screwed on from above
     for s in (1, -1):                                     # side openings for the shoulder pitch outputs
         t -= _cyl(R("shoulder_pitch"), 2 * WALL, (0, s * TORSO_HW, Z_SHOULDER), "y")
@@ -546,7 +611,26 @@ def torso_part():
         t += (_cyl(R("shoulder_pitch") + 15, 10, (0, s * (TORSO_HW - 8), Z_SHOULDER), "y") - _cyl(R("shoulder_pitch"), 60, (0, s * TORSO_HW, Z_SHOULDER), "y")) \
             & _box(-70, 70, -TORSO_HW, TORSO_HW, Z_TORSO0, Z_TORSO1)
         t -= _cyl(R("shoulder_pitch") + 14.2, 6, (0, s * TORSO_HW, Z_SHOULDER), "y") & _box(-70, 70, -TORSO_HW - 5, TORSO_HW + 5, Z_TORSO0, Z_TORSO1 - 3)
-    return _tag(t, "torso", H.C_LINK)
+    t -= _box(PANEL_X - 4, 56, -87.5, 87.5, TRAY_Z - 2, ELEC["compute"][3] + ELEC["compute"][0][2] + 0.5)                # the boards pass under the shoulder motors
+    win = _box(-90, PANEL_X, -120, 120, *PANEL_Z)
+    panel = (body(0) - body(WALL)) & _box(-90, PANEL_X - 0.3, -120, 120, PANEL_Z[0] + 0.3, PANEL_Z[1] - 0.3)
+    t -= win & (body(0) - body(WALL))
+    return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
+
+
+def tray_part():
+    """Carbon plate that slides into the torso from behind with the battery strapped under it and the boards on top."""
+    p = _box(PANEL_X + 4, 54, -91.5, 91.5, TRAY_Z, TRAY_Z + TRAY_T)
+    for x in (-27, 27):                                   # slots for the battery straps, beside the battery and between the boards
+        for y in (-88.5, 88.5):
+            p -= _box(x - 11, x + 11, y - 1.5, y + 1.5, TRAY_Z - 1, TRAY_Z + 5)
+    for x in (-27, 27):
+        p -= _round_z(_box(x - 19, x + 19, -70, -12, TRAY_Z - 1, TRAY_Z + 5), 6) + _round_z(_box(x - 19, x + 19, 18, 76, TRAY_Z - 1, TRAY_Z + 5), 6)
+    return _tag(p, "electronics_tray", C_CARBON)
+
+
+W_SPLIT = 57.5                      # waist frame: motor b's ring starts here
+WAIST_RING_AT = [(48.0, -46.2, 5), (55.8, -36.4, 4), (-4.0, -47.4, 4)]                        # its screws: x, z from the motor axis, size
 
 
 def waist(rig, pelvis):
@@ -569,13 +653,9 @@ def waist(rig, pelvis):
     for sx in (1, -1):
         b += _cyl(8.5, 8, (sx * 18, 0, u), "x") + _box(sx * 14, sx * 22, -8.5, 8.5, z0, u)
         b += _cyl(6, u + W_BZ - z0, (-W_BX, sx * W_Y, (z0 + u + W_BZ) / 2), "z") + bd.Pos(-W_BX, sx * W_Y, u + W_BZ) * bd.Sphere(6)
-    b -= _cyl(6, 46, (0, 0, u), "x")
+    b -= _cyl(6, 46, (0, 0, u), "x")                      # plain bushings, 10 mm bore
     br = rig.add(_tag(b, "waist_bracket", H.C_STRUCT))
     rig.revolute("waist_yaw", pelvis, br, (0, 0, Z_YAW), "z", LIMITS["waist_yaw"], MOTOR["waist_yaw"])
-    c = bd.Pos(0, 0, u) * bd.Sphere(12) + _cyl(6, 52, (0, 0, u), "y") + _cyl(6, 44, (0, 0, u), "x")
-    cross = rig.add(_tag(c, "waist_cross", H.C_STRUCT))
-    rig.revolute("waist_roll", br, cross, (0, 0, u), "x", LIMITS["waist_roll"])
-
     # Frame: cradle under the two motors, lugs down to the cross.
     xm, zm, rm, lm = W_CRANK - W_BX, u + W_H, R("waist_a"), LEN("waist_a")
     f = _box(xm - 40, xm + 40, -lm + 4, lm - 4, zm - rm - 3, zm - 26) - _box(-27, 27, -21, 21, zm - rm - 4, zm) - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
@@ -594,18 +674,31 @@ def waist(rig, pelvis):
         if sx > 0:
             for sy in (1, -1):                            # up to a second row of screws: the two rows together take the motors' twist
                 fl += _box(xw - 4, xw, *sorted((sy * 46, sy * 63)), zm - 30, zm + 45)
-                fl += _box(xm + 8, xw - 3, *sorted((sy * 58, sy * 66)), zm - 10, zm + 45) + _cyl(6.5, 5.2, (xw - 1.4, sy * 53, zm + 38), "x")
+                fl += _box(xm + 8, xw - 3, *sorted((sy * 58, sy * 66)), zm - 10, zm + 45)
         f += fl - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
     for j, sy in (("waist_a", 1), ("waist_b", -1)):       # ring on each motor's output side
         c = (xm, sy * (1 + lm / 2), zm)
         bx = _box(-7, xm + 40, *sorted((sy * (lm - 12), sy * (lm + 1))), zm - rm - 3, zm - 26)
         f += bx - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y") + lip(j, c, "y", sy) + (lip(j, c, "y", sy, rm + 2) & bx)
         f += ring_band(j, c, "y", sy, 2.5, 8, _box(xm - 80, xw - 0.5, -lm + 2, lm - 2, zm - 80, zm + 80) + _box(xm - 80, xw - 3, -lm - 2, lm + 2, zm - 80, zm + 80))      # full hoop; its outer 3 mm shaved where the torso wall curves in
+    # Motor b's ring is a part of its own: both motors go in from that side, then the ring (screwed to motor b first) closes the frame.
+    loose = _box(xm - 90, xw + 1, -lm - 10, -W_SPLIT, zm - 90, zm + 90) + _box(xw - 4.01, xw + 3, -lm - 10, -45, zm - 25.99, zm + 90)
+    for x0, x1, z0 in ((40, 61, zm - rm - 3), (-7.9, 10, zm - rm - 3)):                       # beams that carry its three screws
+        f += _box(x0, x1, -(lm + 1 if x0 > 0 else W_SPLIT + 8), -27, z0, zm - (28 if x0 > 0 else 38)) - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
+    ring_b, f = f & loose, f - loose
+    for x, dz, sz in WAIST_RING_AT:                       # sunk heads: the crank passes in front of them
+        ring_b -= _cyl(4.7 if sz == 5 else 3.8, 12, (x, -lm - 1 + (5 if sz == 5 else 4) - 6, zm + dz), "y")
     f -= _cyl(6, 70, (0, 0, u), "y")
     frame = rig.add(_tag(f, "waist_frame", H.C_STRUCT))
-    rig.revolute("waist_pitch", cross, frame, (0, 0, u), "y", LIMITS["waist_pitch"])
+
+    def join(cross):
+        rig.revolute("waist_roll", br, cross, (0, 0, u), "x", LIMITS["waist_roll"])
+        rig.revolute("waist_pitch", cross, frame, (0, 0, u), "y", LIMITS["waist_pitch"])
+    ujoint(rig, "waist", (0, 0, u), br, frame, join)
+    ring_b = rig.add(_tag(ring_b, "waist_ring_b", H.C_STRUCT))
+    rig.fasten("waist_ring_b_fix", frame, ring_b)
     for n, s in (("a", 1), ("b", -1)):
-        rig.actuator(f"waist_{n}", f"waist_{n}", (xm, s * (1 + lm / 2), zm), "y", frame)
+        rig.actuator(f"waist_{n}", f"waist_{n}", (xm, s * (1 + lm / 2), zm), "y", frame if s > 0 else ring_b)
         y0 = 1 + lm
         k = _cyl(flange(f"waist_{n}", 32), 6, (xm, s * (y0 + 3), zm), "y") + _box(-W_BX, xm, s * y0, s * (y0 + 6), zm - 7, zm + 7)
         k += _cyl(7, 6, (-W_BX, s * (y0 + 3), zm), "y") + _cyl(4, y0 - W_Y, (-W_BX, s * (y0 + W_Y) / 2, zm), "y")
@@ -631,9 +724,9 @@ def wrist(rig, fore, side, s, y, z_wt):
     def Y(a, b):
         return sorted((y + s * a, y + s * b))
 
-    b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(P_OFF - 23, P_OFF + 9, *Y(-22.8, fp + 4), z_wt - 5, z_wt - 1)
+    b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(P_OFF - 23, P_OFF + 9, *Y(-25.4, fp + 4), z_wt - 5, z_wt - 1)
     b += _box(P_OFF - 23, P_OFF + 9, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(11, 4, (0, y + s * (fp + 2), zp), "y")
-    b += _box(-9, 9, *Y(-22.8, -19.2), zp, z_wt - 1) + _cyl(9, 3.6, (0, y - s * 21, zp), "y")
+    b += _box(-9, 9, *Y(-25.4, -21.8), zp, z_wt - 1) + _cyl(9, 3.6, (0, y - s * 23.6, zp), "y")
     b -= _cyl(5.1, 30, (0, y - s * 25, zp), "y") + _cyl(7.1, 30, (0, y + s * 25, zp), "y") + servo_mount_cut(*ps, 4) + _cyl(3.1, 3.2, (0, y, z_wt + 2.6), "z")
     br = rig.add(_tag(b, f"wrist_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"wrist_roll_{side}", fore, br, (0, y, z_wt + 4), "z", limits("wrist_roll", side), MOTOR["wrist_roll"])
@@ -666,7 +759,7 @@ def wrist(rig, fore, side, s, y, z_wt):
     rig.servo(f"wrist_yaw_{side}", *ys, link)
     # Journals: put in from outside through the bracket, screwed to the link's cheeks. The driven pulley is one of them.
     big = _cyl(7, hub1 - 15, (0, y + s * (hub1 + 15) / 2, zp), "y") + _cyl(p2, BELT_W, (0, yb, zp), "y")
-    pin = _cyl(5, 9.3, (0, y - s * 19.65, zp), "y") + _cyl(7, 1.5, (0, y - s * 23.7, zp), "y") - _cyl(1.6, 80, (0, y, zp), "y")
+    pin = _cyl(5, 11.9, (0, y - s * 20.95, zp), "y") + _cyl(7, 1.5, (0, y - s * 26.3, zp), "y") - _cyl(1.6, 80, (0, y, zp), "y")
     rig.fasten(f"wrist_pitch_pulley_{side}_fix", link, rig.add(_tag(big, f"wrist_pitch_pulley_{side}", H.C_STRUCT)))
     rig.fasten(f"wrist_pitch_pin_{side}_fix", link, rig.add(_tag(pin, f"wrist_pitch_pin_{side}", H.C_STRUCT)))
     pul = _cyl(y1, BELT_W, (YAW_BELT_X, y, zp), "x") + _cyl(6, YAW_BELT_X - BELT_W / 2 - fx - 1.6, ((YAW_BELT_X - BELT_W / 2 + fx + 1.6) / 2, y, zp), "x")
@@ -726,15 +819,26 @@ def palm_hand(rig, link, side, s, y, zy):
     jobs += [("thumb_rotation", H.FINGERS["index"][0], z0 + 45.0, 1), ("thumb_mcp", H.FINGERS["middle"][0], z0 + 45.0, 1)]
     for name, x, zb, up in jobs:
         parts[f"actuator_{name}_{side}"].wrapped = finger_servo(x, y, zb, up, s).wrapped
-        for sy in (1, -1):
-            e = zb + up * 20.55                                           # the ears rest on ledges, screwed from the shaft side
-            q = _box(x - 6, x + 6, *sorted((y + sy * 12, y + sy * 15)), *sorted((e, e - up * 5)))
+        for sy in (1, -1):                                # the ears sit in closed slots: no screws, the two halves hold them
+            q = _box(x - 7.8, x + 7.8, *sorted((y + sy * 11.8, y + sy * 15)), *sorted((zb + up * 15.5, zb + up * 24.0)))
             add = q if add is None else add + q
-            for dx in (3.5, -3.5):
-                h = _cyl(0.85, 5, (x + dx, y + sy * 14, e - up * 2.4), "z")                          # M2 into the plastic
-                cut = h if cut is None else cut + h
-        cut += finger_servo(x, y, zb, up, s, 0.2)
-    palm.wrapped = (bd.Part(palm.wrapped) + add - cut).wrapped
+        q = finger_servo(x, y, zb, up, s, 0.2)
+        cut = q if cut is None else cut + q
+    for x, z in palm_posts(z0):                           # posts between the servos, for the screws that join the halves
+        add += _box(x - 3, x + 3, y - 15, y + 15, z - 4, z + 4)
+    whole, ys = bd.Part(palm.wrapped) + add - cut, y + s * PALM_SPLIT
+    back = _box(-60, 60, *sorted((ys, ys + s * 40)), z0 - 10, z0 + 120)
+    for x, z in palm_posts(z0):
+        whole -= _cyl(2.6, 10, (x, y + s * (PALM_T / 2 + 5 - 2.6), z), "y")                    # sunk heads
+    palm.wrapped = (whole - back).wrapped
+    rig.fasten(f"palm_back_{side}_fix", palm, rig.add(_tag(whole & back, f"palm_back_{side}", H.C_GRIP)))
+
+
+PALM_SPLIT = 5.8                    # the halves meet at the servo shafts, so every servo lifts straight out
+
+
+def palm_posts(z0):
+    return [(x, z0 + h) for x, h in ((18.5, 18.0), (-18.5, 18.0), (18.5, 70.0), (-18.5, 70.0))]
 
 
 def arm(rig, torso, side):
@@ -748,12 +852,14 @@ def arm(rig, torso, side):
     yp = TORSO_HW + GAP
     b = _cyl(flange("shoulder_pitch", 34), PLATE, (0, s * (yp + PLATE / 2), z), "y") + _box(-24, 24, s * yp, s * (yp + PLATE + 14), z - 30, z + 30)
     bx = _box(19, LEN("shoulder_roll") / 2, *sorted((s * yp, s * (yp + PLATE + 24))), z - 36, z + 36)
-    b = b + bx - _cyl(R("shoulder_roll"), LEN("shoulder_roll"), (0, y, z), "x")
+    b = b + bx - _cyl(R("shoulder_roll"), LEN("shoulder_roll") + 40, (-20, y, z), "x")      # open behind: the motor comes in from there
     b += lip("shoulder_roll", (0, y, z), "x", 1) + (lip("shoulder_roll", (0, y, z), "x", 1, R("shoulder_roll") + 4) & bx)
     xs = -LEN("shoulder_roll") / 2 - 0.4 - STRAP           # strap behind the roll motor for the idler pin
-    b += _box(xs, -23, *sorted((s * yp, s * (yp + PLATE + 3))), z - 20, z + 20) - _cyl(R("shoulder_roll"), LEN("shoulder_roll") + 0.8, (0, y, z), "x")
-    b += _box(xs, xs + STRAP, *sorted((s * yp, y)), z - 18, z + 18) + _cyl(18, STRAP, (xs + STRAP / 2, y, z), "x") + idler_pin("shoulder_roll", (xs, y, z), "x", -1)
+    b += _box(xs + STRAP, -23, *sorted((s * yp, s * (yp + PLATE + 5.4))), z - 20, z + 20) - _cyl(R("shoulder_roll"), 120, (0, y, z), "x")
+    st = _box(xs, xs + STRAP, *sorted((s * yp, y)), z - 18, z + 18) + _box(xs, xs + STRAP, *sorted((s * yp, s * (yp + PLATE + 5.4))), z - 20, z + 20) + _cyl(18, STRAP, (xs + STRAP / 2, y, z), "x")
     bracket = rig.add(_tag(b, f"shoulder_bracket_{side}", H.C_STRUCT))
+    strap = rig.add(_tag(strap_seat(st, "shoulder_roll", (xs, y, z), "x", -1), f"shoulder_strap_{side}", H.C_STRUCT))
+    rig.fasten(f"shoulder_strap_{side}_fix", bracket, strap)
     rig.revolute(f"shoulder_pitch_{side}", torso, bracket, sp, "y", limits("shoulder_pitch", side), MOTOR["shoulder_pitch"])
     rig.actuator("shoulder_roll", f"shoulder_roll_{side}", (0, y, z), "x", bracket)
 
@@ -765,7 +871,7 @@ def arm(rig, torso, side):
     u += _cyl(flange("shoulder_roll", 30), 6, (xi + 3, y, z), "x") + _box(xi, xi + 6, y - 22, y + 22, zb - 8, z)
     u += _cyl(18, 6, (-xb - 3, y, z), "x") + _box(-xb - 6, -xb, y - 16, y + 16, zb - 8, z) - _cyl(12, 12, (-xb - 3, y, z), "x")
     upper = rig.add(_tag(u, f"link_upper_{side}", H.C_LINK))
-    idler_bearing(rig, "shoulder_roll", side, upper, (xs, y, z), "x", -1)
+    idler_bearing(rig, "shoulder_roll", side, upper, strap, (xs, y, z), "x", -1)
     zy = zb - 8 - LEN("shoulder_yaw")
     sw, rw, lw = (0, y, zy + LEN("shoulder_yaw") / 2), R("shoulder_yaw"), LEN("shoulder_yaw")
     rig.actuator("shoulder_yaw", f"shoulder_yaw_{side}", sw, "z", upper)
@@ -784,9 +890,14 @@ def arm(rig, torso, side):
     b += _cyl(re + 3, 8, (0, y + s * (le - RING[MOTOR["elbow"]]["back"] - 4), ze), "y") - _cyl(re, 3 * le, el, "y")     # hoop behind the ring
     b += lip("elbow", el, "y", s) + (lip("elbow", el, "y", s, re + 4) & _box(-32, 32, y - le, y + le, ze + 8, ze + re + 6))
     ys = y - s * (le + 0.4 + STRAP / 2)                    # strap down the motor's inner side for the idler pin
-    b += _box(-13, 13, ys - STRAP / 2, ys + STRAP / 2, ze, ze + re + 6) + _cyl(13, STRAP, (0, ys, ze), "y")
-    b += _box(-20, 20, *sorted((ys, y - s * (le - 3))), ze + re + 0.3, ze + re + 6) + idler_pin("elbow", (0, y - s * (le + 0.4 + STRAP), ze), "y", -s)
+    st = _box(-13, 13, ys - STRAP / 2, ys + STRAP / 2, ze, ze + re + 6) + _cyl(13, STRAP, (0, ys, ze), "y") + _box(-20, 20, ys - STRAP / 2, ys + STRAP / 2, ze + re + 0.3, ze + re + 14)
+    yf = sorted((y - s * 18, y - s * (le + 0.4)))          # foot of the strap: a slab and two posts, four screws
+    b += _box(-20, 20, *yf, ze + re + 0.3, ze + re + 6)
+    for sx in (1, -1):
+        b += _box(*sorted((sx * 10, sx * 20)), *yf, ze + re + 5, ze + re + 14)
     elbow_br = rig.add(_tag(b, f"elbow_bracket_{side}", H.C_STRUCT))
+    strap = rig.add(_tag(strap_seat(st, "elbow", (0, y - s * (le + 0.4 + STRAP), ze), "y", -s), f"elbow_strap_{side}", H.C_STRUCT))
+    rig.fasten(f"elbow_strap_{side}_fix", elbow_br, strap)
     rig.revolute(f"shoulder_yaw_{side}", upper, elbow_br, (0, y, zy), "z", limits("shoulder_yaw", side), MOTOR["shoulder_yaw"])
     rig.actuator("elbow", f"elbow_{side}", el, "y", elbow_br)
 
@@ -795,10 +906,11 @@ def arm(rig, torso, side):
         return sorted((y + s * (le + e), y - s * (le + e + IDLER - GAP)))
     sleeve = _round_z(_box(-20, 20, *across(8.5), z_wt, z_top), 8) - _round_z(_box(-18, 18, *across(6.5), z_wt, z_top), 6)
     f = None
-    for z0, z1 in ((z_wt, z_wt + 4), (z_top - 4, z_top)):
-        web = _round_z(_box(-18, 18, *across(6.5), z0, z1), 6)
-        web -= servo_mount_cut(*roll_servo(s, y, z_wt), 4) if z0 == z_wt else _cyl(12, 400, (0, y, z0), "z")      # the servo screws to the lower web
-        f = web if f is None else f + web
+    end = _round_z(_box(-18, 18, *across(6.5), z_wt, z_wt + 4), 6)
+    for sx in (1, -1):                                    # blocks beside the servo for the screws through the tube
+        end += _box(*sorted((sx * 12.8, sx * 18)), y - 11, y + 11, z_wt + 3, z_wt + 11)
+    end -= servo_mount_cut(*roll_servo(s, y, z_wt), 4)     # the servo screws to it, then both slide into the tube
+    f = _round_z(_box(-18, 18, *across(6.5), z_top - 4, z_top), 6) - _cyl(12, 400, (0, y, z_top), "z")
     for sy in (1, -1):
         out = sy == s                                         # output side, bearing side
         yc = y + sy * (le + (GAP if out else IDLER) + 3)
@@ -809,9 +921,11 @@ def arm(rig, torso, side):
     fore = rig.add(_tag(f, f"link_forearm_{side}", H.C_LINK))
     sl = rig.add(_tag(sleeve, f"forearm_tube_{side}", C_CARBON))
     rig.fasten(f"forearm_tube_{side}_bond", fore, sl)
+    end = rig.add(_tag(end, f"forearm_end_{side}", H.C_LINK))
+    rig.fasten(f"forearm_end_{side}_fix", fore, end)
     rig.revolute(f"elbow_{side}", elbow_br, fore, el, "y", limits("elbow", side), MOTOR["elbow"])
-    idler_bearing(rig, "elbow", side, fore, (0, y - s * (le + 0.4 + STRAP), ze), "y", -s)
-    link, zy = wrist(rig, fore, side, s, y, z_wt)
+    idler_bearing(rig, "elbow", side, fore, strap, (0, y - s * (le + 0.4 + STRAP), ze), "y", -s)
+    link, zy = wrist(rig, end, side, s, y, z_wt)
     palm_hand(rig, link, side, s, y, zy)
     hand_mount(rig, next(p for p in rig.parts if p.label == f"palm_{side}"), side, y, zy)
 
@@ -848,13 +962,14 @@ def neck_and_head(rig, torso):
     ring = _box(-12, 12, -62, 62, z_np + 19, zc + 6)
     ring = _round_z(ring, 5) - _box(-20, 20, -50, 50, z_np + 30, zc - 2)
     hd = crown + bd.Pos(45, 0, 0) * ring + _box(-44, -32, -24.6, 23, z_np + 19, zc + 25)
-    for y0, y1, hub in ((19, 23, _cyl(6, 3.2, (0, 17.6, z_np), "y")), (-24.6, -20.6, None)):      # output side, idler side
+    horn = _cyl(6, 3.0, (0, 17.5, z_np), "y") - _cyl(3.0, 20, (0, 7.4, z_np), "y")          # servo horn: pressed on the shaft first, the head's arm is screwed to it
+    for y0, y1 in ((19, 23), (-24.6, -20.6)):             # output side, idler side
         hd += _cyl(9.4, 4, (0, (y0 + y1) / 2, z_np), "y") + _box(-9.4, 9.4, y0, y1, z_np, z_np + 29) + _box(-44, 50, y0, y1, z_np + 19, z_np + 29)
-        if hub:
-            hd += hub
     hd -= _cyl(3.0, 2 * 20.8, (0, -2.8, z_np), "y")
     head = rig.add(_tag(hd, "head", H.C_STRUCT))
+    horn = rig.add(_tag(horn, "horn_neck_pitch", H.C_STRUCT))
     rig.revolute("neck_pitch", neck, head, (0, 0, z_np), "y", LIMITS["neck_pitch"], MOTOR["neck_pitch"])
+    rig.fasten("horn_neck_pitch_fix", head, horn)
 
 
 def attachments():
@@ -874,8 +989,20 @@ def attachments():
     xw = TORSO_LOW[0] / 2
     for sx, ys in ((1, (48, 12, -12, -48)), (-1, (36, 12, -12, -36))):
         out.append(("torso", "waist_frame", 4, [(sx * (xw + 1), w, zm - 38) for w in ys], (-sx, 0, 0), 5.2, 5, False))
-    out.append(("torso", "waist_frame", 4, [(xw + 2, w, zm + 38) for w in (53, -53)], (-1, 0, 0), 5, 5, False))
+    for part, w in (("waist_frame", 53), ("waist_ring_b", -53)):
+        out.append(("torso", part, 4, [(xw + 2, w, zm + 38)], (-1, 0, 0), 6.2, 5, False))
     out.append(("waist_yaw_cup", "pelvis", 5, [(a, b, Z_WAIST + 5) for a in (37, -37) for b in (37, -37)], (0, 0, -1), 5, 6, False))
+    out.append(("torso_back", "torso", 3, [(-TORSO_AT(zz) - 0.0, w, zz) for zz in (PANEL_Z[0] + 4.5, PANEL_Z[1] - 4.5) for w in (54, 18, -18, -54)], (1, 0, 0), 4, 6, False))
+    for x, dz, sz in WAIST_RING_AT:
+        hd = 5.0 if sz == 5 else 4.0
+        out.append(("waist_ring_b", "waist_frame", sz, [(x, -(LEN("waist_a") + 1) + hd, zm + dz)], (0, 1, 0), LEN("waist_a") + 1 - hd - W_SPLIT, 2.2 * sz, False))
+    # Bearing straps
+    xs, kh = -LEN("hip_roll") / 2 - GAP - REAR_ROOM + 0.6, LEN("knee") / 2
+    out.append(("hip_strap_left", "hip_pitch_bracket_left", 5, [(xs, Y_PLATE - 1.2, Z_HIP + w) for w in (23, -23)], (1, 0, 0), 6, 10, False))
+    out.append(("hip_strap_left", "hip_pitch_bracket_left", 4, [(xs, Y_PLATE - 4, Z_HIP + w) for w in (8, -8)], (1, 0, 0), 6, 10, False))
+    out.append(("knee_strap_left", "link_thigh_left", 4, [(px, y0 - kh - 0.4 - STRAP, Z_KNEE + pz) for px, pz in KNEE_STRAP_AT], (0, 1, 0), STRAP, 10, False))
+    xs, yp = -LEN("shoulder_roll") / 2 - 0.4 - STRAP, TORSO_HW + GAP
+    out.append(("shoulder_strap_left", "shoulder_bracket_left", 4, [(xs, yp + 6, Z_SHOULDER + w) for w in (15, -15)] + [(xs, yp + 4, Z_SHOULDER + w) for w in (5, -5)], (1, 0, 0), STRAP, 10, False))
     # Arm, built hanging; the same lean as the parts
     t, y, z = math.radians(ARM_TILT), Y_ARM, Z_SHOULDER
 
@@ -885,12 +1012,23 @@ def attachments():
     down, up, side = (0, math.sin(t), -math.cos(t)), (0, -math.sin(t), math.cos(t)), (0, -math.cos(t), -math.sin(t))
     zu = z - R("shoulder_roll") - 2
     out.append(("shoulder_yaw_cup_left", "link_upper_left", 4, [lean((a, y + b, zu - 12)) for a in (34, -34) for b in (14, -14)], up, 4, 6, False))
+    ze, le = z - L_UPPER, LEN("elbow") / 2
+    out.append(("elbow_strap_left", "elbow_bracket_left", 3, [lean((a, y - le - 0.4 - STRAP, ze + R("elbow") + h)) for a in (15, -15) for h in (3.2, 10.5)], (0, math.cos(t), math.sin(t)), STRAP, 8, True))
+    out += [("forearm_tube_left", "forearm_end_left", 3, [lean((sx * 20, y + b, ze - L_FOREARM + 7.5)) for b in (6, -6)], (-sx, 0, 0), 2, 5, False) for sx in (1, -1)]
     zp = z - L_UPPER - L_FOREARM - WRIST_P
     zf = zp - WRIST_Y - PALM_D + 4
-    out.append(("hand_mount_left", "palm_left", 3, [lean((a, y + b, zf)) for a in (-33.5, 10) for b in (12, -12)], down, 4, 3.5, False))
-    out.append(("hand_mount_front_left", "palm_left", 3, [lean((34.5, y + b, zf)) for b in (12, -12)], down, 4, 3.5, False))
+    out.append(("palm_back_left", "palm_left", 2.5, [lean((a, y + PALM_T / 2 - 2.6, b)) for a, b in palm_posts(zp - WRIST_Y - PALM_D - H.PALM[2])], side, PALM_T / 2 - 2.6 - PALM_SPLIT, 8, False))
+    for half, b in (("palm_back_left", 12), ("palm_left", -12)):                             # each foot holds both halves of the palm
+        out.append(("hand_mount_left", half, 3, [lean((a, y + b, zf)) for a in (-33.5, 10)], down, 4, 3.5, False))
+        out.append(("hand_mount_front_left", half, 3, [lean((34.5, y + b, zf))], down, 4, 3.5, False))
     out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
     return out
+
+
+def TORSO_AT(z):
+    """Half depth of the torso (front or back wall's outer face) at height z."""
+    z1 = Z_SHOULDER - R("shoulder_pitch") - 12
+    return (TORSO_LOW[0] + (TORSO_CHEST[0] - TORSO_LOW[0]) * min(1, (z - Z_TORSO0) / (z1 - Z_TORSO0))) / 2
 
 
 def build():
@@ -899,15 +1037,19 @@ def build():
     for side in ("left", "right"):
         leg(rig, pelvis, side)
     frame = waist(rig, pelvis)
-    torso = rig.add(torso_part())
+    torso, panel = torso_part()
+    torso = rig.add(torso)
     rig.fasten("torso_mount", frame, torso)
+    rig.fasten("torso_back_fix", torso, rig.add(panel))
+    tray = rig.add(tray_part())
+    rig.fasten("electronics_tray_fix", torso, tray)
     for name, (size, _, (x, y), z) in ELEC.items():
         box = _box(x - size[0] / 2, x + size[0] / 2, y - size[1] / 2, y + size[1] / 2, z, z + size[2])
-        rig.fasten(f"{name}_mount", torso, rig.add(_tag(box, name, H.C_ELEC)))
+        rig.fasten(f"{name}_mount", tray, rig.add(_tag(box, name, H.C_ELEC)))
     for side in ("left", "right"):
         arm(rig, torso, side)
     neck_and_head(rig, torso)
-    streamlined_bolts.drill(rig, MOTOR, LEN, ARM_TILT)
+    streamlined_bolts.drill(rig, MOTOR, LEN, ARM_TILT, RING)
     found = streamlined_bolts.housing(rig, MOTOR, LEN, ARM_TILT, RING)
     streamlined_bolts.attach(rig, attachments())
     assert all(a == b for a, b in found.values()), f"housing screws without metal round them: {found}"
@@ -1005,28 +1147,48 @@ def part_entry(p):
     if lab.startswith("wrist_belt"):
         e["mass_kg"] = 0.003
         return e, 0.003, "electronics"
+    if lab.startswith(("pin_", "clip_", "bushing_")):
+        steel = not lab.startswith("bushing_")
+        kg = cc * (STEEL_G_CM3 if steel else BUSH_G_CM3) / 1000
+        e.update(mass_kg=round(kg, 4), name=e["name"] + (" (hardened steel)" if steel else " (plain bushing)"))
+        return e, kg, "pins and bushings"
     if lab.startswith(CARBON):
         kg = cc * CF_G_CM3 / 1000
         e.update(mass_kg=round(kg, 4), name=e["name"] + " (carbon fibre)")
         return e, kg, "carbon fibre"
     kg = cc * AL_G_CM3 / 1000
     e["mass_kg"] = round(kg, 4)
-    if lab.startswith(("link_thigh", "link_shank", "foot_", "hip_", "pelvis", "waist_", "ankle_")):
+    if lab.startswith(("link_thigh", "link_shank", "foot_", "hip_", "knee_", "pelvis", "waist_", "ankle_")):
         e["name"] += " (aluminium 7075-T6)"            # sized by stress at twice body weight; the rest may be 6061-T6
     return e, kg, "aluminium"
 
 
+def allowance(rig):
+    """Factor on every other part for what is not drawn: 10 % for fasteners, bearings and wiring. The bearings, pins and bushings that
+    are drawn come out of that 10 %, so that they are not counted twice; they weigh what they weigh."""
+    kg = {p.label: part_entry(p) for p in rig.parts}
+    drawn = sum(v[1] for v in kg.values() if v[2] in DRAWN)
+    rest = sum(v[1] for v in kg.values()) - drawn
+    return 1 + H.MISC_FRACTION - drawn / rest
+
+
+DRAWN = ("bearings", "pins and bushings")
+
+
 def covers_kg(label):
+    if label == "torso_back":                              # the chest cover's allowance sits on the torso
+        return 0.0
     return COVERS.get(label) or COVERS.get(label.rsplit("_", 1)[0], 0.0)
 
 
 def sizing_overrides(rig):
     """engine/sizing --overrides: each part's mass with its share of the fasteners and covers, its CAD centre of mass,
     and the soles. (Left to itself the engine puts all unmodelled mass on the printed parts, i.e. mostly the hands.)"""
-    parts = {}
+    parts, k = {}, allowance(rig)
     for p in rig.parts:
         c = p.center(bd.CenterOf.MASS)
-        kg = part_entry(p)[1] * (1 + H.MISC_FRACTION) + covers_kg(p.label)
+        _, kg, kind = part_entry(p)
+        kg = kg * (1 if kind in DRAWN else k) + covers_kg(p.label)
         parts[p.label] = {"mass_kg": round(kg, 4), "com_mm": [round(c.X, 1), round(c.Y, 1), round(c.Z, 1)]}
     # Payload: PAYLOAD_KG in each hand, held at the middle finger. The engine's own rule would hang requirements.payload_kg
     # on every finger chain (five times per hand), so it is switched off and the load is added to the palm.
@@ -1052,7 +1214,8 @@ def spec(rig):
         com = [com[0] + kg * c.X, com[1] + kg * c.Y, com[2] + kg * c.Z]
     com = [round(v / m, 1) for v in com]
     covers = sum(covers_kg(p.label) for p in rig.parts)
-    total = m * (1 + H.MISC_FRACTION) + covers
+    drawn = sum(by.get(k, 0.0) for k in DRAWN)
+    total = (m - drawn) * (1 + H.MISC_FRACTION) + covers
     joints = []
     for j in rig.joints:
         j = {k: v for k, v in j.items() if not k.startswith("_")}
@@ -1090,7 +1253,7 @@ def spec(rig):
         "assets": {"cad_module": "cad/templates/streamlined.py", "glb": "portal/public/models/humanoid_streamlined.glb"},
         "estimates": {"total_mass_kg": round(total, 1), "actuator_mass_kg": round(by["actuators"], 2),
                       "notes": f"Modelled parts {m:.2f} kg (" + ", ".join(f"{k} {v:.2f}" for k, v in by.items()) +
-                               f"), +{H.MISC_FRACTION:.0%} fasteners, bearings and wiring, +{covers:g} kg allowance for covers. CoM {com} mm."},
+                               f"), +{H.MISC_FRACTION:.0%} fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +{covers:g} kg allowance for covers. CoM {com} mm."},
     }
 
 

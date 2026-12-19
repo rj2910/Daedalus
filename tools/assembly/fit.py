@@ -30,7 +30,7 @@ def glb(path=GLB):
 
 def solid(v, f):
     """Watertight body from a drawn mesh: corner points repeated per face are merged first."""
-    for tol in (1e-3, 1e-2, 5e-2):
+    for tol in (1e-3, 1e-2, 5e-2, 0.1, 0.2, 0.35):
         q, inv = np.unique(np.round(v / tol).astype(np.int64), axis=0, return_inverse=True); ff = inv.reshape(-1)[f]
         ff = ff[(ff[:, 0] != ff[:, 1]) & (ff[:, 1] != ff[:, 2]) & (ff[:, 2] != ff[:, 0])]
         o = m3.Manifold(m3.Mesh64((q * tol).astype(np.float64), ff.astype(np.uint64)))
@@ -39,8 +39,13 @@ def solid(v, f):
 
 
 class Robot:
-    def __init__(self):
-        self.mesh = glb(); self.body = {k: solid(v, f) for k, (v, f, _) in self.mesh.items()}
+    def __init__(self, dump=None):
+        """`dump`: file written by dump.py (current CAD); without it the website's model."""
+        if dump:
+            import pickle
+            self.info = pickle.load(open(dump, "rb")); self.mesh = {k: (np.array(d["v"], float), np.array(d["f"], np.int64), d["colour"]) for k, d in self.info.items()}
+        else: self.mesh = glb()
+        self.body = {k: solid(v, f) for k, (v, f, _) in self.mesh.items()}
         self.bad = [k for k, b in self.body.items() if b is None]
 
     def join(self, names): return m3.Manifold.batch_boolean([self.body[n] for n in names if self.body[n]], m3.OpType.Add)

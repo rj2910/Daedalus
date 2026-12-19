@@ -4,6 +4,7 @@ HERE=Path(__file__).resolve().parent; sys.path.insert(0,str(HERE.parents[1]/"cad
 import build123d as bd
 from cad import model
 import streamlined as S
+import plain  # noqa: F401  (PLAIN=1 leaves the screw holes out)
 B,C=S._box,S._cyl
 def ring(r0,r1,l,at,ax): return C(r1,l,at,ax)-C(r0,l+1,at,ax)
 G=9.81
@@ -19,7 +20,7 @@ def loads(y,z,d,m,fx=0,fy=0,tz=0,tag=""):
     return c
 TILT=S.ARM_TILT
 LEAN=("link_upper","shoulder_yaw_cup","elbow_bracket","link_forearm","forearm_tube","wrist_bracket","wrist_link","wrist_pitch_pulley",
-      "wrist_pitch_pin","hand_mount","hand_mount_front","wrist_yaw_pin","palm")
+      "wrist_pitch_pin","elbow_strap","pin_elbow","forearm_end","palm_back","hand_mount","hand_mount_front","wrist_yaw_pin","palm")
 def parts():
     """The robot as built, with the left arm's leaning parts turned upright. Do not build with ARM_TILT = 0: the holes in
     streamlined_bolts.json are stored for the built lean."""

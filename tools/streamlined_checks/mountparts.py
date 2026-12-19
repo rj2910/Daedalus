@@ -1,10 +1,11 @@
 """Test pieces for the motor mounts and the wrist: the motor is a block that touches its ring only. Writes out_mounts/*.step + cases.json.
    cad run mountparts.py && CASES=out_mounts python3 fe.py"""
 import sys, json, os; from pathlib import Path
-HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parents[1] / "cad/templates"), str(HERE)]; OUT = str(HERE / "out_mounts") + "/"; os.makedirs(OUT, exist_ok=True)
+HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parents[1] / "cad/templates"), str(HERE)]; OUT = str(HERE / ("out_mounts_plain" if os.environ.get("PLAIN") else "out_mounts")) + "/"; os.makedirs(OUT, exist_ok=True)
 import build123d as bd
 from cad import model
 import streamlined as S
+import plain  # noqa: F401  (PLAIN=1 leaves the screw holes out)
 from armpart import T, loads, ring, parts, G
 B, C = S._box, S._cyl
 def block(j, at, ax, sg, short=0):

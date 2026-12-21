@@ -225,6 +225,9 @@ def main():
     cfg = load_config(a.robot)
     robot = build(cfg, for_training=True)
     meta = json.loads((a.run / "run.json").read_text())
+    if meta.get("task", {}).get("obs_history", 1) != 1:
+        raise SystemExit("sim2sim.py builds a single-frame observation; this run has obs_history > 1 "
+                         "(use deploy_parity.py and deploy/run_mujoco.py, which follow the policy contract)")
     task = meta["task"]
     obs_size = {"state": (len(robot.policy_idx) * 3 + 11,), "privileged_state": (len(robot.policy_idx) * 3 + 11 + 3 + 1 + 2 + 2 + len(robot.joint_names),)}
     policy, _ = load_policy(a.run, obs_size, len(robot.policy_idx))

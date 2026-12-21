@@ -45,6 +45,7 @@ uv run train.py --preset gpu --out /workspace/runs
 - **Command:** forward speed `vx` in [-0.5, 1.0] m/s, sideways `vy` in [-0.4, 0.4] m/s, turn rate `wz` in [-1, 1] rad/s, resampled every 5 s; 10% of commands are "stand still".
 - **Action:** offsets from the default pose for the policy's joints (the 12 leg joints), scaled by 0.25 rad. A PD law turns targets into torques at 200 Hz; the policy runs at 50 Hz. Other joints (RP1's arms and waist) are held at their default angle.
 - **Actor observation (47 for RP1):** gyro, gravity direction in the body frame, command, joint angles and speeds, last action, gait clock. With noise.
+- **Observation history (opt-in):** `obs_history = 5` in `[task]` (or a skill table) gives the actor the last 5 frames, oldest first, filled with the first frame at reset (as the ROBOTIS K1 does). Default 1: the single frame above, byte-identical to earlier runs. `sim2sim.py` refuses such runs; use `deploy_parity.py` and `deploy/run_mujoco.py`.
 - **Critic observation:** the same without noise, plus body velocity, height, foot contacts and heights, motor strengths (asymmetric actor-critic).
 - **Rewards:** velocity tracking, plus penalties for vertical bounce, body roll and pitch, height change, torque, jerky actions, joint limits, splayed hips, foot slip; rewards for air time, a left/right gait rhythm and swing-foot clearance. Weights are in `RewardScales` in `env.py` and can be overridden per robot with a `[task.rewards]` table.
 - **Episode:** 20 s, ends early if the root drops below `fall_height` or tilts past 60°.

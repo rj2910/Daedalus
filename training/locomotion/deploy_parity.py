@@ -57,10 +57,9 @@ def main():
     robot = build(load_config(meta["robot_config"]))
     task = meta["task"]
     n = len(robot.policy_idx)
-    if c.data["observation"]["history"] != 1:
-        sys.exit("this check rebuilds env.py's single-frame observation; history > 1 is checked in deploy/tests")
+    hist_len, frame = c.data["observation"]["history"], c.data["observation"]["frame_size"]
     obs_size = {"state": (c.data["observation"]["size"],),
-                "privileged_state": (c.data["observation"]["size"] + 3 + 1 + 2 + 2 + len(robot.joint_names),)}
+                "privileged_state": (frame + 3 + 1 + 2 + 2 + len(robot.joint_names),)}
     policy, _ = load_policy(a.run, obs_size, n)
 
     m = robot.model
@@ -75,7 +74,7 @@ def main():
     d = mujoco.MjData(m)
     d.qpos[:] = robot.home_qpos
     mujoco.mj_forward(m, d)
-    phase, last = 0.0, np.zeros(n)
+    phase, last, hist = 0.0, np.zeros(n), None
     rng = jax.random.PRNGKey(0)
     train_q, train_a = [], []
     steps = int(round(a.seconds / dt))
@@ -86,7 +85,8 @@ def main():
         q, qd = d.qpos[robot.qpos_adr] - q0, d.qvel[robot.qvel_adr]
         actor = np.concatenate([d.qvel[3:6] * 0.25, R.T @ [0, 0, -1.0], cmd, q[pol], (qd * 0.05)[pol], last,
                                 [math.sin(2 * math.pi * phase), math.cos(2 * math.pi * phase)]]).astype(np.float32)
-        act, _ = policy({"state": actor, "privileged_state": np.zeros(obs_size["privileged_state"], np.float32)}, rng)
+        hist = np.tile(actor, hist_len) if hist is None else np.concatenate([hist[frame:], actor])  # as env.py
+        act, _ = policy({"state": hist, "privileged_state": np.zeros(obs_size["privileged_state"], np.float32)}, rng)
         act = np.clip(np.asarray(act, np.float64), -1, 1)
         tgt = q0.copy()
         tgt[pol] += scale * act

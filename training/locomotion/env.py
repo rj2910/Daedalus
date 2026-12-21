@@ -71,6 +71,9 @@ class TaskConfig:
     max_tilt_cos: float = 0.5     # terminate if gravity_z in body frame is above -this
     feet_min_spacing: float = 0.16  # m, sideways distance between the feet in the root frame (feet_distance reward)
     stance_frac: float = 0.5      # share of the gait cycle each foot is on the floor (< 0.5: a run, with flight)
+    # Actor observation history (K1 lesson 1): the last obs_history frames, oldest first; at reset every slot holds
+    # the first frame. 1 (the default) is exactly the single-frame observation of earlier runs. The critic sees one frame.
+    obs_history: int = 1
     # Motor limits: multiply each joint's torque limit and its `velocity` ([[pd]] key; joints without one have no
     # speed limit). Above 1 relaxes them, to find out what a skill needs (demand capture).
     effort_scale: float = 1.0
@@ -172,7 +175,7 @@ class Joystick(Env):
         n = self._na
         actor = 3 + 3 + 3 + 3 * n + 2
         critic = actor + 3 + 1 + 2 + 2 + len(self.robot.joint_names)
-        return {"state": (actor,), "privileged_state": (critic,)}
+        return {"state": (actor * self.task.obs_history,), "privileged_state": (critic,)}
 
     @property
     def action_size(self) -> int:
@@ -228,6 +231,8 @@ class Joystick(Env):
         metrics.update({"vel_err": jp.array(0.0), "yaw_err": jp.array(0.0), "cmd_speed": jp.array(0.0),
                         "curriculum": jp.array(0.0)})
         obs = self._obs(data, info, jax.random.PRNGKey(0), noise=False)
+        if self.task.obs_history > 1:
+            obs = dict(obs, state=jp.tile(obs["state"], self.task.obs_history))
         return State(data, obs, jp.array(0.0), jp.array(0.0), metrics, info)
 
     def step(self, state: State, action: jax.Array) -> State:
@@ -330,6 +335,11 @@ class Joystick(Env):
 
         # A NaN state ends the episode (bad -> done) and its observation is zeroed.
         obs = self._obs(data, info, k_obs, noise=True)
+        if self.task.obs_history > 1:
+            # state.obs holds the previous history; after a fall Brax's AutoResetWrapper has put the reset
+            # observation (the first frame, tiled) there, so a new episode starts with a clean history.
+            frame = obs["state"].shape[0]
+            obs = dict(obs, state=jp.concatenate([state.obs["state"][frame:], obs["state"]]))
         obs = jax.tree.map(lambda x: jp.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), obs)
         return state.replace(pipeline_state=data, obs=obs, reward=reward, done=done.astype(jp.float32),
                              metrics=metrics, info=info)

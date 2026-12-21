@@ -66,3 +66,10 @@ clears it (`full_range_with`, e.g. a knee that only bends fully once the hip pit
 moves one joint with the rest at home, so a block is not necessarily a limit in real poses); fixed base: hold the built pose under
 gravity for 5 s; floating base: stand on flat ground for 5 s, and the smallest gain scale that still
 stands; total mass against the spec's `estimates`.
+
+## Gantry scene
+
+`uv run sim/gantry.py <id>` writes `sim/<id>/scene_gantry.xml`: the robot's own `scene.xml` plus a mocap hook at 0.9 m
+welded to the root body, for first power-on (a lesson from the ROBOTIS K1, `docs/k1-lessons/ANALYSIS.md`). Release with
+`d.eq_active[m.eq("gantry").id] = 0`; lower by moving the hook's mocap position. `--check` hangs the robot 2 s, releases
+it and reports drift, clearance and landing (`sim/tests/test_gantry.py`). Generated for `humanoid_dynamic`.

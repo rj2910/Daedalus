@@ -37,6 +37,7 @@ uv run train.py --preset gpu --out /workspace/runs
 | `evaluate.py` | Learning curves, velocity tracking on a scripted command sequence, rollout video and frames |
 | `export_policy.py` | A run folder → `export/policy.onnx` (normaliser folded in, checked against Brax inference to 1e-5) + `export/policy_contract.json` (joints by name, gains, limits, observation layout, rates). See `deploy/README.md` |
 | `deploy_parity.py` | Runs the same robot twice, through env.py's observation and Brax, and through the `deploy/` runtime and the ONNX file; reports the largest difference (3e-8 rad over 3 s on a smoke run) |
+| `gains.py` | Today's PD gains next to gains from each joint's reflected rotor inertia (the K1 rule kp = I w^2, kd = 2 zeta I w, 10 Hz, zeta 2), with the frequency and damping ratio today's gains give. Report only |
 | `runpod/run_on_pod.sh` | Runs `train.py` on a Runpod pod with a hard time cap, saves to the network volume, removes the pod |
 
 ## The task

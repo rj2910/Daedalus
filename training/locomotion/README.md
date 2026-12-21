@@ -35,6 +35,8 @@ uv run train.py --preset gpu --out /workspace/runs
 | `env.py` | The task: commands, observations, rewards, termination, domain randomisation (Brax `Env` on MJX) |
 | `train.py` | Brax PPO; presets `smoke` (CPU) and `gpu`; checkpoints, metrics, then evaluation |
 | `evaluate.py` | Learning curves, velocity tracking on a scripted command sequence, rollout video and frames |
+| `export_policy.py` | A run folder → `export/policy.onnx` (normaliser folded in, checked against Brax inference to 1e-5) + `export/policy_contract.json` (joints by name, gains, limits, observation layout, rates). See `deploy/README.md` |
+| `deploy_parity.py` | Runs the same robot twice, through env.py's observation and Brax, and through the `deploy/` runtime and the ONNX file; reports the largest difference (3e-8 rad over 3 s on a smoke run) |
 | `runpod/run_on_pod.sh` | Runs `train.py` on a Runpod pod with a hard time cap, saves to the network volume, removes the pod |
 
 ## The task

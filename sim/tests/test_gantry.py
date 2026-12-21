@@ -1,7 +1,7 @@
 """uv run --with pytest --with mujoco --with numpy python -m pytest sim/tests/test_gantry.py -q
 
-The gantry scene (sim/gantry.py): the robot hangs still with its feet clear, and lands on its feet once released.
-Only robots with a generated scene_gantry.xml are tested.
+The gantry scene (sim/gantry.py, built in memory): the robot hangs still with its feet clear, and lands on its feet
+once released. Every built robot with a floating base.
 """
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import gantry  # noqa: E402
 
-HUNG = [p.parent.name for p in gantry.SIM.glob("*/scene_gantry.xml")]
+HUNG = [r for r in gantry.ROBOTS_WITH_FREE_BASE if (gantry.SIM / r / "scene.xml").exists()]
 
 
 @pytest.mark.parametrize("robot", HUNG)

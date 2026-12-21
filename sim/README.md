@@ -69,7 +69,8 @@ stands; total mass against the spec's `estimates`.
 
 ## Gantry scene
 
-`uv run sim/gantry.py <id>` writes `sim/<id>/scene_gantry.xml`: the robot's own `scene.xml` plus a mocap hook at 0.9 m
-welded to the root body, for first power-on (a lesson from the ROBOTIS K1, `docs/k1-lessons/ANALYSIS.md`). Release with
-`d.eq_active[m.eq("gantry").id] = 0`; lower by moving the hook's mocap position. `--check` hangs the robot 2 s, releases
-it and reports drift, clearance and landing (`sim/tests/test_gantry.py`). Generated for `humanoid_dynamic`.
+`uv run sim/gantry.py <id>` hangs a floating-base robot from a mocap hook at 0.9 m welded to its root body, for first
+power-on (a lesson from the ROBOTIS K1, `docs/k1-lessons/ANALYSIS.md`), then releases it and reports drift, clearance and
+landing. The scene is built in memory from `sim/<id>/scene.xml` (`gantry.load(id)`), so no robot folder gets a new file;
+`--xml <path>` writes it out. Release with `d.eq_active[m.eq("gantry").id] = 0`; lower by moving the hook's mocap
+position. Tested for every built floating-base robot (`sim/tests/test_gantry.py`).

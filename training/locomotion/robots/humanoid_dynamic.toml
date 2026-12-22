@@ -42,8 +42,10 @@ elbow_left = -0.25
 elbow_right = -0.25
 
 # effort = catalog peak torque; velocity = catalog rated speed (48 V), rad/s. Ankles are virtual joints: effort is the
-# linkage's smallest capacity at peak motor torque, velocity its speed near the neutral pose at rated motor speed
-# (sim/humanoid_dynamic/build_report.json, engine/ankle/rsu.py); demand.py works out the two real motors from the linkage.
+# linkage's smallest capacity at peak motor torque, velocity the worst case over the joint range: the joint speed at
+# which the busier crank motor reaches its rated speed (sim/build.py transmission_drives, the URDF's <limit velocity>;
+# was the near-neutral speed, 12.2 / 12.7 rad/s, until the K1 follow-ups). See sim/humanoid_dynamic/build_report.json
+# and engine/ankle/rsu.py; demand.py works out the two real motors from the linkage.
 [[pd]]
 match = "^(hip_pitch|knee)"               # X12-320
 kp = 800.0
@@ -67,13 +69,13 @@ match = "^ankle_pitch"                    # 2x X8-120 through the linkage
 kp = 600.0
 kd = 10.0
 effort = 136.0
-velocity = 12.2
+velocity = 4.85
 [[pd]]
 match = "^ankle_roll"
 kp = 450.0
 kd = 8.0
 effort = 148.0
-velocity = 12.7
+velocity = 6.21
 [[pd]]
 match = "^waist"
 kp = 200.0

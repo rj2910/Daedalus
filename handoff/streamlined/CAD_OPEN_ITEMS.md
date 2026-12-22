@@ -155,14 +155,19 @@ Knee with the battery kept, the deep squat leaning to -55° and the assembly's +
 
 | Covers above the knee | Before the assembly mass | After +0.5 kg |
 |---|---|---|
-| Halved (-0.75 kg, the approved plan) | 1.551x | 1.526x |
-| Left off (-1.5 kg) | 1.579x | 1.554x |
+| Halved (-0.75 kg) | 1.551x | 1.526x |
+| **Left off (-1.5 kg): chosen by the owner, 22 Dec** | 1.579x | 1.554x |
 
 The hands' new parts (about +0.2 kg, at the palms) take about 0.01x more.
 
+**Covers above the knee are left off** (owner, 22 Dec). The torso, pelvis, head, thigh and arm allowances come out of
+`COVERS`, and the shin covers (0.5 kg, below the knee) stay. The knee should end near 1.54x with the hand parts in. The finished-look
+covers in `streamlined_concept.py` and the website then show covers the robot will not carry: they need dropping or a
+"not fitted" note when the CAD changes go in.
+
 | Change | Where in the file | Mass | Knee | Overlap with `wave6/assembly-guide` |
 |---|---|---|---|---|
-| Cover allowance above the knee halved | `COVERS` (line ~175) | -0.75 kg | +0.025x | same file, other lines |
+| Cover allowance above the knee left off (owner, 22 Dec) | `COVERS` (line ~175) | -1.5 kg | +0.05x | same file, other lines |
 | ~~Battery 1.4 to 0.9 kg~~ kept, owner 22 Dec | | | | |
 | Maker's horn on 8 STS3250 outputs | `wrist`, `neck_and_head`, `attachments` (lines ~727-1040) | about +0.03 kg | -0.001x | same file, other lines |
 | Finger drive: spools, idlers, MCP and coupling pulleys, cable paths, anchors | `palm_hand`, `finger_servo` (lines ~806-850), new parts | about +0.1 kg per hand | -0.006x | same file, other lines |

@@ -149,12 +149,21 @@ servo, which needs room in the palm. This is the fingertip load case the sizing 
 ## CAD changes proposed (all in `cad/templates/streamlined.py`, none made yet)
 
 **Approved by the owner on 22 Dec 2026**, to be applied once `wave6/assembly-guide` is merged (it was not merged then:
-`e870007`, no pull request). The battery change still needs the owner's run-time choice.
+`e870007`, no pull request). **The battery stays at 1.4 kg** (owner, 22 Dec), so its row below is dropped.
+
+Knee with the battery kept, the deep squat leaning to -55° and the assembly's +0.5 kg counted in the torso:
+
+| Covers above the knee | Before the assembly mass | After +0.5 kg |
+|---|---|---|
+| Halved (-0.75 kg, the approved plan) | 1.551x | 1.526x |
+| Left off (-1.5 kg) | 1.579x | 1.554x |
+
+The hands' new parts (about +0.2 kg, at the palms) take about 0.01x more.
 
 | Change | Where in the file | Mass | Knee | Overlap with `wave6/assembly-guide` |
 |---|---|---|---|---|
 | Cover allowance above the knee halved | `COVERS` (line ~175) | -0.75 kg | +0.025x | same file, other lines |
-| Battery 1.4 to 0.9 kg (needs the owner's run-time choice) | `ELEC` (line ~162) | -0.5 kg | +0.023x | same file, other lines |
+| ~~Battery 1.4 to 0.9 kg~~ kept, owner 22 Dec | | | | |
 | Maker's horn on 8 STS3250 outputs | `wrist`, `neck_and_head`, `attachments` (lines ~727-1040) | about +0.03 kg | -0.001x | same file, other lines |
 | Finger drive: spools, idlers, MCP and coupling pulleys, cable paths, anchors | `palm_hand`, `finger_servo` (lines ~806-850), new parts | about +0.1 kg per hand | -0.006x | same file, other lines |
 | Deep squat lean -55° | `engine/sizing/poses/humanoid_streamlined.realistic.json` | | +0.022x | none |

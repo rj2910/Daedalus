@@ -5,7 +5,7 @@ each, one six-minute captioned video, and all 637 screws. It is on the website's
 
 **After that, not yet on the site:** two 5 x 16 mm locating pins in the second waist motor's ring (`WAIST_PIN_AT`). Its three screws alone would slip
 at the waist motor's peak (grip 0.3); the pins carry it with 2.5 to spare (`bolts.py`). To publish: merge this branch into
-`claude/streamlined-strength-pages-256158` and push that to `fork`.
+`main` and push that to `fork`.
 
 ## What changed in the design so that it can be assembled
 Screwed straps and loose steel pins at hip roll, knee, shoulder roll and elbow; cross joints with bushings and pins at ankles and waist; second
@@ -44,5 +44,5 @@ screws are not designed. Tightening values are calculated for 12.9 screws: confi
 ## Who does what
 - This branch: CAD, spec, guide. Session `build-page-parts` (branch `claude/build-page-parts-e0780b`): realistic screw pictures, parts to buy
   with links and prices, connection plan.
-- `claude/streamlined-strength-pages-256158`: simulation and the published site. It rebuilds the simulation and re-records its videos from the
+- `main`: simulation and the published site. It rebuilds the simulation and re-records its videos from the
   final commit of this branch. Pushing it publishes the site.

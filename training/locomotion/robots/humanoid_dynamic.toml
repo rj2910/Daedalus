@@ -115,6 +115,14 @@ vx = [-0.5, 1.2]
 [skills.walk.rewards]
 energy = -2.0e-4
 
+[skills.walk_k1]                          # K1 follow-up: deployable walk, 5-frame history, ROBOTIS K1's command ranges
+obs_history = 5                           # train with --real-motors (as phase 5's walk): legs on their motors' lines
+vx = [-0.8, 1.5]
+vy = [-0.5, 0.5]
+wz = [-1.8, 1.8]
+[skills.walk_k1.rewards]
+energy = -2.0e-4
+
 [skills.run]                              # 1.5 m/s with a flight phase
 effort_scale = 2.0
 velocity_scale = 1.5

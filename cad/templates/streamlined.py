@@ -29,6 +29,9 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 import humanoid as H  # noqa: E402  (hand, rig and helpers; never edited here)
+_MODULES = _HERE.parent / "modules"           # converter_bracket.py and relay_mount.py: imported where used, as they import this file
+if str(_MODULES) not in sys.path:
+    sys.path.insert(0, str(_MODULES))
 import streamlined_bolts  # noqa: E402
 
 rsu = H.legs.rsu
@@ -153,6 +156,7 @@ CRANK = 60.0                        # ankle crank = fore-aft offset of the ball 
 CRANK_IN, CRANK_T = 40.0, 7.0       # crank plate from the leg's centre plane
 ROD_Y = CRANK_IN + CRANK_T + 5.0
 ROD_Z = -10.0
+BALL_R = 6.5                        # ankle and waist rod balls, 13 mm: DIN 71802 size 13 ball joints, M8
 FOOT_X0, FOOT_X1, FOOT_T, FOOT_W = -85.0, 130.0, 12.0, 2 * (ROD_Y + 6)
 KNEE_BOX_TOP = Z_KNEE - R("knee") - 2
 H_A = KNEE_BOX_TOP - PLATE - 1 - R("ankle_a") - Z_U0          # ankle motors stacked under the knee
@@ -168,7 +172,7 @@ CF_G_CM3 = 1.60                     # carbon-fibre laminate, about 60 % fibre
 C_CARBON, C_STEEL = "#2A2D31", "#B9BEC4"
 STEEL_G_CM3, BUSH_G_CM3 = 7.85, 1.46   # hardened pins; iglidur G bushings
 PRINT_G_CM3 = H.PRINT_G_PER_CM3
-PRINTED = ("torso", "head", "palm_", "finger_")
+PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
 # Allowance for covers (kg per part, left and right alike): not modelled in the skeleton. Total 2.0 kg.
@@ -555,7 +559,7 @@ def leg(rig, pelvis, side):
     for sx in (1, -1):
         ft += _cyl(14, 8, (sx * 18, y0, Z_U0), "x") + _box(sx * 14, sx * 22, y0 - 14, y0 + 14, FOOT_T - 0.01, Z_U0)
         ft += _cyl(6, Z_U0 + ROD_Z - FOOT_T, (-CRANK, y0 + sx * ROD_Y, (FOOT_T + Z_U0 + ROD_Z) / 2), "z")
-        ft += bd.Pos(-CRANK, y0 + sx * ROD_Y, Z_U0 + ROD_Z) * bd.Sphere(7)
+        ft += bd.Pos(-CRANK, y0 + sx * ROD_Y, Z_U0 + ROD_Z) * bd.Sphere(BALL_R)
     for sy in (1, -1):                                    # ribs from the ankle lugs along the sole
         ft += _rib(20, 78, y0 + sy * 10, 5, FOOT_T - 1, FOOT_T + 24) + _rib(-20, -50, y0 + sy * 10, 5, FOOT_T - 1, FOOT_T + 24)
     ft -= _cyl(7, 46, (0, y0, Z_U0), "x")
@@ -570,11 +574,11 @@ def leg(rig, pelvis, side):
         yr = y0 + o * ROD_Y
         c = _cyl(16, CRANK_T, (0, yc, zm), "y") + _cyl(flange(f"ankle_{n}", 32), CRANK_IN + 4 - mh, (0, y0 + o * (CRANK_IN + 4 + mh) / 2, zm), "y")
         c += _box(-CRANK, 0, yc - CRANK_T / 2, yc + CRANK_T / 2, zm - 9, zm + 9) + _cyl(9, CRANK_T, (-CRANK, yc, zm), "y")
-        c += _cyl(4, abs(yr - yc), (-CRANK, (yr + yc) / 2, zm), "y") + bd.Pos(-CRANK, yr, zm) * bd.Sphere(6)
+        c += _cyl(4, abs(yr - yc), (-CRANK, (yr + yc) / 2, zm), "y") + bd.Pos(-CRANK, yr, zm) * bd.Sphere(BALL_R)
         crank = rig.add(_tag(c, f"ankle_crank_{n}_{side}", H.C_STRUCT))
         rev(f"ankle_{n}", shank, crank, (0, y0, zm), "y", rng=(-95, 95))
-        lo = Z_U0 + ROD_Z + 7.5
-        rod = rig.add(_tag(_cyl(4, zm - 6.5 - lo, (-CRANK, yr, (zm - 6.5 + lo) / 2), "z"), f"ankle_rod_{n}_{side}", "#8A99A3"))
+        lo, hi = Z_U0 + ROD_Z + BALL_R + 0.5, zm - BALL_R - 0.5
+        rod = rig.add(_tag(_cyl(4, hi - lo, (-CRANK, yr, (hi + lo) / 2), "z"), f"ankle_rod_{n}_{side}", "#8A99A3"))
         rig.revolute(f"ankle_rod_{n}_{side}", crank, rod, (-CRANK, yr, zm), "y", (-120, 120))
 
 
@@ -612,6 +616,11 @@ def torso_part(window=True):
     xw, zm = TORSO_LOW[0] / 2 - WALL - 0.1, Z_UW + W_H + 38                              # pads for the upper screws of the waist frame
     t += (_cyl(6.5, 10, (xw + 5, 53, zm), "x") + _cyl(6.5, 10, (xw + 5, -53, zm), "x")) & body(1)
     t -= servo_mount_cut((0, 0, Z_TORSO1 - WALL), (0, 0, 1), (-1, 0, 0), WALL)            # neck yaw servo, screwed on from above
+    import converter_bracket as CB, relay_mount as RM
+    for x, y, z in CB.HOLES:                              # converter bracket: two M3 through the front wall
+        t -= _cyl(CB.M3 / 2, WALL + 4, (x, y, z), "x")
+    for x, y in RM.ROOF_HOLES:                            # relay mount: three M3 down through the top plate
+        t -= _cyl(RM.M3 / 2, WALL + 4, (x, y, Z_TORSO1 - WALL / 2), "z")
     for s in (1, -1):                                     # side openings for the shoulder pitch outputs
         t -= _cyl(R("shoulder_pitch") + 0.5, 2 * SIDE + 2, (0, s * TORSO_HW, Z_SHOULDER), "y")
         t += _cyl(R("shoulder_pitch") + 4, 24, (0, s * (TORSO_HW - 14), Z_SHOULDER), "y") \
@@ -666,7 +675,7 @@ def waist(rig, pelvis):
         b += _box(-W_BX - 8, -W_BX + 8, sy * (R("waist_yaw") + 4), sy * (W_Y + 6), z0 - 10, z0 + 1)
     for sx in (1, -1):
         b += _cyl(8.5, 8, (sx * 18, 0, u), "x") + _box(sx * 14, sx * 22, -8.5, 8.5, z0, u)
-        b += _cyl(6, u + W_BZ - z0, (-W_BX, sx * W_Y, (z0 + u + W_BZ) / 2), "z") + bd.Pos(-W_BX, sx * W_Y, u + W_BZ) * bd.Sphere(6)
+        b += _cyl(6, u + W_BZ - z0, (-W_BX, sx * W_Y, (z0 + u + W_BZ) / 2), "z") + bd.Pos(-W_BX, sx * W_Y, u + W_BZ) * bd.Sphere(BALL_R)
     b -= _cyl(6, 46, (0, 0, u), "x")                      # plain bushings, 10 mm bore
     br = rig.add(_tag(b, "waist_bracket", H.C_STRUCT))
     rig.revolute("waist_yaw", pelvis, br, (0, 0, Z_YAW), "z", LIMITS["waist_yaw"], MOTOR["waist_yaw"])
@@ -722,10 +731,10 @@ def waist(rig, pelvis):
         y0 = 1 + lm
         k = _cyl(flange(f"waist_{n}", 32), 6, (xm, s * (y0 + 3), zm), "y") + _box(-W_BX, xm, s * y0, s * (y0 + 6), zm - 7, zm + 7)
         k += _cyl(7, 6, (-W_BX, s * (y0 + 3), zm), "y") + _cyl(4, y0 - W_Y, (-W_BX, s * (y0 + W_Y) / 2, zm), "y")
-        k += bd.Pos(-W_BX, s * W_Y, zm) * bd.Sphere(6)
+        k += bd.Pos(-W_BX, s * W_Y, zm) * bd.Sphere(BALL_R)
         crank = rig.add(_tag(k, f"waist_crank_{n}", H.C_STRUCT))
         rig.revolute(f"waist_{n}", frame, crank, (xm, 0, zm), "y", (-95, 95))
-        lo, hi = u + W_BZ + 6.5, zm - 6.5
+        lo, hi = u + W_BZ + BALL_R + 0.5, zm - BALL_R - 0.5
         rod = rig.add(_tag(_cyl(4, hi - lo, (-W_BX, s * W_Y, (hi + lo) / 2), "z"), f"waist_rod_{n}", "#8A99A3"))
         rig.revolute(f"waist_rod_{n}", crank, rod, (-W_BX, s * W_Y, zm), "y", (-120, 120))
     return frame
@@ -1066,6 +1075,14 @@ def build():
     for name, (size, _, (x, y), z) in ELEC.items():
         box = _box(x - size[0] / 2, x + size[0] / 2, y - size[1] / 2, y + size[1] / 2, z, z + size[2])
         rig.fasten(f"{name}_mount", tray, rig.add(_tag(box, name, H.C_ELEC)))
+    import converter_bracket as CB, relay_mount as RM
+    br = rig.add(CB.bracket())                            # inside the front of the chest; screwed to the front wall
+    rig.fasten("converter_bracket_fix", torso, br)
+    rig.fasten("converter_rail_fix", br, rig.add(CB.rail()))
+    rig.fasten("converter_12v_mount", br, rig.add(CB.converter()))
+    rm = rig.add(RM.mount())                              # hangs from the chest's top plate, behind the converter
+    rig.fasten("relay_mount_fix", torso, rm)
+    rig.fasten("contactor_mount", rm, rig.add(RM.contactor()))
     for side in ("left", "right"):
         arm(rig, torso, side)
     neck_and_head(rig, torso)
@@ -1152,6 +1169,14 @@ def part_entry(p):
     if lab in ELEC:
         e.update(layer="electronics", cad_fidelity="proxy", mass_kg=ELEC[lab][1])
         return e, ELEC[lab][1], "electronics"
+    if lab in BOUGHT:
+        name, kg = BOUGHT[lab]
+        e.update(layer="electronics", cad_fidelity="proxy", mass_kg=kg, name=name)
+        return e, kg, "electronics"
+    if lab == "converter_rail":
+        kg = cc * STEEL_G_CM3 / 1000
+        e.update(mass_kg=round(kg, 4), name="Converter rail (steel DIN rail)")
+        return e, kg, "steel"
     if lab.startswith(("link_", "foot_")) or lab == "head":
         e["layer"] = "links"
     if lab.startswith(("palm_", "finger_")):
@@ -1181,6 +1206,9 @@ def part_entry(p):
     if lab.startswith(("link_thigh", "link_shank", "foot_", "hip_", "knee_", "pelvis", "waist_", "ankle_")):
         e["name"] += " (aluminium 7075-T6)"            # sized by stress at twice body weight; the rest may be 6061-T6
     return e, kg, "aluminium"
+
+
+BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19)}
 
 
 def allowance(rig):

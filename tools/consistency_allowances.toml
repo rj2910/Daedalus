@@ -46,15 +46,9 @@ reason = "The jaw servo is part of the face, which plays no part in walking: loc
 [[allow]]
 robot = "biped"
 code = "training\\.pd_effort"
+subject = ".*:(hip_yaw|hip_roll|ankle_roll)_(left|right)"
 kind = "known"
-reason = "daedalus_biped.toml's [[pd]] efforts and comments name older actuators (X12-320 320 N m, X8-120 105 N m, X4-36 34 N m); the spec now has X10-200 on hip and knee (200 N m) and X6-60 on ankle roll (60 N m). Training lets hip pitch and knee exceed the motor by 60 %."
-
-[[allow]]
-robot = "biped"
-code = "placeholder\\.todo"
-subject = "daedalus_biped\\.toml:7"
-kind = "known"
-reason = "TODO 'when the MJCF lands: check body/foot names, default-pose signs and gains': sim/biped/biped.xml has landed and the gains are stale (see the pd_effort entry)."
+reason = "daedalus_biped.toml's [[pd]] efforts for hip yaw, hip roll (105 N m, an X8-120's) and ankle roll (34 N m, an X4-36's) are from older actuators; the spec now has X10-200 (200 N m) and X6-60 (60 N m). Training caps them below the motors."
 
 [[allow]]
 robot = "humanoid_expressive_parallel_ankle"
@@ -62,20 +56,6 @@ code = "training\\.pd_effort"
 subject = ".*:elbow_(left|right)"
 kind = "known"
 reason = "[[pd]] '^(shoulder_yaw|elbow)' effort 34 N m is the X4-36's peak; the spec's elbows are X6-60 (60 N m). Training under-uses the elbow."
-
-[[allow]]
-robot = "humanoid_streamlined"
-code = "training\\.pd_effort"
-subject = ".*:ankle_roll_(left|right)"
-kind = "known"
-reason = "[[pd]] '^ankle_roll' effort 157 N m; the RSU virtual-joint capacity from engine/ankle/rsu.py (and the MJCF's force range) is now 173.1 N m. The toml says it should follow rsu.py."
-
-[[allow]]
-robot = "humanoid_streamlined"
-code = "training\\.pd_effort"
-subject = ".*:waist_(roll|pitch)"
-kind = "known"
-reason = "[[pd]] '^waist' effort 60 N m (as on the expressive humanoid); the streamlined waist is an RSU of two X8-120s: 148.2 N m roll, 108.5 N m pitch in the MJCF. Either the toml is stale or the limit is deliberate and needs a comment."
 
 [[allow]]
 robot = "humanoid|humanoid_expressive|humanoid_expressive_parallel_ankle|humanoid_streamlined"
@@ -94,7 +74,7 @@ robot = "humanoid_streamlined"
 code = "mass\\.build_report"
 subject = "spec_estimate_total_kg"
 kind = "known"
-reason = "The spec's estimate is now 46.5 kg; build_report.json (and the toml's comment) still say 46.4 kg: the spec changed after the last sim/build.py run."
+reason = "The spec's estimate is now 46.5 kg; build_report.json still says 46.4 kg: the spec changed after the last sim/build.py run."
 
 [[allow]]
 robot = "humanoid_streamlined"

@@ -41,8 +41,8 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
   `CASES=out_bearing python3 fe.py`).
 
 ## Still open
-1. Ankle push-off torque needs a cap at about half of peak: both ankle motors stalled together overload the shin (0.9x). The ring pin holes are done.
-   Analysed 21 Dec in `CAD_OPEN_ITEMS.md` with the knee margin and the finger drive: software cap chosen, `train.py --real-motors --ankle-crank-cap 0.5`.
+1. Ankle push-off torque needs a cap at 52.5 N.m per crank motor (kept from the earlier half-of-105 figure, about 44 % of the X8-120's 120 N.m peak): both ankle motors stalled together overload the shin (0.9x). The ring pin holes are done.
+   Analysed 21 Dec in `CAD_OPEN_ITEMS.md` with the knee margin and the finger drive: software cap chosen, `train.py --real-motors --ankle-crank-cap-nm 52.5`.
 2. **Finger drive:** the four fingers are drawn (22 Dec): spool, idlers, grooves and PIP/DIP coupling (see `CAD_OPEN_ITEMS.md` item 3).
    Still to do: the thumb's two servos are not connected, the cables are not drawn, and a 1 kg pinch does not pass.
 3. **Servo output:** done 22 Dec. The hubs have an internal 25-tooth spline (wire EDM) and a retaining screw (the maker's horn does not fit).

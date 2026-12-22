@@ -2,7 +2,8 @@ name: Deploy portal to GitHub Pages
 
 on:
   push:
-    branches: [feat/portal-ui, main, claude/streamlined-strength-pages-256158]
+    # main deploys the portal. The old deploy branch stays listed until open PRs (#18) and the sibling repos move off it.
+    branches: [main, claude/streamlined-strength-pages-256158]
   workflow_dispatch:
 
 permissions:

@@ -1,6 +1,6 @@
 # Streamlined humanoid: hand-off
 
-Updated 19 Dec 2026, 06:20. To continue from any account: check out `claude/streamlined-strength-pages-256158` from `rj2910/Daedalus` and tell
+Updated 19 Dec 2026, 06:20. To continue from any account: check out `main` from `rj2910/Daedalus` and tell
 Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 
 ## Rules from the owner
@@ -18,7 +18,7 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 | Walking check | `sim/walk_zmp.py`, gains `sim/walk_zmp_streamlined.json` |
 | Check scripts; maker files | run `handoff/streamlined/setup.sh` (then `chk.sh` = clashes, `go2.sh` = spec and motor sizing, `fe*.py` = stress) |
 | Screw holes read from the motor files | `handoff/streamlined/maker_holes/` |
-| Strength tests and website | `STRENGTH_AND_PAGES.md` here. Merged 18 Dec (bearings, website). The site deploys from `claude/streamlined-strength-pages-256158` |
+| Strength tests and website | `STRENGTH_AND_PAGES.md` here. Merged 18 Dec (bearings, website). The site deploys from `main` |
 
 ## Done
 - Robot at 46.4 kg estimated (48.4 kg if every allowance is counted; the motor check uses the higher one), 31 body joints, 163 parts.
@@ -81,7 +81,7 @@ mid and fast sets (searched at 46.6 kg by the knossos session). Same six weights
 Hip pitch is now 170 N.m and hip roll 157 N.m (the corrected peaks); 0.67 m/s stays weak and 0.80 m/s still falls.
 <!-- /walk -->
 
-**Website:** shows the finished look with 16 poses since 18 Dec; code on `claude/streamlined-strength-pages-256158` (it deploys on every
+**Website:** shows the finished look with 16 poses since 18 Dec; code on `main` (it deploys on every
 push) and `wave6/streamlined-final-look`. Refresh steps: top of `tools/streamlined_checks/pose_pictures.py` there.
 
 ## Next steps, in this order

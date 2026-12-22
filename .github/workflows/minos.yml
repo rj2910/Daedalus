@@ -5,7 +5,7 @@ name: minos
 on:
   pull_request:
   push:
-    branches: [main, claude/streamlined-strength-pages-256158]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

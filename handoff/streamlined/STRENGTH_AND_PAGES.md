@@ -1,6 +1,6 @@
 # Handoff: strength tests and website for `humanoid_streamlined`
 
-Branch `claude/streamlined-strength-pages-256158` on the fork `rj2910/Daedalus`. Updated after every finished piece.
+Branch `main` on the fork `rj2910/Daedalus`. Updated after every finished piece.
 To continue from another account: check out this branch, read this file, then `docs/plans/STREAMLINED_HUMANOID_PLAN.md`.
 
 **Rules:** push to `fork` only, never `origin`. No purchases, no paid GPU. Do not change other robots. The CAD files and the

@@ -5,7 +5,7 @@ name: Consistency check
 on:
   pull_request:
     # main is the target branch. The old deploy branch stays listed until open PRs (#18) and the sibling repos move off it.
-    branches: [main, claude/streamlined-strength-pages-256158]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

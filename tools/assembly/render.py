@@ -16,7 +16,8 @@ def look(name):
     """(colour, metallic, roughness) by what the part is made of."""
     if name.startswith("actuator_"): return (0.16, 0.17, 0.19), 0.3, 0.5
     if name.startswith(("thigh_tube", "shank_plate", "forearm_tube", "electronics_tray", "wrist_belt")): return (0.10, 0.11, 0.12), 0.1, 0.55
-    if name.startswith(("torso", "palm", "finger", "head")): return (0.62, 0.68, 0.76), 0.0, 0.8
+    if name.startswith(("torso", "palm", "finger", "head", "converter_bracket", "relay_mount")): return (0.62, 0.68, 0.76), 0.0, 0.8
+    if name in ("converter_12v", "contactor"): return (0.20, 0.26, 0.31), 0.1, 0.6
     if name.startswith("bushing"): return (0.72, 0.62, 0.30), 0.0, 0.7
     if name.startswith(("pin_", "clip_", "bearing_")): return (0.52, 0.55, 0.60), 0.7, 0.35
     if name == "battery": return (0.20, 0.36, 0.62), 0.0, 0.7

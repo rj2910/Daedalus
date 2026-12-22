@@ -1,5 +1,5 @@
 {
- "seconds": 364.0,
+ "seconds": 394.0,
  "steps": [
   {
    "chapter": "Legs",
@@ -362,7 +362,7 @@
   {
    "chapter": "Waist",
    "title": "Close the frame with the second motor",
-   "text": "Screw the second motor to the loose ring on the bench. Slide both into the frame together and fasten the ring with one M5 and two M4 screws.",
+   "text": "Screw the second motor to the loose ring on the bench. Press two 5 x 16 mm steel pins into the frame. Slide motor and ring in together, over the pins, and fasten with one M5 and two M4 screws.",
    "check": "The two motors sit back to back with a 2 mm gap.",
    "times": 1,
    "start": 167.24,
@@ -389,7 +389,7 @@
      "torque": 10.0
     }
    ],
-   "note": null
+   "note": "2 steel pins, 5 x 16 mm"
   },
   {
    "chapter": "Waist",
@@ -397,7 +397,7 @@
    "text": "With both motors at zero, screw on the cranks so that their arms point straight back.",
    "check": "Both arms are level.",
    "times": 1,
-   "start": 175.47,
+   "start": 179.0,
    "screws": [
     {
      "size": "M4 x 12",
@@ -415,7 +415,7 @@
    "text": "Lower the frame over the cross. Screw in one steel pin from each side, with thread lock.",
    "check": "The frame tips in all directions without scraping.",
    "times": 1,
-   "start": 182.67,
+   "start": 186.2,
    "screws": [],
    "note": "2 screw-in steel pins"
   },
@@ -425,9 +425,19 @@
    "text": "Connect each crank to the ball post below it.",
    "check": "With both cranks level, the frame is level.",
    "times": 1,
-   "start": 188.97,
+   "start": 192.5,
    "screws": [],
    "note": null
+  },
+  {
+   "chapter": "Torso",
+   "title": "Fit the converter bracket and relay mount",
+   "text": "On the bench: screw the DIN rail to the bracket and clip the 12 V converter onto it, wired first, as its terminals cannot be reached in the chest. Screw the motor relay to the end wall of its mount from outside, studs to the robot's left, and fit its cable lugs pointing up. Then reach in through the open back: hold the bracket against the front wall and screw it on from outside, and push the relay mount up under the top plate and screw it on from above.",
+   "check": "The bracket sits flat on the front wall and the mount flat under the top plate. The lugs point up, clear of the shoulder motor openings.",
+   "times": 1,
+   "start": 197.5,
+   "screws": [],
+   "note": "Button head M3: 2 x 12, 3 x 10, 2 x 8; 7 M3 nuts; 2 x M4 x 8 countersunk"
   },
   {
    "chapter": "Torso",
@@ -435,7 +445,7 @@
    "text": "Reach in through the open back, push the servo up against the roof and screw it in from above with four M2 screws.",
    "check": "The shaft stands in the middle of the hole.",
    "times": 1,
-   "start": 193.97,
+   "start": 223.97,
    "screws": [],
    "note": "4 x M2, supplied with the servo"
   },
@@ -445,7 +455,7 @@
    "text": "Screw each motor to its ring on the bench, push it into the side of the torso and fasten the ring with eight countersunk screws. The torso is printed: tighten these gently.",
    "check": "The ring is flush with the torso's wall.",
    "times": 1,
-   "start": 200.74,
+   "start": 230.74,
    "screws": [
     {
      "size": "M3 x 8",
@@ -470,7 +480,7 @@
    "text": "Lower the torso over the waist frame. Fasten it with six screws at the front and four at the back.",
    "check": "Start all ten screws by hand before tightening any.",
    "times": 1,
-   "start": 210.15,
+   "start": 240.15,
    "screws": [
     {
      "size": "M4 x 10",
@@ -488,7 +498,7 @@
    "text": "On the bench, strap the battery under the tray. Fix the motor driver board, the computer and the motion sensor on top. Leave the battery unplugged.",
    "check": "Straps tight, battery connector free.",
    "times": 1,
-   "start": 216.03,
+   "start": 246.03,
    "screws": [],
    "note": "Battery straps and board screws"
   },
@@ -498,7 +508,7 @@
    "text": "Slide the tray into the grooves from behind until it stops.",
    "check": "It slides without force and does not touch the shoulder motors.",
    "times": 1,
-   "start": 223.68,
+   "start": 253.68,
    "screws": [],
    "note": null
   },
@@ -508,7 +518,7 @@
    "text": "Screw a bracket to each shoulder motor's output. The next motor covers these screws, so use thread lock and check each one twice.",
    "check": "All screws tightened and marked with paint.",
    "times": 1,
-   "start": 227.38,
+   "start": 257.38,
    "screws": [
     {
      "size": "M4 x 14",
@@ -526,7 +536,7 @@
    "text": "Slide each motor in from behind and screw it in from the front. Close it from behind with the strap.",
    "check": "The strap does not touch the motor.",
    "times": 1,
-   "start": 234.14,
+   "start": 264.14,
    "screws": [
     {
      "size": "M3 x 8",
@@ -551,7 +561,7 @@
    "text": "Slide the elbow motor into its bracket from the inner side and screw it in from the outer side. Close it with the strap and four countersunk screws.",
    "check": "Screw heads are flush: the forearm passes close over them.",
    "times": 2,
-   "start": 241.34,
+   "start": 271.34,
    "screws": [
     {
      "size": "M3 x 8",
@@ -576,7 +586,7 @@
    "text": "Push the motor into its cup and screw it in. Screw the elbow to its output with a short key, then fasten the upper link to the cup's feet.",
    "check": "The elbow turns freely under the cup.",
    "times": 2,
-   "start": 249.58,
+   "start": 279.58,
    "screws": [
     {
      "size": "M3 x 8",
@@ -608,7 +618,7 @@
    "text": "Push each arm up over its shoulder motor and screw the front arm to the output. Press in the bearing from behind and screw in the steel pin.",
    "check": "The arm swings out to the side freely.",
    "times": 1,
-   "start": 259.18,
+   "start": 289.18,
    "screws": [
     {
      "size": "M4 x 12",
@@ -626,7 +636,7 @@
    "text": "Screw the servo to the forearm's end plate with four M2 screws. The carbon forearm tube comes already bonded to its upper end; set it aside.",
    "check": "The shaft points down, out of the plate.",
    "times": 2,
-   "start": 267.41,
+   "start": 297.41,
    "screws": [],
    "note": "4 x M2, supplied with the servo"
   },
@@ -636,7 +646,7 @@
    "text": "Slide one servo into the wrist bracket from behind, then 3 mm sideways onto its plate. Screw the other servo to the wrist link. Four M2 screws each.",
    "check": "Set both servos to their middle position first.",
    "times": 2,
-   "start": 275.06,
+   "start": 305.06,
    "screws": [],
    "note": "8 x M2, supplied with the servos"
   },
@@ -646,7 +656,7 @@
    "text": "Hold the link between the bracket's arms. Push in the pin from the inner side. From the outer side, push in the large pulley together with its belt and the small pulley on the servo.",
    "check": "The link swings freely. The belt gives 2 to 3 mm when pressed.",
    "times": 2,
-   "start": 283.29,
+   "start": 313.29,
    "screws": [
     {
      "size": "M2.5 x 16",
@@ -664,7 +674,7 @@
    "text": "Lay the six small servos into their pockets in the open palm. Their ears drop into slots, so they need no screws.",
    "check": "All six lie flush. Cables run out at the wrist.",
    "times": 2,
-   "start": 293.59,
+   "start": 323.59,
    "screws": [],
    "note": null
   },
@@ -674,7 +684,7 @@
    "text": "Close the palm with four long M2.5 screws. Screw the two wrist feet on top. The fingers are shown in place only: how they are held and driven is still being designed.",
    "check": "No cable is trapped between the halves.",
    "times": 2,
-   "start": 301.49,
+   "start": 331.49,
    "screws": [
     {
      "size": "M2.5 x 16",
@@ -699,7 +709,7 @@
    "text": "Lay the belt over the hand's pulley. Bring the hand up to the wrist link, slide the axle through from the front, then fit the small pulley and the belt.",
    "check": "The hand swings side to side. The belt gives 2 to 3 mm when pressed.",
    "times": 2,
-   "start": 311.09,
+   "start": 341.09,
    "screws": [],
    "note": null
   },
@@ -709,7 +719,7 @@
    "text": "Screw the wrist to the servo's shaft. Slide the whole unit up into the forearm tube and fasten it with four screws through the tube.",
    "check": "Pull the servo cables through first.",
    "times": 2,
-   "start": 319.91,
+   "start": 349.91,
    "screws": [
     {
      "size": "M3 x 6",
@@ -727,7 +737,7 @@
    "text": "Push each forearm up over the elbow motor and screw the outer arm to the output. On the inner side, press in the bearing and screw in the steel pin. Swing the upper arm out for room.",
    "check": "The elbow bends freely through its whole range.",
    "times": 1,
-   "start": 327.26,
+   "start": 357.26,
    "screws": [
     {
      "size": "M3 x 12",
@@ -745,7 +755,7 @@
    "text": "Push the neck bracket onto the neck servo's shaft. Screw the second servo to it, press the round horn onto its shaft, then lower the head over it and screw the head to the horn.",
    "check": "The head nods and turns freely.",
    "times": 1,
-   "start": 338.15,
+   "start": 368.15,
    "screws": [],
    "note": "M2 servo and horn screws, supplied with the servo"
   },
@@ -755,7 +765,7 @@
    "text": "Connect the battery last, then close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
    "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
    "times": 1,
-   "start": 348.44,
+   "start": 378.44,
    "screws": [
     {
      "size": "M3 x 10",

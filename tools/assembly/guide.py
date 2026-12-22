@@ -36,7 +36,7 @@ STEPS = [
  ("Waist", "Add the waist bracket", ["waist_bracket"], (140, 28), "Screw the bracket to the motor's output, with the two ball posts to the back.", "Do this before the cross goes in: it covers the screws.", 1),
  ("Waist", "Build the waist joint", ["bushing_waist_front", "bushing_waist_rear", "waist_cross", "pin_waist_shaft", "clip_waist"], (45, 26), "Press in the two bushings, drop in the cross, slide the steel shaft through from the front and snap the clip on behind. Lock it with the set screw.", "The cross rocks freely, with no play.", 1),
  ("Waist", "Start the waist frame", ["waist_frame", "bushing_waist_a", "bushing_waist_b", "actuator_waist_a"], (-60, 18), "Press the two bushings into the frame. Slide the first motor in from the open side, through to its ring on the robot's left, and screw it in from outside.", "Bushing collars face each other.", 1),
- ("Waist", "Close the frame with the second motor", ["waist_ring_b", "actuator_waist_b", "ringb*"], (-55, 18), "Screw the second motor to the loose ring on the bench. Slide both into the frame together and fasten the ring with one M5 and two M4 screws.", "The two motors sit back to back with a 2 mm gap.", 1),
+ ("Waist", "Close the frame with the second motor", ["waist_ring_b", "actuator_waist_b", "ringb*"], (-55, 18), "Screw the second motor to the loose ring on the bench. Press two 5 x 16 mm steel pins into the frame. Slide motor and ring in together, over the pins, and fasten with one M5 and two M4 screws.", "The two motors sit back to back with a 2 mm gap.", 1),
  ("Waist", "Add the waist cranks", ["waist_crank_a", "waist_crank_b"], (150, 18), "With both motors at zero, screw on the cranks so that their arms point straight back.", "Both arms are level.", 1),
  ("Waist", "Set the frame on the waist joint", ["frame*", "pin_waist_a", "pin_waist_b"], (60, 14), "Lower the frame over the cross. Screw in one steel pin from each side, with thread lock.", "The frame tips in all directions without scraping.", 1),
  ("Waist", "Clip in the waist rods", ["waist_rod_a", "waist_rod_b"], (145, 12), "Connect each crank to the ball post below it.", "With both cranks level, the frame is level.", 1),
@@ -65,6 +65,7 @@ EXTRA = {"Screw the thigh to the hip motor": dict(glass=["thigh_tube", "link_thi
 for _t in ("Fit the neck servo", "Fit the wrist turning servo"): EXTRA[_t] = dict(note="4 x M2, supplied with the servo")
 for _t in ("Build the ankle joint on the foot", "Build the waist joint"): EXTRA[_t] = dict(note="1 x M4 set screw")
 for _t in ("Join foot and shin", "Set the frame on the waist joint"): EXTRA[_t] = dict(note="2 screw-in steel pins")
+EXTRA["Close the frame with the second motor"] = dict(note="2 steel pins, 5 x 16 mm")
 EXTRA["Load the electronics tray"] = dict(note="Battery straps and board screws")
 EXTRA["Fit the neck and head"] = dict(note="M2 servo and horn screws, supplied with the servo")
 EXTRA["Fit the two wrist servos"] = dict(note="8 x M2, supplied with the servos")

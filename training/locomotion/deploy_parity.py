@@ -48,6 +48,7 @@ def main():
     from deploy.mujoco_backend import MujocoBackend
     from deploy.runtime import Runtime
     from deploy.safety import Mode, SafetyConfig
+    from motors import MotorLimits, limited_torque
     from robot import build, limit_torque, load_config
     from sim2sim import load_policy
 
@@ -69,6 +70,10 @@ def main():
     vmax = robot.velocity * task.get("velocity_scale", 1.0)
     gait_hz = task["gait_hz"]
     cmd = np.array([a.vx, 0.0, 0.0])
+    # A run trained with motor_limits had its legs on the motors' torque-speed lines (motors.py): both sides use them.
+    motors = MotorLimits(robot, task.get("bus_voltage", 48.0), task.get("torque_margin", 0.0)) \
+        if task.get("motor_limits") else None
+    law = (lambda t, q_, qd_: limited_torque(t, q_, qd_, eff, vmax, motors, np.ones(len(eff)))) if motors else None
 
     # ---- training side
     d = mujoco.MjData(m)
@@ -92,7 +97,8 @@ def main():
         tgt[pol] += scale * act
         for _ in range(n_sub):
             qq, qqd = d.qpos[robot.qpos_adr], d.qvel[robot.qvel_adr]
-            tau = limit_torque(np.clip(robot.kp * (tgt - qq) - robot.kd * qqd, -eff, eff), qqd, eff, vmax)
+            raw = robot.kp * (tgt - qq) - robot.kd * qqd
+            tau = law(raw, qq, qqd) if law else limit_torque(np.clip(raw, -eff, eff), qqd, eff, vmax)
             d.ctrl[:] = tau
             mujoco.mj_step(m, d)
         phase = (phase + dt * gait_hz) % 1.0
@@ -104,7 +110,8 @@ def main():
     cfg = SafetyConfig(policy_blend_s=0.0, fall_tilt_deg=90.0)
     allj = c.data["joints"] + c.data["held_joints"]
     be = MujocoBackend(m, list(robot.joint_names), {j["name"]: j["effort_limit"] for j in allj},
-                       {j["name"]: j["velocity_limit"] for j in allj}, root_body=robot.root_body, safety=cfg)
+                       {j["name"]: j["velocity_limit"] for j in allj}, root_body=robot.root_body, safety=cfg,
+                       torque_limit=law)
     be.d.qpos[:] = robot.home_qpos
     mujoco.mj_forward(m, be.d)
     rt = Runtime(c, cfg)

@@ -23,6 +23,19 @@ from .runtime import Runtime
 from .safety import Mode, SafetyConfig
 
 
+def motor_law(robot, c, eff: dict, vel: dict):
+    """For a policy trained with motor_limits: the legs on their motors' torque-speed lines, as in training (motors.py,
+    which also limits each parallel ankle at its two crank motors). None otherwise (joint clip + ankle guards)."""
+    lim = c.data.get("limits_in_training", {})
+    if not lim.get("motor_limits"):
+        return None
+    from motors import MotorLimits, limited_torque  # training/locomotion is on sys.path after training_robot()
+    motors = MotorLimits(robot, lim.get("bus_voltage") or 48.0, lim.get("torque_margin") or 0.0)
+    e = np.array([eff[n] for n in robot.joint_names])
+    v = np.array([vel.get(n) or np.inf for n in robot.joint_names])
+    return lambda tau, q, qd: limited_torque(tau, q, qd, e, v, motors, np.ones(len(e)))
+
+
 def setup(export: Path, safety: SafetyConfig | None = None, guard: bool = True):
     c = load(export)
     toml = REPO / "training" / "locomotion" / "robots" / c.data["source"]["robot_config"]
@@ -34,7 +47,9 @@ def setup(export: Path, safety: SafetyConfig | None = None, guard: bool = True):
     vel = {j["name"]: j["velocity_limit"] for j in allj}
     guards = ankle_guards(REPO / c.data["source"]["spec"]) if guard and c.data["source"].get("spec") else []
     cfg = safety or SafetyConfig()
-    be = MujocoBackend(robot.model, names, eff, vel, root_body=robot.root_body, guards=guards, safety=cfg)
+    law = motor_law(robot, c, eff, vel) if guard else None
+    be = MujocoBackend(robot.model, names, eff, vel, root_body=robot.root_body, guards=guards, safety=cfg,
+                       torque_limit=law)
     be.d.qpos[:] = robot.home_qpos
     mujoco.mj_forward(be.m, be.d)
     rt = Runtime(c, cfg)

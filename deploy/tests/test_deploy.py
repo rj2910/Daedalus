@@ -239,3 +239,20 @@ def test_mujoco_end_to_end():
     assert r["final_mode"] == "policy" and not r["latched"]
     assert 60 <= r["inferences"] <= 66  # 50 Hz for the ~1.3 s after READY
     assert r["min_base_z"] > 0.5
+
+
+def test_backend_torque_limit_hook():
+    """An opt-in torque law (e.g. training's motor lines) replaces the joint clip; without one nothing changes."""
+    mujoco = pytest.importorskip("mujoco")
+    from deploy.mujoco_backend import MujocoBackend
+    from deploy.runtime import MotorCommand
+    m = mujoco.MjModel.from_xml_string("""<mujoco><worldbody><body><joint name="j" type="hinge"/>
+        <geom size="0.1" mass="1"/></body></worldbody><actuator><motor name="j" joint="j"/></actuator></mujoco>""")
+    seen = []
+    plain = MujocoBackend(m, ["j"], {"j": 5.0})
+    hooked = MujocoBackend(m, ["j"], {"j": 5.0}, torque_limit=lambda t, q, qd: seen.append(t.copy()) or 0.5 * t)
+    for be in (plain, hooked):
+        be.send({"j": MotorCommand(q=1.0, kp=100.0, kd=0.0)}, 0.0)
+    assert plain.torques()[0] == pytest.approx(5.0)        # 100 N m clipped to the 5 N m limit
+    assert hooked.torques()[0] == pytest.approx(50.0)      # the hook sees the raw PD torque and decides
+    assert seen[0][0] == pytest.approx(100.0)

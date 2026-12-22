@@ -45,8 +45,11 @@ class MujocoBackend:
     def __init__(self, m: mujoco.MjModel, joint_names: list[str], effort: dict[str, float],
                  velocity: dict[str, float | None] | None = None, root_body: str | int = 1,
                  guards: list[AnkleTorqueGuard] | None = None, safety: SafetyConfig | None = None,
-                 damping_kd: float | None = None):
+                 damping_kd: float | None = None, torque_limit=None):
+        """torque_limit: optional (tau, q, qd) -> tau in joint order, used instead of the joint clip and the ankle
+        guards, e.g. training's motor torque-speed lines (motors.limited_torque) for a run trained with motor_limits."""
         self.m, self.d = m, mujoco.MjData(m)
+        self.torque_limit = torque_limit
         self.names = joint_names
         jid = [m.joint(n).id for n in joint_names]
         self.qadr = np.array([m.jnt_qposadr[j] for j in jid])
@@ -94,6 +97,8 @@ class MujocoBackend:
         kp = np.where(stale, 0.0, self.kp)
         kd = np.where(stale, self.damping_kd, self.kd)
         tau = kp * (self.q_t - q) - kd * qd + np.where(stale, 0.0, self.ff)
+        if self.torque_limit is not None:
+            return np.asarray(self.torque_limit(tau, q, qd), dtype=float)
         vmax = np.where(np.isfinite(self.vmax), self.vmax, 1e6)
         room = np.clip((vmax - np.abs(qd)) / (SPEED_TAPER * vmax), 0.0, 1.0)
         tau = np.clip(tau, -self.eff * np.where(qd < 0, room, 1.0), self.eff * np.where(qd > 0, room, 1.0))

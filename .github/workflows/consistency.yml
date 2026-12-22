@@ -4,7 +4,8 @@ name: Consistency check
 # expected, or known and waiting for the owner, are listed with a reason in tools/consistency_allowances.toml.
 on:
   pull_request:
-    branches: [claude/streamlined-strength-pages-256158]
+    # main is the target branch. The old deploy branch stays listed until open PRs (#18) and the sibling repos move off it.
+    branches: [main, claude/streamlined-strength-pages-256158]
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,15 @@
+{
+  "comment": "The streamlined robot's model and spec are read from icarus at this tag and commit (tools/check_consistency.py). The check fails if the tag has moved.",
+  "repo": "https://github.com/rj2910/icarus",
+  "tag": "v0.2.0",
+  "commit": "7c26c9116543144dbc6f757d138d8b7c3db83a20",
+  "robots": {
+    "humanoid_streamlined": {
+      "spec": "icarus_description/spec/humanoid_streamlined.robot.json",
+      "urdf": "icarus_description/urdf/humanoid_streamlined.urdf",
+      "mjcf": "icarus_description/mujoco/humanoid_streamlined.xml",
+      "scene": "icarus_description/mujoco/scene.xml",
+      "report": "icarus_description/mujoco/build_report.json"
+    }
+  }
+}

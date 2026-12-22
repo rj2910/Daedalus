@@ -7,6 +7,11 @@
     uv run tools/check_consistency.py                 # every robot; exit 1 on any finding not in the allowances
     uv run tools/check_consistency.py humanoid_streamlined -v   # one robot, also list allowed findings
     uv run tools/check_consistency.py --markdown      # every finding as a Markdown table (for PR text)
+    uv run tools/check_consistency.py --icarus-from ~/icarus   # offline: icarus from a local clone
+    uv run tools/check_consistency.py --local-models  # Daedalus's own sim/ and spec/ copies only
+
+The streamlined robot's spec, URDF, MJCF, scene and build report are read from icarus at the tag and commit in
+tools/icarus.lock.json (fetched sparsely, no meshes); the check stops if the tag no longer points at that commit.
 
 For each robot with spec/examples/<id>.robot.json and sim/<id>/<id>.{urdf,xml} it compares:
   joints     names and order (spec moving joints, URDF non-fixed joints, MJCF body joints), types, axes
@@ -33,7 +38,10 @@ import io
 import json
 import math
 import re
+import subprocess
 import sys
+import tarfile
+import tempfile
 import tomllib
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -41,6 +49,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 ALLOWANCES = REPO / "tools" / "consistency_allowances.toml"
+ICARUS_LOCK = REPO / "tools" / "icarus.lock.json"
 TRAINING = REPO / "training" / "locomotion" / "robots"
 
 ANGLE_TOL = 1e-4          # rad (files round to 6 significant figures)
@@ -181,19 +190,60 @@ def load_build():
 # ---------------------------------------------------------------------------------------------------------------
 # Checks
 # ---------------------------------------------------------------------------------------------------------------
-def check_robot(rid: str, catalog: dict, build, configs: list[tuple[Path, dict]]) -> list[Finding]:
+def local_paths(rid: str) -> dict[str, Path]:
+    sim = REPO / "sim" / rid
+    return dict(spec=REPO / "spec" / "examples" / f"{rid}.robot.json", urdf=sim / f"{rid}.urdf",
+                mjcf=sim / f"{rid}.xml", scene=sim / "scene.xml", report=sim / "build_report.json")
+
+
+def git(*args: str, cwd: Path | str | None = None) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def fetch_icarus(local: Path | None, dest: Path) -> dict[str, dict[str, Path]]:
+    """Copy the pinned icarus files into dest; fail unless the lock's tag still points at its commit.
+
+    No meshes: the check reads the URDF, MJCF, scene, build report and spec only (so icarus's meshdir="../meshes"
+    and package:// mesh paths do not matter here)."""
+    lock = json.loads(ICARUS_LOCK.read_text())
+    files = sorted({f for r in lock["robots"].values() for f in r.values()})
+    if local:
+        got = git("rev-parse", f"{lock['tag']}^{{commit}}", cwd=local).strip()
+        if got != lock["commit"]:
+            raise SystemExit(f"{local}: icarus tag {lock['tag']} is {got[:10]}, the lock says {lock['commit'][:10]}")
+        with tarfile.open(fileobj=io.BytesIO(subprocess.run(["git", "archive", lock["commit"], *files], cwd=local,
+                                                             check=True, capture_output=True).stdout)) as tar:
+            tar.extractall(dest, filter="data")
+    else:
+        tagged = git("ls-remote", lock["repo"], f"refs/tags/{lock['tag']}", f"refs/tags/{lock['tag']}^{{}}").split()
+        if lock["commit"] not in tagged:
+            raise SystemExit(f"{lock['repo']}: tag {lock['tag']} no longer points at {lock['commit'][:10]}")
+        git("init", "-q", str(dest))
+        git("remote", "add", "origin", lock["repo"], cwd=dest)
+        git("sparse-checkout", "set", "--no-cone", *files, cwd=dest)
+        git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", lock["commit"], cwd=dest)
+        git("checkout", "-q", "FETCH_HEAD", cwd=dest)
+    for f in files:
+        if not (dest / f).exists():
+            raise SystemExit(f"icarus {lock['tag']}: {f} not found")
+    print(f"read {', '.join(lock['robots'])} from {local or lock['repo']} {lock['tag']} @ {lock['commit'][:10]}")
+    return {rid: {k: dest / v for k, v in r.items()} for rid, r in lock["robots"].items()}
+
+
+def check_robot(rid: str, catalog: dict, build, configs: list[tuple[Path, dict]],
+                paths: dict[str, Path] | None = None) -> list[Finding]:
     out: list[Finding] = []
 
     def add(code, subject, msg):
         out.append(Finding(rid, code, subject, msg))
 
-    spec_path = REPO / "spec" / "examples" / f"{rid}.robot.json"
-    sim = REPO / "sim" / rid
+    paths = paths or local_paths(rid)
+    spec_path = paths["spec"]
     spec = json.loads(spec_path.read_text())
-    uj, ul = read_urdf(sim / f"{rid}.urdf")
-    m = read_mjcf(sim / f"{rid}.xml")
+    uj, ul = read_urdf(paths["urdf"])
+    m = read_mjcf(paths["mjcf"])
     mj = m["joints"]
-    scene = sim / "scene.xml"
+    scene = paths["scene"]
     if not scene.exists():
         add("files.scene", "scene.xml", "sim/<id>/scene.xml is missing")
     elif f'file="{rid}.xml"' not in scene.read_text():
@@ -329,7 +379,7 @@ def check_robot(rid: str, catalog: dict, build, configs: list[tuple[Path, dict]]
             if leg.get("actuator") not in catalog:
                 add("actuator.unknown", f"{t['name']}.{leg.get('name')}",
                     f"transmission actuator {leg.get('actuator')!r} is not in actuators/catalog.json")
-    report_path = sim / "build_report.json"
+    report_path = paths["report"]
     report = json.loads(report_path.read_text()) if report_path.exists() else {}
     mode = report.get("torque_limit", "peak")
     try:
@@ -571,12 +621,13 @@ def configs_for(rid: str) -> list[tuple[Path, dict]]:
 
 
 def robots() -> list[str]:
-    ids = []
+    """Robots with a local spec, URDF and MJCF, plus those read from icarus."""
+    ids = set(json.loads(ICARUS_LOCK.read_text())["robots"])
     for p in sorted((REPO / "spec" / "examples").glob("*.robot.json")):
         rid = p.name.removesuffix(".robot.json")
         if (REPO / "sim" / rid / f"{rid}.urdf").exists() and (REPO / "sim" / rid / f"{rid}.xml").exists():
-            ids.append(rid)
-    return ids
+            ids.add(rid)
+    return sorted(ids)
 
 
 def apply_allowances(findings: list[Finding], allowances: list[dict]) -> list[dict]:
@@ -597,14 +648,20 @@ def main() -> int:
     ap.add_argument("-v", "--verbose", action="store_true", help="also list allowed findings")
     ap.add_argument("--markdown", action="store_true", help="print every finding as a Markdown table")
     ap.add_argument("--no-allowances", action="store_true", help="ignore tools/consistency_allowances.toml")
+    ap.add_argument("--icarus-from", type=Path, help="a local icarus clone (offline); its tag must match the lock")
+    ap.add_argument("--local-models", action="store_true",
+                    help="read every robot from Daedalus's own sim/ and spec/ copies instead of icarus")
     args = ap.parse_args()
 
     catalog = {a["id"]: a for a in json.loads((REPO / "actuators" / "catalog.json").read_text())["actuators"]}
     build = load_build()
     ids = args.robots or robots()
     findings: list[Finding] = []
-    for rid in ids:
-        findings += check_robot(rid, catalog, build, configs_for(rid))
+    with tempfile.TemporaryDirectory() as tmp:
+        remote = {} if args.local_models else fetch_icarus(
+            args.icarus_from.expanduser() if args.icarus_from else None, Path(tmp))
+        for rid in ids:
+            findings += check_robot(rid, catalog, build, configs_for(rid), remote.get(rid))
     allowances = [] if args.no_allowances else tomllib.loads(ALLOWANCES.read_text()).get("allow", [])
     if args.robots:
         allowances = [a for a in allowances if any(re.fullmatch(a["robot"], r) for r in ids)]

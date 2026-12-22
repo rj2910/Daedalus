@@ -143,9 +143,16 @@ class Runner:
                 out.add(tuple(sorted((m.body(b1).name, m.body(b2).name))))
         return out
 
+    def _rot(self):
+        """Root orientation from qpos, as env.py does. d.xmat is from the last kinematics pass, made at the start of
+        mj_step, so after a step it lags qpos by one physics step (training reads qpos)."""
+        R = np.zeros(9)
+        mujoco.mju_quat2Mat(R, self.d.qpos[3:7])
+        return R.reshape(3, 3)
+
     def obs(self, cmd):
         d = self.d
-        R = d.xmat[self.root].reshape(3, 3)
+        R = self._rot()
         q = d.qpos[self.qadr] - self.q0
         qd = d.qvel[self.vadr]
         gyro = d.qvel[3:6]
@@ -189,7 +196,7 @@ class Runner:
                 self.phase = np.mod(self.phase + dt * gait_hz, 1.0)
                 self.last_act = a
                 t += dt
-                R = d.xmat[self.root].reshape(3, 3)
+                R = self._rot()
                 log["cmd"].append(cmd)
                 log["v"].append(R.T @ d.qvel[0:3])
                 log["w"].append(d.qvel[3:6].copy())

@@ -109,44 +109,64 @@ Still to do:
 - A finer cap would limit the pitch moment (the crank sum) and leave each crank free up to peak for roll. It needs its own
   stress case (one crank at peak), so it is left for later.
 
-## 3. Finger drive and servo splines (plan, waits for the yes)
+## 3. Finger drive and servo splines (built 22 Dec 2026)
 
-**Servo outputs today.** The hubs and pulleys sit on the 25-tooth spline in a plain 6 mm hole, held by an M3 screw. That holds
-by friction only: an M3 at full preload, μ 0.15 at about 3 mm radius, gives about 1-3 N.m. The STS3250's peak is 4.9 N.m and
-its rated torque 1.57 N.m, so the pulleys would slip at peak. A 25-tooth spline on 5.9 mm (module about 0.24) cannot be
-machined in aluminium without broaching or EDM, and printed teeth that small strip. **Plan: use the maker's 25-tooth aluminium
-disc horn on every servo output, and screw our hub or pulley to it.**
-- Four M2 on the horn's hole circle carry about 175 N each at 4.9 N.m. Assuming a 14 mm circle (to be measured), that is far
-  under an M2's shear strength.
-- The outputs: wrist roll bracket hub, wrist pitch and yaw drive pulleys (2 each), neck yaw bracket, and the neck pitch horn.
-  That is 8 STS3250 outputs, plus the 12 STS3032 finger spools below.
-- The horn's sizes (diameter, thickness, hole circle, hole size) must come from the maker's drawing or a measured horn. None
-  are invented here.
+**Servo outputs.** The hubs and pulleys used to sit on the 25-tooth spline in a plain 6 mm hole, held by an M3 screw. That
+holds by friction only: an M3 at full preload, μ 0.15 at about 3 mm radius, gives about 1-3 N.m. The STS3250's peak is 4.9 N.m
+and its rated torque 1.57 N.m, so the pulleys would slip at peak.
 
-**Finger drive** (open item 2; numbers from `finger_drive.py`):
-- Each of the six STS3032 per hand turns a spool, radius 4 mm, on its horn.
-- A closed cable loop (flexor and extensor, so no return spring) of 0.8 mm braided UHMWPE runs over two redirect idlers
-  (MR63-size bearings on 3 mm pins in the palm). The idlers turn it from the spool's plane to run down through the knuckle.
-- The loop ends on a pulley, radius 6.5 mm, on the proximal phalanx (the most the 16 mm finger takes).
-- PIP and DIP follow through fixed cross cables over pulleys sized 1.0 and 0.75: the coupling the model already uses
-  (`FINGER_RATIO`, the MJCF `mimic`).
-- A screw anchor on the proximal phalanx tensions the loop. The thumb uses the same parts.
+The first plan was to put the maker's aluminium disc horn on each output and screw our part to it. It does not fit:
+- The STS3250 horn (from the maker's files) is Ø19.95, 4.5 mm overall, with 4×M3 on a Ø14 circle. (The earlier note said M2:
+  that was wrong.)
+- On the wrist and neck the servo's plate sits on the output face. A horn would move each belt plane about 4 mm, which means
+  redesigning the wrist.
 
-| | Value |
+**Built instead: each hub has an internal 25-tooth spline, held on by a screw down the middle.**
+- STS3250: 25 teeth on 5.9 mm, M3. STS3032: 25 teeth on 4.95 mm, M2.3. See `SPLINE` / `spline_cut` / `screw_path` in
+  `streamlined.py`.
+- The teeth carry the torque and the screw only holds the hub on.
+- The teeth are too small to cut with an end mill (module about 0.24). Wire EDM cuts them in aluminium for a few dollars a hole.
+  A printed hub would strip.
+- Applied to the 8 STS3250 outputs:
+  - wrist roll bracket;
+  - wrist pitch and yaw drive pulleys, both sides;
+  - neck yaw bracket;
+  - neck pitch horn, which now carries 3×M2 into the head.
+- Also applied to the 8 finger spools.
+- The servo models draw their spline at the tooth roots, so the hubs fit them.
+
+**Finger drive, as built** (in `finger_drive()` in `streamlined.py`; numbers from `finger_drive.py`):
+- Each finger's STS3032 turns an aluminium spool on its spline: drum radius 3 mm with two flanges, M2.3 from below.
+- A closed loop of 0.8 mm braided UHMWPE leaves the drum at two heights and turns down over two MR52 bearings (2×5×2.5) on
+  2 mm steel pins. The pins sit in a post on the palm floor.
+- The loop goes through slots in the floor and wraps two grooves (radius 6.5 mm) in the proximal phalanx's knuckle, one either
+  side, where it is anchored.
+- The servo pulls both ways, so there is no return spring. Tension the loop on the spool before the M2.3 goes in.
+- PIP and DIP are coupled by two fixed cables in grooves and channels cut in the segments:
+  - palm floor → MCP groove r 5 → middle phalanx r 5: PIP = 1.0×MCP;
+  - proximal phalanx → PIP groove r 3.75 → distal r 5: DIP = 0.75×PIP.
+  This matches the model's `mimic` coupling.
+- The cables themselves are not drawn.
+- **The thumb's two servos are not connected yet.** The palm has no room left above their shafts for a spool and idlers. That
+  needs a layout change of its own.
+- Mass: about 30 g a hand (spools, pins, idlers). The sizing does not change at three decimals.
+
+| | Value (drum r 3 mm, MCP groove r 6.5 mm) |
 |---|---|
-| Reduction, servo travel for the 95° MCP range | 1.62, 154° (the servo turns 360°) |
-| Full close, no load | 0.23 s |
-| Cable tension at servo peak | 110 N (3.6x on a 400 N line; check the reel's rating) |
-| Index fingertip force, rated / peak, open to closed | 1.5-3.0 N / 4.6-9.1 N |
-| Thumb tip force, rated / peak | 2.3 N / 7.0 N |
-| 1 kg hook grip (bag handle) | 3.3x on rated: passes |
-| Pinch between thumb and index (friction 0.5) | 0.24 kg rated, 0.71 kg peak: **1 kg pinch does not pass** |
+| Reduction, servo travel for the 95° MCP range | 2.17, 206° (the servo turns 360°) |
+| Full close, no load | 0.31 s |
+| Cable tension at servo peak | 147 N (2.7x on a 400 N line; check the reel's rating) |
+| Index fingertip force, rated / peak, open to closed | 2.0-4.0 N / 6.1-12.1 N |
+| Thumb tip force, rated / peak (once it is connected) | 3.1 N / 9.3 N |
+| 1 kg hook grip (bag handle) | 4.4x on rated: passes |
+| Pinch between thumb and index (friction 0.5) | 0.32 kg rated, 0.95 kg peak: **1 kg pinch does not pass** |
 
-The STS3032 is fine for hook and wrap grips but weak for pinching. A 1 kg pinch needs about 1.4x more thumb torque. The pulleys
-cannot give it, because the finger's thickness limits the MCP pulley. It would take a geared thumb drive or a larger thumb
-servo, which needs room in the palm. This is the fingertip load case the sizing check lacks (open item 5).
+The STS3032 is fine for hook and wrap grips but weak for pinching. A 1 kg pinch at rated torque needs about 3× more thumb
+torque. A smaller drum can't give that, because 2 mm is about the least a 0.8 mm line will bend round. It would take a geared
+thumb drive or a larger thumb servo, which needs room in the palm. This is the fingertip load case the sizing check lacks
+(open item 5).
 
-## CAD changes proposed (all in `cad/templates/streamlined.py`, none made yet)
+## CAD changes (all in `cad/templates/streamlined.py`): made 22 Dec 2026
 
 **Approved by the owner on 22 Dec 2026**, to be applied once `wave6/assembly-guide` is merged (it was not merged then:
 `e870007`, no pull request). **The battery stays at 1.4 kg** (owner, 22 Dec), so its row below is dropped.
@@ -161,7 +181,7 @@ Knee with the battery kept, the deep squat leaning to -55° and the assembly's +
 The hands' new parts (about +0.2 kg, at the palms) take about 0.01x more.
 
 **Covers above the knee are left off** (owner, 22 Dec). The torso, pelvis, head, thigh and arm allowances come out of
-`COVERS`, and the shin covers (0.5 kg, below the knee) stay. The knee should end near 1.54x with the hand parts in. The finished-look
+`COVERS`, and the shin covers (0.5 kg, below the knee) stay. With the hand parts in, the knee came out at 1.578x (see the result below). The finished-look
 covers in `streamlined_concept.py` and the website then show covers the robot will not carry: they need dropping or a
 "not fitted" note when the CAD changes go in.
 
@@ -169,8 +189,8 @@ covers in `streamlined_concept.py` and the website then show covers the robot wi
 |---|---|---|---|---|
 | Cover allowance above the knee left off (owner, 22 Dec) | `COVERS` (line ~175) | -1.5 kg | +0.05x | same file, other lines |
 | ~~Battery 1.4 to 0.9 kg~~ kept, owner 22 Dec | | | | |
-| Maker's horn on 8 STS3250 outputs | `wrist`, `neck_and_head`, `attachments` (lines ~727-1040) | about +0.03 kg | -0.001x | same file, other lines |
-| Finger drive: spools, idlers, MCP and coupling pulleys, cable paths, anchors | `palm_hand`, `finger_servo` (lines ~806-850), new parts | about +0.1 kg per hand | -0.006x | same file, other lines |
+| ~~Maker's horn~~ internal 25-tooth spline and retaining screw on 8 STS3250 outputs | `wrist`, `neck_and_head`, `attachments` | ±0 | 0 | same file, other lines |
+| Finger drive, four fingers: spools, idlers, grooves, cable passages | `palm_hand`, new `finger_drive()` | about +0.03 kg per hand | 0.000x | same file, other lines |
 | Deep squat lean -55° | `engine/sizing/poses/humanoid_streamlined.realistic.json` | | +0.022x | none |
 
 - **Order:** take the mass out (covers, battery) before adding the hands' parts.
@@ -178,14 +198,22 @@ covers in `streamlined_concept.py` and the website then show covers the robot wi
   CPU) and rerun the sizing (`handoff/streamlined/setup.sh`, then `go2.sh`).
 - **These go on top of `wave6/assembly-guide`** once it is merged, so the 1 h rebuild happens once.
 
-## Hand-over: CAD changes in progress (22 Dec 2026)
+## Result of the CAD changes (22 Dec 2026)
 
-`wave6/assembly-guide` is merged (#21, `d4f0a6b`) and merged into this branch. The owner said "Start the CAD changes", all in `cad/templates/streamlined.py`
-unless noted. Done so far: none. To do, in this order:
-1. `COVERS`: drop the allowances above the knee (torso, pelvis, head, link_thigh, link_upper, link_forearm). Keep link_shank.
-2. `engine/sizing/poses/humanoid_streamlined.realistic.json`: in `squat_knee90`, set hip pitch to -55 on both sides.
-3. Horns on the 8 STS3250 outputs: wrist roll hub, wrist pitch and yaw drive pulleys, neck yaw, neck pitch. Take the horn's sizes from the maker's
-   files in `.claude/worktrees/streamlined/vendor/feetech/` (STEP and spec PDFs) and do not invent them.
-4. Finger drive in `palm_hand`, adding parts only. `humanoid.py` is shared and stays untouched.
-5. Run `cad run cad/templates/streamlined.py --spec`, the clash check (`setup.sh`, then `chk.sh`) and the sizing (`go2.sh`). Then rebuild with
-   `uv run sim/build_fast.py humanoid_streamlined 8` (about 1 h on CPU, approved). Then the clips, and update `HANDOFF.md`.
+All in `cad/templates/streamlined.py` unless noted:
+- `COVERS = {"link_shank": 0.25}`.
+- `squat_knee90` hip pitch is set to -55.
+- Spline hubs on the servo outputs.
+- Finger drive for the four fingers.
+
+Checks:
+- **Interference:** none. 235 parts at 25 poses, with `handoff/streamlined/checks/chk.sh`.
+  - `chk.sh` used to call the clash check with a fixed document id from another checkout, so it checked a different copy of the
+    robot. It now reads the id that `cad run` prints.
+- **Sizing (100,000 poses plus the realistic set):** 30 of 30 joints pass. Estimated mass 45.0 kg (46.5 before).
+  - Knee: **1.578x** (38.02 N.m). The worst case is now `single_leg_knee30@cop_heel`, no longer the deep squat.
+  - Next lowest: wrist pitch 1.714x, wrist yaw 1.733x.
+- **Still open:**
+  - The thumb drive.
+  - Once the assembly guide's fasteners are counted in the torso, the knee is expected near 1.55x.
+  - The concept covers on the website (`streamlined_concept.py`) show covers the robot no longer carries.

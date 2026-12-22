@@ -2,7 +2,7 @@
 
     python3 tools/streamlined_checks/finger_drive.py
 
-Proposal (handoff/streamlined/CAD_OPEN_ITEMS.md, item 3): each servo turns a spool on the maker's 25-tooth horn; a closed
+Proposal (handoff/streamlined/CAD_OPEN_ITEMS.md, item 3): each servo turns a spool on its 25-tooth spline; a closed
 cable loop (flexor and extensor, no return spring) runs over two redirect idlers to a pulley on the proximal phalanx at the
 MCP. PIP and DIP follow through fixed cross cables at 1.0 and 0.75 (humanoid.py FINGER_RATIO, the model's `mimic`).
 Fingertip force here is the force along the tip's path that the servo holds, from virtual work with the coupled joints.
@@ -12,7 +12,7 @@ Plain Python, no dependencies; finger sizes from cad/templates/humanoid.py.
 import math
 
 STS3032 = dict(rated=0.147, peak=0.441, rpm=111.0)       # N.m at 6 V, actuators/catalog.json
-SPOOL_R, MCP_R = 4.0, 6.5                                # mm: spool on the horn; MCP pulley inside the 16 mm thick finger
+SPOOL_R, MCP_R = 3.0, 6.5                                # mm: spool drum on the spline (streamlined.py SPOOL_R); MCP pulley inside the 16 mm thick finger
 EFF = 0.85                                               # two redirect idlers and the MCP pulley, cable on small bearings
 CABLE_BREAK_N = 400.0                                    # 0.8 mm braided UHMWPE (Dyneema) line, a common rating; check the reel
 FINGERS = {"index": (38.0, 23.0, 18.0), "middle": (41.0, 26.0, 19.0), "ring": (38.0, 24.0, 18.0), "little": (30.0, 19.0, 16.0)}

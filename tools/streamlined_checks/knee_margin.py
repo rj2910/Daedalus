@@ -26,7 +26,9 @@ SPEC = json.loads((ROOT / "spec/examples/humanoid_streamlined.robot.json").read_
 CAT = sizing.load_catalog(ROOT / "actuators/catalog.json")
 OV = json.loads((ROOT / "engine/sizing/examples/humanoid_streamlined.overrides.json").read_text())
 PS = json.loads((ROOT / "engine/sizing/poses/humanoid_streamlined.realistic.json").read_text())
-# cad/templates/streamlined.py COVERS: cover allowance per part (kg), already inside the overrides' masses.
+# cad/templates/streamlined.py COVERS as it was on 21 Dec (cover allowance per part, kg), when this comparison was made. Since
+# 22 Dec only link_shank's is left, so with today's overrides the "as it is" row is the covers-off case and the cover options
+# subtract allowances that are already gone: read the table in CAD_OPEN_ITEMS.md for the 21 Dec numbers.
 COVERS = {"torso": 0.60, "pelvis": 0.10, "head": 0.06, "link_thigh": 0.25, "link_shank": 0.25, "link_upper": 0.07, "link_forearm": 0.05}
 RATED = 60.0
 

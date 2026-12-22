@@ -148,6 +148,9 @@ servo, which needs room in the palm. This is the fingertip load case the sizing 
 
 ## CAD changes proposed (all in `cad/templates/streamlined.py`, none made yet)
 
+**Approved by the owner on 22 Dec 2026**, to be applied once `wave6/assembly-guide` is merged (it was not merged then:
+`e870007`, no pull request). The battery change still needs the owner's run-time choice.
+
 | Change | Where in the file | Mass | Knee | Overlap with `wave6/assembly-guide` |
 |---|---|---|---|---|
 | Cover allowance above the knee halved | `COVERS` (line ~175) | -0.75 kg | +0.025x | same file, other lines |

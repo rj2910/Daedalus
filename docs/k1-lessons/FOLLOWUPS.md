@@ -26,9 +26,11 @@ humanoid's arms); the other small MyActuator models publish no specs that could 
 - Consistency check now: 0 errors on every robot; the voltage warning is gone on humanoid, humanoid_expressive,
   humanoid_expressive_parallel_ankle, humanoid_dynamic and biped_arms. The one warning left is humanoid_dynamic's
   unverified X12-320.
-- Left as it is (flag): `engine/sizing/dynamic.py` scales a motor's speeds by bus / `voltage_v`, so at 48 V it would credit
-  the X4-36-L with twice its 24 V speed, which the sheet forbids. The dynamic sizing checks the legs, where no X4-36-L
-  sits, so no current result is affected.
+- Fixed later (user's request): `engine/sizing/dynamic.py` scaled a motor's speeds by bus / `voltage_v`, so at 48 V it
+  credited the X4-36-L with twice its 24 V speed, which the sheet forbids. Now `Motor.speed_scale` scales speeds down below
+  the rated voltage and never up above it (test added). The dynamic check covers the legs only, all 48 V-rated: rerunning
+  humanoid_dynamic's phase-5 sizing at 40 V with the old and new code gives the same numbers; only the basis note's wording
+  changes. `training/locomotion/motors.py` scales by bus / 48 V for every leg motor, which is right while all legs are 48 V.
 
 ## 2. Ankle speed
 
@@ -229,7 +231,7 @@ answers, **`walk_k1_arm` is the walk to deploy**.
 | G0 guard (`tools/regression_guard.py --base 39aee08`) | **FAIL, expected** (see below) |
 | `spec/validate.py` | OK |
 | `sim/tests` | 43 pass |
-| `engine` (Python 3.12, with jsonschema and mujoco) | 56 pass |
+| `engine` (Python 3.12, with jsonschema and mujoco) | 57 pass (1 added with the 48 V speed fix) |
 | `corrections` (Python 3.12, with jsonschema and mujoco) | 9 pass |
 | `tools/tests` | 11 pass (1 new) |
 | `deploy/tests` | 26 pass (3 new; the command-clipping test came after this table was first written) |
@@ -254,7 +256,8 @@ The catalog change alters no sizing output.
 | 6f3147f | runtime clips the operator's command to the policy's trained ranges (test added) |
 | e2f43d2, c2662f0 | gains working assumption and armature sweep (§3); test count |
 | 05891b5 | opt-in armature range in training, `[skills.walk_k1_arm]` (§3) |
-| (this) | `walk_k1_arm` and `walk_k1` retrain results (§6) |
+| 28bc039 | `walk_k1_arm` and `walk_k1` retrain results (§6) |
+| (this) | dynamic sizing no longer credits a motor with extra speed above its rated voltage (§1) |
 
 ## Left for the user
 
@@ -262,5 +265,4 @@ The catalog change alters no sizing output.
 - **Gains:** working assumption in §3 (keep today's gains). `walk_k1_arm` is trained and holds its speed across the X12-320
   armature range (§6); bench-measure the inertia in phase 8 anyway.
 - **Ankle range or crank geometry** (the two options not taken in item 2), if more ankle speed is wanted near the corner.
-- **`engine/sizing/dynamic.py`** credits a 24 V-rated motor with twice its speed at 48 V (no current result affected).
 - **Not pushed, no PR:** both `claude/k1-lessons-b42b10` and `claude/k1-followups` are local.

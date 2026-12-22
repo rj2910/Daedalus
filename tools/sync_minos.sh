@@ -4,14 +4,14 @@
 #   tools/sync_minos.sh v0.1.0     copy minos at that tag into spec/ and portal/src/data/minos/
 #   tools/sync_minos.sh --check    fail if the committed copy differs from the tag in spec/MINOS_VERSION
 #
-# Copied: spec/*.schema.json, spec/validate.py, spec/sim2real.py -> spec/
+# Copied: spec/*.schema.json, spec/motor_limits.json, spec/validate.py, spec/sim2real.py -> spec/
 #         types/*.d.ts                                         -> portal/src/data/minos/
 # spec/examples/, actuators/ and imports/ stay Daedalus's own. Edit the copied files in minos, never here.
 set -euo pipefail
 
 REPO_URL="${MINOS_URL:-https://github.com/rj2910/minos}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SPEC_FILES=(robot-spec.schema.json actuator.schema.json corrections.schema.json sim2real.schema.json validate.py sim2real.py)
+SPEC_FILES=(robot-spec.schema.json actuator.schema.json corrections.schema.json sim2real.schema.json motor_limits.json validate.py sim2real.py)
 TYPES_DIR="portal/src/data/minos"
 
 check=0
@@ -60,7 +60,7 @@ rm -f "$ROOT/$TYPES_DIR/"*.d.ts
 cp "$tmp/minos/types/"*.d.ts "$ROOT/$TYPES_DIR/"
 cat > "$ROOT/spec/MINOS_VERSION" <<EOF
 # These files are a pinned copy of minos (typed contracts); edit them there, then run tools/sync_minos.sh <tag>.
-# spec/{robot-spec,actuator,corrections,sim2real}.schema.json, spec/validate.py, spec/sim2real.py, $TYPES_DIR/*.d.ts
+# spec/{robot-spec,actuator,corrections,sim2real}.schema.json, spec/motor_limits.json, spec/validate.py, spec/sim2real.py, $TYPES_DIR/*.d.ts
 repo: $REPO_URL
 tag: $tag
 commit: $commit

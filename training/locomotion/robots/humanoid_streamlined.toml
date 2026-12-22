@@ -1,7 +1,7 @@
 # The slim 31-joint humanoid (docs/plans/STREAMLINED_HUMANOID_PLAN.md): parallel ankles and waist as virtual joints.
 # Mass: the MJCF holds the drawn parts only (40.3 kg). total_mass_kg below adds fasteners, wiring and covers: the spec
-# estimates 46.4 kg and the motor check uses 48.4 kg, so train at the middle, 47.4 kg; mass_scale (x0.9-1.1) and payload
-# (-1 to +3 kg) then cover about 42 to 55 kg. Plan: docs/plans/STREAMLINED_WALKING_POLICY_PLAN.md.
+# estimates 46.5 kg and the motor check uses 48.4 kg, so train at about the middle, 47.4 kg; mass_scale (x0.9-1.1) and
+# payload (-1 to +3 kg) then cover about 42 to 55 kg. Plan: docs/plans/STREAMLINED_WALKING_POLICY_PLAN.md.
 #   uv run stand_test.py --robot robots/humanoid_streamlined.toml
 
 name = "humanoid_streamlined"
@@ -79,15 +79,25 @@ kp = 600.0
 kd = 10.0
 effort = 161.0
 [[pd]]
-match = "^ankle_roll"
+match = "^ankle_roll"                     # RSU capacity (engine/ankle/rsu.py), as the MJCF's force range
 kp = 450.0
 kd = 8.0
-effort = 157.0
+effort = 173.1
 [[pd]]
-match = "^waist"
+match = "^waist_yaw"                      # X6-60, 60 N m peak
 kp = 200.0
 kd = 5.0
 effort = 60.0
+[[pd]]
+match = "^waist_roll"                     # waist RSU (two X8-120s): roll capacity from engine/ankle/rsu.py
+kp = 200.0
+kd = 5.0
+effort = 148.2
+[[pd]]
+match = "^waist_pitch"                    # waist RSU: pitch capacity
+kp = 200.0
+kd = 5.0
+effort = 108.5
 [[pd]]
 match = "^(shoulder_pitch|shoulder_roll)"
 kp = 60.0

@@ -88,6 +88,12 @@ class TaskConfig:
     payload_kg: tuple = (-1.0, 3.0)
     joint_friction_scale: tuple = (0.5, 2.0)
     armature_scale: tuple = (1.0, 1.05)
+    # Opt-in: the joints matched by this regex get an armature drawn per env from armature_range (kg m², absolute,
+    # one draw shared by all matched joints: they use the same motor, whose inertia is the unknown), in place of the
+    # model's value x armature_scale. Empty: off. For a motor whose published inertia is in doubt (K1 follow-ups:
+    # humanoid_dynamic's X12-320, 0.07-0.52).
+    armature_joints: str = ""
+    armature_range: tuple = (0.0, 0.0)
     motor_strength: tuple = (0.85, 1.15)
     max_delay_steps: int = 1      # 0..1 policy steps of action latency (0-20 ms at 50 Hz)
     push_interval_s: tuple = (5.0, 10.0)
@@ -157,6 +163,13 @@ class Joystick(Env):
         mid, half = rng.mean(1), (rng[:, 1] - rng[:, 0]) / 2
         self._soft_lo = jp.array(mid - 0.9 * half)
         self._soft_hi = jp.array(mid + 0.9 * half)
+        arm_re = re.compile(self.task.armature_joints) if self.task.armature_joints else None
+        self._arm_dofs = np.array([robot.qvel_adr[i] for i, n in enumerate(robot.joint_names)
+                                   if arm_re is not None and arm_re.search(n)], dtype=int)
+        if arm_re is not None and not len(self._arm_dofs):
+            raise ValueError(f"armature_joints {self.task.armature_joints!r} matches no joint")
+        if arm_re is not None and not 0.0 < self.task.armature_range[0] <= self.task.armature_range[1]:
+            raise ValueError(f"armature_range {self.task.armature_range} must be 0 < low <= high")
         pose_re = re.compile(self.task.pose_joints)
         self._pose_w = jp.array([1.0 if pose_re.search(n) else 0.0 for n in robot.joint_names])
         self._h0 = float(robot.home_qpos[2])
@@ -484,11 +497,12 @@ def domain_randomizer(env: Joystick):
     """Brax randomization_fn: per-env friction, masses, payload, joint friction, armature."""
     t = env.task
     floor, root = env._floor, env._root
+    arm_dofs = jp.array(env._arm_dofs) if len(env._arm_dofs) else None
 
     def randomize(model, rng):
         @jax.vmap
         def one(key):
-            k1, k2, k3, k4, k5 = jax.random.split(key, 5)
+            k1, k2, k3, k4, k5, k6 = jax.random.split(key, 6)
             fr = model.geom_friction.at[floor, 0].set(
                 jax.random.uniform(k1, minval=t.friction[0], maxval=t.friction[1]))
             mass = model.body_mass * jax.random.uniform(k2, model.body_mass.shape,
@@ -499,6 +513,9 @@ def domain_randomizer(env: Joystick):
                                                              maxval=t.joint_friction_scale[1])
             arm = model.dof_armature * jax.random.uniform(k5, model.dof_armature.shape,
                                                           minval=t.armature_scale[0], maxval=t.armature_scale[1])
+            if arm_dofs is not None:
+                arm = arm.at[arm_dofs].set(jax.random.uniform(k6, minval=t.armature_range[0],
+                                                              maxval=t.armature_range[1]))
             return fr, mass, fl, arm
 
         fr, mass, fl, arm = one(rng)

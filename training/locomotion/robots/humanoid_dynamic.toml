@@ -123,6 +123,16 @@ wz = [-1.8, 1.8]
 [skills.walk_k1.rewards]
 energy = -2.0e-4
 
+[skills.walk_k1_arm]                      # walk_k1, robust to the X12-320's inertia (K1 follow-ups, gains): its published
+obs_history = 5                           # 12.9 kg cm² read as rotor side gives 0.516 kg m² at the joint, the mass-based
+vx = [-0.8, 1.5]                          # estimate 0.066; each env draws one value in between for hip roll, hip pitch
+vy = [-0.5, 0.5]                          # and knee. Train with --real-motors.
+wz = [-1.8, 1.8]
+armature_joints = "hip_(roll|pitch)|knee"
+armature_range = [0.066, 0.52]
+[skills.walk_k1_arm.rewards]
+energy = -2.0e-4
+
 [skills.run]                              # 1.5 m/s with a flight phase
 effort_scale = 2.0
 velocity_scale = 1.5

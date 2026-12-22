@@ -98,9 +98,16 @@ the base dips goes from 0.598 m to 0.578 m. Script and numbers: `followups/arm_s
 1. Assume the X12-320's real joint armature is in **0.07-0.5**, most likely near the low end.
 2. **Keep today's gains.** At the likely value they are already well damped (ζ ≈ 0.8, like the ankles at 0.9-1.0).
    The K1 rule's kp of about 260 would be softer than today's, so it would gain nothing.
-3. **Make the next retrain cover the range** rather than guess one value. Train with armature randomized over 0.07-0.52
-   on those joints (today's randomization is 1.00-1.05x). This is not done here: it needs a training change and a
-   GPU run, so it waits for a go.
+3. **Make the next retrain cover the range** rather than guess one value. Ready, not yet trained: `TaskConfig` gained
+   `armature_joints` (a regex, empty = off) and `armature_range` (kg m²). Each simulated robot draws one value in the
+   range, shared by the matched joints, since they use the same motor and its inertia is the unknown. It replaces
+   the model's value x `armature_scale` on those joints. `[skills.walk_k1_arm]` is `walk_k1` plus
+   `armature_joints = "hip_(roll|pitch)|knee"` and `armature_range = [0.066, 0.52]`. Checked:
+   - 64 sampled robots get one value each on the six X12-320 joints, 0.076-0.516; every other joint stays at 1.00-1.05x.
+   - `walk_k1` matches no joint, so it is unchanged.
+   - A CPU smoke run trains, exports (ONNX vs Brax 9.1e-7) and passes deploy parity (3.0e-8 rad).
+   - The GPU run (`--preset gpu --skill walk_k1_arm --real-motors`, about 30 min, about $0.50 on one RTX 4090) waits
+     for a go.
 4. **Settle it on the bench in phase 8.** A step response or free swing of one X12-320 with a known load measures the
    inertia directly, whatever MyActuator says.
 
@@ -201,13 +208,14 @@ The catalog change alters no sizing output.
 | 1ea6fa9 | speed-aware ankle guard at the crank motors (item 2, better than one number) |
 | 1b77d57 | `FOLLOWUPS.md`, `followups/walk_k1_results.json` |
 | 6f3147f | runtime clips the operator's command to the policy's trained ranges (test added) |
-| (this) | gains working assumption and armature sweep (§3) |
+| e2f43d2, c2662f0 | gains working assumption and armature sweep (§3); test count |
+| (this) | opt-in armature range in training, `[skills.walk_k1_arm]` (§3) |
 
 ## Left for the user
 
 - **The stopped pod** `c533xm4f7jeh30` holds the new walk's weights. Copy them off (the Runpod console's file browser,
   `runpodctl`, or a short-lived web port) and then delete the pod; until then its disk is billed.
-- **Gains:** working assumption in §3 (keep today's gains). Next retrain: randomize the X12-320 armature over 0.07-0.52 (needs a go); bench-measure it in phase 8.
+- **Gains:** working assumption in §3 (keep today's gains). `[skills.walk_k1_arm]` is ready to train with the X12-320 armature randomized over 0.066-0.52 (GPU run needs a go); bench-measure it in phase 8.
 - **Ankle range or crank geometry** (the two options not taken in item 2), if more ankle speed is wanted near the corner.
 - **`engine/sizing/dynamic.py`** credits a 24 V-rated motor with twice its speed at 48 V (no current result affected).
 - **Not pushed, no PR:** both `claude/k1-lessons-b42b10` and `claude/k1-followups` are local.

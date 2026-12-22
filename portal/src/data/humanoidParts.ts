@@ -100,7 +100,7 @@ export const GROUPS: Group[] = [MOTORS, MOVING, FASTENERS, CUSTOM]
 // not fixed by the design: at most an example, never counted in the total
 export const NOT_CHOSEN: OpenPart[] = [
   { name: 'Battery, 1', need: 'About 48 V, and never above 55 V when full. Space 130 × 168 × 37 mm, 1.4 kg planned.' },
-  { name: 'Motor bus board (CAN), 1', need: 'Must talk to 23 motors at 1 Mbit/s. Space 110 × 80 × 25 mm.', example: 'Waveshare USB-CAN-B, two channels', price: '$79.99', links: [{ label: 'Waveshare', url: 'https://www.waveshare.com/product/usb-can-b.htm' }] },
+  { name: 'Motor bus board (CAN), 1', need: 'Must talk to 23 motors at 1 Mbit/s on at least 5 separate lines, better 6 for a spare: each leg, the waist and each arm. A 2-line board is not enough. See the connection plan. Space 110 × 80 × 25 mm.' },
   { name: 'Servo bus board', need: 'Links the computer to the wrist, neck and finger servos.', example: 'Feetech FE-URT-2', price: '$15.00', links: [lab('feetech-fe-urt-2-module')] },
   { name: 'Computer, 1', need: 'Space 110 × 90 × 35 mm, 0.35 kg planned. Check that the board you pick fits.', example: 'NVIDIA Jetson Orin Nano Super Developer Kit', price: '$399.00', links: [{ label: 'SparkFun', url: 'https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html' }] },
   { name: 'Motion sensor (IMU), 1', need: 'Space 30 × 30 × 10 mm.', example: 'Adafruit BNO085 board', price: '$29.50', links: [{ label: 'Adafruit', url: 'https://www.adafruit.com/product/4754' }] },

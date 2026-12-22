@@ -104,7 +104,7 @@ export const PROPOSALS: Proposal[] = [
     points: [
       'One command and its answer take about 250 µs at 1 Mbit/s. At 500 updates a second, one line can carry about 8 motors at full load. Keep each line below three quarters full.',
       'Left leg: 6 motors. Right leg: 6. Waist: 3. Left arm: 4. Right arm: 4. That is 23.',
-      'The 2-line board given as an example is not enough: 11 or 12 motors on one line allows only about 300 updates a second.',
+      'A board with only 2 lines is not enough: 11 or 12 motors on one line allows only about 300 updates a second.',
       'Each line is a chain, not a star, with a 120 Ω resistor at both ends. On the X8, X6 and X4 the bus is in the power plug, so power and data run together.',
     ],
     check: 'Choose a board with at least 5 lines, better 6 for a spare, and measure the real time per motor on the bench.',

@@ -9,7 +9,7 @@ The user's decisions on the items `RESULTS.md` left open, and what was done for 
 | 2 | Ankle speed limits: TOML 12.2 / 12.7 vs URDF 4.85 / 6.21 rad/s | One definition, the worst case; then make it better than one number | TOML matches the URDF; speed-aware ankle guard in the runtime |
 | 3 | Gains vs the K1 armature rule | No change; then: "provide more details or assume so we can make progress" | Working assumption (armature 0.07-0.5; keep gains); policy checked across the range; see §3 |
 | 4 | `sim2sim.py` orientation one physics step behind | Take it from qpos, as `env.py` does | Done; before/after below |
-| 5 | Retrain walk with 5-frame history and K1's command ranges | Approved: one RTX 4090, ~30 min, ~$0.50 | See "Retrain" |
+| 5 | Retrain walk with 5-frame history and K1's command ranges | Approved: one RTX 4090, ~30 min, ~$0.50; later `walk_k1_arm` and a `walk_k1` retrain | §5, §6 |
 
 ## 1. X4-36-L on the 48 V bus
 
@@ -165,18 +165,62 @@ Top speed 1.32 m/s at its trained maximum command of 1.5 m/s (88 %), and 0.73 m/
 trained range (1.8, 2.0) it slows down rather than speeding up, but stays up with no fault. The runtime now clips commands to
 the contract's ranges (`velocity_command.ranges`; commit 6f3147f), counted as `commands_clipped`.
 
-**Cost.** One pod, `c533xm4f7jeh30` (`daedalus-k1-walk`): 1x RTX 4090, Secure, EU-RO-1, **$0.89/h** (live price read before
-creating it), image `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404`, 30 GB container disk, 20 GB pod disk at
-`/workspace`. Ran 00:37-01:38 UTC (61 min): **about $0.90** of compute. **Stopped, not deleted**, at the user's request: its
-`/workspace` keeps the weights (`policy_latest.params` and 21 checkpoints), the ONNX export and the metrics. A stopped pod's
-disk is still billed (a few dollars a month for 20 GB; see the Runpod console). Delete it with the Runpod console or
-`delete-pod c533xm4f7jeh30` once the files are copied off.
+**Cost and what happened to these weights.** Pod `c533xm4f7jeh30` (1x RTX 4090, Secure, EU-RO-1, $0.89/h, live price
+read before creating it) ran 00:37-01:38 UTC: about $0.90. It was stopped, not deleted, so its disk kept the weights. When
+asked to copy them off, it could not be restarted: its host had no free GPU (five tries over about an hour). At the user's
+request it was deleted, with its weights, and `walk_k1` was retrained (§6). These numbers stay as that first run's record.
 
 **What went wrong on the pod (fixed there, worth knowing for next time).** The `/workspace` disk filled up: uv's package cache
 (the CUDA wheels, about 19 GB with their unpacked copies) was on it, and the first export/parity runs died writing to it with
 empty logs. The weights had all been written before. The checks were rerun with the package cache and logs on the
 container disk (`/tmp`). `runpod/run_on_pod.sh` puts `UV_CACHE_DIR` on `/workspace` too: fine on a network volume, too big
 for a 20 GB pod disk.
+
+## 6. `walk_k1_arm` and the `walk_k1` retrain
+
+Both trained one after the other on one pod, `c81otgn40tnorq` (1x RTX 4090, Secure, EUR-IS-2, **$0.89/h**, live price
+read before creating it; 60 GB container disk, no pod disk), 02:24-03:34 UTC: 70 min, **about $1.04**. Code: 39aee08
+plus this branch's `env.py`, `train.py` and `humanoid_dynamic.toml` (patch sha1 506aeb28). Both runs were packed, served on
+the pod's port 8000 under a random path, downloaded, and checked against their sha256 before the pod was **deleted**. The
+account has no pods or volumes left. Today's GPU total: about $1.95.
+
+The runs are kept outside git, in `training/locomotion/runs/k1-followups/{walk_k1_arm,walk_k1}/` in the main checkout
+(about 78 MB each: `policy_latest.params`, 21 checkpoints, `ckpt/`, metrics, eval, `export/`; `run.pod.json` is the run
+record as written on the pod, `run.json` points `robot_config` at this checkout's file). The numbers are in
+`followups/walk_k1_arm/` and `followups/walk_k1_retrain/`. Export, parity and the deploy checks ran on this Mac.
+
+| | `walk_k1_arm` (armature 0.066-0.52 on the X12-320 joints) | `walk_k1` retrain | `walk_k1` first run (§5) |
+|---|---|---|---|
+| Training | 203M steps, 31 min; final vel_err 0.164 m/s | 203M, 31 min; 0.161 | 203M, 29 min; 0.162 |
+| Scripted 21 s check | no fall; error vx 0.061, vy 0.036, wz 0.118 | no fall; 0.056 / 0.040 / 0.083 | no fall; 0.056 / 0.035 / 0.098 |
+| ONNX vs Brax | 2.9e-6 | 1.3e-6 | 2.0e-6 |
+| Deploy parity 0.5 / 1.0 / 1.5 m/s, rad | 1.8e-7 / 3.8e-7 / 1.2e-6 | 1.2e-7 / 3.1e-7 / 2.6e-7 | 1.4e-7 / 2.3e-7 / 4.7e-7 |
+| `run_mujoco` 10 s at 1.0 m/s | POLICY, no faults, 5.5 m | POLICY, no faults, 5.4 m | POLICY, no faults, 5.1 m |
+
+**Top speed** (same method as §5; the runtime now clips commands above 1.5 m/s):
+
+| Commanded vx | 0.5 | 1.0 | 1.2 | 1.5 | 1.8 | 2.0 | -0.5 | -0.8 |
+|---|---|---|---|---|---|---|---|---|
+| `walk_k1_arm` | 0.52 | 1.01 | 1.19 | **1.44** | 1.44 | 1.44 | -0.48 | -0.74 |
+| `walk_k1` retrain | 0.50 | 0.99 | 1.17 | **1.43** | 1.43 | 1.43 | -0.45 | -0.70 |
+| `walk_k1` first run (no clipping) | 0.48 | 0.94 | 1.14 | 1.32 | 0.97 | 0.35 | -0.50 | -0.73 |
+
+With clipping, 1.8 and 2.0 m/s commands reach the policy as 1.5 (489 clipped commands per run) and the speed holds at its
+top, where the unclipped first run slowed to 0.35 m/s. The retrain (same settings) is faster than the first run: 1.43 against
+1.32 m/s. The training's random stream changed when `armature_range` added a key split, so this is a different draw, and the
+gap is run-to-run spread, not a code effect. One run per setting is not enough to rank the two by top speed.
+
+**X12-320 armature sweep** (`followups/arm_sweep.py`, the same policy with the six X12-320 joints' armature changed;
+steady speed at 0.5 / 1.0 m/s; no fall or fault anywhere):
+
+| Armature, kg m² | 0.516 (model) | 0.2 | 0.066 (mass estimate) | 0.02 |
+|---|---|---|---|---|
+| `walk_k1_arm` | 0.52 / 1.01 | 0.52 / 1.00 | 0.51 / 1.00 | 0.52 / 1.00 |
+| `walk_k1` retrain | 0.50 / 0.99 | 0.47 / 0.95 | 0.46 / 0.93 | 0.47 / 0.93 |
+
+This is what the randomization is for. `walk_k1`, trained at 0.516 only, loses 6-8 % of its speed when the joints are
+lighter. `walk_k1_arm` tracks the command within 1 % across the whole range and below it (0.02). Whatever MyActuator
+answers, **`walk_k1_arm` is the walk to deploy**.
 
 ## Tests (after the last change)
 
@@ -209,13 +253,14 @@ The catalog change alters no sizing output.
 | 1b77d57 | `FOLLOWUPS.md`, `followups/walk_k1_results.json` |
 | 6f3147f | runtime clips the operator's command to the policy's trained ranges (test added) |
 | e2f43d2, c2662f0 | gains working assumption and armature sweep (§3); test count |
-| (this) | opt-in armature range in training, `[skills.walk_k1_arm]` (§3) |
+| 05891b5 | opt-in armature range in training, `[skills.walk_k1_arm]` (§3) |
+| (this) | `walk_k1_arm` and `walk_k1` retrain results (§6) |
 
 ## Left for the user
 
-- **The stopped pod** `c533xm4f7jeh30` holds the new walk's weights. Copy them off (the Runpod console's file browser,
-  `runpodctl`, or a short-lived web port) and then delete the pod; until then its disk is billed.
-- **Gains:** working assumption in §3 (keep today's gains). `[skills.walk_k1_arm]` is ready to train with the X12-320 armature randomized over 0.066-0.52 (GPU run needs a go); bench-measure it in phase 8.
+- **Nothing left on Runpod.** Both pods are deleted; the two new runs' weights are on this Mac (§6), outside git.
+- **Gains:** working assumption in §3 (keep today's gains). `walk_k1_arm` is trained and holds its speed across the X12-320
+  armature range (§6); bench-measure the inertia in phase 8 anyway.
 - **Ankle range or crank geometry** (the two options not taken in item 2), if more ankle speed is wanted near the corner.
 - **`engine/sizing/dynamic.py`** credits a 24 V-rated motor with twice its speed at 48 V (no current result affected).
 - **Not pushed, no PR:** both `claude/k1-lessons-b42b10` and `claude/k1-followups` are local.

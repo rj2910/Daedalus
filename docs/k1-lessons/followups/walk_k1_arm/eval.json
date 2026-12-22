@@ -1,0 +1,10 @@
+{
+  "fell": false,
+  "seconds": 20.98,
+  "script_seconds": 21.0,
+  "mean_abs_err_vx": 0.06120443344116211,
+  "mean_abs_err_vy": 0.03636776655912399,
+  "mean_abs_err_wz": 0.11824285238981247,
+  "mean_speed_when_moving": 0.5651668310165405,
+  "video_error": "ImportError(\"Failed to import OpenGL backend (MUJOCO_GL='egl'): PyOpenGL found no EGL library to bind to on this platform. EGL ships with the graphics driver: install one (libegl1 or libglvnd on Linux) to use OpenGL.EGL. Ensure that 'glfw' and 'pyopengl' are installed.\")"
+}

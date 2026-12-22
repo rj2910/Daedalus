@@ -10,7 +10,12 @@
   "battery",
   "driver_board",
   "compute",
-  "imu"
+  "imu",
+  "converter_bracket",
+  "converter_rail",
+  "converter_12v",
+  "relay_mount",
+  "contactor"
  ],
  "covers": [
   "cover_hip_left",
@@ -1351,9 +1356,9 @@
     1
    ],
    "origin_mm": [
-    33.799,
-    -68.142,
-    908.312
+    30.237,
+    -68.103,
+    905.967
    ]
   },
   {
@@ -1463,9 +1468,9 @@
     1
    ],
    "origin_mm": [
-    13.404,
-    0.0,
-    1017.24
+    13.4,
+    0.001,
+    1017.225
    ]
   },
   {
@@ -1562,6 +1567,86 @@
     -0.0,
     15.0,
     1047.8
+   ]
+  },
+  {
+   "name": "converter_bracket_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "converter_bracket",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    62.227,
+    24.0,
+    1038.148
+   ]
+  },
+  {
+   "name": "converter_rail_fix",
+   "type": "fixed",
+   "parent": "converter_bracket",
+   "child": "converter_rail",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    62.038,
+    24.0,
+    1046.915
+   ]
+  },
+  {
+   "name": "converter_12v_mount",
+   "type": "fixed",
+   "parent": "converter_bracket",
+   "child": "converter_12v",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    61.75,
+    24.0,
+    1075.887
+   ]
+  },
+  {
+   "name": "relay_mount_fix",
+   "type": "fixed",
+   "parent": "torso",
+   "child": "relay_mount",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    30.151,
+    -18.582,
+    1095.727
+   ]
+  },
+  {
+   "name": "contactor_mount",
+   "type": "fixed",
+   "parent": "relay_mount",
+   "child": "contactor",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "origin_mm": [
+    30.15,
+    -2.171,
+    1078.0
    ]
   },
   {

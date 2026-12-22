@@ -1,5 +1,6 @@
-"""5 V converter bracket for the streamlined humanoid: a printed shelf inside the front of the chest. It carries a short
-piece of DIN rail, and the Mean Well DDR-15L-5 lies on it.
+"""Converter bracket for the streamlined humanoid: a printed shelf inside the front of the chest. It carries a short
+piece of DIN rail, and the Mean Well DDR-15L-12 (the motor relay's coil supply) lies on it. The DDR-15L-5, if the USB
+hubs ever need it, is the same size.
 
 Frame and units as cad/templates/streamlined.py: +x forward, +y left, +z up, mm, the robot standing.
 
@@ -13,13 +14,13 @@ Parts (labels):
                      M3 screws hold to the wall, two ribs, and a lip at the back so that neither the rail nor the
                      converter can slide off
   converter_rail     18 mm cut from a 35 x 7.5 mm steel DIN rail (TS35/7.5), drilled for two M3 screws
-  converter_5v       Mean Well DDR-15L-5, 17.5 x 90 x 54.5 mm, as a plain box (the real one is smaller at the front)
+  converter_12v      Mean Well DDR-15L-12, 17.5 x 90 x 54.5 mm, as a plain box (the real one is smaller at the front)
   converter_leads    room for its wires at both ends, kept free; not a part
 
 Hardware: 2 x M3 x 12 button head screws through the front wall into nuts held in the flange; 2 x M3 x 8 button
 head screws through the rail into nuts held in the shelf; 4 x M3 hex nuts.
-The torso needs two 3.2 mm holes through its front wall, at HOLES. They are not in the torso's model yet: drill them
-through the bracket's own holes, with the bracket held against the wall.
+The torso needs two 3.2 mm holes through its front wall, at HOLES: torso_part() in streamlined.py cuts them, and build() there
+adds the bracket, rail and converter to the robot.
 
     cad run cad/modules/converter_bracket.py                    # bracket, rail and converter (document id printed)
     cad run cad/modules/converter_bracket.py --print            # the bracket alone, for its print files
@@ -103,8 +104,9 @@ def rail():
 
 def converter():
     x1 = X_WALL - GAP
-    return _tag(_box(x1 - CONV[0], x1, -CONV[1] / 2, CONV[1] / 2, Z_SHELF + CONV_BACK, Z_SHELF + CONV_BACK + CONV[2]).translate(Y),
-                "converter_5v", "#3A4A57")
+    c = _box(x1 - CONV[0], x1, -CONV[1] / 2, CONV[1] / 2, Z_SHELF + CONV_BACK, Z_SHELF + CONV_BACK + CONV[2])
+    c -= _box(x1 - CONV[0] - 1, x1 + 1, -RAIL_W / 2 - 0.3, RAIL_W / 2 + 0.3, Z_SHELF, Z_SHELF + RAIL_H + 0.3)     # the clip's recess round the rail
+    return _tag(c.translate(Y), "converter_12v", "#3A4A57")
 
 
 def leads():
@@ -128,12 +130,15 @@ def converter_bracket_print():
     return bracket()
 
 
+MINE = ("converter_bracket", "converter_rail", "converter_12v")
+
+
 def check():
     """Clashes with the built robot, then the way in through the open back before the neck servo is fitted."""
     rig = S.build()
     mine = [bracket(), rail(), converter()]
     keep = leads()
-    near = [p for p in rig.parts if p.bounding_box().max.X > 40 and p.bounding_box().min.Z < 1130 and p.bounding_box().max.Z > 1010]
+    near = [p for p in rig.parts if p.label not in MINE and p.bounding_box().max.X > 40 and p.bounding_box().min.Z < 1130 and p.bounding_box().max.Z > 1010]
     bad = 0
     for a in mine + keep:
         for p in near:

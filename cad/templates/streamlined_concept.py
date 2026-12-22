@@ -149,7 +149,8 @@ def humanoid_streamlined_concept():
     return a
 
 
-INSIDE = ("torso", "torso_back", "electronics_tray", "horn_neck_pitch", "head", *S.ELEC)                           # replaced by covers, or wholly inside them
+INSIDE = ("torso", "torso_back", "electronics_tray", "horn_neck_pitch", "head", *S.ELEC,
+          "converter_bracket", "converter_rail", "converter_12v", "relay_mount", "contactor")                           # replaced by covers, or wholly inside them
 
 
 def write_portal(path):

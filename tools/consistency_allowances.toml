@@ -1,0 +1,103 @@
+# Allowances for tools/check_consistency.py. Each [[allow]] matches findings by robot, code and subject (Python
+# regular expressions, matched in full; subject defaults to ".*") and needs a kind and a reason:
+#   kind = "expected"  a difference by design: the files are meant to differ this way
+#   kind = "known"     a real mismatch, listed for the owner and not fixed yet; remove the entry in the change that
+#                      fixes the data (the check fails on an allowance that matches nothing)
+# Any finding not matched here fails the check.
+
+# ---------------------------------------------------------------------------------------------------------------
+# Expected differences
+# ---------------------------------------------------------------------------------------------------------------
+[[allow]]
+robot = "humanoid|humanoid_expressive|humanoid_expressive_parallel_ankle|humanoid_streamlined"
+code = "joints\\.order_spec"
+kind = "expected"
+reason = "The spec lists joints grouped by limb and side; sim/build.py writes URDF and MJCF in depth-first tree order (checked separately as joints.order). Everything is matched by name."
+
+[[allow]]
+robot = "humanoid_expressive_parallel_ankle|humanoid_streamlined"
+code = "transmission\\.virtual"
+kind = "expected"
+reason = "RSU parallel ankles and waist: URDF and MJCF hold roll and pitch as direct (virtual) joints whose torque, speed and armature sim/build.py derives through engine/ankle/rsu.py; the closed loop and the motor joints exist only in the spec."
+
+[[allow]]
+robot = "arm|bimanual"
+code = "mimic\\.extra"
+subject = "finger_right_slide.*"
+kind = "expected"
+reason = "One-servo grippers: sim/build.py infers a 1:1 mimic for the undriven finger from its driven sibling (make_drives' fallback for specs without joint.mimic)."
+
+[[allow]]
+robot = "humanoid_expressive_parallel_ankle|humanoid_streamlined"
+code = "training\\.frozen"
+kind = "expected"
+reason = "Fingers, thumbs and face joints have no motor on the real robot and play no part in walking: freeze_joints locks them rigid for training."
+
+[[allow]]
+robot = "humanoid_expressive_parallel_ankle"
+code = "training\\.frozen_driven"
+subject = ".*:jaw"
+kind = "expected"
+reason = "The jaw servo is part of the face, which plays no part in walking: locked with the rest of the face for training."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Known mismatches: real, listed for the owner (do not change the existing robots without the owner's go)
+# ---------------------------------------------------------------------------------------------------------------
+[[allow]]
+robot = "biped"
+code = "training\\.pd_effort"
+kind = "known"
+reason = "daedalus_biped.toml's [[pd]] efforts and comments name older actuators (X12-320 320 N m, X8-120 105 N m, X4-36 34 N m); the spec now has X10-200 on hip and knee (200 N m) and X6-60 on ankle roll (60 N m). Training lets hip pitch and knee exceed the motor by 60 %."
+
+[[allow]]
+robot = "biped"
+code = "placeholder\\.todo"
+subject = "daedalus_biped\\.toml:7"
+kind = "known"
+reason = "TODO 'when the MJCF lands: check body/foot names, default-pose signs and gains': sim/biped/biped.xml has landed and the gains are stale (see the pd_effort entry)."
+
+[[allow]]
+robot = "humanoid_expressive_parallel_ankle"
+code = "training\\.pd_effort"
+subject = ".*:elbow_(left|right)"
+kind = "known"
+reason = "[[pd]] '^(shoulder_yaw|elbow)' effort 34 N m is the X4-36's peak; the spec's elbows are X6-60 (60 N m). Training under-uses the elbow."
+
+[[allow]]
+robot = "humanoid_streamlined"
+code = "training\\.pd_effort"
+subject = ".*:ankle_roll_(left|right)"
+kind = "known"
+reason = "[[pd]] '^ankle_roll' effort 157 N m; the RSU virtual-joint capacity from engine/ankle/rsu.py (and the MJCF's force range) is now 173.1 N m. The toml says it should follow rsu.py."
+
+[[allow]]
+robot = "humanoid_streamlined"
+code = "training\\.pd_effort"
+subject = ".*:waist_(roll|pitch)"
+kind = "known"
+reason = "[[pd]] '^waist' effort 60 N m (as on the expressive humanoid); the streamlined waist is an RSU of two X8-120s: 148.2 N m roll, 108.5 N m pitch in the MJCF. Either the toml is stale or the limit is deliberate and needs a comment."
+
+[[allow]]
+robot = "humanoid|humanoid_expressive|humanoid_expressive_parallel_ankle|humanoid_streamlined"
+code = "mass\\.actuators"
+kind = "known"
+reason = "estimates.actuator_mass_kg (and the actuator figure in estimates.notes) is above the sum of the catalog masses of the spec's actuator parts (0.16 to 0.39 kg): stale after a catalog mass change."
+
+[[allow]]
+robot = "humanoid_streamlined"
+code = "mass\\.notes"
+kind = "known"
+reason = "estimates.notes says 'Modelled parts 40.83 kg'; the drawn model (URDF and MJCF) is 40.34 kg. Same kind of stale mass note as the two fixed by hand on 21 Dec."
+
+[[allow]]
+robot = "humanoid_streamlined"
+code = "mass\\.build_report"
+subject = "spec_estimate_total_kg"
+kind = "known"
+reason = "The spec's estimate is now 46.5 kg; build_report.json (and the toml's comment) still say 46.4 kg: the spec changed after the last sim/build.py run."
+
+[[allow]]
+robot = "humanoid_streamlined"
+code = "mass\\.budget"
+kind = "known"
+reason = "requirements.mass_budget_kg is 38 kg; the design estimate is 46.5 kg (drawn 40.3 kg). Either the budget is stale or the design is over it."

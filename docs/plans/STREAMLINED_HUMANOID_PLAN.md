@@ -150,7 +150,7 @@ Built in `cad/templates/streamlined.py`; concept covers (pictures only) in `cad/
 | Arm line from centre | 160 mm or less | 154 mm |
 | Thigh / shank | 330 / 300 mm | 330 / 300 mm |
 | Part clashes | none | none, built pose and 12 others |
-| Motor margin on rated torque | 1.5x | met by all; lowest is the knee at 1.76x |
+| Motor margin on rated torque | 1.5x | met by all; lowest is the knee at 1.76x (superseded 22 Dec: knee 1.562x on main 6bc34b4) |
 | **Mass** | **36-38 kg** | **41.6 kg, missed** (motors alone 25.8 kg) |
 
 **Carbon fibre.** Used for the thigh tubes, front shank plates and forearm tubes: 0.50 kg in all. It did not lower the
@@ -443,6 +443,8 @@ no help from its cradle). 7075-T6 at yield, the carbon treated as aluminium. Thr
 
 **Checks repeated:** no two parts overlap (163 parts, 25 poses); MyActuator's own 3D models now fit every ring. Motor sizing: 31 of 31
 pass at 46.4 kg; the knee is lowest at 1.503x against the 1.5x target, so there is no room left for more mass.
+(Superseded 22 Dec: knee 1.562x on main 6bc34b4, after the covers above the knee came off and the hands, gussets,
+converter bracket and relay mount went in.)
 
 **Still to do:**
 - The carbon shin channel is held by 8 x M3 and treated as bonded here: the joint itself needs a check, and carbon its own strength values.

@@ -1,7 +1,7 @@
 # The slim 31-joint humanoid (docs/plans/STREAMLINED_HUMANOID_PLAN.md): parallel ankles and waist as virtual joints.
 # Mass: the MJCF holds the drawn parts only (40.3 kg). total_mass_kg below adds fasteners, wiring and covers: the spec
-# estimates 46.4 kg and the motor check uses 48.4 kg, so train at the middle, 47.4 kg; mass_scale (x0.9-1.1) and payload
-# (-1 to +3 kg) then cover about 42 to 55 kg. Plan: docs/plans/STREAMLINED_WALKING_POLICY_PLAN.md.
+# estimates 45.0 kg and the motor check uses 47.0 kg, so train at the middle, 46.0 kg; mass_scale (x0.9-1.1) and payload
+# (-1 to +3 kg) then cover about 40 to 54 kg. (47.4 kg until 22 Dec, when the covers above the knee were left off.) Plan: docs/plans/STREAMLINED_WALKING_POLICY_PLAN.md.
 #   uv run stand_test.py --robot robots/humanoid_streamlined.toml
 
 name = "humanoid_streamlined"
@@ -22,7 +22,7 @@ leg_collision_bodies = ["foot_left", "foot_right", "link_shank_left", "link_shan
 timestep = 0.005
 ctrl_dt = 0.02
 fall_height = 0.45
-total_mass_kg = 47.4                      # see the top; scales masses and inertias together (robot.py scale_to_mass)
+total_mass_kg = 46.0                      # see the top; scales masses and inertias together (robot.py scale_to_mass)
 policy_joints = "^(hip|knee|ankle)"       # the 12 leg joints
 # No motors on the real robot: locked rigid for training (the face and hands play no part in walking).
 freeze_joints = "^(finger|thumb)"

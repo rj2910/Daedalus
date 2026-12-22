@@ -94,10 +94,10 @@ robot = "humanoid_streamlined"
 code = "mass\\.build_report"
 subject = "spec_estimate_total_kg"
 kind = "known"
-reason = "The spec's estimate is now 46.5 kg; build_report.json (and the toml's comment) still say 46.4 kg: the spec changed after the last sim/build.py run."
+reason = "The spec's estimate is now 45.0 kg (covers above the knee left off, 22 Dec); build_report.json still says 46.4 kg until sim/build.py is run again."
 
 [[allow]]
 robot = "humanoid_streamlined"
 code = "mass\\.budget"
 kind = "known"
-reason = "requirements.mass_budget_kg is 38 kg; the design estimate is 46.5 kg (drawn 40.3 kg). Either the budget is stale or the design is over it."
+reason = "requirements.mass_budget_kg is 38 kg; the design estimate is 45.0 kg (drawn 40.3 kg). Either the budget is stale or the design is over it."

@@ -188,7 +188,9 @@ account has no pods or volumes left. Today's GPU total: about $1.95.
 
 The runs are kept outside git, in `training/locomotion/runs/k1-followups/{walk_k1_arm,walk_k1}/` in the main checkout
 (about 78 MB each: `policy_latest.params`, 21 checkpoints, `ckpt/`, metrics, eval, `export/`; `run.pod.json` is the run
-record as written on the pod, `run.json` points `robot_config` at this checkout's file). The numbers are in
+record as written on the pod, `run.json` points `robot_config` at this checkout's file). Backed up outside the repo, on the same Mac, in
+`~/Backups/daedalus/k1-walks-2026-12-22/` (both folders, the pod archives, a README and `SHA256SUMS` for all 580 files,
+checked against the originals). The numbers are in
 `followups/walk_k1_arm/` and `followups/walk_k1_retrain/`. Export, parity and the deploy checks ran on this Mac.
 
 | | `walk_k1_arm` (armature 0.066-0.52 on the X12-320 joints) | `walk_k1` retrain | `walk_k1` first run (§5) |
@@ -261,7 +263,9 @@ The catalog change alters no sizing output.
 
 ## Left for the user
 
-- **Nothing left on Runpod.** Both pods are deleted; the two new runs' weights are on this Mac (§6), outside git.
+- **Nothing left on Runpod.** Both pods are deleted; the two new runs' weights are on this Mac (§6), outside git, with a
+  backup in `~/Backups/daedalus/k1-walks-2026-12-22/`. It is on the same disk, so copy it to another drive or cloud storage
+  to protect against a disk failure.
 - **Gains:** working assumption in §3 (keep today's gains). `walk_k1_arm` is trained and holds its speed across the X12-320
   armature range (§6); bench-measure the inertia in phase 8 anyway.
 - **Ankle range or crank geometry** (the two options not taken in item 2), if more ankle speed is wanted near the corner.

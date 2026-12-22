@@ -923,11 +923,11 @@
    ]
   },
   "wrist_bracket_left": {
-   "mass_kg": 0.0478,
+   "mass_kg": 0.0475,
    "com_mm": [
     -0.9,
-    244.3,
-    762.1
+    244.4,
+    762.0
    ]
   },
   "actuator_wrist_pitch_left": {
@@ -939,11 +939,11 @@
    ]
   },
   "wrist_pulley_pitch_left": {
-   "mass_kg": 0.0046,
+   "mass_kg": 0.0042,
    "com_mm": [
     5.0,
-    267.0,
-    778.3
+    266.8,
+    778.2
    ]
   },
   "wrist_belt_pitch_left": {
@@ -987,9 +987,9 @@
    ]
   },
   "wrist_pulley_yaw_left": {
-   "mass_kg": 0.005,
+   "mass_kg": 0.0046,
    "com_mm": [
-    21.9,
+    21.8,
     259.9,
     715.7
    ]
@@ -1363,11 +1363,11 @@
    ]
   },
   "wrist_bracket_right": {
-   "mass_kg": 0.0478,
+   "mass_kg": 0.0475,
    "com_mm": [
     -0.9,
-    -244.3,
-    762.1
+    -244.4,
+    762.0
    ]
   },
   "actuator_wrist_pitch_right": {
@@ -1379,11 +1379,11 @@
    ]
   },
   "wrist_pulley_pitch_right": {
-   "mass_kg": 0.0046,
+   "mass_kg": 0.0042,
    "com_mm": [
     5.0,
-    -267.0,
-    778.3
+    -266.8,
+    778.2
    ]
   },
   "wrist_belt_pitch_right": {
@@ -1427,9 +1427,9 @@
    ]
   },
   "wrist_pulley_yaw_right": {
-   "mass_kg": 0.005,
+   "mass_kg": 0.0046,
    "com_mm": [
-    21.9,
+    21.8,
     -259.9,
     715.7
    ]
@@ -1659,9 +1659,9 @@
    ]
   },
   "neck_bracket": {
-   "mass_kg": 0.0411,
+   "mass_kg": 0.0407,
    "com_mm": [
-    -0.0,
+    0.0,
     2.0,
     1136.1
    ]
@@ -1675,7 +1675,7 @@
    ]
   },
   "head": {
-   "mass_kg": 0.2289,
+   "mass_kg": 0.2288,
    "com_mm": [
     5.1,
     -0.2,
@@ -1683,7 +1683,7 @@
    ]
   },
   "horn_neck_pitch": {
-   "mass_kg": 0.0009,
+   "mass_kg": 0.0008,
    "com_mm": [
     -0.0,
     17.6,

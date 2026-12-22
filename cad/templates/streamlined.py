@@ -233,6 +233,42 @@ def servo_mount_cut(at, out, body, t):
     return _servo_frame(at, out, body) * q
 
 
+# Servo outputs: our hubs take the torque on the servo's 25-tooth spline, in an internal spline cut by wire EDM, and an M3 (M2.3 on
+# the STS3032) screw into the shaft holds them on. The maker's horn does not fit here: each servo is screwed to a plate on its output
+# face, which leaves only about 1 mm of the spline above the plate, and the horn would sit over the servo's own mounting screws.
+# Spline outside diameter from the makers' sheets (STS3250 5.9 mm, STS3032 4.95 mm). The tooth depth (0.25 mm) is not on them:
+# check it on a real servo before the cut.
+SPLINE = {"sts3250": (5.9, 25, "M3"), "sts3032": (4.95, 25, "M2.3")}
+SCREW_HOLE = {"M3": (1.65, 2.9), "M2.3": (1.3, 2.3)}      # clearance and head counterbore radius
+
+
+def spline_cut(kind, length, at, axis):
+    """What the hub loses where the servo's spline goes in: the spline's teeth with 0.05 mm clearance, `length` long, centred at `at`."""
+    od, n, _ = SPLINE[kind]
+    ro, ri = od / 2 + 0.05, od / 2 - 0.25 + 0.05
+    pts = [bd.Vector((ro if k % 2 == 0 else ri) * math.cos(math.pi * k / n), (ro if k % 2 == 0 else ri) * math.sin(math.pi * k / n), 0)
+           for k in range(2 * n)]
+    prism = bd.Pos(0, 0, -length / 2) * bd.extrude(bd.Face(bd.Wire.make_polygon(pts, close=True)), length)
+    rot = {"x": bd.Rot(0, 90, 0), "y": bd.Rot(90, 0, 0), "z": bd.Rot(0, 0, 0)}[axis]
+    return bd.Pos(*at) * rot * prism
+
+
+def screw_path(kind, a, b, at, axis, head_at_b=True):
+    """Clearance hole for the retaining screw along `axis` from `a` to `b` (coordinates on that axis), with its head sunk 3 mm at `b`."""
+    r, rh = SCREW_HOLE[SPLINE[kind][2]]
+    i = "xyz".index(axis)
+
+    def c(u):
+        q = list(at)
+        q[i] = u
+        return tuple(q)
+    hole = _cyl(r, abs(b - a), c((a + b) / 2), axis)
+    if head_at_b:
+        d = 3.0 if b > a else -3.0
+        hole += _cyl(rh, 3.2, c(b - d / 2 + (0.1 if b > a else -0.1)), axis)
+    return hole
+
+
 class Rig(H.Rig):
     def servo(self, label_joint, at, out, body, parent):
         """`at`: shaft axis at the mounting face; `out`: output direction; `body`: where the case extends."""
@@ -748,7 +784,8 @@ def wrist(rig, fore, side, s, y, z_wt):
     b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(P_OFF - 23, P_OFF + 9, *Y(-25.4, fp + 4), z_wt - 5, z_wt - 1)
     b += _box(P_OFF - 23, P_OFF + 9, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(11, 4, (0, y + s * (fp + 2), zp), "y")
     b += _box(-9, 9, *Y(-25.4, -21.8), zp, z_wt - 1) + _cyl(9, 3.6, (0, y - s * 23.6, zp), "y")
-    b -= _cyl(5.1, 30, (0, y - s * 25, zp), "y") + _cyl(7.1, 30, (0, y + s * 25, zp), "y") + servo_mount_cut(*ps, 4) + _cyl(3.1, 3.2, (0, y, z_wt + 2.6), "z")
+    b -= _cyl(5.1, 30, (0, y - s * 25, zp), "y") + _cyl(7.1, 30, (0, y + s * 25, zp), "y") + servo_mount_cut(*ps, 4) + spline_cut("sts3250", 3.2, (0, y, z_wt + 2.6), "z")
+    b -= screw_path("sts3250", z_wt + 1.0, z_wt - 5.0, (0, y, 0), "z")   # M3 x 6 from inside the bracket, before the pitch servo goes in
     br = rig.add(_tag(b, f"wrist_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"wrist_roll_{side}", fore, br, (0, y, z_wt + 4), "z", limits("wrist_roll", side), MOTOR["wrist_roll"])
     rig.servo(f"wrist_pitch_{side}", *ps, br)
@@ -761,7 +798,7 @@ def wrist(rig, fore, side, s, y, z_wt):
     yb = y + s * (fp + 4.8 + BELT_W / 2)                  # pitch belt's plane
     hub0, hub1 = fp + 1.6, fp + 4.8
     pul = _cyl(p1, BELT_W, (P_OFF, yb, zs), "y") + _cyl(6, hub1 - hub0, (P_OFF, y + s * (hub0 + hub1) / 2, zs), "y")
-    pul -= _cyl(3.0, 3.4, (P_OFF, y + s * (fp + 1.5), zs), "y")
+    pul -= spline_cut("sts3250", 3.4, (P_OFF, y + s * (fp + 1.5), zs), "y") + screw_path("sts3250", y + s * (fp + 3.2), y + s * (fp + 4.8 + BELT_W), (P_OFF, 0, zs), "y")
     tilt = math.degrees(math.atan2(P_OFF, P_DZ))
     drive("pitch", br, (P_OFF, y, zs), pul, bd.Pos(0, yb, zp) * bd.Rot(0, tilt, 0) * belt_part("wrist_pitch", zp + belt_centres("wrist_pitch"), zp, yb, "y"))
 
@@ -784,7 +821,7 @@ def wrist(rig, fore, side, s, y, z_wt):
     rig.fasten(f"wrist_pitch_pulley_{side}_fix", link, rig.add(_tag(big, f"wrist_pitch_pulley_{side}", H.C_STRUCT)))
     rig.fasten(f"wrist_pitch_pin_{side}_fix", link, rig.add(_tag(pin, f"wrist_pitch_pin_{side}", H.C_STRUCT)))
     pul = _cyl(y1, BELT_W, (YAW_BELT_X, y, zp), "x") + _cyl(6, YAW_BELT_X - BELT_W / 2 - fx - 1.6, ((YAW_BELT_X - BELT_W / 2 + fx + 1.6) / 2, y, zp), "x")
-    pul -= _cyl(3.0, 3.4, (fx + 1.5, y, zp), "x")
+    pul -= spline_cut("sts3250", 3.4, (fx + 1.5, y, zp), "x") + screw_path("sts3250", fx + 3.2, YAW_BELT_X + BELT_W / 2, (0, y, zp), "x")
     drive("yaw", link, (0, y, zp), pul, bd.Pos(YAW_BELT_X, y, zy) * belt_part("wrist_yaw", zp, zy, YAW_BELT_X, "x"))
     return link, zy
 
@@ -971,7 +1008,8 @@ def neck_and_head(rig, torso):
     z_np, fy = zd + 6 + 0.6 + 9.6, 14.5
     b = _cyl(7, zd - Z_TORSO1 + WALL - 1.5, (0, 0, (zd + Z_TORSO1 - WALL + 1.5) / 2), "z") + _cyl(25, 6, (0, 0, zd + 3), "z")
     b += _box(-14, 14, fy, fy + 3.5, zd, z_np + 21)
-    b -= servo_mount_cut((0, fy, z_np), (0, 1, 0), (0, 0, 1), 3.5) + _cyl(3.1, 3.2, (0, 0, Z_TORSO1 - WALL + 1.4), "z")
+    b -= servo_mount_cut((0, fy, z_np), (0, 1, 0), (0, 0, 1), 3.5) + spline_cut("sts3250", 3.2, (0, 0, Z_TORSO1 - WALL + 1.4), "z")
+    b -= screw_path("sts3250", Z_TORSO1 - WALL + 3.0, zd + 6, (0, 0, 0), "z")             # M3 x 10 from the top, before the pitch servo goes on
     neck = rig.add(_tag(b, "neck_bracket", H.C_STRUCT))
     rig.revolute("neck_yaw", torso, neck, (0, 0, Z_TORSO1), "z", LIMITS["neck_yaw"], MOTOR["neck_yaw"])
     rig.servo("neck_pitch", (0, fy, z_np), (0, 1, 0), (0, 0, 1), neck)
@@ -983,10 +1021,14 @@ def neck_and_head(rig, torso):
     ring = _box(-12, 12, -62, 62, z_np + 19, zc + 6)
     ring = _round_z(ring, 5) - _box(-20, 20, -50, 50, z_np + 30, zc - 2)
     hd = crown + bd.Pos(45, 0, 0) * ring + _box(-44, -32, -24.6, 23, z_np + 19, zc + 25)
-    horn = _cyl(6, 3.0, (0, 17.5, z_np), "y") - _cyl(3.0, 20, (0, 7.4, z_np), "y")          # servo horn: pressed on the shaft first, the head's arm is screwed to it
+    horn = _cyl(6, 3.0, (0, 17.5, z_np), "y") - spline_cut("sts3250", 2.2, (0, 16.9, z_np), "y") - _cyl(1.65, 4, (0, 18.5, z_np), "y")
+    for a in (90, 210, 330):                              # three M2 from the head's arm into the hub carry the torque; the M3 holds it on
+        horn -= _cyl(0.8, 2.5, (4.2 * math.cos(math.radians(a)), 17.75, z_np + 4.2 * math.sin(math.radians(a))), "y")
     for y0, y1 in ((19, 23), (-24.6, -20.6)):             # output side, idler side
         hd += _cyl(9.4, 4, (0, (y0 + y1) / 2, z_np), "y") + _box(-9.4, 9.4, y0, y1, z_np, z_np + 29) + _box(-44, 50, y0, y1, z_np + 19, z_np + 29)
-    hd -= _cyl(3.0, 2 * 20.8, (0, -2.8, z_np), "y")
+    hd -= _cyl(3.0, 2 * 20.8, (0, -2.8, z_np), "y") + screw_path("sts3250", 19.0, 23.0, (0, 0, z_np), "y")
+    for a in (90, 210, 330):
+        hd -= _cyl(1.1, 4.2, (4.2 * math.cos(math.radians(a)), 21.0, z_np + 4.2 * math.sin(math.radians(a))), "y")
     head = rig.add(_tag(hd, "head", H.C_STRUCT))
     horn = rig.add(_tag(horn, "horn_neck_pitch", H.C_STRUCT))
     rig.revolute("neck_pitch", neck, head, (0, 0, z_np), "y", LIMITS["neck_pitch"], MOTOR["neck_pitch"])

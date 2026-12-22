@@ -875,7 +875,7 @@
       "name": "Wrist bracket left",
       "layer": "structure",
       "side": "left",
-      "mass_kg": 0.0439
+      "mass_kg": 0.0436
     },
     {
       "label": "actuator_wrist_pitch_left",
@@ -891,7 +891,7 @@
       "name": "Wrist pulley pitch left",
       "layer": "structure",
       "side": "left",
-      "mass_kg": 0.0043
+      "mass_kg": 0.0039
     },
     {
       "label": "wrist_belt_pitch_left",
@@ -935,7 +935,7 @@
       "name": "Wrist pulley yaw left",
       "layer": "structure",
       "side": "left",
-      "mass_kg": 0.0046
+      "mass_kg": 0.0043
     },
     {
       "label": "wrist_belt_yaw_left",
@@ -1354,7 +1354,7 @@
       "name": "Wrist bracket right",
       "layer": "structure",
       "side": "right",
-      "mass_kg": 0.0439
+      "mass_kg": 0.0436
     },
     {
       "label": "actuator_wrist_pitch_right",
@@ -1370,7 +1370,7 @@
       "name": "Wrist pulley pitch right",
       "layer": "structure",
       "side": "right",
-      "mass_kg": 0.0043
+      "mass_kg": 0.0039
     },
     {
       "label": "wrist_belt_pitch_right",
@@ -1414,7 +1414,7 @@
       "name": "Wrist pulley yaw right",
       "layer": "structure",
       "side": "right",
-      "mass_kg": 0.0046
+      "mass_kg": 0.0043
     },
     {
       "label": "wrist_belt_yaw_right",
@@ -1699,7 +1699,7 @@
       "name": "Neck bracket",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.0377
+      "mass_kg": 0.0374
     },
     {
       "label": "actuator_neck_pitch",
@@ -1726,7 +1726,7 @@
       "name": "Horn neck pitch",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.0008
+      "mass_kg": 0.0007
     }
   ],
   "joints": [
@@ -5445,7 +5445,7 @@
       ],
       "origin_mm": [
         0.0,
-        17.61,
+        17.55,
         1147.2
       ]
     }
@@ -5624,6 +5624,6 @@
   "estimates": {
     "total_mass_kg": 45.0,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 40.85 kg (aluminium 7.87, actuators 28.98, bearings 0.11, pins and bushings 0.31, carbon fibre 0.58, printed 0.96, electronics 2.03), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +0.5 kg allowance for covers. CoM [2.5, -0.1, 634.3] mm."
+    "notes": "Modelled parts 40.84 kg (aluminium 7.87, actuators 28.98, bearings 0.11, pins and bushings 0.31, carbon fibre 0.58, printed 0.96, electronics 2.03), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +0.5 kg allowance for covers. CoM [2.5, -0.1, 634.2] mm."
   }
 }

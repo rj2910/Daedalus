@@ -282,3 +282,19 @@ def test_ankle_guard_speed_aware():
     assert w_edge > 1.5 * w_mid
     assert g.overspeed(0.0, 0.0, 0.0, 0.0) == 0.0
     assert g.overspeed(0.0, 0.0, 0.0, 20.0) > 1.0  # 20 rad/s of pitch turns a crank past its no-load speed
+
+
+def test_runtime_clips_command_to_trained_ranges(contract):
+    """A command outside the contract's velocity_command ranges reaches the policy clipped; NaN becomes 0."""
+    rt = Runtime(contract, SafetyConfig())
+    rng = next(t for t in contract.data["observation"]["terms"] if t["name"] == "velocity_command")["ranges"]
+    c = rt.clip_command((5.0, -5.0, 0.3))
+    assert list(c) == [rng["vx"][1], rng["vy"][0], 0.3] and rt.stats["commands_clipped"] == 1
+    c = rt.clip_command((0.2, 0.0, float("nan")))
+    assert list(c) == [0.2, 0.0, 0.0] and rt.stats["commands_clipped"] == 2
+    c = rt.clip_command((0.2, 0.1, -0.1))
+    assert list(c) == [0.2, 0.1, -0.1] and rt.stats["commands_clipped"] == 2
+    # in the observation the policy gets, the command term holds the clipped value
+    f = rt.frame(frame_for(contract), rt.clip_command((9.0, 0.0, 0.0)))
+    off = sum(t["size"] for t in rt.terms[:[t["name"] for t in rt.terms].index("velocity_command")])
+    assert f[off] == pytest.approx(rng["vx"][1])

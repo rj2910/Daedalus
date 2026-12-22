@@ -113,7 +113,16 @@ class Runtime:
         self.q_start: dict[str, float] = {}
         self.ready_target = self.default.copy()
         self.t_policy = 0.0
-        self.stats = {"inferences": 0, "rejected": 0, "ticks": 0}
+        self.stats = {"inferences": 0, "rejected": 0, "ticks": 0, "commands_clipped": 0}
+        # The command ranges the policy was trained on (contract velocity_command.ranges): a command outside them is
+        # clipped, not passed on. Past its trained top speed a policy slows down or stumbles (humanoid_dynamic walk_k1:
+        # 1.32 m/s at its 1.5 m/s maximum, 0.35 m/s when asked for 2.0).
+        vel = next((t for t in self.terms if t["name"] == "velocity_command"), None)
+        rng = (vel or {}).get("ranges") or {}
+        keys = ("vx", "vy", "wz")
+        self.cmd_lo = np.array([rng[k][0] for k in keys]) if all(k in rng for k in keys) else None
+        self.cmd_hi = np.array([rng[k][1] for k in keys]) if self.cmd_lo is not None else None
+        self.last_command = np.zeros(3)
 
     # ---------------------------------------------------------------- operator requests
     def request_ready(self, now: float) -> bool:
@@ -160,6 +169,21 @@ class Runtime:
             parts.append(v * t.get("scale", 1.0))
         return np.concatenate(parts)
 
+    def clip_command(self, command) -> np.ndarray:
+        """The operator's command as the policy will see it: non-finite values become 0, and with the contract's ranges
+        each of vx, vy, wz is clipped into its trained range. Other command kinds (jump, fall) pass through."""
+        c = np.asarray(command, float).copy()
+        bad = ~np.isfinite(c)
+        c[bad] = 0.0
+        if self.cmd_lo is not None and c.shape == (3,):
+            clipped = np.clip(c, self.cmd_lo, self.cmd_hi)
+            if bad.any() or np.any(clipped != c):
+                self.stats["commands_clipped"] += 1
+            c = clipped
+        elif bad.any():
+            self.stats["commands_clipped"] += 1
+        return c
+
     # ---------------------------------------------------------------- one tick
     def tick(self, now: float, s: SensorFrame, command=(0.0, 0.0, 0.0)) -> dict[str, MotorCommand]:
         self.stats["ticks"] += 1
@@ -181,7 +205,8 @@ class Runtime:
             self.q_start = {} if mode == Mode.DAMPING else self.q_start
         # 3. act
         if mode == Mode.POLICY and self.clock.due(now):
-            self._infer(now, s, command)
+            self.last_command = self.clip_command(command)
+            self._infer(now, s, self.last_command)
         # 4. command
         return self._commands(now, s)
 

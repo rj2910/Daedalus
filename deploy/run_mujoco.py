@@ -82,7 +82,7 @@ def run(export: Path, seconds: float = 10.0, command=(0.5, 0.0, 0.0), start_crou
     return {
         "export": str(export), "seconds": seconds, "final_mode": rt.modes.mode.value, "latched": rt.modes.latched,
         "transitions": [list(x) for x in rt.modes.log], "inferences": rt.stats["inferences"],
-        "rejected": rt.stats["rejected"], "ankle_guard_cuts": be.guard_cuts, "ankle_speed_cuts": be.speed_cuts,
+        "rejected": rt.stats["rejected"], "commands_clipped": rt.stats["commands_clipped"], "ankle_guard_cuts": be.guard_cuts, "ankle_speed_cuts": be.speed_cuts,
         "ankle_max_overspeed": round(be.max_overspeed, 3), "watchdog_trips": be.watchdog_trips,
         "min_base_z": min(log["base_z"]) if log["base_z"] else None, "distance_x": log["x"][-1] if log["x"] else 0.0,
     }

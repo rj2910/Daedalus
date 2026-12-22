@@ -107,7 +107,7 @@ export const PROPOSALS: Proposal[] = [
       'A board with only 2 lines is not enough: 11 or 12 motors on one line allows only about 300 updates a second.',
       'Each line is a chain, not a star, with a 120 Ω resistor at both ends. On the X8, X6 and X4 the bus is in the power plug, so power and data run together.',
     ],
-    check: 'Choose a board with at least 5 lines, better 6 for a spare, and measure the real time per motor on the bench.',
+    check: 'Use 6 lines: one small USB adapter per line, as on the Parts list, is the simplest way. Measure the real time per motor on the bench.',
   },
   {
     open: 'The 12 V and 6 V converters, and the supply for the computer',
@@ -148,7 +148,7 @@ export const PROPOSALS: Proposal[] = [
     open: 'Computer, circuit boards and motion sensor: no model chosen',
     title: 'Computer, boards and motion sensor',
     points: [
-      'Choose the motor bus board first: it needs 5 or 6 lines. Then choose the computer by the ports that board needs.',
+      'The motor bus uses six small USB adapters on a USB hub (see the Parts list). Choose the computer with enough USB ports for the hub and the servo board.',
       'The BNO085 example is a sensible motion sensor. Mount it on the tray with soft mounts so that motor shaking does not reach it.',
     ],
     check: 'Check each board against its space in the tray before ordering.',

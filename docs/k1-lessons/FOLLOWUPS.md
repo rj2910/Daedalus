@@ -181,7 +181,7 @@ for a 20 GB pod disk.
 | `engine` (Python 3.12, with jsonschema and mujoco) | 56 pass |
 | `corrections` (Python 3.12, with jsonschema and mujoco) | 9 pass |
 | `tools/tests` | 11 pass (1 new) |
-| `deploy/tests` | 25 pass (2 new) |
+| `deploy/tests` | 26 pass (3 new; the command-clipping test came after this table was first written) |
 
 **G0.** Check 1 (existing robots' files unchanged) fails on one file, `training/locomotion/robots/humanoid_dynamic.toml`:
 the ankle speed limits the user asked to fix, and the additive `[skills.walk_k1]` table. The user accepted this as expected

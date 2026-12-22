@@ -7,7 +7,7 @@ The user's decisions on the items `RESULTS.md` left open, and what was done for 
 |---|---|---|---|
 | 1 | 24 V X4-36-L shoulder motor on a 48 V bus | Keep the X4-36-L (no catalog motor of similar size is 48 V-rated) | Catalog records its published 20-55 V range; consistency check accepts it |
 | 2 | Ankle speed limits: TOML 12.2 / 12.7 vs URDF 4.85 / 6.21 rad/s | One definition, the worst case; then make it better than one number | TOML matches the URDF; speed-aware ankle guard in the runtime |
-| 3 | Gains vs the K1 armature rule | No change; wait for MyActuator's answer on the X12-320's rotor inertia | Nothing changed |
+| 3 | Gains vs the K1 armature rule | No change; then: "provide more details or assume so we can make progress" | Working assumption (armature 0.07-0.5; keep gains); policy checked across the range; see §3 |
 | 4 | `sim2sim.py` orientation one physics step behind | Take it from qpos, as `env.py` does | Done; before/after below |
 | 5 | Retrain walk with 5-frame history and K1's command ranges | Approved: one RTX 4090, ~30 min, ~$0.50 | See "Retrain" |
 
@@ -66,6 +66,44 @@ linkage re-solved).
 `deploy_parity.py` now use training's own motor law (`motors.limited_torque`) through an opt-in `torque_limit` hook on
 `MujocoBackend`, so both sides of the parity check use the same law. Phase 5's walk: parity 1.9e-7 rad over 3 s at 1 m/s.
 
+## 3. Gains: the X12-320's inertia, and the working assumption
+
+**The question.** MyActuator's sheet gives the X12-320 an inertia of 12.9 kg cm² (1.29e-3 kg m²) without saying where it
+is measured. humanoid_dynamic's model reads it as the rotor's, so the hip roll, hip pitch and knee joints carry
+1.29e-3 x 20² = **0.516 kg m²** of armature (`sim/build.py`, `PUBLISHED_ROTOR_INERTIA`). Against that, today's gains
+(kp 600-800, kd 10-12) are lightly damped (ζ ≈ 0.3), and the K1 rule (10 Hz, ζ = 2) would ask for kp ≈ 2,000 and kd ≈ 130.
+
+**Neither reading fits well.**
+
+| Reading of 12.9 kg cm² | Armature at the joint | Today's knee gains (kp 800, kd 12) | K1 rule kp / kd |
+|---|---|---|---|
+| Rotor side (what the model uses) | 0.516 | 6.3 Hz, ζ 0.30 (underdamped) | 2,037 / 130 |
+| Halfway | 0.2 | 10.1 Hz, ζ 0.47 | 790 / 50 |
+| **Mass-based estimate** (`sim/build.py` for motors with no published value: rotor 10 % of the mass at 30 % of the diameter) | **0.066** | 17.5 Hz, ζ 0.83 (well damped) | 261 / 17 |
+| Output side | 0.0013 | 125 Hz, ζ 5.9 (overdamped) | 5 / 0.3 |
+
+- **Output side is not physically possible.** The rotor alone, reflected through 20:1, comes to about 0.07 for a
+  124 mm, 2.4 kg motor, about 50x more than 0.0013. The joint's armature cannot be smaller than its rotor's share.
+- **Rotor side is high.** It needs a rotor of about 1.3e-3 kg m², 8x the mass-based estimate for the same motor. It is
+  also 5-10x what other robots' models use for 20:1 motors of this class: the MuJoCo Menagerie G1 knee is about 0.025,
+  quoted from memory and not re-checked. It is not impossible: a heavy rotor near the outer diameter gets close.
+- So the true value is most likely **between 0.07 and 0.5**. That is what MyActuator's answer would settle.
+
+**Does it matter for the policies we have? Checked: no, at walking speeds.** I ran phase 5's walk, which was trained with
+0.516, through the deploy runtime with the X12-320 joints' armature set to 0.516, 0.2, 0.066 and 0.02. All four walk
+for 12 s with no fall and no fault, and track 0.5 and 1.0 m/s the same way (0.47-0.48 and 0.91-0.92 m/s). The lowest
+the base dips goes from 0.598 m to 0.578 m. Script and numbers: `followups/arm_sweep.py`, `followups/arm_sweep.json`.
+
+**Working assumption, so the work can go on:**
+1. Assume the X12-320's real joint armature is in **0.07-0.5**, most likely near the low end.
+2. **Keep today's gains.** At the likely value they are already well damped (ζ ≈ 0.8, like the ankles at 0.9-1.0).
+   The K1 rule's kp of about 260 would be softer than today's, so it would gain nothing.
+3. **Make the next retrain cover the range** rather than guess one value. Train with armature randomized over 0.07-0.52
+   on those joints (today's randomization is 1.00-1.05x). This is not done here: it needs a training change and a
+   GPU run, so it waits for a go.
+4. **Settle it on the bench in phase 8.** A step response or free swing of one X12-320 with a known load measures the
+   inertia directly, whatever MyActuator says.
+
 ## 4. `sim2sim.py` orientation
 
 `d.xmat` comes from the kinematics pass at the start of `mj_step`, so after a step it is one physics step behind `qpos`;
@@ -117,8 +155,8 @@ vy 0.035 m/s, wz 0.098 rad/s (phase 5's walk: 0.056 / 0.040 / 0.088 on the same 
 | Reached, m/s | 0.48 | 0.94 | 1.14 | **1.32** | 0.97 | 0.35 | -0.50 | -0.73 |
 
 Top speed 1.32 m/s at its trained maximum command of 1.5 m/s (88 %), and 0.73 m/s backward of the -0.8 asked. Above the
-trained range (1.8, 2.0) it slows down rather than speeding up, but stays up with no fault: commands must be clipped to
-the contract's ranges (`velocity_command.ranges` in the contract), which the runtime does not do yet.
+trained range (1.8, 2.0) it slows down rather than speeding up, but stays up with no fault. The runtime now clips commands to
+the contract's ranges (`velocity_command.ranges`; commit 6f3147f), counted as `commands_clipped`.
 
 **Cost.** One pod, `c533xm4f7jeh30` (`daedalus-k1-walk`): 1x RTX 4090, Secure, EU-RO-1, **$0.89/h** (live price read before
 creating it), image `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404`, 30 GB container disk, 20 GB pod disk at
@@ -161,15 +199,15 @@ The catalog change alters no sizing output.
 | 417fc68 | `[skills.walk_k1]`; `train.py` skips the single-frame demand capture for history runs (item 5) |
 | 476ac98 | X4-36-L stays on the 48 V bus; catalog voltage range; consistency check (item 1) |
 | 1ea6fa9 | speed-aware ankle guard at the crank motors (item 2, better than one number) |
-| (this) | `FOLLOWUPS.md`, `followups/walk_k1_results.json` |
+| 1b77d57 | `FOLLOWUPS.md`, `followups/walk_k1_results.json` |
+| 6f3147f | runtime clips the operator's command to the policy's trained ranges (test added) |
+| (this) | gains working assumption and armature sweep (§3) |
 
 ## Left for the user
 
 - **The stopped pod** `c533xm4f7jeh30` holds the new walk's weights. Copy them off (the Runpod console's file browser,
   `runpodctl`, or a short-lived web port) and then delete the pod; until then its disk is billed.
-- **Gains:** still waiting on MyActuator's answer on the X12-320's rotor inertia (no change, as decided).
-- **Command clipping in the runtime:** the policy slows down above its trained 1.5 m/s; the runtime should clip commands
-  to the contract's ranges.
+- **Gains:** working assumption in §3 (keep today's gains). Next retrain: randomize the X12-320 armature over 0.07-0.52 (needs a go); bench-measure it in phase 8.
 - **Ankle range or crank geometry** (the two options not taken in item 2), if more ankle speed is wanted near the corner.
 - **`engine/sizing/dynamic.py`** credits a 24 V-rated motor with twice its speed at 48 V (no current result affected).
 - **Not pushed, no PR:** both `claude/k1-lessons-b42b10` and `claude/k1-followups` are local.

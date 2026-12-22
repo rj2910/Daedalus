@@ -5,7 +5,8 @@ import { Activity, AlertTriangle, ExternalLink, Ghost, Lightbulb, ShieldCheck, S
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Slider } from '@/components/ui/slider'
 import { cn } from '@/lib/utils'
-import { HARDWARE_TOTAL, MARGIN_TARGET, marginColor } from '@/data/project'
+import { MARGIN_TARGET, marginColor } from '@/data/project'
+import { designCheckpoint } from '@/data/cost'
 import { sizingFor, sizingMethodLine } from '@/data/sizing'
 import { actuatorRows, glbUrl, humanize, partName, ROBOTS, rowMargin, type Morphology, type RobotEntry, type RobotSpec } from '@/data/robots'
 import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat } from '@/components/kit'
@@ -490,7 +491,7 @@ export default function DesignPage() {
         </Panel>
       )}
 
-      <Checkpoint group="design" detail={`Review the ${spec?.name.toLowerCase() ?? 'robot'}, the motors and the $${HARDWARE_TOTAL} hardware estimate, then approve to generate the print kit.`} />
+      <Checkpoint group="design" detail={designCheckpoint(spec?.name.toLowerCase() ?? 'robot', spec?.id)} />
     </Page>
   )
 }

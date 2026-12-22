@@ -3,7 +3,7 @@
  "payload_kg": 0,
  "parts": {
   "pelvis": {
-   "mass_kg": 0.7898,
+   "mass_kg": 0.6898,
    "com_mm": [
     2.3,
     0.0,
@@ -91,7 +91,7 @@
    ]
   },
   "link_thigh_left": {
-   "mass_kg": 0.5432,
+   "mass_kg": 0.2932,
    "com_mm": [
     16.7,
     133.0,
@@ -363,7 +363,7 @@
    ]
   },
   "link_thigh_right": {
-   "mass_kg": 0.5432,
+   "mass_kg": 0.2932,
    "com_mm": [
     16.7,
     -133.0,
@@ -579,11 +579,11 @@
    ]
   },
   "waist_frame": {
-   "mass_kg": 0.3531,
+   "mass_kg": 0.3658,
    "com_mm": [
-    21.8,
-    16.5,
-    883.2
+    20.4,
+    14.5,
+    882.9
    ]
   },
   "waist_cross": {
@@ -659,11 +659,11 @@
    ]
   },
   "waist_ring_b": {
-   "mass_kg": 0.1011,
+   "mass_kg": 0.1087,
    "com_mm": [
-    34.2,
+    30.4,
     -68.0,
-    908.9
+    906.4
    ]
   },
   "actuator_waist_a": {
@@ -715,7 +715,7 @@
    ]
   },
   "torso": {
-   "mass_kg": 1.0819,
+   "mass_kg": 0.4819,
    "com_mm": [
     13.4,
     -0.0,
@@ -811,7 +811,7 @@
    ]
   },
   "link_upper_left": {
-   "mass_kg": 0.2153,
+   "mass_kg": 0.1453,
    "com_mm": [
     7.8,
     160.8,
@@ -875,7 +875,7 @@
    ]
   },
   "link_forearm_left": {
-   "mass_kg": 0.1508,
+   "mass_kg": 0.1008,
    "com_mm": [
     0.0,
     220.5,
@@ -1251,7 +1251,7 @@
    ]
   },
   "link_upper_right": {
-   "mass_kg": 0.2153,
+   "mass_kg": 0.1453,
    "com_mm": [
     7.8,
     -160.8,
@@ -1315,7 +1315,7 @@
    ]
   },
   "link_forearm_right": {
-   "mass_kg": 0.1508,
+   "mass_kg": 0.1008,
    "com_mm": [
     0.0,
     -220.5,
@@ -1675,7 +1675,7 @@
    ]
   },
   "head": {
-   "mass_kg": 0.2889,
+   "mass_kg": 0.2289,
    "com_mm": [
     5.1,
     -0.2,

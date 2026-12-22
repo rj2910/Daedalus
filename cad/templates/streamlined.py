@@ -171,9 +171,10 @@ PRINT_G_CM3 = H.PRINT_G_PER_CM3
 PRINTED = ("torso", "head", "palm_", "finger_")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
-# Allowance for covers (kg per part, left and right alike): not modelled in the skeleton. Total 2.0 kg.
-COVERS = {"torso": 0.60, "pelvis": 0.10, "head": 0.06, "link_thigh": 0.25, "link_shank": 0.25, "link_upper": 0.07,
-          "link_forearm": 0.05}
+# Allowance for covers (kg per part, left and right alike): not modelled in the skeleton. Only the shins have covers: the owner left the
+# covers above the knee off on 22 Dec 2026 (1.5 kg, for the knee's margin; handoff/streamlined/CAD_OPEN_ITEMS.md). Was torso 0.60,
+# pelvis 0.10, head 0.06, link_thigh 0.25, link_upper 0.07, link_forearm 0.05. Total now 0.5 kg.
+COVERS = {"link_shank": 0.25}
 
 
 # Front of each motor, from the maker's 3D files: the housing's screw face lies `back` mm behind the output face, round a turning

@@ -548,7 +548,7 @@
       "name": "Waist frame (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.3241
+      "mass_kg": 0.3357
     },
     {
       "label": "waist_cross",
@@ -618,7 +618,7 @@
       "name": "Waist ring b (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.0927
+      "mass_kg": 0.0998
     },
     {
       "label": "actuator_waist_a",
@@ -3106,9 +3106,9 @@
         1.0
       ],
       "origin_mm": [
-        33.8,
-        -68.14,
-        908.31
+        30.24,
+        -68.1,
+        905.97
       ]
     },
     {
@@ -5622,8 +5622,8 @@
     "glb": "portal/public/models/humanoid_streamlined.glb"
   },
   "estimates": {
-    "total_mass_kg": 46.5,
+    "total_mass_kg": 45.0,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 40.83 kg (aluminium 7.86, actuators 28.98, bearings 0.11, pins and bushings 0.31, carbon fibre 0.58, printed 0.96, electronics 2.03), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +2 kg allowance for covers. CoM [2.5, -0.1, 634.1] mm."
+    "notes": "Modelled parts 40.85 kg (aluminium 7.87, actuators 28.98, bearings 0.11, pins and bushings 0.31, carbon fibre 0.58, printed 0.96, electronics 2.03), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +0.5 kg allowance for covers. CoM [2.5, -0.1, 634.3] mm."
   }
 }

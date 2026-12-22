@@ -1,0 +1,5 @@
+# These files are a pinned copy of minos (typed contracts); edit them there, then run tools/sync_minos.sh <tag>.
+# spec/{robot-spec,actuator,corrections,sim2real}.schema.json, spec/validate.py, spec/sim2real.py, portal/src/data/minos/*.d.ts
+repo: https://github.com/rj2910/minos
+tag: v0.1.0
+commit: 77ed630044a5b78261e8e630af407cf6d28186c7

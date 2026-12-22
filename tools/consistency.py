@@ -296,8 +296,20 @@ def check_catalog(r: Report, spec: dict, cat: dict):
         if c.get("kind") in BUS_KINDS and c.get("voltage_v"):
             volts.setdefault(c["voltage_v"], []).append(aid)
     if len(volts) > 1:
-        r.add("warn", "catalog/voltage", "motors meant for one power bus have different voltages: " +
-              "; ".join(f"{v} V: {', '.join(ids)}" for v, ids in sorted(volts.items())))
+        # The bus is the voltage most of these motors are rated at; a motor rated otherwise is fine when its published
+        # voltage_range_v covers the bus (an info: above its rated voltage a motor may be speed-capped, see its notes).
+        bus = max(volts, key=lambda v: (len(volts[v]), v))
+        odd = {v: ids for v, ids in volts.items() if v != bus}
+        for v, ids in sorted(odd.items()):
+            for aid in list(ids):
+                lo_hi = cat[aid].get("voltage_range_v")
+                if lo_hi and lo_hi[0] <= bus <= lo_hi[1]:
+                    r.add("info", "catalog/voltage-range", f"{aid} is rated {v} V but its range {lo_hi[0]:g}-{lo_hi[1]:g} V "
+                          f"covers the {bus:g} V bus", actuator=aid)
+                    ids.remove(aid)
+        if any(odd.values()):
+            r.add("warn", "catalog/voltage", "motors meant for one power bus have different voltages: " +
+                  "; ".join(f"{v} V: {', '.join(ids)}" for v, ids in sorted(volts.items()) if ids))
 
 
 def fmt(rng) -> str:

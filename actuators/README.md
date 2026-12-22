@@ -18,7 +18,7 @@
 | `servo-20kgcm` | generic 20 kg·cm class | Feetech STS3215 7.4 V (C001): 1.91 N·m stall @6 V, 0.64 rated |
 | `servo-6kgcm` | generic 6 kg·cm class | ROBOTIS XL330-M288-T: 0.52 N·m stall @5 V |
 | `feetech-sts3250` | new | 4.90 N·m stall, 1.57 rated @12 V |
-| `myactuator-x4-36-l` | listing | verified: rated 10.5, 24 V, 0.36 kg, 6×M3 on PCD 26 |
+| `myactuator-x4-36-l` | listing | verified: rated 10.5, 24 V (range 20-55 V: runs on the 48 V bus at or below rated speed), 0.36 kg, 6×M3 on PCD 26 |
 | `myactuator-x6-60` | new | verified: rated 20, peak 60, 0.82 kg, 12×M4 on PCD 44 |
 | `myactuator-x8-120` | listing: peak 110 | verified: rated 43, **peak 105** (Kt × I_peak), 1.40 kg, 12×M4 on PCD 55 |
 | `myactuator-x10-200` | new | verified: rated 60, peak 200, 1.64 kg, 12×M5 on PCD 72 |

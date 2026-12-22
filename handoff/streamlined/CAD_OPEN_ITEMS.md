@@ -61,7 +61,13 @@ What this means:
 **Why it is needed.** The two X8-120 crank motors drive the ankle through the RSU linkage. The pitch moment is about the sum
 of the two crank torques: J is about [[0.87, 1.0], [-0.87, 1.0]] (`engine/ankle/rsu.py`). With both at their 105 N.m peak,
 pitch is 201-227 N.m, depending on the pose. The stress run at that load gives the shin 0.9x (`STREAMLINED_HUMANOID_PLAN.md`,
-"Motor rings finished"). At half of peak per crank (52.5 N.m), pitch is at most half of that and the shin about **1.8x**.
+"Motor rings finished"). At 52.5 N.m per crank, pitch is at most half of that and the shin about **1.8x**.
+
+**The cap is 52.5 N.m, a fixed torque (owner, 22 Dec).**
+- 52.5 was half of the 105 N.m peak used above. MyActuator's X8-120 sheet gives 120 N.m, and the catalog is being corrected to
+  that in a separate pull request.
+- The cap stays at 52.5 N.m, about 44 % of 120, and does not go up to 60. At 120 N.m, two stalled cranks load the shin harder
+  than the 0.9x above (roughly 0.8x), which is why the cap is kept.
 The shin's separate 2 g toe case (2.0x at about 118 N.m) agrees.
 
 **What S1 does** (`ankle_cranks.json`, mapped to the cranks through the RSU):
@@ -86,20 +92,31 @@ knee's static margin (table above), but:
 
 **Software cap.**
 - Normal walking needs much less: crank 99th percentile 38-44 N.m, sizing requirement 24 N.m per crank, 47 N.m at the ankle.
-- With the cap at 0.5: pitch up to 105-113 N.m (depending on the pose) and roll up to 91 N.m. That is 2.2x and 4.5x the sizing
+- With the cap at 52.5 N.m: pitch up to 105-113 N.m (depending on the pose) and roll up to 91 N.m. That is 2.2x and 4.5x the sizing
   requirement (47 and 20 N.m).
 - S1 went over the cap for only 0.03-0.35 % of the course.
 - It holds the whole lower leg to its design load, adds no mass and needs no CAD.
 
 **Decision: the evidence points to the software cap.** Done on this branch:
-- `training/locomotion/motors.py`: `MotorLimits(..., crank_cap=)` caps each ankle crank motor at that fraction of its catalog
-  peak, pushing and braking, inside the existing crank-motor limits.
-- `env.py`: `TaskConfig.ankle_crank_cap` (default 1.0, so earlier runs are unchanged). `demand.py` passes it on.
-- `train.py`: `--ankle-crank-cap 0.5`, which needs `--real-motors` (the cap acts at the crank motors). S2 runs with
-  `--real-motors --ankle-crank-cap 0.5`.
-- `walk_checks.py ankle`: the shin load as a share of the stall pitch moment, and the estimated shin safety factor.
-- Checked on CPU with the streamlined model: at 0.5, an asked 300 N.m of pitch comes out as 105.0 N.m, 120 N.m of roll as
-  91.0 N.m, and 80 N.m of pitch passes unchanged. The default 1.0 still gives 210 N.m.
+- `training/locomotion/motors.py`: `MotorLimits(..., crank_cap_nm=)` caps each ankle crank motor at that torque in N.m,
+  pushing and braking, inside the existing crank-motor limits.
+  - It is a torque, not a share of the catalog peak, so the peak correction doesn't move it.
+  - The first version on this branch used a fraction (0.5). That would have become 60 N.m once the catalog says 120.
+- `env.py`: `TaskConfig.ankle_crank_cap_nm` (default 0, no cap, so earlier runs are unchanged). `demand.py` passes it on.
+- `train.py`: `--real-motors --ankle-crank-cap-nm 52.5`. The flag needs `--real-motors`, because the cap acts at the crank
+  motors. Values under 5 are refused, so the old `--ankle-crank-cap 0.5` form fails loudly instead of capping at 0.5 N.m.
+- `walk_checks.py ankle`:
+  - The shin load as a share of both cranks at 105 N.m, the load the 0.9x stress result is for, and the estimated shin safety
+    factor.
+  - "Over the cap" is counted against 52.5 N.m for this robot (`CRANK_CAP_NM`), not against half of the catalog peak.
+- Checked on CPU with the streamlined model, cap at 52.5:
+  - An asked 300 N.m of pitch comes out as 105.0 N.m.
+  - 120 N.m of roll comes out as 91.0 N.m.
+  - 80 N.m of pitch passes unchanged.
+  - With no cap, it gives 210 N.m.
+  - With the catalog's X8-120 peak patched to 120 N.m, the cap still gives 105.0 N.m of pitch; with no cap, 240 N.m.
+  - `train.py` refuses `--ankle-crank-cap 0.5`, and refuses the cap without `--real-motors`. A smoke run with
+    `--real-motors --ankle-crank-cap-nm 52.5` completes and records `ankle_crank_cap_nm: 52.5` in `run.json`.
 
 Still to do:
 - **On the robot:** set each crank motor's current limit in its driver to the current for 52.5 N.m, as a backstop under the

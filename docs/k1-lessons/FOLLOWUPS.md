@@ -1,0 +1,175 @@
+# K1 lessons: follow-ups (2026-12-21/22)
+
+Branch `claude/k1-followups`, cut from `claude/k1-lessons-b42b10` at 57953c1 (which stays as it was). Not pushed.
+The user's decisions on the items `RESULTS.md` left open, and what was done for each.
+
+| # | Item | Decision | Done |
+|---|---|---|---|
+| 1 | 24 V X4-36-L shoulder motor on a 48 V bus | Keep the X4-36-L (no catalog motor of similar size is 48 V-rated) | Catalog records its published 20-55 V range; consistency check accepts it |
+| 2 | Ankle speed limits: TOML 12.2 / 12.7 vs URDF 4.85 / 6.21 rad/s | One definition, the worst case; then make it better than one number | TOML matches the URDF; speed-aware ankle guard in the runtime |
+| 3 | Gains vs the K1 armature rule | No change; wait for MyActuator's answer on the X12-320's rotor inertia | Nothing changed |
+| 4 | `sim2sim.py` orientation one physics step behind | Take it from qpos, as `env.py` does | Done; before/after below |
+| 5 | Retrain walk with 5-frame history and K1's command ranges | Approved: one RTX 4090, ~30 min, ~$0.50 | See "Retrain" |
+
+## 1. X4-36-L on the 48 V bus
+
+MyActuator's spec sheet for the RMD-X4-P36-36-E-L (Product Parameters table, read 2026-12-21) gives *Input Voltage 24 V,
+Voltage Range 20-55 V*, and its note 2 says that above the rated voltage the operating speed must not exceed the rated
+speed. The catalog and every sim already use the rated 83 rpm, so the motor runs within its rating on the 48 V bus with no
+model change. The nearest 48 V-rated catalog motor, the X6-60, weighs 0.82 kg against 0.36 kg (about +1.8 kg on each
+humanoid's arms); the other small MyActuator models publish no specs that could be read, so no new entry was made.
+
+- `actuators/catalog.json`: `voltage_range_v: [20, 55]`, `max_input_voltage_v: 55` (existing schema fields), the sheet as a
+  source, and a note on the speed cap and the sheet's advice to add a capacitor at the supply.
+- `tools/consistency.py`: the bus is the voltage most bus motors are rated at; a motor rated otherwise whose
+  `voltage_range_v` covers the bus is reported as an info (`catalog/voltage-range`), not a mixed-voltage warning. Test added.
+- Consistency check now: 0 errors on every robot; the voltage warning is gone on humanoid, humanoid_expressive,
+  humanoid_expressive_parallel_ankle, humanoid_dynamic and biped_arms. The one warning left is humanoid_dynamic's
+  unverified X12-320.
+- Left as it is (flag): `engine/sizing/dynamic.py` scales a motor's speeds by bus / `voltage_v`, so at 48 V it would credit
+  the X4-36-L with twice its 24 V speed, which the sheet forbids. The dynamic sizing checks the legs, where no X4-36-L
+  sits, so no current result is affected.
+
+## 2. Ankle speed
+
+**Definition.** `humanoid_dynamic.toml` now gives the ankle the URDF's speed, 4.85 rad/s pitch and 6.21 rad/s roll: the
+worst case over the joint range, the joint speed at which the busier crank motor reaches its rated speed
+(`sim/build.py transmission_drives`). A comment in the file says so. `humanoid_expressive_parallel_ankle.toml` sets no
+ankle speed, so nothing changed there.
+
+**Where the worst case sits.** It is one corner of the range, toes up 40° and rolled 25° at once (X8-120 cranks, rated
+127 rpm = 13.3 rad/s):
+
+| Range | Worst pitch speed | Worst roll speed | Worst peak torque pitch / roll |
+|---|---|---|---|
+| Full: roll ±25°, pitch ±40° | 4.85 rad/s | 6.21 rad/s | 136 / 149 N·m |
+| Roll ±20°, pitch ±35° | 7.05 | 8.55 | 145 / 151 |
+| Roll ±15°, pitch ±30° | 8.56 | 9.11 | 153 / 154 |
+| Walking: roll ±10°, pitch ±20° | 10.2 | 10.0 | 168 / 158 |
+| Neutral | 12.2 | 12.7 | 193 / 186 |
+
+The single number matters less than it looks. A `--real-motors` run (phase 5's walk, the retrain below) already limits each
+ankle at its two crank motors along their torque-speed lines (`motors.py`), at every step and angle. The TOML number is
+used by runs without real motor limits and goes into the policy contract's `velocity_limit`.
+
+**Better than one number (the recommendation taken).** `deploy/safety.py AnkleTorqueGuard` is now speed-aware: given each
+crank motor's torque-speed line (`motor_line`: the catalog curve, or peak / rated / no-load as `motors.py` draws it) and
+the joint speeds, a motor driving in the direction it turns gets what its line gives at its own speed, and a braking one
+keeps its peak. The ankle is held where its angle requires (about 12 rad/s near neutral) instead of 4.85 rad/s everywhere.
+In the MuJoCo stand-in the speed-aware guard replaces the flat joint clip on the ankle joints. `run_mujoco` reports how many
+cuts the speed set and the fastest crank speed as a fraction of its no-load speed (`ankle_max_overspeed`, > 1 means
+back-driven past what the motor could drive itself, e.g. an impact). Not done (options, with their costs): limiting the
+combined corner of the range (less range for rough ground and getting up) and shorter cranks (needs the CAD and the
+linkage re-solved).
+
+**Deploy and parity with real motor limits.** For a policy trained with `--real-motors`, `run_mujoco.py` and
+`deploy_parity.py` now use training's own motor law (`motors.limited_torque`) through an opt-in `torque_limit` hook on
+`MujocoBackend`, so both sides of the parity check use the same law. Phase 5's walk: parity 1.9e-7 rad over 3 s at 1 m/s.
+
+## 4. `sim2sim.py` orientation
+
+`d.xmat` comes from the kinematics pass at the start of `mj_step`, so after a step it is one physics step behind `qpos`;
+`env.py` and `deploy_parity.py` read the orientation from `qpos`. `sim2sim.py` now does too (gravity observation, logged
+body-frame velocity, fall check). Rerun on the phase-5 humanoid_dynamic walk and run policies, the only runs whose weights
+are on this machine (the parallel-ankle and RP1 weights are not). Raw results: `followups/sim2sim_{walk,run}_{before,after}.json`.
+
+Mean tracking error vx / vy / wz (m/s, m/s, rad/s); every variant passes unless marked:
+
+| Variant | walk before | walk after | run before | run after |
+|---|---|---|---|---|
+| training | 0.056 / 0.040 / 0.088 | same | 0.098 / 0.062 / 0.141 | 0.103 / 0.062 / 0.130 |
+| full | 0.056 / 0.039 / 0.098 | 0.056 / 0.039 / 0.099 | 0.093 / 0.055 / 0.131 | 0.101 / 0.051 / 0.121 |
+| full-default-contacts | 0.057 / 0.039 / 0.086 | same | 0.116 / 0.076 / 0.170 | **fell at 20.2 s of 21** |
+| full-weak-motors-85pct | 0.067 / 0.039 / 0.099 | 0.068 / 0.039 / 0.099 | 0.088 / 0.054 / 0.162 | 0.083 / 0.052 / 0.142 |
+| full-low-friction-0.5 | 0.056 / 0.039 / 0.098 | 0.056 / 0.039 / 0.099 | 0.093 / 0.055 / 0.131 | 0.101 / 0.051 / 0.121 |
+| full-shove-0.5mps-at-8s | 0.061 / 0.046 / 0.100 | 0.061 / 0.047 / 0.100 | 0.092 / 0.060 / 0.133 | 0.101 / 0.058 / 0.127 |
+| full-no-self-collision | 0.056 / 0.039 / 0.098 | 0.056 / 0.039 / 0.099 | 0.093 / 0.055 / 0.131 | 0.101 / 0.051 / 0.121 |
+| full-feet-only-contacts | 0.056 / 0.039 / 0.098 | 0.056 / 0.039 / 0.099 | 0.093 / 0.055 / 0.131 | 0.101 / 0.051 / 0.121 |
+| full-delay-20ms | 0.082 / 0.035 / 0.108 | same | 0.141 / 0.072 / 0.227 | 0.099 / 0.058 / 0.172 |
+
+The walk does not notice. The run moves both ways; its one marginal case, the scene's default soft contacts, now falls a
+second before the end. That variant was already the hardest one; the run policy was trained on the lagging-free
+observation, so the new numbers are the faithful ones.
+
+## 5. Retrain
+
+`[skills.walk_k1]` on humanoid_dynamic: 5-frame observation history, K1's command ranges (vx -0.8 to 1.5 m/s, vy ±0.5 m/s,
+wz ±1.8 rad/s), `--real-motors` (legs on their motors' torque-speed lines at 48 V, ankles at their crank motors), the new
+ankle limits, PPO `gpu` preset (200M steps). All numbers: `followups/walk_k1_results.json`.
+
+**Training.** 203M steps in 29 min (136k steps/s). Episodes stayed short (230-360 of 1,000 steps) during the 50M-step
+easy-command curriculum, then jumped to 933 at 61M and settled at 984-994; phase 5's walk (vx up to 1.2 m/s, no history)
+did the same, a little ahead at 50M (about 360). The run's own scripted 21 s check: no fall, mean error vx 0.056 m/s,
+vy 0.035 m/s, wz 0.098 rad/s (phase 5's walk: 0.056 / 0.040 / 0.088 on the same script).
+
+**Export and deploy.**
+
+| Check | Result |
+|---|---|
+| ONNX vs Brax (256 observations) | 1.97e-6 max difference; 235 inputs (47 x 5), 12 outputs, 1,128 KiB |
+| Deploy parity, 3 s at 0.5 / 1.0 / 1.5 m/s | 1.4e-7 / 2.3e-7 / 4.7e-7 rad max joint difference; nothing latched (fails above 1e-4) |
+| `run_mujoco`, 10 s at 1.0 m/s | DAMPING to READY at 0.2 s, POLICY at 3.2 s; 340 inferences, 0 rejected, 0 watchdog trips, nothing latched; 5.1 m walked |
+
+**Top speed** (deploy runtime in MuJoCo, steady speed from the extra distance between a 10 s and a 14 s run):
+
+| Commanded vx | 0.5 | 1.0 | 1.2 | 1.5 | 1.8 | 2.0 | -0.5 | -0.8 |
+|---|---|---|---|---|---|---|---|---|
+| Reached, m/s | 0.48 | 0.94 | 1.14 | **1.32** | 0.97 | 0.35 | -0.50 | -0.73 |
+
+Top speed 1.32 m/s at its trained maximum command of 1.5 m/s (88 %), and 0.73 m/s backward of the -0.8 asked. Above the
+trained range (1.8, 2.0) it slows down rather than speeding up, but stays up with no fault: commands must be clipped to
+the contract's ranges (`velocity_command.ranges` in the contract), which the runtime does not do yet.
+
+**Cost.** One pod, `c533xm4f7jeh30` (`daedalus-k1-walk`): 1x RTX 4090, Secure, EU-RO-1, **$0.89/h** (live price read before
+creating it), image `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404`, 30 GB container disk, 20 GB pod disk at
+`/workspace`. Ran 00:37-01:38 UTC (61 min): **about $0.90** of compute. **Stopped, not deleted**, at the user's request: its
+`/workspace` keeps the weights (`policy_latest.params` and 21 checkpoints), the ONNX export and the metrics. A stopped pod's
+disk is still billed (a few dollars a month for 20 GB; see the Runpod console). Delete it with the Runpod console or
+`delete-pod c533xm4f7jeh30` once the files are copied off.
+
+**What went wrong on the pod (fixed there, worth knowing for next time).** The `/workspace` disk filled up: uv's package cache
+(the CUDA wheels, about 19 GB with their unpacked copies) was on it, and the first export/parity runs died writing to it with
+empty logs. The weights had all been written before. The checks were rerun with the package cache and logs on the
+container disk (`/tmp`). `runpod/run_on_pod.sh` puts `UV_CACHE_DIR` on `/workspace` too: fine on a network volume, too big
+for a 20 GB pod disk.
+
+## Tests (after the last change)
+
+| Suite | Result |
+|---|---|
+| G0 guard (`tools/regression_guard.py --base 39aee08`) | **FAIL, expected** (see below) |
+| `spec/validate.py` | OK |
+| `sim/tests` | 43 pass |
+| `engine` (Python 3.12, with jsonschema and mujoco) | 56 pass |
+| `corrections` (Python 3.12, with jsonschema and mujoco) | 9 pass |
+| `tools/tests` | 11 pass (1 new) |
+| `deploy/tests` | 25 pass (2 new) |
+
+**G0.** Check 1 (existing robots' files unchanged) fails on one file, `training/locomotion/robots/humanoid_dynamic.toml`:
+the ankle speed limits the user asked to fix, and the additive `[skills.walk_k1]` table. The user accepted this as expected
+(2026-12-22). Check 2 (sizing re-runs) passes: 10 identical, the 2 humanoid reports stale at the base as before, biped_arms
+skipped (its recorded input file is missing from the repo, as before). Check 3 (specs and catalog validate) passes.
+The catalog change alters no sizing output.
+
+## Commits
+
+| Commit | What |
+|---|---|
+| 9bf18ac | humanoid_dynamic ankle speed limits use the worst-case definition (item 2) |
+| ee0b013 | `sim2sim.py` reads root orientation from qpos; before/after JSON (item 4) |
+| f4b1f0d | deploy stand-in and parity check model the real motor lines for `--real-motors` runs |
+| 417fc68 | `[skills.walk_k1]`; `train.py` skips the single-frame demand capture for history runs (item 5) |
+| 476ac98 | X4-36-L stays on the 48 V bus; catalog voltage range; consistency check (item 1) |
+| 1ea6fa9 | speed-aware ankle guard at the crank motors (item 2, better than one number) |
+| (this) | `FOLLOWUPS.md`, `followups/walk_k1_results.json` |
+
+## Left for the user
+
+- **The stopped pod** `c533xm4f7jeh30` holds the new walk's weights. Copy them off (the Runpod console's file browser,
+  `runpodctl`, or a short-lived web port) and then delete the pod; until then its disk is billed.
+- **Gains:** still waiting on MyActuator's answer on the X12-320's rotor inertia (no change, as decided).
+- **Command clipping in the runtime:** the policy slows down above its trained 1.5 m/s; the runtime should clip commands
+  to the contract's ranges.
+- **Ankle range or crank geometry** (the two options not taken in item 2), if more ankle speed is wanted near the corner.
+- **`engine/sizing/dynamic.py`** credits a 24 V-rated motor with twice its speed at 48 V (no current result affected).
+- **Not pushed, no PR:** both `claude/k1-lessons-b42b10` and `claude/k1-followups` are local.

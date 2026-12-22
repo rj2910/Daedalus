@@ -4,6 +4,9 @@ Branch `claude/k1-lessons-b42b10` (from `wave5/dynamic-legs` @ 39aee08), 2026-12
 [ANALYSIS.md](ANALYSIS.md); this covers its P1 items 1–6. Everything is new files or opt-in code: no existing robot's
 files or trained behaviour changed, and nothing used a GPU, Runpod, a push or a pull request.
 
+> **Follow-ups (2026-12-22, branch `claude/k1-followups`):** the user's decisions on the items left open below, the
+> retrained walk with 5-frame history and K1's command ranges, and its results: [FOLLOWUPS.md](FOLLOWUPS.md).
+
 ## 1. Cross-file consistency check (`tools/consistency.py`, K1 lesson 10)
 
 Compares each robot's spec, catalog entries, MJCF, URDF, build report and training TOML: joint names, ranges, torque

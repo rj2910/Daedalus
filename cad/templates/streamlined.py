@@ -219,7 +219,8 @@ def servo_shape(at, out, body, c=0.0):
     for x0, x1, w, z0, z1 in STS:
         q = _box(x0 - c, x1 + c, -w - c, w + c, z0 - (0.0 if z0 == 0 else c), z1 + (0 if z1 == 0 else c))
         b = q if b is None else b + q
-    b += _cyl(2.95 + c, 2.8 + 34.6, (0, 0, (2.8 - 34.6) / 2), "z")                # spline in front, idler stub behind
+    b += _cyl(2.95 + c, 34.6, (0, 0, -34.6 / 2), "z")                             # idler stub behind
+    b += _cyl(SPLINE["sts3250"][0] / 2 - 0.25 + c, 2.8, (0, 0, 1.4), "z")      # spline in front, drawn at its tooth roots (spline_cut)
     return _servo_frame(at, out, body) * b
 
 
@@ -859,7 +860,7 @@ def finger_servo(x, y, z_back, up, s, c=0.0):
         return sorted((z_back + up * a, z_back + up * b))
     q = _box(x - 6 - c, x + 6 + c, y - 11.5 - c, y + 11.5 + c, *zz(0, 28.6))
     q += _box(x - 6 - c, x + 6 + c, y - 16 - c, y + 16 + c, *zz(20.55 - c, 21.95 + c))
-    return q + _cyl(2.5 + c, 4, (x, y + s * 5.8, z_back + up * 29.9), "z")
+    return q + _cyl(SPLINE["sts3032"][0] / 2 - 0.25 + c, 4, (x, y + s * 5.8, z_back + up * 29.9), "z")   # spline at its tooth roots
 
 
 def palm_hand(rig, link, side, s, y, zy):
@@ -888,11 +889,85 @@ def palm_hand(rig, link, side, s, y, zy):
     back = _box(-60, 60, *sorted((ys, ys + s * 40)), z0 - 10, z0 + 120)
     for x, z in palm_posts(z0):
         whole -= _cyl(2.6, 10, (x, y + s * (PALM_T / 2 + 5 - 2.6), z), "y")                    # sunk heads
+    post, passages = finger_drive(rig, parts, palm, side, s, y, z0, ys)
+    whole = whole + post - passages
     palm.wrapped = (whole - back).wrapped
     rig.fasten(f"palm_back_{side}_fix", palm, rig.add(_tag(whole & back, f"palm_back_{side}", H.C_GRIP)))
 
 
 PALM_SPLIT = 5.8                    # the halves meet at the servo shafts, so every servo lifts straight out
+
+
+# Finger drive (handoff/streamlined/CAD_OPEN_ITEMS.md item 3; numbers in tools/streamlined_checks/finger_drive.py). Each finger's
+# STS3032 turns a spool on its spline. A closed loop of 0.8 mm braided UHMWPE leaves the spool's drum towards the palm side at two
+# heights, turns down over two MR52 bearings (2 x 5 x 2.5) on a post, goes through the palm's floor and wraps two grooves in the
+# proximal phalanx's knuckle, one each side, anchored there: no return spring, the servo pulls both ways. PIP and DIP follow through
+# two fixed cables, as the model's `mimic` does: one from the palm floor round a groove at the MCP (radius 5) to the middle
+# phalanx's knuckle (radius 5): PIP = 1.0 x MCP; one from the proximal phalanx round a groove at the PIP (3.75) to the distal (5):
+# DIP = 0.75 x PIP. The cables are not drawn. The thumb's two servos are not connected yet.
+SPOOL_R, SPOOL_Z = 3.0, (6.6, 15.0)                       # drum radius; spool from the palm floor's level + 6.6 to under the servo
+DRIVE_X, COUPLE_X = 3.0, 5.5                              # groove planes either side of each finger's middle (drive, coupling)
+IDLER_R, IDLER_W, IDLER_BACK = 2.5, 2.5, 6.0              # MR52 outside radius and width; drum axis -> idler axis, towards the palm side
+STRAND_Z = (11.0, 8.5)                                    # the loop's two strands leave the drum this high above the palm's bottom
+
+
+def _ring(seg, r_in, r_out, g, s):
+    """Groove round a finger joint: in the segment's frame (x along it, z along the joint axis), at x offset g from the finger's middle."""
+    o, u, a = seg
+    loc = bd.Location(bd.Plane(origin=o, x_dir=u, z_dir=a))
+    return loc * bd.Pos(0, 0, -s * g) * (bd.Cylinder(r_out, 1.2) - bd.Cylinder(r_in, 1.2))
+
+
+def _slot(seg, length, r_in, r_out, g, s):
+    """Channels along a segment for a coupling cable, on both faces, from depth r_in."""
+    o, u, a = seg
+    loc = bd.Location(bd.Plane(origin=o, x_dir=u, z_dir=a))
+    h = r_out - r_in
+    return sum((loc * bd.Pos(length / 2, sy * (r_in + h / 2), -s * g) * bd.Box(length, h, 1.2) for sy in (1, -1)), bd.Part())
+
+
+def finger_drive(rig, parts, palm, side, s, y, z0, ys):
+    """Adds the spools and idlers and cuts the grooves in the finger segments. Returns what the palm gains (the idler posts) and loses
+    (the cable passages)."""
+    cut, add = bd.Part(), bd.Part()
+    down = (0.0, 0.0, -1.0)
+    for f, (xf, lengths, r, fw) in H.FINGERS.items():
+        # The joints as humanoid.py builds them: origin, direction of the segment, joint axis.
+        a, o, cum, segs = (-float(s), 0.0, 0.0), (xf, y, z0 - r - H.JGAP), 0.0, []
+        for k in range(3):
+            cum += H.FINGER_BUILT[k]
+            u = H._rot(down, a, cum)
+            segs.append((o, u, a))
+            o = H._v(o, u, lengths[k])
+        rm = r - 1.5                                      # drive groove radius: 6.5 mm in the 16 mm fingers
+        prox, mid, dist = (parts[f"finger_{f}_{n}_{side}"] for n in ("proximal", "middle", "distal"))
+        g = _ring(segs[0], rm, r + 0.6, DRIVE_X, s) + _ring(segs[0], rm, r + 0.6, -DRIVE_X, s)
+        g += _ring(segs[0], 5.0, r + 0.6, -COUPLE_X, s) + _slot(segs[0], lengths[0], 5.0, r + 0.6, -COUPLE_X, s)
+        prox.wrapped = (bd.Part(prox.wrapped) - g).wrapped
+        g = _ring(segs[1], 5.0, r + 0.6, -COUPLE_X, s) + _ring(segs[1], 3.75, r + 0.6, COUPLE_X, s)
+        g += _slot(segs[1], lengths[1], 3.75, r + 0.6, COUPLE_X, s)
+        mid.wrapped = (bd.Part(mid.wrapped) - g).wrapped
+        dist.wrapped = (bd.Part(dist.wrapped) - _ring(segs[2], 5.0, r + 0.6, COUPLE_X, s)).wrapped
+
+        # Spool on the servo's spline: hub, flanges, drum; an M2.3 from below holds it on.
+        z = lambda h: z0 + h                              # noqa: E731
+        sp = _cyl(3.6, 3.0, (xf, ys, z(13.5)), "z") + _cyl(3.6, 0.4, (xf, ys, z(11.8)), "z")
+        sp += _cyl(SPOOL_R, 4.6, (xf, ys, z(9.3)), "z") + _cyl(3.6, 0.4, (xf, ys, z(6.8)), "z")
+        sp -= spline_cut("sts3032", 3.0, (xf, ys, z(13.5)), "z") + screw_path("sts3032", z(12.0), z(SPOOL_Z[0]), (xf, ys, 0), "z")
+        rig.fasten(f"spool_finger_{f}_{side}_fix", palm, rig.add(_tag(sp, f"spool_finger_{f}_{side}", H.C_STRUCT)))
+        # Idlers on 2 mm steel pins from a post on the palm floor; both strands then run down to the knuckle.
+        yc = ys - s * IDLER_BACK
+        add += _box(xf - 1.5, xf + 1.5, yc - 1.2, yc + 1.2, z(2.0), z(10.0))
+        for k, (sx, hz) in enumerate(((1, STRAND_Z[0]), (-1, STRAND_Z[1]))):
+            c = (xf + sx * (DRIVE_X), yc, z(hz - IDLER_R))
+            q = _cyl(IDLER_R, IDLER_W, c, "x") + _cyl(1.0, 3.0, (xf + sx * 3.0, yc, z(hz - IDLER_R)), "x")
+            rig.fasten(f"pin_finger_idler_{f}_{'ab'[k]}_{side}_fix", palm,
+                       rig.add(_tag(q, f"pin_finger_idler_{f}_{'ab'[k]}_{side}", C_STEEL)))
+            # Passage through the floor, from under the idler to the knuckle groove (generous: the strand runs at an angle).
+            cut += _box(xf + sx * DRIVE_X - 0.8, xf + sx * DRIVE_X + 0.8, *sorted((yc - s * (IDLER_R + 1.5), y + s * 1.0)), z0 - 1, z(3.5))
+        for sy in (1, -1):                                # PIP coupling cable: anchored above the floor, either side of the MCP
+            cut += _cyl(0.8, 6, (xf - COUPLE_X, y + sy * 5.0, z(1.5)), "z")
+    return add, cut
 
 
 def palm_posts(z0):

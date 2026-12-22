@@ -51,11 +51,17 @@ class Motor:
     drag: float                 # W per rad/s: every other loss
     basis: dict
 
+    def speed_scale(self, voltage: float) -> float:
+        """How the speeds scale at this bus voltage: down in proportion below the rated voltage, never up above it. A
+        motor run above its rated voltage (a 24 V X4-36-L on a 48 V bus, inside its 20-55 V range) must not exceed its
+        rated speed (MyActuator's sheet, note 2), so it keeps the rated line."""
+        return min(voltage / self.rated_voltage, 1.0)
+
     def available(self, speed, voltage: float):
-        return np.interp(np.abs(speed), self.speeds * voltage / self.rated_voltage, self.torques)
+        return np.interp(np.abs(speed), self.speeds * self.speed_scale(voltage), self.torques)
 
     def no_load(self, voltage: float) -> float:
-        return float(self.speeds[-1] * voltage / self.rated_voltage)
+        return float(self.speeds[-1] * self.speed_scale(voltage))
 
 
 def motor(a: dict) -> Motor:
@@ -89,7 +95,7 @@ def motor(a: dict) -> Motor:
     return Motor(a["id"], rated, peak, x * RPM, y, v0, gearbox or peak, inertia, copper, max(loss - copper * rated ** 2, 0) / w_rated,
                  {"rated_torque": "published",
                   "peak_torque": a.get("peak_torque_basis", "catalog value, see its notes"),
-                  "torque_speed": line, "low_voltage": "estimate: speeds scale with the voltage, torque does not",
+                  "torque_speed": line, "low_voltage": "estimate: below the rated voltage speeds scale with it, torque does not; above it, the rated line",
                   "gearbox_limit": "published" if gearbox else "estimate: the motor's own peak torque",
                   "rotor_inertia": inertia_src, "losses": loss_src})
 

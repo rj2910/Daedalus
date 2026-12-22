@@ -1,0 +1,1 @@
+{"steps": 150, "max_joint_diff_rad": 3.8348937556054175e-07, "max_action_diff": 1.2889504432678223e-06, "joint_diff_after_10_steps": 4.571433476208142e-08, "first_step_over_1e-3_rad": null, "action_diff_first_5_steps": [1.7881393432617188e-07, 1.7881393432617188e-07, 2.384185791015625e-07, 2.682209014892578e-07, 3.8743019104003906e-07], "inferences": 150, "latched": []}

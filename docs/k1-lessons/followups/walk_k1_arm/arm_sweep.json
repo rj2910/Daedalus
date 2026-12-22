@@ -1,0 +1,58 @@
+{
+ "arm0.516_vx0.5": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "steady_vx": 0.522
+ },
+ "arm0.516_vx1.0": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "steady_vx": 1.011
+ },
+ "arm0.2_vx0.5": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.587,
+  "steady_vx": 0.517
+ },
+ "arm0.2_vx1.0": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.587,
+  "steady_vx": 1.003
+ },
+ "arm0.066_vx0.5": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.58,
+  "steady_vx": 0.513
+ },
+ "arm0.066_vx1.0": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.58,
+  "steady_vx": 1.0
+ },
+ "arm0.02_vx0.5": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.578,
+  "steady_vx": 0.515
+ },
+ "arm0.02_vx1.0": {
+  "dofs_changed": 6,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.578,
+  "steady_vx": 0.996
+ }
+}

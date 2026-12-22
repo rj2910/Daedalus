@@ -71,6 +71,9 @@ class TaskConfig:
     max_tilt_cos: float = 0.5     # terminate if gravity_z in body frame is above -this
     feet_min_spacing: float = 0.16  # m, sideways distance between the feet in the root frame (feet_distance reward)
     stance_frac: float = 0.5      # share of the gait cycle each foot is on the floor (< 0.5: a run, with flight)
+    # Actor observation history (K1 lesson 1): the last obs_history frames, oldest first; at reset every slot holds
+    # the first frame. 1 (the default) is exactly the single-frame observation of earlier runs. The critic sees one frame.
+    obs_history: int = 1
     # Motor limits: multiply each joint's torque limit and its `velocity` ([[pd]] key; joints without one have no
     # speed limit). Above 1 relaxes them, to find out what a skill needs (demand capture).
     effort_scale: float = 1.0
@@ -85,6 +88,12 @@ class TaskConfig:
     payload_kg: tuple = (-1.0, 3.0)
     joint_friction_scale: tuple = (0.5, 2.0)
     armature_scale: tuple = (1.0, 1.05)
+    # Opt-in: the joints matched by this regex get an armature drawn per env from armature_range (kg m², absolute,
+    # one draw shared by all matched joints: they use the same motor, whose inertia is the unknown), in place of the
+    # model's value x armature_scale. Empty: off. For a motor whose published inertia is in doubt (K1 follow-ups:
+    # humanoid_dynamic's X12-320, 0.07-0.52).
+    armature_joints: str = ""
+    armature_range: tuple = (0.0, 0.0)
     motor_strength: tuple = (0.85, 1.15)
     max_delay_steps: int = 1      # 0..1 policy steps of action latency (0-20 ms at 50 Hz)
     push_interval_s: tuple = (5.0, 10.0)
@@ -154,6 +163,13 @@ class Joystick(Env):
         mid, half = rng.mean(1), (rng[:, 1] - rng[:, 0]) / 2
         self._soft_lo = jp.array(mid - 0.9 * half)
         self._soft_hi = jp.array(mid + 0.9 * half)
+        arm_re = re.compile(self.task.armature_joints) if self.task.armature_joints else None
+        self._arm_dofs = np.array([robot.qvel_adr[i] for i, n in enumerate(robot.joint_names)
+                                   if arm_re is not None and arm_re.search(n)], dtype=int)
+        if arm_re is not None and not len(self._arm_dofs):
+            raise ValueError(f"armature_joints {self.task.armature_joints!r} matches no joint")
+        if arm_re is not None and not 0.0 < self.task.armature_range[0] <= self.task.armature_range[1]:
+            raise ValueError(f"armature_range {self.task.armature_range} must be 0 < low <= high")
         pose_re = re.compile(self.task.pose_joints)
         self._pose_w = jp.array([1.0 if pose_re.search(n) else 0.0 for n in robot.joint_names])
         self._h0 = float(robot.home_qpos[2])
@@ -172,7 +188,7 @@ class Joystick(Env):
         n = self._na
         actor = 3 + 3 + 3 + 3 * n + 2
         critic = actor + 3 + 1 + 2 + 2 + len(self.robot.joint_names)
-        return {"state": (actor,), "privileged_state": (critic,)}
+        return {"state": (actor * self.task.obs_history,), "privileged_state": (critic,)}
 
     @property
     def action_size(self) -> int:
@@ -228,6 +244,8 @@ class Joystick(Env):
         metrics.update({"vel_err": jp.array(0.0), "yaw_err": jp.array(0.0), "cmd_speed": jp.array(0.0),
                         "curriculum": jp.array(0.0)})
         obs = self._obs(data, info, jax.random.PRNGKey(0), noise=False)
+        if self.task.obs_history > 1:
+            obs = dict(obs, state=jp.tile(obs["state"], self.task.obs_history))
         return State(data, obs, jp.array(0.0), jp.array(0.0), metrics, info)
 
     def step(self, state: State, action: jax.Array) -> State:
@@ -330,6 +348,11 @@ class Joystick(Env):
 
         # A NaN state ends the episode (bad -> done) and its observation is zeroed.
         obs = self._obs(data, info, k_obs, noise=True)
+        if self.task.obs_history > 1:
+            # state.obs holds the previous history; after a fall Brax's AutoResetWrapper has put the reset
+            # observation (the first frame, tiled) there, so a new episode starts with a clean history.
+            frame = obs["state"].shape[0]
+            obs = dict(obs, state=jp.concatenate([state.obs["state"][frame:], obs["state"]]))
         obs = jax.tree.map(lambda x: jp.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), obs)
         return state.replace(pipeline_state=data, obs=obs, reward=reward, done=done.astype(jp.float32),
                              metrics=metrics, info=info)
@@ -474,11 +497,12 @@ def domain_randomizer(env: Joystick):
     """Brax randomization_fn: per-env friction, masses, payload, joint friction, armature."""
     t = env.task
     floor, root = env._floor, env._root
+    arm_dofs = jp.array(env._arm_dofs) if len(env._arm_dofs) else None
 
     def randomize(model, rng):
         @jax.vmap
         def one(key):
-            k1, k2, k3, k4, k5 = jax.random.split(key, 5)
+            k1, k2, k3, k4, k5, k6 = jax.random.split(key, 6)
             fr = model.geom_friction.at[floor, 0].set(
                 jax.random.uniform(k1, minval=t.friction[0], maxval=t.friction[1]))
             mass = model.body_mass * jax.random.uniform(k2, model.body_mass.shape,
@@ -489,6 +513,9 @@ def domain_randomizer(env: Joystick):
                                                              maxval=t.joint_friction_scale[1])
             arm = model.dof_armature * jax.random.uniform(k5, model.dof_armature.shape,
                                                           minval=t.armature_scale[0], maxval=t.armature_scale[1])
+            if arm_dofs is not None:
+                arm = arm.at[arm_dofs].set(jax.random.uniform(k6, minval=t.armature_range[0],
+                                                              maxval=t.armature_range[1]))
             return fr, mass, fl, arm
 
         fr, mass, fl, arm = one(rng)

@@ -1,0 +1,30 @@
+{
+ "0.5": {
+  "steady_vx_m_s": 0.505,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "1.0": {
+  "steady_vx_m_s": 1.023,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "1.5": {
+  "steady_vx_m_s": 1.484,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "1.8": {
+  "steady_vx_m_s": 1.755,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ }
+}

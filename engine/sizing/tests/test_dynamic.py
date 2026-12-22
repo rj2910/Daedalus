@@ -46,6 +46,15 @@ def test_lower_voltage_scales_the_speeds_not_the_torque():
     assert m.no_load(40) == pytest.approx(100 * RPM)
 
 
+def test_higher_voltage_keeps_the_rated_line():
+    """A motor rated below the bus voltage (24 V on 48 V) is not credited with extra speed: it keeps its rated line."""
+    m = dynamic.motor({**ACT, "voltage_v": 24.0})
+    assert m.speed_scale(48) == 1.0 and m.speed_scale(12) == pytest.approx(0.5)
+    assert m.no_load(48) == pytest.approx(120 * RPM)              # not 240 rpm
+    assert m.available(120 * RPM, 48) == pytest.approx(0)
+    assert m.available(100 * RPM, 48) == pytest.approx(dynamic.motor(ACT).available(100 * RPM, 48))
+
+
 def test_torque_speed_with_margin():
     w = 50 * RPM * 40 / 48                                        # half way to the rated point: 70 N m, 60.9 with 15 % margin
     _, ok = check(trace([60.0] * 1000, [w] * 1000))

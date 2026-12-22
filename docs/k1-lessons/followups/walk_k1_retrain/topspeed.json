@@ -1,0 +1,58 @@
+{
+ "0.5": {
+  "steady_vx_m_s": 0.499,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "1.0": {
+  "steady_vx_m_s": 0.985,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "1.2": {
+  "steady_vx_m_s": 1.174,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "1.5": {
+  "steady_vx_m_s": 1.427,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "1.8": {
+  "steady_vx_m_s": 1.427,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 489
+ },
+ "2.0": {
+  "steady_vx_m_s": 1.427,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 489
+ },
+ "-0.5": {
+  "steady_vx_m_s": -0.449,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ },
+ "-0.8": {
+  "steady_vx_m_s": -0.701,
+  "final_mode": "policy",
+  "latched": [],
+  "min_base_z": 0.598,
+  "commands_clipped": 0
+ }
+}

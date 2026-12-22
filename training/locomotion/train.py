@@ -158,7 +158,9 @@ def main():
     print(f"training done in {time.time() - t0:.0f} s")
     if kind == "joystick":
         evaluate(run, params=params, video=not a.no_video)
-    if a.skill:  # what the skill asks of each motor, on plain MuJoCo
+    if a.skill and task.obs_history > 1:  # demand.py / sim2sim.py build a single-frame observation
+        print("demand capture skipped: obs_history > 1 (deploy_parity.py and deploy/run_mujoco.py follow the contract)")
+    elif a.skill:  # what the skill asks of each motor, on plain MuJoCo
         from demand import capture
         capture(run, video=not a.no_video)
     print(f"outputs in {run}")

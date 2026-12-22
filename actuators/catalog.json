@@ -126,6 +126,11 @@
         "length": 61
       },
       "voltage_v": 24,
+      "voltage_range_v": [
+        20,
+        55
+      ],
+      "max_input_voltage_v": 55,
       "comms": [
         "can",
         "ethercat"
@@ -143,10 +148,11 @@
       "sources": [
         "https://www.myactuator.com/x4-36-l-details (Technical Parameters tab, read 2026-12-13)",
         "Spec sheet image on that page: https://static.wixstatic.com/media/cab28a_19128f5105a6416e81fbaa8669e0e072~mv2.jpg",
-        "https://www.robotshop.com/products/myactuator-rmd-x4-p36-36-e-bldc-actuator-361-planetary-reduction-ethercat (34 N·m peak, reseller)"
+        "https://www.robotshop.com/products/myactuator-rmd-x4-p36-36-e-bldc-actuator-361-planetary-reduction-ethercat (34 N·m peak, reseller)",
+        "MyActuator spec sheet image, Product Parameters table (read 2026-12-21): Input Voltage 24 V, Voltage Range 20-55 V; note 2: above the rated voltage the operating speed must not exceed the rated speed"
       ],
       "verified": true,
-      "notes": "MyActuator's sheet gives no peak-torque row. peak_torque_nm = 34 N·m as listed by resellers, lower than Kt x stall current from the official sheet (1.8 N·m/A rms x 21.2 A rms = 38 N·m). Size against rated_torque_nm for anything held continuously. Voltage range 20-55 V, no-load 111 rpm, backlash 15 arcmin, 17/18-bit dual encoder. Output flange 6 x M3 on PCD 26; housing PCD 48. The non-L X4-36 (V4) is marked discontinued."
+      "notes": "MyActuator's sheet gives no peak-torque row. peak_torque_nm = 34 N·m as listed by resellers, lower than Kt x stall current from the official sheet (1.8 N·m/A rms x 21.2 A rms = 38 N·m). Size against rated_torque_nm for anything held continuously. Voltage range 20-55 V, no-load 111 rpm, backlash 15 arcmin, 17/18-bit dual encoder. Output flange 6 x M3 on PCD 26; housing PCD 48. The non-L X4-36 (V4) is marked discontinued. Runs on the 48 V bus (decided 2026-12-21, K1 follow-ups): inside its 20-55 V range, with speed kept at or below the rated 83 rpm as the sheet requires above 24 V; the sims already use 83 rpm. Add the sheet's external capacitor at the motor's supply."
     },
     {
       "id": "myactuator-x6-60",

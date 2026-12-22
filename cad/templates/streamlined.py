@@ -171,9 +171,10 @@ PRINT_G_CM3 = H.PRINT_G_PER_CM3
 PRINTED = ("torso", "head", "palm_", "finger_")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
-# Allowance for covers (kg per part, left and right alike): not modelled in the skeleton. Total 2.0 kg.
-COVERS = {"torso": 0.60, "pelvis": 0.10, "head": 0.06, "link_thigh": 0.25, "link_shank": 0.25, "link_upper": 0.07,
-          "link_forearm": 0.05}
+# Allowance for covers (kg per part, left and right alike): not modelled in the skeleton. Only the shins have covers: the owner left the
+# covers above the knee off on 22 Dec 2026 (1.5 kg, for the knee's margin; handoff/streamlined/CAD_OPEN_ITEMS.md). Was torso 0.60,
+# pelvis 0.10, head 0.06, link_thigh 0.25, link_upper 0.07, link_forearm 0.05. Total now 0.5 kg.
+COVERS = {"link_shank": 0.25}
 
 
 # Front of each motor, from the maker's 3D files: the housing's screw face lies `back` mm behind the output face, round a turning
@@ -218,7 +219,8 @@ def servo_shape(at, out, body, c=0.0):
     for x0, x1, w, z0, z1 in STS:
         q = _box(x0 - c, x1 + c, -w - c, w + c, z0 - (0.0 if z0 == 0 else c), z1 + (0 if z1 == 0 else c))
         b = q if b is None else b + q
-    b += _cyl(2.95 + c, 2.8 + 34.6, (0, 0, (2.8 - 34.6) / 2), "z")                # spline in front, idler stub behind
+    b += _cyl(2.95 + c, 34.6, (0, 0, -34.6 / 2), "z")                             # idler stub behind
+    b += _cyl(SPLINE["sts3250"][0] / 2 - 0.25 + c, 2.8, (0, 0, 1.4), "z")      # spline in front, drawn at its tooth roots (spline_cut)
     return _servo_frame(at, out, body) * b
 
 
@@ -230,6 +232,42 @@ def servo_mount_cut(at, out, body, t):
     for x, w in STS_SCREWS:
         q += _cyl(1.1, t + 1, (x, w, t / 2), "z")
     return _servo_frame(at, out, body) * q
+
+
+# Servo outputs: our hubs take the torque on the servo's 25-tooth spline, in an internal spline cut by wire EDM, and an M3 (M2.3 on
+# the STS3032) screw into the shaft holds them on. The maker's horn does not fit here: each servo is screwed to a plate on its output
+# face, which leaves only about 1 mm of the spline above the plate, and the horn would sit over the servo's own mounting screws.
+# Spline outside diameter from the makers' sheets (STS3250 5.9 mm, STS3032 4.95 mm). The tooth depth (0.25 mm) is not on them:
+# check it on a real servo before the cut.
+SPLINE = {"sts3250": (5.9, 25, "M3"), "sts3032": (4.95, 25, "M2.3")}
+SCREW_HOLE = {"M3": (1.65, 2.9), "M2.3": (1.3, 2.3)}      # clearance and head counterbore radius
+
+
+def spline_cut(kind, length, at, axis):
+    """What the hub loses where the servo's spline goes in: the spline's teeth with 0.05 mm clearance, `length` long, centred at `at`."""
+    od, n, _ = SPLINE[kind]
+    ro, ri = od / 2 + 0.05, od / 2 - 0.25 + 0.05
+    pts = [bd.Vector((ro if k % 2 == 0 else ri) * math.cos(math.pi * k / n), (ro if k % 2 == 0 else ri) * math.sin(math.pi * k / n), 0)
+           for k in range(2 * n)]
+    prism = bd.Pos(0, 0, -length / 2) * bd.extrude(bd.Face(bd.Wire.make_polygon(pts, close=True)), length)
+    rot = {"x": bd.Rot(0, 90, 0), "y": bd.Rot(90, 0, 0), "z": bd.Rot(0, 0, 0)}[axis]
+    return bd.Pos(*at) * rot * prism
+
+
+def screw_path(kind, a, b, at, axis, head_at_b=True):
+    """Clearance hole for the retaining screw along `axis` from `a` to `b` (coordinates on that axis), with its head sunk 3 mm at `b`."""
+    r, rh = SCREW_HOLE[SPLINE[kind][2]]
+    i = "xyz".index(axis)
+
+    def c(u):
+        q = list(at)
+        q[i] = u
+        return tuple(q)
+    hole = _cyl(r, abs(b - a), c((a + b) / 2), axis)
+    if head_at_b:
+        d = 3.0 if b > a else -3.0
+        hole += _cyl(rh, 3.2, c(b - d / 2 + (0.1 if b > a else -0.1)), axis)
+    return hole
 
 
 class Rig(H.Rig):
@@ -399,6 +437,9 @@ def ring_band(joint, at, axis, sg, t, depth, window):
     return out & window
 
 
+HIP_RIB = (18.0, 38.0, 22.0, 44.0)    # hip pitch bracket gussets: x from, x to, out from the plate's face, height from the axis
+
+
 def leg(rig, pelvis, side):
     s = 1 if side == "left" else -1
     y0 = s * Y_LEG
@@ -419,6 +460,11 @@ def leg(rig, pelvis, side):
     b = _cyl(flange("hip_pitch", 48), PLATE, (0, s * (Y_PLATE - PLATE / 2), Z_HIP), "y")
     b += _box(-32, 32, *Y(Y_PLATE - PLATE, Y_PLATE + 16), Z_HIP - 38, Z_HIP + 42)
     b -= _cyl(24, 60, (0, s * Y_PLATE, Z_HIP), "y")       # only the bolt ring is loaded
+    # Gussets above and below the roll motor where the plate meets its front ring: d2fe5a2 opened the back so the motor slides in,
+    # and the toe case fell from 3.2x to 2.0x, peaking here (perdix, 22 Dec). All outside the motor's radius: the slide-in path stays.
+    x0, x1, dy, dz = HIP_RIB
+    for sz in (1, -1):
+        b += _box(x0, x1, *Y(Y_PLATE - PLATE, Y_PLATE + dy), *sorted((Z_HIP + sz * 10, Z_HIP + sz * dz)))
     b = b - roll_cut + lip("hip_roll", (0, y0, Z_HIP), "x", 1)
     xs = -LEN("hip_roll") / 2 - GAP - REAR_ROOM + 0.6      # strap behind the roll motor; the plugs sit above and below it
     b += (_box(xs, -24, *Y(Y_PLATE - PLATE, Y_PLATE), Z_HIP - 28, Z_HIP + 28) + _box(xs, -41.5, *Y(Y_PLATE - PLATE, Y_PLATE + 10), Z_HIP - 28, Z_HIP + 28) - roll_cut)
@@ -747,7 +793,8 @@ def wrist(rig, fore, side, s, y, z_wt):
     b = _cyl(7, 7.4, (0, y, z_wt - 1.2), "z") + _box(P_OFF - 23, P_OFF + 9, *Y(-25.4, fp + 4), z_wt - 5, z_wt - 1)
     b += _box(P_OFF - 23, P_OFF + 9, *Y(fp, fp + 4), zs - 14, z_wt - 1) + _box(-9, 9, *Y(fp, fp + 4), zp, zs - 13) + _cyl(11, 4, (0, y + s * (fp + 2), zp), "y")
     b += _box(-9, 9, *Y(-25.4, -21.8), zp, z_wt - 1) + _cyl(9, 3.6, (0, y - s * 23.6, zp), "y")
-    b -= _cyl(5.1, 30, (0, y - s * 25, zp), "y") + _cyl(7.1, 30, (0, y + s * 25, zp), "y") + servo_mount_cut(*ps, 4) + _cyl(3.1, 3.2, (0, y, z_wt + 2.6), "z")
+    b -= _cyl(5.1, 30, (0, y - s * 25, zp), "y") + _cyl(7.1, 30, (0, y + s * 25, zp), "y") + servo_mount_cut(*ps, 4) + spline_cut("sts3250", 3.2, (0, y, z_wt + 2.6), "z")
+    b -= screw_path("sts3250", z_wt + 1.0, z_wt - 5.0, (0, y, 0), "z")   # M3 x 6 from inside the bracket, before the pitch servo goes in
     br = rig.add(_tag(b, f"wrist_bracket_{side}", H.C_STRUCT))
     rig.revolute(f"wrist_roll_{side}", fore, br, (0, y, z_wt + 4), "z", limits("wrist_roll", side), MOTOR["wrist_roll"])
     rig.servo(f"wrist_pitch_{side}", *ps, br)
@@ -760,7 +807,7 @@ def wrist(rig, fore, side, s, y, z_wt):
     yb = y + s * (fp + 4.8 + BELT_W / 2)                  # pitch belt's plane
     hub0, hub1 = fp + 1.6, fp + 4.8
     pul = _cyl(p1, BELT_W, (P_OFF, yb, zs), "y") + _cyl(6, hub1 - hub0, (P_OFF, y + s * (hub0 + hub1) / 2, zs), "y")
-    pul -= _cyl(3.0, 3.4, (P_OFF, y + s * (fp + 1.5), zs), "y")
+    pul -= spline_cut("sts3250", 3.4, (P_OFF, y + s * (fp + 1.5), zs), "y") + screw_path("sts3250", y + s * (fp + 3.2), y + s * (fp + 4.8 + BELT_W), (P_OFF, 0, zs), "y")
     tilt = math.degrees(math.atan2(P_OFF, P_DZ))
     drive("pitch", br, (P_OFF, y, zs), pul, bd.Pos(0, yb, zp) * bd.Rot(0, tilt, 0) * belt_part("wrist_pitch", zp + belt_centres("wrist_pitch"), zp, yb, "y"))
 
@@ -783,7 +830,7 @@ def wrist(rig, fore, side, s, y, z_wt):
     rig.fasten(f"wrist_pitch_pulley_{side}_fix", link, rig.add(_tag(big, f"wrist_pitch_pulley_{side}", H.C_STRUCT)))
     rig.fasten(f"wrist_pitch_pin_{side}_fix", link, rig.add(_tag(pin, f"wrist_pitch_pin_{side}", H.C_STRUCT)))
     pul = _cyl(y1, BELT_W, (YAW_BELT_X, y, zp), "x") + _cyl(6, YAW_BELT_X - BELT_W / 2 - fx - 1.6, ((YAW_BELT_X - BELT_W / 2 + fx + 1.6) / 2, y, zp), "x")
-    pul -= _cyl(3.0, 3.4, (fx + 1.5, y, zp), "x")
+    pul -= spline_cut("sts3250", 3.4, (fx + 1.5, y, zp), "x") + screw_path("sts3250", fx + 3.2, YAW_BELT_X + BELT_W / 2, (0, y, zp), "x")
     drive("yaw", link, (0, y, zp), pul, bd.Pos(YAW_BELT_X, y, zy) * belt_part("wrist_yaw", zp, zy, YAW_BELT_X, "x"))
     return link, zy
 
@@ -821,7 +868,7 @@ def finger_servo(x, y, z_back, up, s, c=0.0):
         return sorted((z_back + up * a, z_back + up * b))
     q = _box(x - 6 - c, x + 6 + c, y - 11.5 - c, y + 11.5 + c, *zz(0, 28.6))
     q += _box(x - 6 - c, x + 6 + c, y - 16 - c, y + 16 + c, *zz(20.55 - c, 21.95 + c))
-    return q + _cyl(2.5 + c, 4, (x, y + s * 5.8, z_back + up * 29.9), "z")
+    return q + _cyl(SPLINE["sts3032"][0] / 2 - 0.25 + c, 4, (x, y + s * 5.8, z_back + up * 29.9), "z")   # spline at its tooth roots
 
 
 def palm_hand(rig, link, side, s, y, zy):
@@ -850,11 +897,85 @@ def palm_hand(rig, link, side, s, y, zy):
     back = _box(-60, 60, *sorted((ys, ys + s * 40)), z0 - 10, z0 + 120)
     for x, z in palm_posts(z0):
         whole -= _cyl(2.6, 10, (x, y + s * (PALM_T / 2 + 5 - 2.6), z), "y")                    # sunk heads
+    post, passages = finger_drive(rig, parts, palm, side, s, y, z0, ys)
+    whole = whole + post - passages
     palm.wrapped = (whole - back).wrapped
     rig.fasten(f"palm_back_{side}_fix", palm, rig.add(_tag(whole & back, f"palm_back_{side}", H.C_GRIP)))
 
 
 PALM_SPLIT = 5.8                    # the halves meet at the servo shafts, so every servo lifts straight out
+
+
+# Finger drive (handoff/streamlined/CAD_OPEN_ITEMS.md item 3; numbers in tools/streamlined_checks/finger_drive.py). Each finger's
+# STS3032 turns a spool on its spline. A closed loop of 0.8 mm braided UHMWPE leaves the spool's drum towards the palm side at two
+# heights, turns down over two MR52 bearings (2 x 5 x 2.5) on a post, goes through the palm's floor and wraps two grooves in the
+# proximal phalanx's knuckle, one each side, anchored there: no return spring, the servo pulls both ways. PIP and DIP follow through
+# two fixed cables, as the model's `mimic` does: one from the palm floor round a groove at the MCP (radius 5) to the middle
+# phalanx's knuckle (radius 5): PIP = 1.0 x MCP; one from the proximal phalanx round a groove at the PIP (3.75) to the distal (5):
+# DIP = 0.75 x PIP. The cables are not drawn. The thumb's two servos are not connected yet.
+SPOOL_R, SPOOL_Z = 3.0, (6.6, 15.0)                       # drum radius; spool from the palm floor's level + 6.6 to under the servo
+DRIVE_X, COUPLE_X = 3.0, 5.5                              # groove planes either side of each finger's middle (drive, coupling)
+IDLER_R, IDLER_W, IDLER_BACK = 2.5, 2.5, 6.0              # MR52 outside radius and width; drum axis -> idler axis, towards the palm side
+STRAND_Z = (11.0, 8.5)                                    # the loop's two strands leave the drum this high above the palm's bottom
+
+
+def _ring(seg, r_in, r_out, g, s):
+    """Groove round a finger joint: in the segment's frame (x along it, z along the joint axis), at x offset g from the finger's middle."""
+    o, u, a = seg
+    loc = bd.Location(bd.Plane(origin=o, x_dir=u, z_dir=a))
+    return loc * bd.Pos(0, 0, -s * g) * (bd.Cylinder(r_out, 1.2) - bd.Cylinder(r_in, 1.2))
+
+
+def _slot(seg, length, r_in, r_out, g, s):
+    """Channels along a segment for a coupling cable, on both faces, from depth r_in."""
+    o, u, a = seg
+    loc = bd.Location(bd.Plane(origin=o, x_dir=u, z_dir=a))
+    h = r_out - r_in
+    return sum((loc * bd.Pos(length / 2, sy * (r_in + h / 2), -s * g) * bd.Box(length, h, 1.2) for sy in (1, -1)), bd.Part())
+
+
+def finger_drive(rig, parts, palm, side, s, y, z0, ys):
+    """Adds the spools and idlers and cuts the grooves in the finger segments. Returns what the palm gains (the idler posts) and loses
+    (the cable passages)."""
+    cut, add = bd.Part(), bd.Part()
+    down = (0.0, 0.0, -1.0)
+    for f, (xf, lengths, r, fw) in H.FINGERS.items():
+        # The joints as humanoid.py builds them: origin, direction of the segment, joint axis.
+        a, o, cum, segs = (-float(s), 0.0, 0.0), (xf, y, z0 - r - H.JGAP), 0.0, []
+        for k in range(3):
+            cum += H.FINGER_BUILT[k]
+            u = H._rot(down, a, cum)
+            segs.append((o, u, a))
+            o = H._v(o, u, lengths[k])
+        rm = r - 1.5                                      # drive groove radius: 6.5 mm in the 16 mm fingers
+        prox, mid, dist = (parts[f"finger_{f}_{n}_{side}"] for n in ("proximal", "middle", "distal"))
+        g = _ring(segs[0], rm, r + 0.6, DRIVE_X, s) + _ring(segs[0], rm, r + 0.6, -DRIVE_X, s)
+        g += _ring(segs[0], 5.0, r + 0.6, -COUPLE_X, s) + _slot(segs[0], lengths[0], 5.0, r + 0.6, -COUPLE_X, s)
+        prox.wrapped = (bd.Part(prox.wrapped) - g).wrapped
+        g = _ring(segs[1], 5.0, r + 0.6, -COUPLE_X, s) + _ring(segs[1], 3.75, r + 0.6, COUPLE_X, s)
+        g += _slot(segs[1], lengths[1], 3.75, r + 0.6, COUPLE_X, s)
+        mid.wrapped = (bd.Part(mid.wrapped) - g).wrapped
+        dist.wrapped = (bd.Part(dist.wrapped) - _ring(segs[2], 5.0, r + 0.6, COUPLE_X, s)).wrapped
+
+        # Spool on the servo's spline: hub, flanges, drum; an M2.3 from below holds it on.
+        z = lambda h: z0 + h                              # noqa: E731
+        sp = _cyl(3.6, 3.0, (xf, ys, z(13.5)), "z") + _cyl(3.6, 0.4, (xf, ys, z(11.8)), "z")
+        sp += _cyl(SPOOL_R, 4.6, (xf, ys, z(9.3)), "z") + _cyl(3.6, 0.4, (xf, ys, z(6.8)), "z")
+        sp -= spline_cut("sts3032", 3.0, (xf, ys, z(13.5)), "z") + screw_path("sts3032", z(12.0), z(SPOOL_Z[0]), (xf, ys, 0), "z")
+        rig.fasten(f"spool_finger_{f}_{side}_fix", palm, rig.add(_tag(sp, f"spool_finger_{f}_{side}", H.C_STRUCT)))
+        # Idlers on 2 mm steel pins from a post on the palm floor; both strands then run down to the knuckle.
+        yc = ys - s * IDLER_BACK
+        add += _box(xf - 1.5, xf + 1.5, yc - 1.2, yc + 1.2, z(2.0), z(10.0))
+        for k, (sx, hz) in enumerate(((1, STRAND_Z[0]), (-1, STRAND_Z[1]))):
+            c = (xf + sx * (DRIVE_X), yc, z(hz - IDLER_R))
+            q = _cyl(IDLER_R, IDLER_W, c, "x") + _cyl(1.0, 3.0, (xf + sx * 3.0, yc, z(hz - IDLER_R)), "x")
+            rig.fasten(f"pin_finger_idler_{f}_{'ab'[k]}_{side}_fix", palm,
+                       rig.add(_tag(q, f"pin_finger_idler_{f}_{'ab'[k]}_{side}", C_STEEL)))
+            # Passage through the floor, from under the idler to the knuckle groove (generous: the strand runs at an angle).
+            cut += _box(xf + sx * DRIVE_X - 0.8, xf + sx * DRIVE_X + 0.8, *sorted((yc - s * (IDLER_R + 1.5), y + s * 1.0)), z0 - 1, z(3.5))
+        for sy in (1, -1):                                # PIP coupling cable: anchored above the floor, either side of the MCP
+            cut += _cyl(0.8, 6, (xf - COUPLE_X, y + sy * 5.0, z(1.5)), "z")
+    return add, cut
 
 
 def palm_posts(z0):
@@ -970,7 +1091,8 @@ def neck_and_head(rig, torso):
     z_np, fy = zd + 6 + 0.6 + 9.6, 14.5
     b = _cyl(7, zd - Z_TORSO1 + WALL - 1.5, (0, 0, (zd + Z_TORSO1 - WALL + 1.5) / 2), "z") + _cyl(25, 6, (0, 0, zd + 3), "z")
     b += _box(-14, 14, fy, fy + 3.5, zd, z_np + 21)
-    b -= servo_mount_cut((0, fy, z_np), (0, 1, 0), (0, 0, 1), 3.5) + _cyl(3.1, 3.2, (0, 0, Z_TORSO1 - WALL + 1.4), "z")
+    b -= servo_mount_cut((0, fy, z_np), (0, 1, 0), (0, 0, 1), 3.5) + spline_cut("sts3250", 3.2, (0, 0, Z_TORSO1 - WALL + 1.4), "z")
+    b -= screw_path("sts3250", Z_TORSO1 - WALL + 3.0, zd + 6, (0, 0, 0), "z")             # M3 x 10 from the top, before the pitch servo goes on
     neck = rig.add(_tag(b, "neck_bracket", H.C_STRUCT))
     rig.revolute("neck_yaw", torso, neck, (0, 0, Z_TORSO1), "z", LIMITS["neck_yaw"], MOTOR["neck_yaw"])
     rig.servo("neck_pitch", (0, fy, z_np), (0, 1, 0), (0, 0, 1), neck)
@@ -982,10 +1104,14 @@ def neck_and_head(rig, torso):
     ring = _box(-12, 12, -62, 62, z_np + 19, zc + 6)
     ring = _round_z(ring, 5) - _box(-20, 20, -50, 50, z_np + 30, zc - 2)
     hd = crown + bd.Pos(45, 0, 0) * ring + _box(-44, -32, -24.6, 23, z_np + 19, zc + 25)
-    horn = _cyl(6, 3.0, (0, 17.5, z_np), "y") - _cyl(3.0, 20, (0, 7.4, z_np), "y")          # servo horn: pressed on the shaft first, the head's arm is screwed to it
+    horn = _cyl(6, 3.0, (0, 17.5, z_np), "y") - spline_cut("sts3250", 2.2, (0, 16.9, z_np), "y") - _cyl(1.65, 4, (0, 18.5, z_np), "y")
+    for a in (90, 210, 330):                              # three M2 from the head's arm into the hub carry the torque; the M3 holds it on
+        horn -= _cyl(0.8, 2.5, (4.2 * math.cos(math.radians(a)), 17.75, z_np + 4.2 * math.sin(math.radians(a))), "y")
     for y0, y1 in ((19, 23), (-24.6, -20.6)):             # output side, idler side
         hd += _cyl(9.4, 4, (0, (y0 + y1) / 2, z_np), "y") + _box(-9.4, 9.4, y0, y1, z_np, z_np + 29) + _box(-44, 50, y0, y1, z_np + 19, z_np + 29)
-    hd -= _cyl(3.0, 2 * 20.8, (0, -2.8, z_np), "y")
+    hd -= _cyl(3.0, 2 * 20.8, (0, -2.8, z_np), "y") + screw_path("sts3250", 19.0, 23.0, (0, 0, z_np), "y")
+    for a in (90, 210, 330):
+        hd -= _cyl(1.1, 4.2, (4.2 * math.cos(math.radians(a)), 21.0, z_np + 4.2 * math.sin(math.radians(a))), "y")
     head = rig.add(_tag(hd, "head", H.C_STRUCT))
     horn = rig.add(_tag(horn, "horn_neck_pitch", H.C_STRUCT))
     rig.revolute("neck_pitch", neck, head, (0, 0, z_np), "y", LIMITS["neck_pitch"], MOTOR["neck_pitch"])

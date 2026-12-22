@@ -29,8 +29,11 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 - **Idler bearings** on hip roll, knee, shoulder roll and elbow, merged with the hoops and slimmer arm links from this branch.
 - No clashes as built and in 25 poses (rechecked after the merge). Before the bearings, in 38 extreme poses the only hits are limb against limb: hand into belly, leg into a
   hanging hand, legs crossed. The controller must avoid those.
-- All 31 sized motor joints pass. Tightest: knee 1.503x, wrist pitch 1.72x, wrist yaw 1.74x, hip roll 1.75x (limit 1.5x).
-- Stress, 7075-T6 at yield, rerun on the merged parts: hip yaw cup 4.3x, hip pitch bracket 3.3x, hip yoke 2.2x, shank 3.1x, knee bearing
+- All sized motor joints pass. Tightest: knee 1.578x, wrist pitch 1.71x, wrist yaw 1.73x (limit 1.5x).
+  Rerun 22 Dec after two changes: covers above the knee left off, deep squat leaning to -55°. The estimate is 45.0 kg.
+  See `CAD_OPEN_ITEMS.md`.
+- Stress, 7075-T6 at yield, rerun on the merged parts: hip yaw cup 4.3x, hip pitch bracket 3.3x (it was 2.0x from 19 Dec, when d2fe5a2 opened its back for the roll motor to slide in, until the front
+  gussets of 22 Dec; 2.9x at 5 mm elements), hip yoke 2.2x, shank 3.1x, knee bearing
   pin 2.8x (all at twice body weight on the toe); waist yaw cup 5.2x; at full motor stall: shoulder bracket 2.5x, shoulder bearing pin
   3.6x, shoulder yaw cup 7.2x, elbow bracket 3.3x, elbow bearing pin 3.0x, upper link 2.2x, forearm link 2.2x, wrist bracket 1.6x.
   Not changed by the merge, earlier run: wrist link 2.8x, hand mount 5.8x.
@@ -39,8 +42,10 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 
 ## Still open
 1. Ankle push-off torque needs a cap at about half of peak: both ankle motors stalled together overload the shin (0.9x). The ring pin holes are done.
-2. **Finger drive is not designed.** The servos sit in the palm; the tendons and pulleys to the fingers do not exist yet.
-3. **Servo output:** the hubs and pulleys have a plain hole and an M3 screw. They need the 25-tooth spline or the maker's horn.
+   Analysed 21 Dec in `CAD_OPEN_ITEMS.md` with the knee margin and the finger drive: software cap chosen, `train.py --real-motors --ankle-crank-cap 0.5`.
+2. **Finger drive:** the four fingers are drawn (22 Dec): spool, idlers, grooves and PIP/DIP coupling (see `CAD_OPEN_ITEMS.md` item 3).
+   Still to do: the thumb's two servos are not connected, the cables are not drawn, and a 1 kg pinch does not pass.
+3. **Servo output:** done 22 Dec. The hubs have an internal 25-tooth spline (wire EDM) and a retaining screw (the maker's horn does not fit).
 4. Pulleys are plain cylinders (no teeth), no belt tensioners, no cable paths, sharp inner corners where a cutter needs a radius.
 5. The STS3032 needs 6 V, the wrist servos 12 V. Neither supply is in the CAD. The sizing check has no fingertip load case.
 6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model

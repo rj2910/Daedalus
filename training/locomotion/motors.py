@@ -3,6 +3,9 @@ their two crank motors instead of at the virtual pitch and roll joints.
 
 Opt-in: TaskConfig.motor_limits = true (train.py --real-motors). Used by env.py (JAX), demand.py and sim2sim checks (numpy).
 A motor that pushes gets the line's torque at its speed; a braking one gets its peak torque (no back-EMF limit).
+`crank_cap` (TaskConfig.ankle_crank_cap, train.py --ankle-crank-cap) caps every ankle crank motor at that fraction of its
+catalog peak, pushing or braking: 0.5 is the streamlined humanoid's push-off cap (HANDOFF.md open item 1: both cranks at
+peak together overload the shin, 0.9x; at half of peak the ankle pitch moment is half and the shin about 1.8x).
 """
 
 from __future__ import annotations
@@ -47,7 +50,7 @@ class Lines:
 class MotorLimits:
     DEG = 9  # of the polynomial in (roll, pitch) that stands in for the linkage's Jacobian
 
-    def __init__(self, robot, voltage: float = 48.0, margin: float = 0.0):
+    def __init__(self, robot, voltage: float = 48.0, margin: float = 0.0, crank_cap: float = 1.0):
         spec = json.loads((REPO_ROOT / robot.cfg["source"]["spec"]).read_text())
         catalog = {a["id"]: a for a in json.loads((REPO_ROOT / "actuators" / "catalog.json").read_text())["actuators"]}
         # A robot file may give published no-load speeds the catalog keeps only in its notes ([motors.no_load_rpm],
@@ -70,8 +73,11 @@ class MotorLimits:
             A = self._terms(((g - mid) / half).T, np)
             coef = np.linalg.lstsq(A.T, J, rcond=None)[0]
             self.fit_error = max(self.fit_error, float(np.abs(A.T @ coef - J).max() / np.abs(J).max()))
-            self.ankles.append((np.array([col[n] for n in names]), mid, half, coef,
-                                Lines([catalog[leg["actuator"]] for leg in tr["legs"]], voltage, margin)))
+            lines = Lines([catalog[leg["actuator"]] for leg in tr["legs"]], voltage, margin)
+            if crank_cap < 1.0:                           # every point of the line, so pushing and braking alike
+                cap = crank_cap * np.array([catalog[leg["actuator"]]["peak_torque_nm"] for leg in tr["legs"]], float)
+                lines.t = np.minimum(lines.t, cap[:, None])
+            self.ankles.append((np.array([col[n] for n in names]), mid, half, coef, lines))
         self.legs = np.concatenate([self.direct] + [a[0] for a in self.ankles])
 
     def _terms(self, u, xp):

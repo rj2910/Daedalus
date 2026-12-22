@@ -37,15 +37,119 @@ export const RULES: { text: string; source?: Source }[] = [
   { text: 'Keep the 12 V and 6 V servos on separate lines. Their cable carries power and data together, so 12 V would reach the 6 V servos.', source: 'sts3032' },
 ]
 
-export const OPEN_WIRING = [
-  'Battery model, plug and charger',
-  'Fuses and their sizes',
-  'Wire sizes for the main cables',
-  'Cable lengths and routes, above all through the moving joints',
-  'Plugs between the boards, and holders that stop cables pulling loose',
-  'How many motor lines (CAN) to use and which motors share one',
-  'The 12 V and 6 V converters, and the supply for the computer',
-  'What the emergency stop cuts. Without motor power the robot falls, so it must hang on a hoist',
-  'How to handle the power that braking motors send back when the battery is full',
-  'Computer, circuit boards and motion sensor: no model chosen',
+// Proposed answers to the open wiring items. Our own first proposal, built on the facts above:
+// nothing here is bought, built or tested yet. Every number must be checked against the maker's sheet.
+export interface Proposal { open: string; title: string; points: string[]; check: string }
+export const PROPOSALS: Proposal[] = [
+  {
+    open: 'Battery model, plug and charger',
+    title: 'Battery: 12 cells in series',
+    points: [
+      'Use 12 lithium-ion cells in series (12S). Full, that is 50.4 V; on average about 43 V. Thirteen cells would reach 54.6 V, too close to the 55 V limit, with no room for braking power.',
+      '12S2P of high-current 18650 cells gives about 230 Wh. Lying flat in two layers, the 24 cells should fit the 130 × 168 × 37 mm space with room for the battery board (BMS).',
+      'An XT90-S plug, which stops the spark, on the main lead. A separate plug for charging and balancing.',
+      'A 12S lithium-ion balance charger. For everyday use, charge only to 4.1 V a cell (49.2 V).',
+    ],
+    check: 'Fit the pack in the 3D model and weigh it against the 1.4 kg planned. Ask the pack maker for a battery board that never cuts charging on its own (see braking power).',
+  },
+  {
+    open: 'Fuses and their sizes',
+    title: 'Fuses: one main, one per branch',
+    points: [
+      'Every fuse must be rated for 58 V DC or more. Ordinary car blade fuses are rated for 32 V only and may not break the current safely.',
+      'One main fuse right after the battery, slow-blow, a little below what the battery board and the main wire can carry: about 60 to 80 A.',
+      'On the power board: 15 to 20 A for each X10 and each RH-25 motor. 10 to 15 A for each pair of X8 motors. 5 to 7.5 A for each chain of two or three X6 or X4 motors. One fuse for each converter.',
+      'A fuse protects its wire: it must be smaller than what the wire can carry, and larger than the motor’s peak current.',
+    ],
+    check: 'Read the peak current on each motor’s sheet before choosing the final values.',
+  },
+  {
+    open: 'Wire sizes for the main cables',
+    title: 'Wire sizes',
+    points: [
+      'Battery to emergency stop to power board: 10 AWG.',
+      'Power board to each X10 and RH-25 motor: 12 AWG, the same as the X10’s own lead.',
+      'Power board to the X8 chains: 14 AWG. To the X6 and X4 chains: 16 to 18 AWG.',
+      'Motor bus (CAN): twisted, shielded pair, 24 to 26 AWG.',
+      'Fine-strand silicone wire everywhere. Through the joints, cable made for constant bending (robot or drag-chain cable).',
+    ],
+    check: 'Check each length against its fuse once the routes are measured: long thin wires drop voltage.',
+  },
+  {
+    open: 'Cable lengths and routes, above all through the moving joints',
+    title: 'Routes through the joints',
+    points: [
+      'Draw every cable in the 3D model. Measure it with the joint at both ends of its range.',
+      'A loop across a joint needs about its distance from the axis × the angle it turns, plus 20 %.',
+      'Run cables close to the joint’s axis where you can, so that they twist instead of bending.',
+      'Clamp each cable on both sides of every joint. Only the loop between the clamps may move.',
+      'Order 10 to 15 % longer than measured.',
+    ],
+    check: 'Move one joint 10,000 times on the bench with its cable before the full build.',
+  },
+  {
+    open: 'Plugs between the boards, and holders that stop cables pulling loose',
+    title: 'Plugs and cable holders',
+    points: [
+      'Only plugs that latch: JST-GH or Molex Micro-Fit between boards. No plain push-on pins.',
+      'Clamp every cable within about 50 mm of its plug, with P-clips, screw-down tie mounts or printed clamps.',
+      'Add the holes for these holders to the parts now, while the covers are still being drawn.',
+    ],
+    check: 'Pull each cable by hand after fitting: the clamp should take the load, not the plug.',
+  },
+  {
+    open: 'How many motor lines (CAN) to use and which motors share one',
+    title: 'Five motor lines',
+    points: [
+      'One command and its answer take about 250 µs at 1 Mbit/s. At 500 updates a second, one line can carry about 8 motors at full load. Keep each line below three quarters full.',
+      'Left leg: 6 motors. Right leg: 6. Waist: 3. Left arm: 4. Right arm: 4. That is 23.',
+      'The 2-line board given as an example is not enough: 11 or 12 motors on one line allows only about 300 updates a second.',
+      'Each line is a chain, not a star, with a 120 Ω resistor at both ends. On the X8, X6 and X4 the bus is in the power plug, so power and data run together.',
+    ],
+    check: 'Choose a board with at least 5 lines, better 6 for a spare, and measure the real time per motor on the bench.',
+  },
+  {
+    open: 'The 12 V and 6 V converters, and the supply for the computer',
+    title: 'Converters and computer supply',
+    points: [
+      'Choose converters that accept up to 75 V at the input. Braking can raise the battery line above 55 V for a moment.',
+      '12 V: 8 servos × 4.2 A blocked is 34 A at worst; in use, 10 to 15 A. One 15 to 20 A converter, or one 10 A converter for each side.',
+      '6 V: 12 servos × 1.2 A is 14 A at worst. One 10 to 15 A converter. Keep the 12 V and 6 V lines apart.',
+      'The computer gets its own converter, so that a blocked servo cannot switch it off. A Jetson developer kit takes 19 V.',
+    ],
+    check: 'Check each converter’s size against the 3D model and its heat in the closed torso.',
+  },
+  {
+    open: 'What the emergency stop cuts. Without motor power the robot falls, so it must hang on a hoist',
+    title: 'Emergency stop',
+    points: [
+      'Two levels. Soft stop: the software tells all motors to hold or go limp slowly. Hard stop: the button opens a relay (contactor) on the 48 V motor line. The button itself does not carry the 50+ A.',
+      'The computer and motion sensor are fed from before the relay. They keep running and recording what happened.',
+      'The 12 V and 6 V converters sit after the relay, so the servos stop too.',
+      'A resistor charges the motor line slowly before the relay closes, together with the capacitor the maker shows (1000 µF, 100 V).',
+      'A second, wireless stop button. The robot always hangs on the hoist with a little slack in the line.',
+    ],
+    check: 'Test the stop on the bench with one motor and a weight before testing it on the robot.',
+  },
+  {
+    open: 'How to handle the power that braking motors send back when the battery is full',
+    title: 'Braking power',
+    points: [
+      'Never fill the battery completely: at 49.2 V there is room for braking power.',
+      'A brake resistor that switches on above about 52 V and off below about 50 V, and burns off the extra power as heat. This is the real answer.',
+      'A battery board that never cuts charging on its own. If it does, the braking power has nowhere to go and the voltage jumps.',
+      'A surge clamp (TVS diode) on the line as the last safety.',
+      'In the software, limit how hard the motors brake. Limit the speed of the four X4 motors, as the maker asks.',
+    ],
+    check: 'Measure the line voltage while a leg brakes hard on the bench with a full battery.',
+  },
+  {
+    open: 'Computer, circuit boards and motion sensor: no model chosen',
+    title: 'Computer, boards and motion sensor',
+    points: [
+      'Choose the motor bus board first: it needs 5 or 6 lines. Then choose the computer by the ports that board needs.',
+      'The BNO085 example is a sensible motion sensor. Mount it on the tray with soft mounts so that motor shaking does not reach it.',
+    ],
+    check: 'Check each board against its space in the tray before ordering.',
+  },
 ]

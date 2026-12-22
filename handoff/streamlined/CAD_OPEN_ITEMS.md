@@ -177,3 +177,15 @@ covers in `streamlined_concept.py` and the website then show covers the robot wi
 - **After the CAD edits:** rebuild `sim/humanoid_streamlined` (`uv run sim/build_fast.py humanoid_streamlined 8`, about 1 h of
   CPU) and rerun the sizing (`handoff/streamlined/setup.sh`, then `go2.sh`).
 - **These go on top of `wave6/assembly-guide`** once it is merged, so the 1 h rebuild happens once.
+
+## Hand-over: CAD changes in progress (22 Dec 2026)
+
+`wave6/assembly-guide` is merged (#21, `d4f0a6b`) and merged into this branch. The owner said "Start the CAD changes", all in `cad/templates/streamlined.py`
+unless noted. Done so far: none. To do, in this order:
+1. `COVERS`: drop the allowances above the knee (torso, pelvis, head, link_thigh, link_upper, link_forearm). Keep link_shank.
+2. `engine/sizing/poses/humanoid_streamlined.realistic.json`: in `squat_knee90`, set hip pitch to -55 on both sides.
+3. Horns on the 8 STS3250 outputs: wrist roll hub, wrist pitch and yaw drive pulleys, neck yaw, neck pitch. Take the horn's sizes from the maker's
+   files in `.claude/worktrees/streamlined/vendor/feetech/` (STEP and spec PDFs) and do not invent them.
+4. Finger drive in `palm_hand`, adding parts only. `humanoid.py` is shared and stays untouched.
+5. Run `cad run cad/templates/streamlined.py --spec`, the clash check (`setup.sh`, then `chk.sh`) and the sizing (`go2.sh`). Then rebuild with
+   `uv run sim/build_fast.py humanoid_streamlined 8` (about 1 h on CPU, approved). Then the clips, and update `HANDOFF.md`.

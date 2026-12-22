@@ -1,0 +1,23 @@
+name: minos
+
+# spec/*.schema.json, spec/validate.py, spec/sim2real.py and portal/src/data/minos/ are a pinned copy of
+# https://github.com/rj2910/minos. Fail if they drift from the tag in spec/MINOS_VERSION, and validate the specs.
+on:
+  pull_request:
+  push:
+    branches: [main, claude/streamlined-strength-pages-256158]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned copy matches minos
+        run: tools/sync_minos.sh --check
+      - uses: astral-sh/setup-uv@v6
+      - name: Robot specs, actuator catalog and corrections
+        run: uv run spec/validate.py

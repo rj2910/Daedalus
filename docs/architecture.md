@@ -29,7 +29,7 @@ Every arrow is a file. No workstream calls another's code at runtime in Wave 1.
 
 1. **Robot spec**: [`spec/robot-spec.schema.json`](../spec/robot-spec.schema.json). One JSON file per robot: morphology, task requirements, parts (with labels and layers), joints (with axes, limits and actuator references) and asset paths. Examples live in `spec/examples/`.
 2. **Actuator**: [`spec/actuator.schema.json`](../spec/actuator.schema.json). One entry per actuator model in [`actuators/catalog.json`](../actuators/catalog.json): torque, speed, mass, size, mounting, comms, CAD file and where each number came from.
-3. **Validation**: `uv run spec/validate.py` checks every spec example and the catalog against the schemas. Run it before pushing.
+3. **Validation**: `uv run spec/validate.py` checks every spec example and the catalog against the schemas. Run it before pushing. The schemas and the validator are a pinned copy of [minos](https://github.com/rj2910/minos) (`spec/MINOS_VERSION`): change them there, then run `tools/sync_minos.sh <tag>`.
 
 ## Conventions
 
@@ -84,7 +84,7 @@ New contract pieces (additive, spec 0.2): `provenance` (imported designs), per-p
 | CR · Checks and corrections | `wave3/corrections` | `corrections/`, `imports/*/corrections.json` | `engine/sizing/`, `sim/`, validator |
 | D3 · Portal: faces, import flow, corrections panel | `wave2/portal` (same session) | `portal/` (except GLBs) | everything above |
 
-Contract files owned by integration only: `docs/architecture.md`, `spec/*.schema.json`, `spec/validate.py`, `spec/examples/arm.robot.json`.
+Contract files owned by integration only: `docs/architecture.md`, `spec/*.schema.json`, `spec/validate.py`, `spec/examples/arm.robot.json`. `spec/*.schema.json`, `spec/validate.py` and `spec/sim2real.py` come from minos; CI (`.github/workflows/minos.yml`) fails if they are edited here.
 
 ## Third-party material
 

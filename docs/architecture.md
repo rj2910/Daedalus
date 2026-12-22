@@ -84,7 +84,7 @@ New contract pieces (additive, spec 0.2): `provenance` (imported designs), per-p
 | CR · Checks and corrections | `wave3/corrections` | `corrections/`, `imports/*/corrections.json` | `engine/sizing/`, `sim/`, validator |
 | D3 · Portal: faces, import flow, corrections panel | `wave2/portal` (same session) | `portal/` (except GLBs) | everything above |
 
-Contract files owned by integration only: `docs/architecture.md`, `spec/*.schema.json`, `spec/validate.py`, `spec/examples/arm.robot.json`. `spec/*.schema.json`, `spec/validate.py` and `spec/sim2real.py` come from minos; CI (`.github/workflows/minos.yml`) fails if they are edited here.
+Contract files owned by integration only: `docs/architecture.md`, `spec/*.schema.json`, `spec/validate.py`, `spec/examples/arm.robot.json`. `spec/*.schema.json`, `spec/motor_limits.json`, `spec/validate.py` and `spec/sim2real.py` come from minos; CI (`.github/workflows/minos.yml`) fails if they are edited here.
 
 ## Third-party material
 

@@ -184,7 +184,7 @@ Both trained one after the other on one pod, `c81otgn40tnorq` (1x RTX 4090, Secu
 read before creating it; 60 GB container disk, no pod disk), 02:24-03:34 UTC: 70 min, **about $1.04**. Code: 39aee08
 plus this branch's `env.py`, `train.py` and `humanoid_dynamic.toml` (patch sha1 506aeb28). Both runs were packed, served on
 the pod's port 8000 under a random path, downloaded, and checked against their sha256 before the pod was **deleted**. The
-account has no pods or volumes left. Today's GPU total: about $1.95.
+account has no pods or volumes left from this work. GPU total for §5-§6: about $1.95; with §7, about $2.70.
 
 The runs are kept outside git, in `training/locomotion/runs/k1-followups/{walk_k1_arm,walk_k1}/` in the main checkout
 (about 78 MB each: `policy_latest.params`, 21 checkpoints, `ckpt/`, metrics, eval, `export/`; `run.pod.json` is the run
@@ -226,6 +226,49 @@ This is what the randomization is for. `walk_k1`, trained at 0.516 only, loses 6
 lighter. `walk_k1_arm` tracks the command within 1 % across the whole range and below it (0.02). Whatever MyActuator
 answers, **`walk_k1_arm` is the walk to deploy**.
 
+## 7. The run, retrained with the new ankle limit
+
+Before merging, the user asked whether the stricter ankle speed limit (§2) hurts humanoid_dynamic's other skills. The
+skill that pushes the ankles hardest is the run, so it was retrained exactly as in phase 5:
+- `--skill run --real-motors`, 300M steps, vx 0-1.8 m/s;
+- code 39aee08 plus this branch's training files;
+- the only intended difference is the TOML's ankle limit (4.85 / 6.21 rad/s, was 12.2 / 12.7).
+
+Where it ran: pod `9c5qjnb2dntl64` (1x RTX 4090, Secure, EUR-IS-2, **$0.89/h**, live price read first), 04:02-04:53 UTC,
+51 min, **about $0.76**. The run was downloaded and its sha256 checked before the pod was deleted. The run folder is
+`training/locomotion/runs/k1-followups/run_ankle/`, outside git, and is also in the backup folder (`~/Backups/daedalus/k1-walks-2026-12-22/`, checksums verified). The numbers are in `followups/run_ankle/`.
+
+**First, the phase-5 run under the new limit, with no retraining.** Exported once with the old TOML and once with the new
+one, then put through the same deploy checks. The two results are identical to every printed decimal:
+- parity 1.5e-7 / 3.0e-7 / 1.8e-7 rad at 1.0 / 1.5 / 1.8 m/s;
+- 7.4 m in the 10 s `run_mujoco`;
+- steady speed 0.52 / 1.04 / 1.52 / 1.51 m/s at 0.5 / 1.0 / 1.5 / 1.8;
+- no ankle guard cuts.
+
+Why: with `--real-motors` each ankle is limited at its two crank motors' torque-speed lines, which bite before the joint
+speed number does. So the TOML's ankle velocity never decides anything for these policies.
+
+**The retrain.**
+
+| | Run retrained (new limit) | Phase-5 run (old limit) |
+|---|---|---|
+| Training | 301M steps, 43 min; episodes 996 of 1,000 at the end, vel_err 0.114 m/s | 300M steps |
+| Scripted 21 s check | no fall; error vx 0.116, vy 0.057, wz 0.144 | (not kept) |
+| Demand capture, 1.5 m/s run | worked: 1.50 m/s reached, 4.8 % flight, peak ground force 4.95 body weights | 1.51-1.52 m/s (phase-5 sizing) |
+| ONNX vs Brax | 2.7e-6 | |
+| Deploy parity 1.0 / 1.5 / 1.8 m/s, rad | 1.1e-7 / 5.0e-7 / 2.7e-7, nothing latched | 1.5e-7 / 3.0e-7 / 1.8e-7 |
+| `run_mujoco`, 10 s at 1.5 m/s | POLICY, no faults, 0 ankle cuts, 8.0 m | POLICY, no faults, 7.4 m |
+
+| Commanded vx, m/s | 0.5 | 1.0 | 1.5 | 1.8 |
+|---|---|---|---|---|
+| Run retrained (new limit) | 0.51 | 1.02 | 1.48 | **1.76** |
+| Phase-5 run | 0.52 | 1.04 | **1.52** | 1.51 |
+
+**The new limit costs the run nothing.** The retrain reaches 1.48 m/s at the 1.5 command (the phase-5 run 1.52) and runs
+faster at the top of its range: 1.76 m/s at 1.8, where the phase-5 run topped out at 1.51. The ankle crank motor reaches
+its peak torque in the 1.5 m/s run here too, as it did in phase 5 ("touches its limit"). As with the walks, one run each
+is not enough to call the 1.8 m/s gain a real improvement; it is at least no loss.
+
 ## Tests (after the last change)
 
 | Suite | Result |
@@ -259,7 +302,9 @@ The catalog change alters no sizing output.
 | e2f43d2, c2662f0 | gains working assumption and armature sweep (§3); test count |
 | 05891b5 | opt-in armature range in training, `[skills.walk_k1_arm]` (§3) |
 | 28bc039 | `walk_k1_arm` and `walk_k1` retrain results (§6) |
-| (this) | dynamic sizing no longer credits a motor with extra speed above its rated voltage (§1) |
+| 4ff79d6 | dynamic sizing no longer credits a motor with extra speed above its rated voltage (§1) |
+| 8f6d412 | backup location of the trained walks |
+| (this) | run retrained with the new ankle limit (§7) |
 
 ## Left for the user
 

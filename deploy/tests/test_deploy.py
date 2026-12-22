@@ -256,3 +256,29 @@ def test_backend_torque_limit_hook():
     assert plain.torques()[0] == pytest.approx(5.0)        # 100 N m clipped to the 5 N m limit
     assert hooked.torques()[0] == pytest.approx(50.0)      # the hook sees the raw PD torque and decides
     assert seen[0][0] == pytest.approx(100.0)
+
+
+def test_ankle_guard_speed_aware():
+    """With torque-speed lines the guard limits a driving crank motor at its own speed, which depends on the ankle angle;
+    braking keeps the peak; without joint speeds it is the plain peak-torque guard."""
+    from deploy.safety import motor_line
+    spec = json.loads((REPO / "spec" / "examples" / "humanoid_dynamic.robot.json").read_text())
+    cat = {a["id"]: a for a in json.loads((REPO / "actuators" / "catalog.json").read_text())["actuators"]}
+    t = spec["transmissions"][0]
+    acts = [cat[leg["actuator"]] for leg in t["legs"]]
+    g = AnkleTorqueGuard(t, [a["peak_torque_nm"] for a in acts], [motor_line(a) for a in acts])
+    # at rest: the peak, as before
+    _, _, tm0, s0 = g.apply(0.0, 0.0, 0.0, 400.0, 0.0, 0.0)
+    assert s0 < 1.0 and max(map(abs, tm0)) == pytest.approx(105.0) and not g.speed_limited
+    # pitching fast in the direction of the torque: less available, speed-limited
+    _, _, tm1, s1 = g.apply(0.0, 0.0, 0.0, 400.0, 0.0, 8.0)
+    assert s1 < s0 and g.speed_limited
+    # the same joint speed against the torque (braking): back to the peak
+    _, _, _, s2 = g.apply(0.0, 0.0, 0.0, 400.0, 0.0, -8.0)
+    assert s2 == pytest.approx(s0)
+    # joint speed that is fine at neutral drives the busier crank faster near the corner of the range
+    w_mid = max(map(abs, g.motor_speeds(0.0, 0.0, 0.0, 4.0)))
+    w_edge = max(map(abs, g.motor_speeds(math.radians(25), math.radians(-40), 0.0, 4.0)))
+    assert w_edge > 1.5 * w_mid
+    assert g.overspeed(0.0, 0.0, 0.0, 0.0) == 0.0
+    assert g.overspeed(0.0, 0.0, 0.0, 20.0) > 1.0  # 20 rad/s of pitch turns a crank past its no-load speed

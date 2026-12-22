@@ -3,7 +3,7 @@ the same code in sim, mock and real).
 
 It behaves like the motors will: each joint runs its own PD on the last MotorCommand it got, at the physics rate,
 clipped to its torque limit (with the training's speed taper) and, for a parallel ankle, to what its two crank motors
-can give at the current angle (AnkleTorqueGuard). A joint whose command is older than command_timeout_s drops to
+can give at the current angle and speed (AnkleTorqueGuard, along each motor's torque-speed line). A joint whose command is older than command_timeout_s drops to
 damping by itself, as the motor-side watchdog must.
 
     uv run --python 3.12 --with mujoco --with numpy --with onnxruntime python -m deploy.run_mujoco <export folder>
@@ -17,7 +17,7 @@ import mujoco
 import numpy as np
 
 from .runtime import MotorCommand
-from .safety import AnkleTorqueGuard, SafetyConfig, SensorFrame
+from .safety import AnkleTorqueGuard, SafetyConfig, SensorFrame, motor_line
 
 REPO = Path(__file__).resolve().parent.parent
 SPEED_TAPER = 0.2  # as training/locomotion/robot.py
@@ -30,14 +30,19 @@ def training_robot(robot_toml: str | Path):
     return build(load_config(robot_toml))
 
 
-def ankle_guards(spec_path: Path, catalog_path: Path | None = None, voltage_scale: float = 1.0) -> list[AnkleTorqueGuard]:
+def ankle_guards(spec_path: Path, catalog_path: Path | None = None, voltage_scale: float = 1.0,
+                 speed_aware: bool = True) -> list[AnkleTorqueGuard]:
+    """One guard per parallel ankle. speed_aware: limit each crank motor along its torque-speed line (catalog,
+    rated voltage x voltage_scale), not only at its peak torque."""
     import json
     spec = json.loads(spec_path.read_text())
     cat = {a["id"]: a for a in json.loads((catalog_path or REPO / "actuators" / "catalog.json").read_text())["actuators"]}
     out = []
     for t in spec.get("transmissions", []):
         if t.get("type") == "rsu_ankle":
-            out.append(AnkleTorqueGuard(t, [cat[leg["actuator"]]["peak_torque_nm"] for leg in t["legs"]]))
+            acts = [cat[leg["actuator"]] for leg in t["legs"]]
+            out.append(AnkleTorqueGuard(t, [a["peak_torque_nm"] for a in acts],
+                                        [motor_line(a) for a in acts] if speed_aware else None, voltage_scale))
     return out
 
 
@@ -62,14 +67,22 @@ class MujocoBackend:
         self.cfg = safety or SafetyConfig()
         self.damping_kd = self.cfg.damping_kd if damping_kd is None else damping_kd
         self.guards = []
+        # Joints under a speed-aware ankle guard are limited by it alone, at their two crank motors; the joint-space
+        # clip (one worst-case torque and speed for the whole range) would hold them back everywhere else.
+        self.by_guard = np.zeros(len(joint_names), bool)
         for g in guards or []:
             if g.roll in joint_names and g.pitch in joint_names:
-                self.guards.append((g, joint_names.index(g.roll), joint_names.index(g.pitch)))
+                ir, ip = joint_names.index(g.roll), joint_names.index(g.pitch)
+                self.guards.append((g, ir, ip))
+                if g.lines is not None:
+                    self.by_guard[[ir, ip]] = True
         n = len(joint_names)
         self.q_t, self.kp, self.kd, self.ff = np.zeros(n), np.zeros(n), np.full(n, self.damping_kd), np.zeros(n)
         self.t_cmd = np.full(n, -np.inf)
         self.time = 0.0
         self.guard_cuts = 0
+        self.speed_cuts = 0       # of guard_cuts, those set by a crank motor's speed
+        self.max_overspeed = 0.0  # busiest crank motor's speed / its no-load speed, over the run
         self.watchdog_trips = 0
 
     # ---------------------------------------------------------------- what the robot reports
@@ -99,13 +112,16 @@ class MujocoBackend:
         tau = kp * (self.q_t - q) - kd * qd + np.where(stale, 0.0, self.ff)
         if self.torque_limit is not None:
             return np.asarray(self.torque_limit(tau, q, qd), dtype=float)
-        vmax = np.where(np.isfinite(self.vmax), self.vmax, 1e6)
+        vmax = np.where(np.isfinite(self.vmax) & ~self.by_guard, self.vmax, 1e6)
+        eff = np.where(self.by_guard, 1e6, self.eff)
         room = np.clip((vmax - np.abs(qd)) / (SPEED_TAPER * vmax), 0.0, 1.0)
-        tau = np.clip(tau, -self.eff * np.where(qd < 0, room, 1.0), self.eff * np.where(qd > 0, room, 1.0))
+        tau = np.clip(tau, -eff * np.where(qd < 0, room, 1.0), eff * np.where(qd > 0, room, 1.0))
         for g, ir, ip in self.guards:
-            tr, tp, _, s = g.apply(q[ir], q[ip], tau[ir], tau[ip])
+            tr, tp, _, s = g.apply(q[ir], q[ip], tau[ir], tau[ip], qd[ir], qd[ip])
+            self.max_overspeed = max(self.max_overspeed, g.overspeed(q[ir], q[ip], qd[ir], qd[ip]))
             if s < 1.0:
                 self.guard_cuts += 1
+                self.speed_cuts += g.speed_limited
                 tau[ir], tau[ip] = tr, tp
         return tau
 

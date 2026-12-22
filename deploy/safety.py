@@ -166,12 +166,31 @@ class ModeMachine:
             self._go(Mode.DAMPING, now, "damping requested")
 
 
+def motor_line(actuator: dict) -> list[list[float]]:
+    """[[rpm, N m], ...]: a catalog actuator's torque-speed line at its rated voltage, as training/locomotion/motors.py
+    draws it: its published `torque_speed`, else straight lines through (0, peak), the rated point and (no-load, 0);
+    without a published no-load speed, 1.25 x rated speed."""
+    ts = actuator.get("torque_speed")
+    if ts:
+        return [list(map(float, p)) for p in ts["points_rpm_nm"]]
+    rated = actuator["rated_speed_rpm"]
+    return [[0.0, actuator["peak_torque_nm"]], [rated, actuator.get("rated_torque_nm") or actuator["peak_torque_nm"]],
+            [actuator.get("no_load_speed_rpm") or 1.25 * rated, 0.0]]
+
+
 class AnkleTorqueGuard:
     """Caps the torque asked of a parallel (RSU) ankle where it is felt: at its two crank motors. The capacity of the
     virtual roll/pitch joints changes with the ankle angle, so a fixed joint-space limit is either unsafe or wasteful.
-    Plan in joint space, enforce in motor space (K1's torque_guard, for a linkage)."""
+    Plan in joint space, enforce in motor space (K1's torque_guard, for a linkage).
 
-    def __init__(self, transmission: dict, motor_peak_nm: list[float]):
+    With motor_lines (one torque-speed line per crank motor, motor_line()) and the joint speeds, the cap is also
+    speed-aware: a motor driving in the direction it turns gets only what its line gives at its own speed (the busier
+    crank reaches its limit first, at a speed that depends on the ankle angle); braking keeps the peak. This is the
+    same law training uses with motor_limits, so the ankle is not held to one worst-case joint speed everywhere
+    (4.85 rad/s pitch on humanoid_dynamic, at one corner of the range; about 12 rad/s near neutral)."""
+
+    def __init__(self, transmission: dict, motor_peak_nm: list[float], motor_lines: list[list[list[float]]] | None = None,
+                 voltage_scale: float = 1.0):
         import sys
         from pathlib import Path
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engine" / "ankle"))
@@ -179,10 +198,46 @@ class AnkleTorqueGuard:
         self.ankle = rsu.from_transmission(transmission)
         self.roll, self.pitch = transmission["joints"]["roll"], transmission["joints"]["pitch"]
         self.limit = [float(x) for x in motor_peak_nm]
+        rpm = 2 * math.pi / 60
+        self.lines = None if motor_lines is None else [
+            ([p[0] * rpm * voltage_scale for p in ln], [p[1] for p in ln]) for ln in motor_lines]
+        self.speed_limited = False  # the last apply() was cut by a motor's speed, not only its peak
 
-    def apply(self, roll: float, pitch: float, tau_roll: float, tau_pitch: float):
+    def motor_speeds(self, roll: float, pitch: float, droll: float, dpitch: float) -> list[float]:
+        """Crank motor speeds (rad/s) for these joint speeds: alpha_dot = J q_dot."""
+        J = self.ankle.jacobian(roll, pitch)
+        return [J[i][0] * droll + J[i][1] * dpitch for i in range(2)]
+
+    def overspeed(self, roll: float, pitch: float, droll: float, dpitch: float) -> float:
+        """The busier motor's speed as a fraction of its no-load speed (> 1: driven faster than it can drive itself,
+        e.g. back-driven by an impact). 0 without motor lines."""
+        if self.lines is None:
+            return 0.0
+        w = self.motor_speeds(roll, pitch, droll, dpitch)
+        return max(abs(w[i]) / self.lines[i][0][-1] for i in range(2))
+
+    def _available(self, i: int, w: float) -> float:
+        v, t = self.lines[i]
+        x = abs(w)
+        if x >= v[-1]:
+            return 0.0
+        for k in range(len(v) - 1):
+            if x <= v[k + 1]:
+                return t[k] + (t[k + 1] - t[k]) * (x - v[k]) / (v[k + 1] - v[k])
+        return 0.0
+
+    def apply(self, roll: float, pitch: float, tau_roll: float, tau_pitch: float,
+              droll: float | None = None, dpitch: float | None = None):
         """(tau_roll, tau_pitch, motor torques, scale): both joint torques scaled by the same factor so that neither
-        motor exceeds its limit; scale is 1 when nothing was cut."""
+        motor exceeds its limit; scale is 1 when nothing was cut. Pass the joint speeds to make the limit speed-aware."""
         tm = self.ankle.motor_torques(roll, pitch, tau_roll, tau_pitch)
-        s = min([1.0] + [self.limit[i] / abs(tm[i]) for i in range(2) if abs(tm[i]) > 1e-12])
+        lim = list(self.limit)
+        if self.lines is not None and droll is not None and dpitch is not None:
+            w = self.motor_speeds(roll, pitch, droll, dpitch)
+            for i in range(2):
+                if tm[i] * w[i] > 0:  # driving: the line at this speed; braking keeps the peak
+                    lim[i] = min(lim[i], self._available(i, w[i]))
+        s = min([1.0] + [lim[i] / abs(tm[i]) for i in range(2) if abs(tm[i]) > 1e-12])
+        peak_only = min([1.0] + [self.limit[i] / abs(tm[i]) for i in range(2) if abs(tm[i]) > 1e-12])
+        self.speed_limited = s < peak_only - 1e-12
         return tau_roll * s, tau_pitch * s, [t * s for t in tm], s

@@ -48,36 +48,17 @@ robot = "biped"
 code = "training\\.pd_effort"
 subject = ".*:(hip_yaw|hip_roll|ankle_roll)_(left|right)"
 kind = "known"
-reason = "daedalus_biped.toml's [[pd]] efforts for hip yaw, hip roll (105 N m, an X8-120's) and ankle roll (34 N m, an X4-36's) are from older actuators; the spec now has X10-200 (200 N m) and X6-60 (60 N m). Training caps them below the motors."
+reason = "daedalus_biped.toml's [[pd]] efforts for hip yaw, hip roll (120 N m, an X8-120's) and ankle roll (34 N m, an old X4-36 figure) are from older actuators; the spec now has X10-200 (170 N m) and X6-60 (60 N m). Training caps them below the motors."
 
 [[allow]]
 robot = "humanoid_expressive_parallel_ankle"
 code = "training\\.pd_effort"
 subject = ".*:elbow_(left|right)"
 kind = "known"
-reason = "[[pd]] '^(shoulder_yaw|elbow)' effort 34 N m is the X4-36's peak; the spec's elbows are X6-60 (60 N m). Training under-uses the elbow."
-
-[[allow]]
-robot = "humanoid_streamlined"
-code = "mass\\.notes"
-kind = "known"
-reason = "estimates.notes says 'Modelled parts 40.83 kg'; the drawn model (URDF and MJCF) is 40.34 kg. Same kind of stale mass note as the two fixed by hand on 21 Dec."
-
-[[allow]]
-robot = "humanoid_streamlined"
-code = "mass\\.build_report"
-subject = "spec_estimate_total_kg"
-kind = "known"
-reason = "The spec's estimate is now 45.0 kg (covers above the knee left off, 22 Dec); build_report.json still says 46.4 kg until sim/build.py is run again."
+reason = "[[pd]] '^(shoulder_yaw|elbow)' effort 30 N m is the X4-36-L's peak; the spec's elbows are X6-60 (60 N m). Training under-uses the elbow."
 
 [[allow]]
 robot = "humanoid_streamlined"
 code = "mass\\.budget"
 kind = "known"
-reason = "requirements.mass_budget_kg is 38 kg; the design estimate is 45.0 kg (drawn 40.3 kg). Either the budget is stale or the design is over it."
-
-[[allow]]
-robot = "humanoid_streamlined"
-code = "sim\\.stale_(parts|masses)"
-kind = "known"
-reason = "The generated URDF/MJCF/meshes predate the strengthened torso and legs (#18) and the converter and relay mount (#27): spec parts are missing from the model and some masses are old. The single rebuild is planned in the motor-peak correction PR, from main, with the corrected catalog."
+reason = "requirements.mass_budget_kg is 38 kg; the design estimate is 45.3 kg (drawn 41.2 kg). Either the budget is stale or the design is over it."

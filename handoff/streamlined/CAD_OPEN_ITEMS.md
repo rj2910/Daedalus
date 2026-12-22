@@ -261,7 +261,7 @@ Smaller gussets tried:
 
 The chosen size is the smallest of those tried that gets back to the old 3.3x.
 - **Cost:** +20 g per bracket (0.228 to 0.248 kg).
-- **Knee:** 1.578x to 1.577x.
+- **Knee:** 1.578x to 1.577x; then 1.562x once PR #27 (converter bracket, relay mount) was merged with #18 into main (PR #30).
 - **Clash check:** none.
 - `tools/assembly/steps.py` now also places the finger spools and idlers, so every part has an assembly step.
 

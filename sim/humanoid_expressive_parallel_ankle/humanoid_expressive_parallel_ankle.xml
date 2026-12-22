@@ -678,12 +678,12 @@
     <mesh name="bowden_lip_corner_up_left_c1" file="bowden_lip_corner_up_left_c1.stl"/>
     <mesh name="bowden_lip_corner_up_left_c2" file="bowden_lip_corner_up_left_c2.stl"/>
     <mesh name="bowden_lip_corner_up_left_c3" file="bowden_lip_corner_up_left_c3.stl"/>
-    <mesh name="bowden_lip_corner_up_left_c4" file="bowden_lip_corner_up_left_c4.stl"/>
     <mesh name="bowden_lip_corner_up_right" file="bowden_lip_corner_up_right.stl"/>
     <mesh name="bowden_lip_corner_up_right_c0" file="bowden_lip_corner_up_right_c0.stl"/>
     <mesh name="bowden_lip_corner_up_right_c1" file="bowden_lip_corner_up_right_c1.stl"/>
     <mesh name="bowden_lip_corner_up_right_c2" file="bowden_lip_corner_up_right_c2.stl"/>
     <mesh name="bowden_lip_corner_up_right_c3" file="bowden_lip_corner_up_right_c3.stl"/>
+    <mesh name="bowden_lip_corner_up_right_c4" file="bowden_lip_corner_up_right_c4.stl"/>
     <mesh name="bowden_lip_corner_down_left" file="bowden_lip_corner_down_left.stl"/>
     <mesh name="bowden_lip_corner_down_left_c0" file="bowden_lip_corner_down_left_c0.stl"/>
     <mesh name="bowden_lip_corner_down_left_c1" file="bowden_lip_corner_down_left_c1.stl"/>
@@ -694,6 +694,7 @@
     <mesh name="bowden_lip_corner_down_left_c6" file="bowden_lip_corner_down_left_c6.stl"/>
     <mesh name="bowden_lip_corner_down_left_c7" file="bowden_lip_corner_down_left_c7.stl"/>
     <mesh name="bowden_lip_corner_down_left_c8" file="bowden_lip_corner_down_left_c8.stl"/>
+    <mesh name="bowden_lip_corner_down_left_c9" file="bowden_lip_corner_down_left_c9.stl"/>
     <mesh name="bowden_lip_corner_down_right" file="bowden_lip_corner_down_right.stl"/>
     <mesh name="bowden_lip_corner_down_right_c0" file="bowden_lip_corner_down_right_c0.stl"/>
     <mesh name="bowden_lip_corner_down_right_c1" file="bowden_lip_corner_down_right_c1.stl"/>
@@ -704,6 +705,7 @@
     <mesh name="bowden_lip_corner_down_right_c6" file="bowden_lip_corner_down_right_c6.stl"/>
     <mesh name="bowden_lip_corner_down_right_c7" file="bowden_lip_corner_down_right_c7.stl"/>
     <mesh name="bowden_lip_corner_down_right_c8" file="bowden_lip_corner_down_right_c8.stl"/>
+    <mesh name="bowden_lip_corner_down_right_c9" file="bowden_lip_corner_down_right_c9.stl"/>
     <mesh name="bowden_upper_lip" file="bowden_upper_lip.stl"/>
     <mesh name="bowden_upper_lip_c0" file="bowden_upper_lip_c0.stl"/>
     <mesh name="bowden_upper_lip_c1" file="bowden_upper_lip_c1.stl"/>
@@ -717,6 +719,7 @@
     <mesh name="bowden_lower_lip_c5" file="bowden_lower_lip_c5.stl"/>
     <mesh name="bowden_lower_lip_c6" file="bowden_lower_lip_c6.stl"/>
     <mesh name="bowden_lower_lip_c7" file="bowden_lower_lip_c7.stl"/>
+    <mesh name="bowden_lower_lip_c8" file="bowden_lower_lip_c8.stl"/>
     <mesh name="pi" file="pi.stl"/>
     <mesh name="pi_hull" file="pi_hull.stl"/>
     <mesh name="servo_hat_1" file="servo_hat_1.stl"/>
@@ -941,7 +944,7 @@
       <geom name="actuator_hip_yaw_right" class="collision" mesh="actuator_hip_yaw_right_hull"/>
       <geom name="actuator_waist_yaw" class="collision" mesh="actuator_waist_yaw_hull"/>
       <body name="hip_yaw_bracket_left" pos="-2.5e-05 0.11 -0.0110139">
-        <joint name="hip_yaw_left" type="hinge" axis="0 0 1" range="-0.523599 0.523599" armature="0.04539" damping="1.29045" actuatorfrcrange="-200 200"/>
+        <joint name="hip_yaw_left" type="hinge" axis="0 0 1" range="-0.523599 0.523599" armature="0.04539" damping="1.09688" actuatorfrcrange="-170 170"/>
         <inertial pos="-0.0445698 -2.53825e-14 -0.113064" mass="2.681" fullinertia="0.00507665 0.00486598 0.00403786 2.4719e-15 -0.000161743 1.16178e-15"/>
         <geom name="hip_yaw_bracket_left_visual" class="visual" mesh="hip_yaw_bracket_left"/>
         <geom name="actuator_hip_roll_left_visual" class="visual" mesh="actuator_hip_roll_left"/>
@@ -954,7 +957,7 @@
         <geom name="hip_yaw_bracket_left_c6" class="collision" mesh="hip_yaw_bracket_left_c6"/>
         <geom name="actuator_hip_roll_left" class="collision" mesh="actuator_hip_roll_left_hull"/>
         <body name="hip_roll_bracket_left" pos="-0.0454 0 -0.1196">
-          <joint name="hip_roll_left" type="hinge" axis="1 0 0" range="-0.436332 0.785398" armature="1.31769" damping="2.712" actuatorfrcrange="-142 142"/>
+          <joint name="hip_roll_left" type="hinge" axis="1 0 0" range="-0.436332 0.785398" armature="1.31769" damping="2.99848" actuatorfrcrange="-157 157"/>
           <inertial pos="0.11844 -1.38778e-17 0.00199676" mass="1.892" fullinertia="0.00280757 0.00633909 0.00491754 6.78905e-19 -0.00015614 -2.29595e-18"/>
           <geom name="hip_roll_bracket_left_visual" class="visual" mesh="hip_roll_bracket_left"/>
           <geom name="actuator_hip_pitch_left_visual" class="visual" mesh="actuator_hip_pitch_left"/>
@@ -970,7 +973,7 @@
           <geom name="hip_roll_bracket_left_c9" class="collision" mesh="hip_roll_bracket_left_c9"/>
           <geom name="actuator_hip_pitch_left" class="collision" mesh="actuator_hip_pitch_left_hull"/>
           <body name="link_thigh_left" pos="0.1298 0 0">
-            <joint name="hip_pitch_left" type="hinge" axis="0 1 0" range="-1.91986 0.523599" armature="0.04539" damping="1.29045" actuatorfrcrange="-200 200"/>
+            <joint name="hip_pitch_left" type="hinge" axis="0 1 0" range="-1.91986 0.523599" armature="0.04539" damping="1.09688" actuatorfrcrange="-170 170"/>
             <inertial pos="0.00093361 0 -0.183611" mass="2.796" fullinertia="0.0101241 0.0103242 0.00406306 8.07968e-20 -6.58996e-05 -8.56734e-19"/>
             <geom name="link_thigh_left_visual" class="visual" mesh="link_thigh_left"/>
             <geom name="actuator_knee_left_visual" class="visual" mesh="actuator_knee_left"/>
@@ -985,7 +988,7 @@
             <geom name="link_thigh_left_c8" class="collision" mesh="link_thigh_left_c8"/>
             <geom name="actuator_knee_left" class="collision" mesh="actuator_knee_left_hull"/>
             <body name="link_shank_left" pos="0 0 -0.2">
-              <joint name="knee_left" type="hinge" axis="0 1 0" range="0 2.35619" armature="1.31769" damping="2.712" actuatorfrcrange="-142 142"/>
+              <joint name="knee_left" type="hinge" axis="0 1 0" range="0 2.35619" armature="1.31769" damping="2.99848" actuatorfrcrange="-157 157"/>
               <inertial pos="0.00273936 5.64361e-05 -0.169593" mass="3.123" fullinertia="0.0142218 0.0146653 0.00377527 -1.27359e-05 -4.60846e-05 -6.37386e-05"/>
               <geom name="link_shank_left_visual" class="visual" mesh="link_shank_left"/>
               <geom name="ankle_crank_a_left_visual" class="visual" mesh="ankle_crank_a_left"/>
@@ -1034,7 +1037,7 @@
               <geom name="actuator_ankle_a_left" class="collision" mesh="actuator_ankle_a_left_hull"/>
               <geom name="actuator_ankle_b_left" class="collision" mesh="actuator_ankle_b_left_hull"/>
               <body name="ankle_cross_left" pos="0 0 -0.331">
-                <joint name="ankle_pitch_left" type="hinge" axis="0 1 0" range="-0.698132 0.698132" armature="0.0446548" damping="0.927964" actuatorfrcrange="-161.037 161.037"/>
+                <joint name="ankle_pitch_left" type="hinge" axis="0 1 0" range="-0.698132 0.698132" armature="0.0446548" damping="1.06053" actuatorfrcrange="-184.043 184.043"/>
                 <inertial pos="1.66488e-17 0 -3.40006e-16" mass="0.011" fullinertia="1.71697e-06 1.15304e-06 2.07691e-06 2.75067e-22 1.40545e-22 0"/>
                 <geom name="ankle_cross_left_visual" class="visual" mesh="ankle_cross_left"/>
                 <geom name="ankle_cross_left_c0" class="collision" mesh="ankle_cross_left_c0"/>
@@ -1043,7 +1046,7 @@
                 <geom name="ankle_cross_left_c3" class="collision" mesh="ankle_cross_left_c3"/>
                 <geom name="ankle_cross_left_c4" class="collision" mesh="ankle_cross_left_c4"/>
                 <body name="foot_left" pos="0 0 0">
-                  <joint name="ankle_roll_left" type="hinge" axis="1 0 0" range="-0.436332 0.436332" armature="0.0274007" damping="0.816513" actuatorfrcrange="-157.919 157.919"/>
+                  <joint name="ankle_roll_left" type="hinge" axis="1 0 0" range="-0.436332 0.436332" armature="0.0274007" damping="0.933158" actuatorfrcrange="-180.479 180.479"/>
                   <inertial pos="-0.0212263 5.55112e-17 -0.0435855" mass="0.212" fullinertia="0.000303928 0.000845069 0.00110952 -2.05991e-19 -1.97127e-05 2.74655e-19"/>
                   <geom name="foot_left_visual" class="visual" mesh="foot_left"/>
                   <geom name="foot_left_c0" class="collision" mesh="foot_left_c0"/>
@@ -1070,7 +1073,7 @@
         </body>
       </body>
       <body name="hip_yaw_bracket_right" pos="-2.5e-05 -0.11 -0.0110139">
-        <joint name="hip_yaw_right" type="hinge" axis="0 0 1" range="-0.523599 0.523599" armature="0.04539" damping="1.29045" actuatorfrcrange="-200 200"/>
+        <joint name="hip_yaw_right" type="hinge" axis="0 0 1" range="-0.523599 0.523599" armature="0.04539" damping="1.09688" actuatorfrcrange="-170 170"/>
         <inertial pos="-0.0445698 1.38778e-15 -0.113064" mass="2.681" fullinertia="0.00507665 0.00486598 0.00403786 4.80858e-15 -0.000161743 -5.77878e-17"/>
         <geom name="hip_yaw_bracket_right_visual" class="visual" mesh="hip_yaw_bracket_right"/>
         <geom name="actuator_hip_roll_right_visual" class="visual" mesh="actuator_hip_roll_right"/>
@@ -1083,7 +1086,7 @@
         <geom name="hip_yaw_bracket_right_c6" class="collision" mesh="hip_yaw_bracket_right_c6"/>
         <geom name="actuator_hip_roll_right" class="collision" mesh="actuator_hip_roll_right_hull"/>
         <body name="hip_roll_bracket_right" pos="-0.0454 0 -0.1196">
-          <joint name="hip_roll_right" type="hinge" axis="1 0 0" range="-0.785398 0.436332" armature="1.31769" damping="2.712" actuatorfrcrange="-142 142"/>
+          <joint name="hip_roll_right" type="hinge" axis="1 0 0" range="-0.785398 0.436332" armature="1.31769" damping="2.99848" actuatorfrcrange="-157 157"/>
           <inertial pos="0.11844 1.38778e-17 0.00199676" mass="1.892" fullinertia="0.00280757 0.00633909 0.00491754 -1.28055e-19 -0.00015614 -6.06352e-20"/>
           <geom name="hip_roll_bracket_right_visual" class="visual" mesh="hip_roll_bracket_right"/>
           <geom name="actuator_hip_pitch_right_visual" class="visual" mesh="actuator_hip_pitch_right"/>
@@ -1099,7 +1102,7 @@
           <geom name="hip_roll_bracket_right_c9" class="collision" mesh="hip_roll_bracket_right_c9"/>
           <geom name="actuator_hip_pitch_right" class="collision" mesh="actuator_hip_pitch_right_hull"/>
           <body name="link_thigh_right" pos="0.1298 0 0">
-            <joint name="hip_pitch_right" type="hinge" axis="0 1 0" range="-1.91986 0.523599" armature="0.04539" damping="1.29045" actuatorfrcrange="-200 200"/>
+            <joint name="hip_pitch_right" type="hinge" axis="0 1 0" range="-1.91986 0.523599" armature="0.04539" damping="1.09688" actuatorfrcrange="-170 170"/>
             <inertial pos="0.00093361 1.38778e-17 -0.183611" mass="2.796" fullinertia="0.0101241 0.0103242 0.00406306 -4.50668e-19 -6.58996e-05 -3.08013e-18"/>
             <geom name="link_thigh_right_visual" class="visual" mesh="link_thigh_right"/>
             <geom name="actuator_knee_right_visual" class="visual" mesh="actuator_knee_right"/>
@@ -1111,7 +1114,7 @@
             <geom name="link_thigh_right_c5" class="collision" mesh="link_thigh_right_c5"/>
             <geom name="actuator_knee_right" class="collision" mesh="actuator_knee_right_hull"/>
             <body name="link_shank_right" pos="0 0 -0.2">
-              <joint name="knee_right" type="hinge" axis="0 1 0" range="0 2.35619" armature="1.31769" damping="2.712" actuatorfrcrange="-142 142"/>
+              <joint name="knee_right" type="hinge" axis="0 1 0" range="0 2.35619" armature="1.31769" damping="2.99848" actuatorfrcrange="-157 157"/>
               <inertial pos="0.00273936 -5.64361e-05 -0.169593" mass="3.123" fullinertia="0.0142218 0.0146653 0.00377527 1.27359e-05 -4.60846e-05 6.37386e-05"/>
               <geom name="link_shank_right_visual" class="visual" mesh="link_shank_right"/>
               <geom name="ankle_crank_a_right_visual" class="visual" mesh="ankle_crank_a_right"/>
@@ -1160,7 +1163,7 @@
               <geom name="actuator_ankle_a_right" class="collision" mesh="actuator_ankle_a_right_hull"/>
               <geom name="actuator_ankle_b_right" class="collision" mesh="actuator_ankle_b_right_hull"/>
               <body name="ankle_cross_right" pos="0 0 -0.331">
-                <joint name="ankle_pitch_right" type="hinge" axis="0 1 0" range="-0.698132 0.698132" armature="0.0446548" damping="0.927964" actuatorfrcrange="-161.037 161.037"/>
+                <joint name="ankle_pitch_right" type="hinge" axis="0 1 0" range="-0.698132 0.698132" armature="0.0446548" damping="1.06053" actuatorfrcrange="-184.043 184.043"/>
                 <inertial pos="1.61924e-17 2.77556e-17 6.93889e-18" mass="0.011" fullinertia="1.71697e-06 1.15304e-06 2.07691e-06 1.48576e-22 -1.20467e-22 0"/>
                 <geom name="ankle_cross_right_visual" class="visual" mesh="ankle_cross_right"/>
                 <geom name="ankle_cross_right_c0" class="collision" mesh="ankle_cross_right_c0"/>
@@ -1169,7 +1172,7 @@
                 <geom name="ankle_cross_right_c3" class="collision" mesh="ankle_cross_right_c3"/>
                 <geom name="ankle_cross_right_c4" class="collision" mesh="ankle_cross_right_c4"/>
                 <body name="foot_right" pos="0 0 0">
-                  <joint name="ankle_roll_right" type="hinge" axis="1 0 0" range="-0.436332 0.436332" armature="0.0274007" damping="0.816513" actuatorfrcrange="-157.919 157.919"/>
+                  <joint name="ankle_roll_right" type="hinge" axis="1 0 0" range="-0.436332 0.436332" armature="0.0274007" damping="0.933158" actuatorfrcrange="-180.479 180.479"/>
                   <inertial pos="-0.0212263 -6.93889e-17 -0.0435855" mass="0.212" fullinertia="0.000303928 0.000845069 0.00110952 2.74655e-19 -1.97127e-05 3.43319e-20"/>
                   <geom name="foot_right_visual" class="visual" mesh="foot_right"/>
                   <geom name="foot_right_c0" class="collision" mesh="foot_right_c0"/>
@@ -1226,7 +1229,7 @@
         <geom name="actuator_shoulder_pitch_right" class="collision" mesh="actuator_shoulder_pitch_right_hull"/>
         <geom name="actuator_neck_yaw" class="collision" mesh="actuator_neck_yaw_hull"/>
         <body name="shoulder_bracket_left" pos="0 0.247 0.256">
-          <joint name="shoulder_pitch_left" type="hinge" axis="0 1 0" range="-3.14159 1.0472" armature="0.0223274" damping="0.394754" actuatorfrcrange="-105 105"/>
+          <joint name="shoulder_pitch_left" type="hinge" axis="0 1 0" range="-3.14159 1.0472" armature="0.0223274" damping="0.451148" actuatorfrcrange="-120 120"/>
           <inertial pos="2.5e-05 0.00172182 -0.100737" mass="1.489" fullinertia="0.00226403 0.00206838 0.00164293 -1.77894e-18 -7.48636e-19 -0.000199439"/>
           <geom name="shoulder_bracket_left_visual" class="visual" mesh="shoulder_bracket_left"/>
           <geom name="actuator_shoulder_roll_left_visual" class="visual" mesh="actuator_shoulder_roll_left"/>
@@ -1238,7 +1241,7 @@
           <geom name="shoulder_bracket_left_c5" class="collision" mesh="shoulder_bracket_left_c5"/>
           <geom name="actuator_shoulder_roll_left" class="collision" mesh="actuator_shoulder_roll_left_hull"/>
           <body name="link_upper_left" pos="0 0 -0.105">
-            <joint name="shoulder_roll_left" type="hinge" axis="1 0 0" range="0 1.5708" armature="0.0223274" damping="0.394754" actuatorfrcrange="-105 105"/>
+            <joint name="shoulder_roll_left" type="hinge" axis="1 0 0" range="0 1.5708" armature="0.0223274" damping="0.451148" actuatorfrcrange="-120 120"/>
             <inertial pos="2.5e-05 2.88671e-05 -0.0780204" mass="0.488" fullinertia="0.00093086 0.00104585 0.000387134 4.0831e-19 1.01289e-17 1.21613e-17"/>
             <geom name="link_upper_left_visual" class="visual" mesh="link_upper_left"/>
             <geom name="actuator_shoulder_yaw_left_visual" class="visual" mesh="actuator_shoulder_yaw_left"/>
@@ -1249,7 +1252,7 @@
             <geom name="link_upper_left_c4" class="collision" mesh="link_upper_left_c4"/>
             <geom name="actuator_shoulder_yaw_left" class="collision" mesh="actuator_shoulder_yaw_left_hull"/>
             <body name="elbow_bracket_left" pos="0 0 -0.128">
-              <joint name="shoulder_yaw_left" type="hinge" axis="0 0 1" range="-1.5708 1.5708" armature="0.00635105" damping="0.195588" actuatorfrcrange="-34 34"/>
+              <joint name="shoulder_yaw_left" type="hinge" axis="0 0 1" range="-1.5708 1.5708" armature="0.00635105" damping="0.172578" actuatorfrcrange="-30 30"/>
               <inertial pos="2.5e-05 2.88671e-05 -0.0540066" mass="0.892" fullinertia="0.000766597 0.0008196 0.000723478 1.26843e-19 -1.77084e-19 -2.16315e-18"/>
               <geom name="elbow_bracket_left_visual" class="visual" mesh="elbow_bracket_left"/>
               <geom name="actuator_elbow_left_visual" class="visual" mesh="actuator_elbow_left"/>
@@ -1398,7 +1401,7 @@
           </body>
         </body>
         <body name="shoulder_bracket_right" pos="0 -0.247 0.256">
-          <joint name="shoulder_pitch_right" type="hinge" axis="0 1 0" range="-3.14159 1.0472" armature="0.0223274" damping="0.394754" actuatorfrcrange="-105 105"/>
+          <joint name="shoulder_pitch_right" type="hinge" axis="0 1 0" range="-3.14159 1.0472" armature="0.0223274" damping="0.451148" actuatorfrcrange="-120 120"/>
           <inertial pos="2.5e-05 -0.00172182 -0.100737" mass="1.489" fullinertia="0.00226403 0.00206838 0.00164293 -1.56773e-20 -4.77713e-19 0.000199439"/>
           <geom name="shoulder_bracket_right_visual" class="visual" mesh="shoulder_bracket_right"/>
           <geom name="actuator_shoulder_roll_right_visual" class="visual" mesh="actuator_shoulder_roll_right"/>
@@ -1410,7 +1413,7 @@
           <geom name="shoulder_bracket_right_c5" class="collision" mesh="shoulder_bracket_right_c5"/>
           <geom name="actuator_shoulder_roll_right" class="collision" mesh="actuator_shoulder_roll_right_hull"/>
           <body name="link_upper_right" pos="0 0 -0.105">
-            <joint name="shoulder_roll_right" type="hinge" axis="1 0 0" range="-1.5708 0" armature="0.0223274" damping="0.394754" actuatorfrcrange="-105 105"/>
+            <joint name="shoulder_roll_right" type="hinge" axis="1 0 0" range="-1.5708 0" armature="0.0223274" damping="0.451148" actuatorfrcrange="-120 120"/>
             <inertial pos="2.5e-05 -2.88671e-05 -0.0780204" mass="0.488" fullinertia="0.00093086 0.00104585 0.000387134 -2.2835e-19 1.02106e-17 -7.78469e-18"/>
             <geom name="link_upper_right_visual" class="visual" mesh="link_upper_right"/>
             <geom name="actuator_shoulder_yaw_right_visual" class="visual" mesh="actuator_shoulder_yaw_right"/>
@@ -1421,7 +1424,7 @@
             <geom name="link_upper_right_c4" class="collision" mesh="link_upper_right_c4"/>
             <geom name="actuator_shoulder_yaw_right" class="collision" mesh="actuator_shoulder_yaw_right_hull"/>
             <body name="elbow_bracket_right" pos="0 0 -0.128">
-              <joint name="shoulder_yaw_right" type="hinge" axis="0 0 1" range="-1.5708 1.5708" armature="0.00635105" damping="0.195588" actuatorfrcrange="-34 34"/>
+              <joint name="shoulder_yaw_right" type="hinge" axis="0 0 1" range="-1.5708 1.5708" armature="0.00635105" damping="0.172578" actuatorfrcrange="-30 30"/>
               <inertial pos="2.5e-05 -2.88671e-05 -0.0540066" mass="0.892" fullinertia="0.000766597 0.0008196 0.000723478 -1.75571e-19 2.50832e-19 3.36265e-19"/>
               <geom name="elbow_bracket_right_visual" class="visual" mesh="elbow_bracket_right"/>
               <geom name="actuator_elbow_right_visual" class="visual" mesh="actuator_elbow_right"/>
@@ -1818,11 +1821,11 @@
             <geom name="bowden_lip_corner_up_left_c1" class="collision" mesh="bowden_lip_corner_up_left_c1"/>
             <geom name="bowden_lip_corner_up_left_c2" class="collision" mesh="bowden_lip_corner_up_left_c2"/>
             <geom name="bowden_lip_corner_up_left_c3" class="collision" mesh="bowden_lip_corner_up_left_c3"/>
-            <geom name="bowden_lip_corner_up_left_c4" class="collision" mesh="bowden_lip_corner_up_left_c4"/>
             <geom name="bowden_lip_corner_up_right_c0" class="collision" mesh="bowden_lip_corner_up_right_c0"/>
             <geom name="bowden_lip_corner_up_right_c1" class="collision" mesh="bowden_lip_corner_up_right_c1"/>
             <geom name="bowden_lip_corner_up_right_c2" class="collision" mesh="bowden_lip_corner_up_right_c2"/>
             <geom name="bowden_lip_corner_up_right_c3" class="collision" mesh="bowden_lip_corner_up_right_c3"/>
+            <geom name="bowden_lip_corner_up_right_c4" class="collision" mesh="bowden_lip_corner_up_right_c4"/>
             <geom name="bowden_lip_corner_down_left_c0" class="collision" mesh="bowden_lip_corner_down_left_c0"/>
             <geom name="bowden_lip_corner_down_left_c1" class="collision" mesh="bowden_lip_corner_down_left_c1"/>
             <geom name="bowden_lip_corner_down_left_c2" class="collision" mesh="bowden_lip_corner_down_left_c2"/>
@@ -1832,6 +1835,7 @@
             <geom name="bowden_lip_corner_down_left_c6" class="collision" mesh="bowden_lip_corner_down_left_c6"/>
             <geom name="bowden_lip_corner_down_left_c7" class="collision" mesh="bowden_lip_corner_down_left_c7"/>
             <geom name="bowden_lip_corner_down_left_c8" class="collision" mesh="bowden_lip_corner_down_left_c8"/>
+            <geom name="bowden_lip_corner_down_left_c9" class="collision" mesh="bowden_lip_corner_down_left_c9"/>
             <geom name="bowden_lip_corner_down_right_c0" class="collision" mesh="bowden_lip_corner_down_right_c0"/>
             <geom name="bowden_lip_corner_down_right_c1" class="collision" mesh="bowden_lip_corner_down_right_c1"/>
             <geom name="bowden_lip_corner_down_right_c2" class="collision" mesh="bowden_lip_corner_down_right_c2"/>
@@ -1841,6 +1845,7 @@
             <geom name="bowden_lip_corner_down_right_c6" class="collision" mesh="bowden_lip_corner_down_right_c6"/>
             <geom name="bowden_lip_corner_down_right_c7" class="collision" mesh="bowden_lip_corner_down_right_c7"/>
             <geom name="bowden_lip_corner_down_right_c8" class="collision" mesh="bowden_lip_corner_down_right_c8"/>
+            <geom name="bowden_lip_corner_down_right_c9" class="collision" mesh="bowden_lip_corner_down_right_c9"/>
             <geom name="bowden_upper_lip_c0" class="collision" mesh="bowden_upper_lip_c0"/>
             <geom name="bowden_upper_lip_c1" class="collision" mesh="bowden_upper_lip_c1"/>
             <geom name="bowden_upper_lip_c2" class="collision" mesh="bowden_upper_lip_c2"/>
@@ -1852,6 +1857,7 @@
             <geom name="bowden_lower_lip_c5" class="collision" mesh="bowden_lower_lip_c5"/>
             <geom name="bowden_lower_lip_c6" class="collision" mesh="bowden_lower_lip_c6"/>
             <geom name="bowden_lower_lip_c7" class="collision" mesh="bowden_lower_lip_c7"/>
+            <geom name="bowden_lower_lip_c8" class="collision" mesh="bowden_lower_lip_c8"/>
             <geom name="pi" class="collision" mesh="pi_hull"/>
             <geom name="servo_hat_1" class="collision" mesh="servo_hat_1_hull"/>
             <geom name="servo_hat_2" class="collision" mesh="servo_hat_2_hull"/>
@@ -2161,27 +2167,27 @@
     <joint joint1="eyelid_lower_right" joint2="eyelid_upper_right" polycoef="0 -0.4 0 0 0"/>
   </equality>
   <actuator>
-    <position name="hip_yaw_left" joint="hip_yaw_left" kp="2000" dampratio="1" ctrlrange="-0.523599 0.523599" forcerange="-200 200"/>
-    <position name="hip_roll_left" joint="hip_roll_left" kp="1420" dampratio="1" ctrlrange="-0.436332 0.785398" forcerange="-142 142"/>
-    <position name="hip_pitch_left" joint="hip_pitch_left" kp="2000" dampratio="1" ctrlrange="-1.91986 0.523599" forcerange="-200 200"/>
-    <position name="knee_left" joint="knee_left" kp="1420" dampratio="1" ctrlrange="0 2.35619" forcerange="-142 142"/>
-    <position name="ankle_pitch_left" joint="ankle_pitch_left" kp="1610.37" dampratio="1" ctrlrange="-0.698132 0.698132" forcerange="-161.037 161.037"/>
-    <position name="ankle_roll_left" joint="ankle_roll_left" kp="1579.19" dampratio="1" ctrlrange="-0.436332 0.436332" forcerange="-157.919 157.919"/>
-    <position name="hip_yaw_right" joint="hip_yaw_right" kp="2000" dampratio="1" ctrlrange="-0.523599 0.523599" forcerange="-200 200"/>
-    <position name="hip_roll_right" joint="hip_roll_right" kp="1420" dampratio="1" ctrlrange="-0.785398 0.436332" forcerange="-142 142"/>
-    <position name="hip_pitch_right" joint="hip_pitch_right" kp="2000" dampratio="1" ctrlrange="-1.91986 0.523599" forcerange="-200 200"/>
-    <position name="knee_right" joint="knee_right" kp="1420" dampratio="1" ctrlrange="0 2.35619" forcerange="-142 142"/>
-    <position name="ankle_pitch_right" joint="ankle_pitch_right" kp="1610.37" dampratio="1" ctrlrange="-0.698132 0.698132" forcerange="-161.037 161.037"/>
-    <position name="ankle_roll_right" joint="ankle_roll_right" kp="1579.19" dampratio="1" ctrlrange="-0.436332 0.436332" forcerange="-157.919 157.919"/>
+    <position name="hip_yaw_left" joint="hip_yaw_left" kp="1700" dampratio="1" ctrlrange="-0.523599 0.523599" forcerange="-170 170"/>
+    <position name="hip_roll_left" joint="hip_roll_left" kp="1570" dampratio="1" ctrlrange="-0.436332 0.785398" forcerange="-157 157"/>
+    <position name="hip_pitch_left" joint="hip_pitch_left" kp="1700" dampratio="1" ctrlrange="-1.91986 0.523599" forcerange="-170 170"/>
+    <position name="knee_left" joint="knee_left" kp="1570" dampratio="1" ctrlrange="0 2.35619" forcerange="-157 157"/>
+    <position name="ankle_pitch_left" joint="ankle_pitch_left" kp="1840.43" dampratio="1" ctrlrange="-0.698132 0.698132" forcerange="-184.043 184.043"/>
+    <position name="ankle_roll_left" joint="ankle_roll_left" kp="1804.79" dampratio="1" ctrlrange="-0.436332 0.436332" forcerange="-180.479 180.479"/>
+    <position name="hip_yaw_right" joint="hip_yaw_right" kp="1700" dampratio="1" ctrlrange="-0.523599 0.523599" forcerange="-170 170"/>
+    <position name="hip_roll_right" joint="hip_roll_right" kp="1570" dampratio="1" ctrlrange="-0.785398 0.436332" forcerange="-157 157"/>
+    <position name="hip_pitch_right" joint="hip_pitch_right" kp="1700" dampratio="1" ctrlrange="-1.91986 0.523599" forcerange="-170 170"/>
+    <position name="knee_right" joint="knee_right" kp="1570" dampratio="1" ctrlrange="0 2.35619" forcerange="-157 157"/>
+    <position name="ankle_pitch_right" joint="ankle_pitch_right" kp="1840.43" dampratio="1" ctrlrange="-0.698132 0.698132" forcerange="-184.043 184.043"/>
+    <position name="ankle_roll_right" joint="ankle_roll_right" kp="1804.79" dampratio="1" ctrlrange="-0.436332 0.436332" forcerange="-180.479 180.479"/>
     <position name="waist_yaw" joint="waist_yaw" kp="600" dampratio="1" ctrlrange="-1.5708 1.5708" forcerange="-60 60"/>
-    <position name="shoulder_pitch_left" joint="shoulder_pitch_left" kp="1050" dampratio="1" ctrlrange="-3.14159 1.0472" forcerange="-105 105"/>
-    <position name="shoulder_roll_left" joint="shoulder_roll_left" kp="1050" dampratio="1" ctrlrange="0 1.5708" forcerange="-105 105"/>
-    <position name="shoulder_yaw_left" joint="shoulder_yaw_left" kp="340" dampratio="1" ctrlrange="-1.5708 1.5708" forcerange="-34 34"/>
+    <position name="shoulder_pitch_left" joint="shoulder_pitch_left" kp="1200" dampratio="1" ctrlrange="-3.14159 1.0472" forcerange="-120 120"/>
+    <position name="shoulder_roll_left" joint="shoulder_roll_left" kp="1200" dampratio="1" ctrlrange="0 1.5708" forcerange="-120 120"/>
+    <position name="shoulder_yaw_left" joint="shoulder_yaw_left" kp="300" dampratio="1" ctrlrange="-1.5708 1.5708" forcerange="-30 30"/>
     <position name="elbow_left" joint="elbow_left" kp="600" dampratio="1" ctrlrange="-2.0944 0" forcerange="-60 60"/>
     <position name="wrist_roll_left" joint="wrist_roll_left" kp="49" dampratio="1" ctrlrange="-2.61799 2.61799" forcerange="-4.9 4.9"/>
-    <position name="shoulder_pitch_right" joint="shoulder_pitch_right" kp="1050" dampratio="1" ctrlrange="-3.14159 1.0472" forcerange="-105 105"/>
-    <position name="shoulder_roll_right" joint="shoulder_roll_right" kp="1050" dampratio="1" ctrlrange="-1.5708 0" forcerange="-105 105"/>
-    <position name="shoulder_yaw_right" joint="shoulder_yaw_right" kp="340" dampratio="1" ctrlrange="-1.5708 1.5708" forcerange="-34 34"/>
+    <position name="shoulder_pitch_right" joint="shoulder_pitch_right" kp="1200" dampratio="1" ctrlrange="-3.14159 1.0472" forcerange="-120 120"/>
+    <position name="shoulder_roll_right" joint="shoulder_roll_right" kp="1200" dampratio="1" ctrlrange="-1.5708 0" forcerange="-120 120"/>
+    <position name="shoulder_yaw_right" joint="shoulder_yaw_right" kp="300" dampratio="1" ctrlrange="-1.5708 1.5708" forcerange="-30 30"/>
     <position name="elbow_right" joint="elbow_right" kp="600" dampratio="1" ctrlrange="-2.0944 0" forcerange="-60 60"/>
     <position name="wrist_roll_right" joint="wrist_roll_right" kp="49" dampratio="1" ctrlrange="-2.61799 2.61799" forcerange="-4.9 4.9"/>
     <position name="neck_yaw" joint="neck_yaw" kp="49" dampratio="1" ctrlrange="-1.39626 1.39626" forcerange="-4.9 4.9"/>

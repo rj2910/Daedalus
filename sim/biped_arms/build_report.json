@@ -1,6 +1,6 @@
 {
   "robot": "biped_arms",
-  "floating_base": false,
+  "floating_base": true,
   "torque_limit": "peak",
   "files": {
     "urdf": "sim/biped_arms/biped_arms.urdf",
@@ -472,87 +472,102 @@
     "hip_yaw_left": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         -0.5236,
         0.5236
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "hip_roll_left": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         -0.43633,
         0.7854
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "hip_pitch_left": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         -1.91986,
         0.5236
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "knee_left": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         0.0,
         2.35619
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "ankle_pitch_left": {
       "type": "revolute",
       "actuator": "myactuator-x8-120",
-      "force_limit": 105,
+      "force_limit": 120,
       "rated": 43,
-      "peak": 105,
-      "kp": 1050.0,
+      "peak": 120,
+      "kp": 1200.0,
       "kv": "dampratio 1",
       "armature": 0.022327,
-      "damping": 0.39475,
+      "damping": 0.45115,
       "velocity": 13.2994,
       "range": [
         -0.69813,
         0.69813
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "ankle_roll_left": {
       "type": "revolute",
@@ -569,92 +584,110 @@
         -0.43633,
         0.43633
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "hip_yaw_right": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         -0.5236,
         0.5236
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "hip_roll_right": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         -0.7854,
         0.43633
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "hip_pitch_right": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         -1.91986,
         0.5236
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "knee_right": {
       "type": "revolute",
       "actuator": "myactuator-x10-200",
-      "force_limit": 200,
+      "force_limit": 170,
       "rated": 60,
-      "peak": 200,
-      "kp": 2000.0,
+      "peak": 170,
+      "kp": 1700.0,
       "kv": "dampratio 1",
       "armature": 0.04539,
-      "damping": 1.29045,
+      "damping": 1.09688,
       "velocity": 7.7493,
       "range": [
         0.0,
         2.35619
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "ankle_pitch_right": {
       "type": "revolute",
       "actuator": "myactuator-x8-120",
-      "force_limit": 105,
+      "force_limit": 120,
       "rated": 43,
-      "peak": 105,
-      "kp": 1050.0,
+      "peak": 120,
+      "kp": 1200.0,
       "kv": "dampratio 1",
       "armature": 0.022327,
-      "damping": 0.39475,
+      "damping": 0.45115,
       "velocity": 13.2994,
       "range": [
         -0.69813,
         0.69813
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "ankle_roll_right": {
       "type": "revolute",
@@ -671,7 +704,10 @@
         -0.43633,
         0.43633
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "shoulder_yaw_left": {
       "type": "revolute",
@@ -688,24 +724,30 @@
         -1.5708,
         1.5708
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "shoulder_pitch_left": {
       "type": "revolute",
       "actuator": "myactuator-x4-36-l",
-      "force_limit": 34,
+      "force_limit": 30,
       "rated": 10.5,
-      "peak": 34,
-      "kp": 340.0,
+      "peak": 30,
+      "kp": 300.0,
       "kv": "dampratio 1",
       "armature": 0.006351,
-      "damping": 0.19559,
+      "damping": 0.17258,
       "velocity": 8.6917,
       "range": [
         -2.44346,
         1.5708
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "elbow_pitch_left": {
       "type": "revolute",
@@ -722,7 +764,10 @@
         -0.95993,
         3.05433
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "wrist_pitch_left": {
       "type": "revolute",
@@ -739,7 +784,10 @@
         -2.87979,
         0.7854
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "wrist_roll_left": {
       "type": "revolute",
@@ -756,7 +804,10 @@
         -3.14159,
         3.14159
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "gripper_left": {
       "type": "prismatic",
@@ -773,7 +824,10 @@
         -0.01,
         0.015
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "gripper_mimic_left": {
       "type": "prismatic",
@@ -790,7 +844,10 @@
         -0.01,
         0.015
       ],
-      "mimic_of": "gripper_left"
+      "mimic_of": "gripper_left",
+      "mimic_ratio": 1.0,
+      "mimic_offset": 0.0,
+      "mimic_source": "spec"
     },
     "shoulder_yaw_right": {
       "type": "revolute",
@@ -807,24 +864,30 @@
         -1.5708,
         1.5708
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "shoulder_pitch_right": {
       "type": "revolute",
       "actuator": "myactuator-x4-36-l",
-      "force_limit": 34,
+      "force_limit": 30,
       "rated": 10.5,
-      "peak": 34,
-      "kp": 340.0,
+      "peak": 30,
+      "kp": 300.0,
       "kv": "dampratio 1",
       "armature": 0.006351,
-      "damping": 0.19559,
+      "damping": 0.17258,
       "velocity": 8.6917,
       "range": [
         -2.44346,
         1.5708
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "elbow_pitch_right": {
       "type": "revolute",
@@ -841,7 +904,10 @@
         -0.95993,
         3.05433
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "wrist_pitch_right": {
       "type": "revolute",
@@ -858,7 +924,10 @@
         -2.87979,
         0.7854
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "wrist_roll_right": {
       "type": "revolute",
@@ -875,7 +944,10 @@
         -3.14159,
         3.14159
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "gripper_right": {
       "type": "prismatic",
@@ -892,7 +964,10 @@
         -0.01,
         0.015
       ],
-      "mimic_of": null
+      "mimic_of": null,
+      "mimic_ratio": null,
+      "mimic_offset": null,
+      "mimic_source": null
     },
     "gripper_mimic_right": {
       "type": "prismatic",
@@ -909,7 +984,10 @@
         -0.01,
         0.015
       ],
-      "mimic_of": "gripper_right"
+      "mimic_of": "gripper_right",
+      "mimic_ratio": 1.0,
+      "mimic_offset": 0.0,
+      "mimic_source": "spec"
     }
   },
   "collision_meshes": {
@@ -966,15 +1044,7 @@
     "actuator_gripper_right": 1,
     "actuator_shoulder_yaw_right": 1
   },
-  "contact_excludes": [
-    [
-      "hip_yaw_bracket_left",
-      "pelvis"
-    ],
-    [
-      "hip_yaw_bracket_right",
-      "pelvis"
-    ]
-  ],
+  "coacd_refined": {},
+  "contact_excludes": [],
   "warnings": []
 }

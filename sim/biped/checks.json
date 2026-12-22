@@ -14,25 +14,25 @@
     "max_tracking_error": {
       "hip_yaw_left": 0.47,
       "hip_yaw_left_unit": "deg",
-      "hip_roll_left": 7.86,
+      "hip_roll_left": 7.89,
       "hip_roll_left_unit": "deg",
-      "hip_pitch_left": 5.2,
+      "hip_pitch_left": 2.19,
       "hip_pitch_left_unit": "deg",
-      "knee_left": 17.56,
+      "knee_left": 18.05,
       "knee_left_unit": "deg",
-      "ankle_pitch_left": 0.54,
+      "ankle_pitch_left": 0.45,
       "ankle_pitch_left_unit": "deg",
       "ankle_roll_left": 0.21,
       "ankle_roll_left_unit": "deg",
       "hip_yaw_right": 0.47,
       "hip_yaw_right_unit": "deg",
-      "hip_roll_right": 8.12,
+      "hip_roll_right": 8.16,
       "hip_roll_right_unit": "deg",
-      "hip_pitch_right": 5.2,
+      "hip_pitch_right": 2.19,
       "hip_pitch_right_unit": "deg",
-      "knee_right": 17.56,
+      "knee_right": 18.05,
       "knee_right_unit": "deg",
-      "ankle_pitch_right": 0.54,
+      "ankle_pitch_right": 0.45,
       "ankle_pitch_right_unit": "deg",
       "ankle_roll_right": 0.21,
       "ankle_roll_right_unit": "deg"
@@ -55,8 +55,8 @@
           45.0
         ],
         "reached": [
-          -17.9,
-          45.0
+          -17.8,
+          45.1
         ],
         "blocked_end": -25.0,
         "first_contact_at": -13.0,
@@ -73,8 +73,8 @@
           30.0
         ],
         "reached": [
-          -110.0,
-          30.0
+          -110.4,
+          30.3
         ]
       },
       "knee_left": {
@@ -135,8 +135,8 @@
           25.0
         ],
         "reached": [
-          -45.0,
-          17.9
+          -45.1,
+          17.8
         ],
         "blocked_end": 25.0,
         "first_contact_at": 13.0,
@@ -153,8 +153,8 @@
           30.0
         ],
         "reached": [
-          -110.0,
-          30.0
+          -110.4,
+          30.3
         ]
       },
       "knee_right": {
@@ -164,7 +164,7 @@
         ],
         "reached": [
           0.0,
-          118.8
+          118.7
         ],
         "blocked_end": 135.0,
         "first_contact_at": 114.5,
@@ -207,8 +207,8 @@
           45.0
         ],
         "reached": [
-          -17.9,
-          45.0
+          -17.8,
+          45.1
         ],
         "blocked_end": -25.0,
         "first_contact_at": -13.0,
@@ -247,8 +247,8 @@
           25.0
         ],
         "reached": [
-          -45.0,
-          17.9
+          -45.1,
+          17.8
         ],
         "blocked_end": 25.0,
         "first_contact_at": 13.0,
@@ -266,7 +266,7 @@
         ],
         "reached": [
           0.0,
-          118.8
+          118.7
         ],
         "blocked_end": 135.0,
         "first_contact_at": 114.5,
@@ -296,86 +296,86 @@
     "ok": true,
     "seconds": 5.0,
     "generated_kp": {
-      "hip_yaw_left": 2000.0,
-      "hip_roll_left": 2000.0,
-      "hip_pitch_left": 2000.0,
-      "knee_left": 2000.0,
-      "ankle_pitch_left": 1050.0,
+      "hip_yaw_left": 1700.0,
+      "hip_roll_left": 1700.0,
+      "hip_pitch_left": 1700.0,
+      "knee_left": 1700.0,
+      "ankle_pitch_left": 1200.0,
       "ankle_roll_left": 600.0,
-      "hip_yaw_right": 2000.0,
-      "hip_roll_right": 2000.0,
-      "hip_pitch_right": 2000.0,
-      "knee_right": 2000.0,
-      "ankle_pitch_right": 1050.0,
+      "hip_yaw_right": 1700.0,
+      "hip_roll_right": 1700.0,
+      "hip_pitch_right": 1700.0,
+      "knee_right": 1700.0,
+      "ankle_pitch_right": 1200.0,
       "ankle_roll_right": 600.0
     },
     "at_generated_gains": {
       "gain_scale": 1.0,
       "ok": true,
       "height_start_m": 0.6836,
-      "height_end_m": 0.6828,
-      "tilt_deg": 0.43,
-      "drift_xy_m": 0.0029,
+      "height_end_m": 0.683,
+      "tilt_deg": 0.44,
+      "drift_xy_m": 0.0028,
       "peak_force_fraction_of_limit": {
-        "hip_yaw_left": 0.003,
-        "hip_roll_left": 0.008,
+        "hip_yaw_left": 0.0,
+        "hip_roll_left": 0.002,
         "hip_pitch_left": 0.024,
-        "knee_left": 0.027,
-        "ankle_pitch_left": 0.067,
-        "ankle_roll_left": 0.013,
-        "hip_yaw_right": 0.003,
-        "hip_roll_right": 0.013,
-        "hip_pitch_right": 0.025,
-        "knee_right": 0.028,
-        "ankle_pitch_right": 0.067,
-        "ankle_roll_right": 0.013
+        "knee_left": 0.031,
+        "ankle_pitch_left": 0.054,
+        "ankle_roll_left": 0.005,
+        "hip_yaw_right": 0.0,
+        "hip_roll_right": 0.002,
+        "hip_pitch_right": 0.024,
+        "knee_right": 0.031,
+        "ankle_pitch_right": 0.054,
+        "ankle_roll_right": 0.005
       }
     },
     "min_gain_scale_that_stands": 0.1,
     "min_kp_that_stands": {
-      "hip_yaw_left": 200.0,
-      "hip_roll_left": 200.0,
-      "hip_pitch_left": 200.0,
-      "knee_left": 200.0,
-      "ankle_pitch_left": 105.0,
+      "hip_yaw_left": 170.0,
+      "hip_roll_left": 170.0,
+      "hip_pitch_left": 170.0,
+      "knee_left": 170.0,
+      "ankle_pitch_left": 120.0,
       "ankle_roll_left": 60.0,
-      "hip_yaw_right": 200.0,
-      "hip_roll_right": 200.0,
-      "hip_pitch_right": 200.0,
-      "knee_right": 200.0,
-      "ankle_pitch_right": 105.0,
+      "hip_yaw_right": 170.0,
+      "hip_roll_right": 170.0,
+      "hip_pitch_right": 170.0,
+      "knee_right": 170.0,
+      "ankle_pitch_right": 120.0,
       "ankle_roll_right": 60.0
     },
     "ladder": [
       {
         "gain_scale": 0.02,
         "ok": false,
-        "height_end_m": 0.0934,
-        "tilt_deg": 94.67
+        "height_end_m": 0.0918,
+        "tilt_deg": 95.91
       },
       {
         "gain_scale": 0.05,
         "ok": false,
         "height_end_m": 0.0989,
-        "tilt_deg": 90.14
+        "tilt_deg": 90.11
       },
       {
         "gain_scale": 0.1,
         "ok": true,
-        "height_end_m": 0.6756,
-        "tilt_deg": 5.85
+        "height_end_m": 0.6761,
+        "tilt_deg": 5.73
       },
       {
         "gain_scale": 0.2,
         "ok": true,
-        "height_end_m": 0.6805,
+        "height_end_m": 0.6807,
         "tilt_deg": 2.43
       },
       {
         "gain_scale": 0.5,
         "ok": true,
-        "height_end_m": 0.6823,
-        "tilt_deg": 0.89
+        "height_end_m": 0.6825,
+        "tilt_deg": 0.9
       }
     ]
   },

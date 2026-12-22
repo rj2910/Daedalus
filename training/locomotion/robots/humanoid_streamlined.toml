@@ -1,6 +1,6 @@
 # The slim 31-joint humanoid (docs/plans/STREAMLINED_HUMANOID_PLAN.md): parallel ankles and waist as virtual joints.
-# Mass: the MJCF holds the drawn parts only (40.3 kg). total_mass_kg below adds fasteners, wiring and covers: the spec
-# estimates 45.0 kg and the motor check uses 47.0 kg, so train at the middle, 46.0 kg; mass_scale (x0.9-1.1) and payload
+# Mass: the MJCF holds the drawn parts only (41.2 kg). total_mass_kg below adds fasteners, wiring and covers: the spec
+# estimates 45.3 kg and the motor check uses 47.3 kg, so train at the middle, 46.3 kg; mass_scale (x0.9-1.1) and payload
 # (-1 to +3 kg) then cover about 40 to 54 kg. (47.4 kg until 22 Dec, when the covers above the knee were left off.) Plan: docs/plans/STREAMLINED_WALKING_POLICY_PLAN.md.
 #   uv run stand_test.py --robot robots/humanoid_streamlined.toml
 
@@ -22,7 +22,7 @@ leg_collision_bodies = ["foot_left", "foot_right", "link_shank_left", "link_shan
 timestep = 0.005
 ctrl_dt = 0.02
 fall_height = 0.45
-total_mass_kg = 46.0                      # see the top; scales masses and inertias together (robot.py scale_to_mass)
+total_mass_kg = 46.3                      # see the top; scales masses and inertias together (robot.py scale_to_mass)
 policy_joints = "^(hip|knee|ankle)"       # the 12 leg joints
 # No motors on the real robot: locked rigid for training (the face and hands play no part in walking).
 freeze_joints = "^(finger|thumb)"
@@ -65,35 +65,35 @@ elbow_right = -0.52
 # the cranks see much less (ankle kd 3.7, waist 3.2): the limits bind at the corners.
 # Not trained on yet: S3 is the first run with them. Checked so far only by the stand test and S2 replay above.
 [[pd]]
-match = "^hip_pitch"                      # 200 N m peak
+match = "^hip_pitch"                      # X10-200, 170 N m peak
 kp = 500.0                                # MIT-mode limit (was 800 / 12)
 kd = 5.0
-effort = 200.0
+effort = 170.0                           # X10-200 peak (200 is stall); MyActuator sheet, 22 Dec
 [[pd]]
-match = "^knee"                           # X10-200, 200 N m peak
+match = "^knee"                           # X10-200, 170 N m peak
 kp = 500.0                                # MIT-mode limit (was 800 / 12)
 kd = 5.0
-effort = 200.0
+effort = 170.0                           # X10-200 peak; MyActuator sheet, 22 Dec
 [[pd]]
-match = "^hip_roll"                       # RH-25, 142 N m peak
+match = "^hip_roll"                       # RH-25, 157 N m peak
 kp = 500.0                                # MIT-mode limit (was 600 / 10)
 kd = 5.0
-effort = 142.0
+effort = 157.0                           # RH-25 peak; MyActuator sheet, 22 Dec
 [[pd]]
-match = "^hip_yaw"                        # X8-120, 105 N m peak
+match = "^hip_yaw"                        # X8-120, 120 N m peak
 kp = 500.0
 kd = 5.0                                  # MIT-mode limit (was 8)
-effort = 105.0
+effort = 120.0                           # X8-120 peak; MyActuator sheet, 22 Dec
 [[pd]]
 match = "^ankle_pitch"                    # crank gains through the RSU: see the note above
 kp = 600.0
 kd = 7.5                                  # was 10
-effort = 161.0
+effort = 183.2                           # RSU capacity with X8-120 at 120
 [[pd]]
 match = "^ankle_roll"                     # RSU capacity (engine/ankle/rsu.py), as the MJCF's force range
 kp = 450.0
 kd = 5.5                                  # was 8
-effort = 173.1
+effort = 197.8                           # RSU capacity with X8-120 at 120
 [[pd]]
 match = "^waist_yaw"                      # X6-60, 60 N m peak
 kp = 200.0
@@ -103,12 +103,12 @@ effort = 60.0
 match = "^waist_roll"                     # waist RSU (two X8-120s): roll capacity from engine/ankle/rsu.py
 kp = 200.0
 kd = 4.3                                  # crank limit through the RSU (was 5)
-effort = 148.2
+effort = 169.4                           # waist RSU, X8-120 at 120
 [[pd]]
 match = "^waist_pitch"                    # waist RSU: pitch capacity
 kp = 200.0
 kd = 4.3                                  # crank limit through the RSU (was 5)
-effort = 108.5
+effort = 124.0                           # waist RSU, X8-120 at 120
 [[pd]]
 match = "^(shoulder_pitch|shoulder_roll)"
 kp = 60.0
@@ -118,7 +118,7 @@ effort = 60.0
 match = "^(shoulder_yaw|elbow)"
 kp = 40.0
 kd = 1.0
-effort = 34.0
+effort = 30.0                           # X4-36-L peak; MyActuator sheet, 22 Dec
 [[pd]]
 match = "^(wrist|neck)"
 kp = 8.0

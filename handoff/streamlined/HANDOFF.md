@@ -29,7 +29,7 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 - **Idler bearings** on hip roll, knee, shoulder roll and elbow, merged with the hoops and slimmer arm links from this branch.
 - No clashes as built and in 25 poses (rechecked after the merge). Before the bearings, in 38 extreme poses the only hits are limb against limb: hand into belly, leg into a
   hanging hand, legs crossed. The controller must avoid those.
-- All sized motor joints pass. Tightest: knee 1.578x, wrist pitch 1.71x, wrist yaw 1.73x (limit 1.5x).
+- All sized motor joints pass. Tightest: knee 1.562x (1.578x before PR #27's converter bracket and relay mount were merged with #18, 22 Dec), wrist pitch 1.71x, wrist yaw 1.73x (limit 1.5x).
   Rerun 22 Dec after two changes: covers above the knee left off, deep squat leaning to -55°. The estimate is 45.0 kg.
   See `CAD_OPEN_ITEMS.md`.
 - Stress, 7075-T6 at yield, rerun on the merged parts: hip yaw cup 4.3x, hip pitch bracket 3.3x (it was 2.0x from 19 Dec, when d2fe5a2 opened its back for the roll motor to slide in, until the front

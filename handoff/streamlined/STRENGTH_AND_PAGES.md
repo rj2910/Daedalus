@@ -33,7 +33,7 @@ spec are being changed on `wave6/assembly-guide`: leave them alone here until th
 
 ## Next
 1. Walking gains tuned again on 19 Dec (results in `HANDOFF.md`); 18 clips on the website, the new one is a walk with a sideways push.
-2. Cap ankle push-off torque at about half of peak in the controller: both ankle motors stalled together would overload the shin.
+2. Cap ankle push-off torque at 52.5 N·m per crank motor in the controller (an absolute figure, kept from half of the old 105 N·m peak; about 44 % of the X8-120's 120 N·m): both ankle motors stalled together would overload the shin.
 3. Check the carbon shin channel's screwed joint. Wrist bracket is at 1.6x at servo stall.
 4. The knee is at 1.503x of a 1.5x target: take mass out before adding any.
 

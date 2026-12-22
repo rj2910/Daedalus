@@ -32,7 +32,8 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 - All sized motor joints pass. Tightest: knee 1.578x, wrist pitch 1.71x, wrist yaw 1.73x (limit 1.5x).
   Rerun 22 Dec after two changes: covers above the knee left off, deep squat leaning to -55°. The estimate is 45.0 kg.
   See `CAD_OPEN_ITEMS.md`.
-- Stress, 7075-T6 at yield, rerun on the merged parts: hip yaw cup 4.3x, hip pitch bracket 3.3x, hip yoke 2.2x, shank 3.1x, knee bearing
+- Stress, 7075-T6 at yield, rerun on the merged parts: hip yaw cup 4.3x, hip pitch bracket 3.3x (it was 2.0x from 19 Dec, when d2fe5a2 opened its back for the roll motor to slide in, until the front
+  gussets of 22 Dec; 2.9x at 5 mm elements), hip yoke 2.2x, shank 3.1x, knee bearing
   pin 2.8x (all at twice body weight on the toe); waist yaw cup 5.2x; at full motor stall: shoulder bracket 2.5x, shoulder bearing pin
   3.6x, shoulder yaw cup 7.2x, elbow bracket 3.3x, elbow bearing pin 3.0x, upper link 2.2x, forearm link 2.2x, wrist bracket 1.6x.
   Not changed by the merge, earlier run: wrist link 2.8x, hand mount 5.8x.

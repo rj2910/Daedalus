@@ -72,8 +72,11 @@ MOVES = [
     ("wrist", L("wrist_bracket"), None), ("wrist", L("actuator_wrist_pitch"), [m(OUT, -3), m(X, -100)]),
     ("wlink", L("wrist_link"), None), ("wlink", L("actuator_wrist_yaw"), [m(X, -100)]),
     ("wrist", "wlink", [m(DOWN, 120)]), ("wrist", L("wrist_pitch_pin"), [m(OUT, -80)]), ("wrist", L("wrist_pitch_pulley", "wrist_pulley_pitch", "wrist_belt_pitch"), [m(OUT, 80)]),
-    ("hand", L("palm"), None), *[("hand", L("actuator_" + f), [m(OUT, 80)]) for f in
-                                 ("finger_index_mcp", "finger_middle_mcp", "finger_ring_mcp", "finger_little_mcp", "thumb_rotation", "thumb_mcp")],
+    ("hand", L("palm"), None),
+    *[("hand", L(f"pin_finger_idler_{f}_{k}"), [m(OUT, 80)]) for f in ("index", "middle", "ring", "little") for k in "ab"],   # MR52 on its pin
+    *[("hand", L("actuator_" + f), [m(OUT, 80)]) for f in
+      ("finger_index_mcp", "finger_middle_mcp", "finger_ring_mcp", "finger_little_mcp", "thumb_rotation", "thumb_mcp")],
+    *[("hand", L(f"spool_finger_{f}"), [m(OUT, 80)]) for f in ("index", "middle", "ring", "little")],   # on the servo's spline; goes in with it
     ("hand", L("palm_back"), [m(OUT, 80)]), ("hand", L("hand_mount"), [m(DOWN, -80)]), ("hand", L("hand_mount_front"), [m(DOWN, -80)]),
     ("hand", L(*FINGERS), FLEX),                                                         # shown only: how they are held and driven is not designed yet
     ("wrist", "hand", [m(DOWN, 120)]), ("wrist", L("wrist_yaw_pin"), [m(X, 100)]), ("wrist", L("wrist_pulley_yaw"), [m(X, 80)]), ("wrist", L("wrist_belt_yaw"), FLEX),

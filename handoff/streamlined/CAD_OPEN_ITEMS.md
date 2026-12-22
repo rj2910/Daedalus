@@ -217,3 +217,34 @@ Checks:
   - The thumb drive.
   - Once the assembly guide's fasteners are counted in the torso, the knee is expected near 1.55x.
   - The concept covers on the website (`streamlined_concept.py`) show covers the robot no longer carries.
+
+### Hip pitch bracket gussets (added 22 Dec at the owner's go, from the perdix finding)
+
+**The problem.** Commit d2fe5a2 (19 Dec) opened the bracket behind the hip roll motor so the motor can slide in. With twice body
+weight on the toe, the bracket fell from 3.2x to 2.0x (246 MPa). The peak is where the 8 mm plate meets the motor's front ring,
+above the axis. `HANDOFF.md` still said 3.3x, from a run before that commit.
+
+**The fix.** Two gussets (`HIP_RIB` in `streamlined.py`), one above and one below the roll motor, at the front:
+- x 18-38 mm, 22 mm out from the plate's face, from 10 to 44 mm off the axis.
+- Everything inside the motor's radius is cut away, so the slide-in path stays open. Checked with `tools/assembly/check.py`:
+  113 moves, none blocked.
+
+| Toe case, `mountparts.py` + `fe.py` | 8 mm elements | 5 mm elements | Mid-foot |
+|---|---|---|---|
+| Before (open back) | 2.0x (246 MPa) | 2.0x | 3.3-3.5x |
+| With the gussets | **3.3x** (152 MPa) | 2.9x (173 MPa) | 4.8x |
+
+Smaller gussets tried:
+
+| Gusset | Toe case, 8 mm elements |
+|---|---|
+| 20-36 mm, 18 out | 2.5x |
+| 22-34 mm, 12 out | 2.4x |
+| 24-34 mm, 8 out | 2.4x |
+
+The chosen size is the smallest of those tried that gets back to the old 3.3x.
+- **Cost:** +20 g per bracket (0.228 to 0.248 kg).
+- **Knee:** 1.578x to 1.577x.
+- **Clash check:** none.
+- `tools/assembly/steps.py` now also places the finger spools and idlers, so every part has an assembly step.
+

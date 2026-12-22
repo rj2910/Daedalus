@@ -437,6 +437,9 @@ def ring_band(joint, at, axis, sg, t, depth, window):
     return out & window
 
 
+HIP_RIB = (18.0, 38.0, 22.0, 44.0)    # hip pitch bracket gussets: x from, x to, out from the plate's face, height from the axis
+
+
 def leg(rig, pelvis, side):
     s = 1 if side == "left" else -1
     y0 = s * Y_LEG
@@ -457,6 +460,11 @@ def leg(rig, pelvis, side):
     b = _cyl(flange("hip_pitch", 48), PLATE, (0, s * (Y_PLATE - PLATE / 2), Z_HIP), "y")
     b += _box(-32, 32, *Y(Y_PLATE - PLATE, Y_PLATE + 16), Z_HIP - 38, Z_HIP + 42)
     b -= _cyl(24, 60, (0, s * Y_PLATE, Z_HIP), "y")       # only the bolt ring is loaded
+    # Gussets above and below the roll motor where the plate meets its front ring: d2fe5a2 opened the back so the motor slides in,
+    # and the toe case fell from 3.2x to 2.0x, peaking here (perdix, 22 Dec). All outside the motor's radius: the slide-in path stays.
+    x0, x1, dy, dz = HIP_RIB
+    for sz in (1, -1):
+        b += _box(x0, x1, *Y(Y_PLATE - PLATE, Y_PLATE + dy), *sorted((Z_HIP + sz * 10, Z_HIP + sz * dz)))
     b = b - roll_cut + lip("hip_roll", (0, y0, Z_HIP), "x", 1)
     xs = -LEN("hip_roll") / 2 - GAP - REAR_ROOM + 0.6      # strap behind the roll motor; the plugs sit above and below it
     b += (_box(xs, -24, *Y(Y_PLATE - PLATE, Y_PLATE), Z_HIP - 28, Z_HIP + 28) + _box(xs, -41.5, *Y(Y_PLATE - PLATE, Y_PLATE + 10), Z_HIP - 28, Z_HIP + 28) - roll_cut)

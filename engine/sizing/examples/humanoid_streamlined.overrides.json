@@ -27,11 +27,11 @@
    ]
   },
   "hip_pitch_bracket_left": {
-   "mass_kg": 0.2489,
+   "mass_kg": 0.2704,
    "com_mm": [
-    4.3,
-    84.8,
-    684.0
+    6.5,
+    84.3,
+    683.3
    ]
   },
   "hip_strap_left": {
@@ -91,7 +91,7 @@
    ]
   },
   "link_thigh_left": {
-   "mass_kg": 0.2931,
+   "mass_kg": 0.2932,
    "com_mm": [
     16.7,
     133.0,
@@ -299,11 +299,11 @@
    ]
   },
   "hip_pitch_bracket_right": {
-   "mass_kg": 0.2489,
+   "mass_kg": 0.2704,
    "com_mm": [
-    4.3,
-    -84.8,
-    684.0
+    6.5,
+    -84.3,
+    683.3
    ]
   },
   "hip_strap_right": {
@@ -363,7 +363,7 @@
    ]
   },
   "link_thigh_right": {
-   "mass_kg": 0.2931,
+   "mass_kg": 0.2932,
    "com_mm": [
     16.7,
     -133.0,

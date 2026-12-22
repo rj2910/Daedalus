@@ -41,7 +41,7 @@
       "name": "Hip pitch bracket left (aluminium 7075-T6)",
       "layer": "structure",
       "side": "left",
-      "mass_kg": 0.2284
+      "mass_kg": 0.2482
     },
     {
       "label": "hip_strap_left",
@@ -291,7 +291,7 @@
       "name": "Hip pitch bracket right (aluminium 7075-T6)",
       "layer": "structure",
       "side": "right",
-      "mass_kg": 0.2284
+      "mass_kg": 0.2482
     },
     {
       "label": "hip_strap_right",
@@ -1966,7 +1966,7 @@
         40
       ],
       "actuator": "myactuator-x10-200",
-      "required_torque_nm": 19.561
+      "required_torque_nm": 19.584
     },
     {
       "name": "hip_roll_left_mount",
@@ -2004,7 +2004,7 @@
         45
       ],
       "actuator": "myactuator-rh-25",
-      "required_torque_nm": 61.012
+      "required_torque_nm": 61.066
     },
     {
       "name": "bearing_hip_roll_left_fit",
@@ -2106,7 +2106,7 @@
         45
       ],
       "actuator": "myactuator-x8-120",
-      "required_torque_nm": 21.282
+      "required_torque_nm": 21.3
     },
     {
       "name": "thigh_tube_left_bond",
@@ -2160,7 +2160,7 @@
         150
       ],
       "actuator": "myactuator-x10-200",
-      "required_torque_nm": 38.002
+      "required_torque_nm": 38.04
     },
     {
       "name": "bearing_knee_left_fit",
@@ -2261,7 +2261,7 @@
         -40,
         40
       ],
-      "required_torque_nm": 45.519
+      "required_torque_nm": 45.561
     },
     {
       "name": "ankle_roll_left",
@@ -2282,7 +2282,7 @@
         -20,
         20
       ],
-      "required_torque_nm": 19.707
+      "required_torque_nm": 19.725
     },
     {
       "name": "pin_ankle_shaft_left_fix",
@@ -2427,7 +2427,7 @@
         128.5,
         231.0
       ],
-      "required_torque_nm": 23.439
+      "required_torque_nm": 23.461
     },
     {
       "name": "ankle_rod_a_left",
@@ -2460,7 +2460,7 @@
         128.5,
         134.0
       ],
-      "required_torque_nm": 23.076
+      "required_torque_nm": 23.097
     },
     {
       "name": "ankle_rod_b_left",
@@ -2546,7 +2546,7 @@
         40
       ],
       "actuator": "myactuator-x10-200",
-      "required_torque_nm": 19.565
+      "required_torque_nm": 19.588
     },
     {
       "name": "hip_roll_right_mount",
@@ -2584,7 +2584,7 @@
         20
       ],
       "actuator": "myactuator-rh-25",
-      "required_torque_nm": 60.911
+      "required_torque_nm": 60.966
     },
     {
       "name": "bearing_hip_roll_right_fit",
@@ -2686,7 +2686,7 @@
         45
       ],
       "actuator": "myactuator-x8-120",
-      "required_torque_nm": 21.247
+      "required_torque_nm": 21.265
     },
     {
       "name": "thigh_tube_right_bond",
@@ -2740,7 +2740,7 @@
         150
       ],
       "actuator": "myactuator-x10-200",
-      "required_torque_nm": 38.017
+      "required_torque_nm": 38.055
     },
     {
       "name": "bearing_knee_right_fit",
@@ -2841,7 +2841,7 @@
         -40,
         40
       ],
-      "required_torque_nm": 45.523
+      "required_torque_nm": 45.566
     },
     {
       "name": "ankle_roll_right",
@@ -2862,7 +2862,7 @@
         -20,
         20
       ],
-      "required_torque_nm": 19.707
+      "required_torque_nm": 19.725
     },
     {
       "name": "pin_ankle_shaft_right_fix",
@@ -3007,7 +3007,7 @@
         -128.5,
         231.0
       ],
-      "required_torque_nm": 23.442
+      "required_torque_nm": 23.464
     },
     {
       "name": "ankle_rod_a_right",
@@ -3040,7 +3040,7 @@
         -128.5,
         134.0
       ],
-      "required_torque_nm": 23.079
+      "required_torque_nm": 23.101
     },
     {
       "name": "ankle_rod_b_right",
@@ -6243,6 +6243,6 @@
   "estimates": {
     "total_mass_kg": 45.0,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 40.85 kg (aluminium 7.88, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, printed 0.96, electronics 2.03), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +0.5 kg allowance for covers. CoM [2.5, -0.1, 634.2] mm."
+    "notes": "Modelled parts 40.89 kg (aluminium 7.91, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, printed 0.96, electronics 2.03), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +0.5 kg allowance for covers. CoM [2.5, -0.1, 634.3] mm."
   }
 }

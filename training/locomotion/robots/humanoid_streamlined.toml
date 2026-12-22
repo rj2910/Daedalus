@@ -1,5 +1,5 @@
 # The slim 31-joint humanoid (docs/plans/STREAMLINED_HUMANOID_PLAN.md): parallel ankles and waist as virtual joints.
-# Mass: the MJCF holds the drawn parts only (40.3 kg). total_mass_kg below adds fasteners, wiring and covers: the spec
+# Mass: the MJCF holds the drawn parts only (40.8 kg). total_mass_kg below adds fasteners, wiring and covers: the spec
 # estimates 46.5 kg and the motor check uses 48.4 kg, so train at about the middle, 47.4 kg; mass_scale (x0.9-1.1) and
 # payload (-1 to +3 kg) then cover about 42 to 55 kg. Plan: docs/plans/STREAMLINED_WALKING_POLICY_PLAN.md.
 #   uv run stand_test.py --robot robots/humanoid_streamlined.toml

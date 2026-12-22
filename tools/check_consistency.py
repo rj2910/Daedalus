@@ -15,7 +15,7 @@ For each robot with spec/examples/<id>.robot.json and sim/<id>/<id>.{urdf,xml} i
              waist through engine/ankle/rsu.py, via build.transmission_drives) against URDF effort/velocity and
              MJCF actuatorfrcrange / actuator forcerange; joint actuator against the part that `drives` it
   masses     URDF link mass and inertia against the MJCF body; the drawn total against the spec's estimates and
-             build_report.json
+             build_report.json; every spec part present in the generated model at the spec's mass
   training   each training/locomotion/robots/*.toml whose source points at the robot: root_body, foot_bodies,
              foot_geoms, policy_joints, freeze_joints, default_pose, [[pd]] matches (first match wins, as in
              training/locomotion/robot.py) and [[pd]] effort against the MJCF force limit
@@ -415,13 +415,39 @@ def check_robot(rid: str, catalog: dict, build, configs: list[tuple[Path, dict]]
                 and not close(rm["spec_estimate_total_kg"], est["total_mass_kg"], 1e-6):
             add("mass.build_report", "spec_estimate_total_kg", f"spec estimate is now {est['total_mass_kg']} kg, "
                 f"build_report.json recorded {rm['spec_estimate_total_kg']} kg (generated files are older)")
-    act_kg = sum(catalog[p["actuator"]]["mass_kg"] for p in spec.get("parts", []) if p.get("actuator") in catalog)
-    if est.get("actuator_mass_kg") is not None and not close(act_kg, est["actuator_mass_kg"], TOTAL_MASS_TOL):
-        add("mass.actuators", "actuator_mass_kg", f"spec estimate {est['actuator_mass_kg']} kg, catalog masses of "
-            f"the spec's actuator parts sum to {act_kg:.4g} kg")
-    if rm.get("actuator_kg") is not None and not close(rm["actuator_kg"], act_kg, TOTAL_MASS_TOL):
-        add("mass.build_report", "actuator_kg", f"build_report.json {rm['actuator_kg']} kg of actuators, the "
-            f"catalog now gives {act_kg:.4g} kg (generated files are older)")
+    # actuator_mass_kg counts every part in the actuators layer: catalog motors at their catalog mass, and motors with
+    # no catalog id yet (the finger servos) at their own mass_kg, as the CAD templates do.
+    cat_kg = sum(catalog[p["actuator"]]["mass_kg"] for p in spec.get("parts", []) if p.get("actuator") in catalog)
+    layer_kg = sum(catalog[p["actuator"]]["mass_kg"] if p.get("actuator") in catalog else p.get("mass_kg", 0.0)
+                   for p in spec.get("parts", []) if p.get("layer") == "actuators" or p.get("actuator"))
+    if est.get("actuator_mass_kg") is not None and not close(layer_kg, est["actuator_mass_kg"], TOTAL_MASS_TOL):
+        add("mass.actuators", "actuator_mass_kg", f"spec estimate {est['actuator_mass_kg']} kg, the spec's actuator "
+            f"parts (catalog mass, else mass_kg) sum to {layer_kg:.4g} kg")
+    if rm.get("actuator_kg") is not None and not close(rm["actuator_kg"], cat_kg, TOTAL_MASS_TOL):
+        add("mass.build_report", "actuator_kg", f"build_report.json {rm['actuator_kg']} kg of catalog actuators, the "
+            f"spec and catalog now give {cat_kg:.4g} kg (generated files are older)")
+    # Every spec part must be in the generated model at the mass sim/build.py gives it (stale sim files otherwise).
+    rparts = report.get("parts", {})
+    if rparts:
+        spec_parts = {p["label"]: p for p in spec.get("parts", [])}
+        missing = [l for l in spec_parts if l not in rparts]
+        extra = [l for l in rparts if l not in spec_parts]
+        if missing:
+            add("sim.stale_parts", "missing", f"{len(missing)} spec parts are not in the generated model "
+                f"(build_report.json), e.g. {', '.join(missing[:4])}: rerun sim/build.py {rid}")
+        if extra:
+            add("sim.stale_parts", "extra", f"{len(extra)} parts in the generated model are not in the spec, e.g. "
+                f"{', '.join(extra[:4])}: rerun sim/build.py {rid}")
+        changed = []
+        for l, p in spec_parts.items():
+            want = (catalog[p["actuator"]]["mass_kg"] if p.get("actuator") in catalog else p.get("mass_kg",
+                    (p.get("printed") or {}).get("grams", None) and p["printed"]["grams"] / 1000.0))
+            got = rparts.get(l, {}).get("mass_kg")
+            if want is not None and got is not None and not close(want, got):
+                changed.append(f"{l} {got} -> {want:.4g}")
+        if changed:
+            add("sim.stale_masses", "parts", f"{len(changed)} part masses in the generated model differ from the "
+                f"spec, e.g. {'; '.join(changed[:3])}: rerun sim/build.py {rid}")
     if est.get("total_mass_kg") is not None:
         e = est["total_mass_kg"]
         if e < total_m * (1 - TOTAL_MASS_TOL):

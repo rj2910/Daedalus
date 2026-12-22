@@ -44,39 +44,6 @@ reason = "The jaw servo is part of the face, which plays no part in walking: loc
 # Known mismatches: real, listed for the owner (do not change the existing robots without the owner's go)
 # ---------------------------------------------------------------------------------------------------------------
 [[allow]]
-robot = "biped"
-code = "training\\.pd_effort"
-subject = ".*:(hip_yaw|hip_roll|ankle_roll)_(left|right)"
-kind = "known"
-reason = "daedalus_biped.toml's [[pd]] efforts for hip yaw, hip roll (105 N m, an X8-120's) and ankle roll (34 N m, an X4-36's) are from older actuators; the spec now has X10-200 (200 N m) and X6-60 (60 N m). Training caps them below the motors."
-
-[[allow]]
-robot = "humanoid_expressive_parallel_ankle"
-code = "training\\.pd_effort"
-subject = ".*:elbow_(left|right)"
-kind = "known"
-reason = "[[pd]] '^(shoulder_yaw|elbow)' effort 34 N m is the X4-36's peak; the spec's elbows are X6-60 (60 N m). Training under-uses the elbow."
-
-[[allow]]
-robot = "humanoid|humanoid_expressive|humanoid_expressive_parallel_ankle|humanoid_streamlined"
-code = "mass\\.actuators"
-kind = "known"
-reason = "estimates.actuator_mass_kg (and the actuator figure in estimates.notes) is above the sum of the catalog masses of the spec's actuator parts (0.16 to 0.39 kg): stale after a catalog mass change."
-
-[[allow]]
-robot = "humanoid_streamlined"
-code = "mass\\.notes"
-kind = "known"
-reason = "estimates.notes says 'Modelled parts 40.83 kg'; the drawn model (URDF and MJCF) is 40.34 kg. Same kind of stale mass note as the two fixed by hand on 21 Dec."
-
-[[allow]]
-robot = "humanoid_streamlined"
-code = "mass\\.build_report"
-subject = "spec_estimate_total_kg"
-kind = "known"
-reason = "The spec's estimate is now 46.5 kg; build_report.json still says 46.4 kg: the spec changed after the last sim/build.py run."
-
-[[allow]]
 robot = "humanoid_streamlined"
 code = "mass\\.budget"
 kind = "known"

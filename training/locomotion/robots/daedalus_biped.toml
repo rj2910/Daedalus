@@ -39,12 +39,17 @@ kp = 200.0
 kd = 5.0
 effort = 200.0
 [[pd]]
-match = "^(hip_yaw|hip_roll|ankle_pitch)" # myactuator-x8-120, peak 105 N m
+match = "^(hip_yaw|hip_roll)"            # myactuator-x10-200, peak 200 N m
+kp = 120.0
+kd = 3.0
+effort = 200.0
+[[pd]]
+match = "^ankle_pitch"                   # myactuator-x8-120, peak 105 N m
 kp = 120.0
 kd = 3.0
 effort = 105.0
 [[pd]]
-match = "^ankle_roll"                    # myactuator-x4-36-l, peak 34 N m
+match = "^ankle_roll"                    # myactuator-x6-60, peak 60 N m
 kp = 40.0
 kd = 1.0
-effort = 34.0
+effort = 60.0

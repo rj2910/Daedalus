@@ -85,10 +85,15 @@ kp = 60.0
 kd = 1.5
 effort = 105.0
 [[pd]]
-match = "^(shoulder_yaw|elbow)"
+match = "^shoulder_yaw"                   # X4-36, 34 N m peak
 kp = 40.0
 kd = 1.0
 effort = 34.0
+[[pd]]
+match = "^elbow"                          # X6-60, 60 N m peak
+kp = 40.0
+kd = 1.0
+effort = 60.0
 [[pd]]
 match = "^(wrist|neck)"
 kp = 8.0

@@ -56,7 +56,12 @@ MOVES = [
     ("pelvis", "frame", [m(Z, LIFT)]), ("pelvis", ["pin_waist_a"], [m(Y, 100)]), ("pelvis", ["pin_waist_b"], [m(Y, -100)]),
     ("pelvis", ["waist_rod_a"], [m(Y, 100)]), ("pelvis", ["waist_rod_b"], [m(Y, -100)]),
     # ---- torso
-    ("torso", ["torso"], None), ("torso", ["actuator_neck_yaw"], [m(Z, -60), m(X, -260)]),
+    ("torso", ["torso"], None),
+    ("cbr", ["converter_bracket"], None), ("cbr", ["converter_rail"], [m(Z, 60)]), ("cbr", ["converter_12v"], [m(Z, 80)]),
+    ("torso", "cbr", [m(X, -170)]),                                                      # through the open back, before the neck servo
+    ("rly", ["relay_mount"], None), ("rly", ["contactor"], [m(Y, 80)]),
+    ("torso", "rly", [m(Z, -24), m(X, -200)]),                                           # down under the back panel's upper screw strip, then out
+    ("torso", ["actuator_neck_yaw"], [m(Z, -60), m(X, -260)]),
     ("sring", L("shoulder_ring"), None), ("sring", L("actuator_shoulder_pitch"), [m(Y, -LIFT)]), ("torso", "sring", [m(Y, LIFT)]),
     ("pelvis", "torso", [m(Z, 300)]),
     ("tray", ["electronics_tray"], None), ("tray", ["battery"], [m(Z, -80)]), ("tray", ["driver_board"], [m(Z, 80)]), ("tray", ["compute"], [m(Z, 80)]), ("tray", ["imu"], [m(Z, 80)]),

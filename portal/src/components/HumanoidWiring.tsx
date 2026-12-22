@@ -1,6 +1,6 @@
 import { ExternalLink, TriangleAlert } from 'lucide-react'
 import { GlowPill, Panel, PanelTitle } from '@/components/kit'
-import { CONNECTIONS, OPEN_WIRING, RULES, SOURCES, type Source } from '@/data/humanoidWiring'
+import { CONNECTIONS, PROPOSALS, RULES, SOURCES, type Source } from '@/data/humanoidWiring'
 
 type Box = { x: number; y: number; w: number; h: number; lines: string[]; open?: boolean }
 type Wire = { d: string; data?: boolean; label?: [number, number, string, ('start' | 'middle' | 'end')?] }
@@ -97,7 +97,7 @@ export default function HumanoidWiring() {
           <h2 className="font-display text-2xl font-semibold">Connection plan</h2>
           <GlowPill tone="warn">Not a wiring guide yet</GlowPill>
         </div>
-        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">This shows which part connects to which. It uses only our design and the makers’ own papers. Do not wire a robot from it: fuses, wire sizes and cable routes are still missing.</p>
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">This shows which part connects to which. It uses only our design and the makers’ own papers. Do not wire a robot from it. Our proposed answers to the open items are further down; none of them is checked yet.</p>
       </div>
 
       <Panel className="p-4 sm:p-6">
@@ -133,19 +133,35 @@ export default function HumanoidWiring() {
         </div>
       </Panel>
 
+      <Panel className="p-6">
+        <PanelTitle>What the makers ask for</PanelTitle>
+        <ul className="grid gap-x-8 gap-y-3 text-sm lg:grid-cols-2">
+          {RULES.map(r => <li key={r.text}>{r.text}{r.source && <div><Ref s={r.source} /></div>}</li>)}
+        </ul>
+      </Panel>
+
+      <div id="wiring-proposal" className="scroll-mt-24">
+        <div className="flex flex-wrap items-center gap-3">
+          <h3 className="font-display text-xl font-semibold">Proposed answers to the open items</h3>
+          <GlowPill tone="warn">Proposal, not checked</GlowPill>
+        </div>
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Our first answer to each item still open in the wiring. It builds on the makers’ facts above, but nothing here is bought, built or tested. Check every number against the maker’s sheet before you order.</p>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel className="p-6">
-          <PanelTitle>What the makers ask for</PanelTitle>
-          <ul className="space-y-3 text-sm">
-            {RULES.map(r => <li key={r.text}>{r.text}{r.source && <div><Ref s={r.source} /></div>}</li>)}
-          </ul>
-        </Panel>
-        <Panel className="p-6">
-          <PanelTitle hint={<TriangleAlert className="size-4" />}>Still open in the wiring</PanelTitle>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            {OPEN_WIRING.map(t => <li key={t} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber-400" />{t}</li>)}
-          </ul>
-        </Panel>
+        {PROPOSALS.map((p, i) => (
+          <Panel key={p.open} className="flex flex-col p-6">
+            <div className="flex items-baseline gap-3">
+              <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
+              <h4 className="font-display text-base font-semibold">{p.title}</h4>
+            </div>
+            <p className="mt-1 flex gap-2 text-xs text-muted-foreground"><TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" />Open: {p.open}</p>
+            <ul className="mt-4 space-y-2 text-sm">
+              {p.points.map(t => <li key={t} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal" />{t}</li>)}
+            </ul>
+            <p className="mt-auto pt-4 text-sm"><span className="mr-1.5 font-display text-[11px] uppercase tracking-[0.12em] text-warn">Check</span><span className="text-muted-foreground">{p.check}</span></p>
+          </Panel>
+        ))}
       </div>
     </section>
   )

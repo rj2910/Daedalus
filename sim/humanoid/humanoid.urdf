@@ -590,74 +590,74 @@
   <joint name="hip_yaw_left" type="revolute">
     <parent link="pelvis"/><child link="hip_yaw_bracket_left"/>
     <origin xyz="-2.5e-05 0.11 -0.0110139" rpy="0 0 0"/><axis xyz="0 0 1"/>
-    <limit lower="-0.523599" upper="0.523599" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="-0.523599" upper="0.523599" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="hip_roll_left" type="revolute">
     <parent link="hip_yaw_bracket_left"/><child link="hip_roll_bracket_left"/>
     <origin xyz="-0.0454 0 -0.1196" rpy="0 0 0"/><axis xyz="1 0 0"/>
-    <limit lower="-0.436332" upper="0.785398" effort="142" velocity="2.61799"/>
-    <dynamics damping="2.712"/>
+    <limit lower="-0.436332" upper="0.785398" effort="157" velocity="2.61799"/>
+    <dynamics damping="2.99848"/>
   </joint>
   <joint name="hip_pitch_left" type="revolute">
     <parent link="hip_roll_bracket_left"/><child link="link_thigh_left"/>
     <origin xyz="0.1298 0 0" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="-1.91986" upper="0.523599" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="-1.91986" upper="0.523599" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="knee_left" type="revolute">
     <parent link="link_thigh_left"/><child link="link_shank_left"/>
     <origin xyz="0 0 -0.2" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="0" upper="2.35619" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="0" upper="2.35619" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="ankle_pitch_left" type="revolute">
     <parent link="link_shank_left"/><child link="ankle_bracket_left"/>
     <origin xyz="0 0 -0.2" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="-0.698132" upper="0.698132" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="-0.698132" upper="0.698132" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="ankle_roll_left" type="revolute">
     <parent link="ankle_bracket_left"/><child link="foot_left"/>
     <origin xyz="0 0 -0.12" rpy="0 0 0"/><axis xyz="1 0 0"/>
-    <limit lower="-0.436332" upper="0.436332" effort="105" velocity="13.2994"/>
-    <dynamics damping="0.394754"/>
+    <limit lower="-0.436332" upper="0.436332" effort="120" velocity="13.2994"/>
+    <dynamics damping="0.451148"/>
   </joint>
   <joint name="hip_yaw_right" type="revolute">
     <parent link="pelvis"/><child link="hip_yaw_bracket_right"/>
     <origin xyz="-2.5e-05 -0.11 -0.0110139" rpy="0 0 0"/><axis xyz="0 0 1"/>
-    <limit lower="-0.523599" upper="0.523599" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="-0.523599" upper="0.523599" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="hip_roll_right" type="revolute">
     <parent link="hip_yaw_bracket_right"/><child link="hip_roll_bracket_right"/>
     <origin xyz="-0.0454 0 -0.1196" rpy="0 0 0"/><axis xyz="1 0 0"/>
-    <limit lower="-0.785398" upper="0.436332" effort="142" velocity="2.61799"/>
-    <dynamics damping="2.712"/>
+    <limit lower="-0.785398" upper="0.436332" effort="157" velocity="2.61799"/>
+    <dynamics damping="2.99848"/>
   </joint>
   <joint name="hip_pitch_right" type="revolute">
     <parent link="hip_roll_bracket_right"/><child link="link_thigh_right"/>
     <origin xyz="0.1298 0 0" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="-1.91986" upper="0.523599" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="-1.91986" upper="0.523599" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="knee_right" type="revolute">
     <parent link="link_thigh_right"/><child link="link_shank_right"/>
     <origin xyz="0 0 -0.2" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="0" upper="2.35619" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="0" upper="2.35619" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="ankle_pitch_right" type="revolute">
     <parent link="link_shank_right"/><child link="ankle_bracket_right"/>
     <origin xyz="0 0 -0.2" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="-0.698132" upper="0.698132" effort="200" velocity="7.74926"/>
-    <dynamics damping="1.29045"/>
+    <limit lower="-0.698132" upper="0.698132" effort="170" velocity="7.74926"/>
+    <dynamics damping="1.09688"/>
   </joint>
   <joint name="ankle_roll_right" type="revolute">
     <parent link="ankle_bracket_right"/><child link="foot_right"/>
     <origin xyz="0 0 -0.12" rpy="0 0 0"/><axis xyz="1 0 0"/>
-    <limit lower="-0.436332" upper="0.436332" effort="105" velocity="13.2994"/>
-    <dynamics damping="0.394754"/>
+    <limit lower="-0.436332" upper="0.436332" effort="120" velocity="13.2994"/>
+    <dynamics damping="0.451148"/>
   </joint>
   <joint name="waist_yaw" type="revolute">
     <parent link="pelvis"/><child link="torso"/>
@@ -680,14 +680,14 @@
   <joint name="shoulder_yaw_left" type="revolute">
     <parent link="link_upper_left"/><child link="elbow_bracket_left"/>
     <origin xyz="0 0 -0.1565" rpy="0 0 0"/><axis xyz="0 0 1"/>
-    <limit lower="-1.5708" upper="1.5708" effort="34" velocity="8.69174"/>
-    <dynamics damping="0.195588"/>
+    <limit lower="-1.5708" upper="1.5708" effort="30" velocity="8.69174"/>
+    <dynamics damping="0.172578"/>
   </joint>
   <joint name="elbow_left" type="revolute">
     <parent link="elbow_bracket_left"/><child link="link_forearm_left"/>
     <origin xyz="0 0 -0.0445" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="-2.0944" upper="0" effort="34" velocity="8.69174"/>
-    <dynamics damping="0.195588"/>
+    <limit lower="-2.0944" upper="0" effort="30" velocity="8.69174"/>
+    <dynamics damping="0.172578"/>
   </joint>
   <joint name="wrist_roll_left" type="revolute">
     <parent link="link_forearm_left"/><child link="palm_left"/>
@@ -809,14 +809,14 @@
   <joint name="shoulder_yaw_right" type="revolute">
     <parent link="link_upper_right"/><child link="elbow_bracket_right"/>
     <origin xyz="0 0 -0.1565" rpy="0 0 0"/><axis xyz="0 0 1"/>
-    <limit lower="-1.5708" upper="1.5708" effort="34" velocity="8.69174"/>
-    <dynamics damping="0.195588"/>
+    <limit lower="-1.5708" upper="1.5708" effort="30" velocity="8.69174"/>
+    <dynamics damping="0.172578"/>
   </joint>
   <joint name="elbow_right" type="revolute">
     <parent link="elbow_bracket_right"/><child link="link_forearm_right"/>
     <origin xyz="0 0 -0.0445" rpy="0 0 0"/><axis xyz="0 1 0"/>
-    <limit lower="-2.0944" upper="0" effort="34" velocity="8.69174"/>
-    <dynamics damping="0.195588"/>
+    <limit lower="-2.0944" upper="0" effort="30" velocity="8.69174"/>
+    <dynamics damping="0.172578"/>
   </joint>
   <joint name="wrist_roll_right" type="revolute">
     <parent link="link_forearm_right"/><child link="palm_right"/>

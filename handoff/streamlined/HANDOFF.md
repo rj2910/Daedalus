@@ -67,6 +67,18 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 | Pushed 300 N | 69 % (60 %) | 29 % (19 %) | 12 % | 2 % |
 
 Brackets: gains before 19 Dec. 0.80 and 0.90 m/s always fall. Hip pitch (200 N.m) and hip roll (142 N.m) reach peak torque from 0.50 m/s.
+
+**22 Dec: mid and fast gains re-tuned for the rebuilt model (f5e5b5f).** The rebuild (PR #33, more drawn mass, covers above the knee off)
+broke the plain 0.50 m/s walk at 46.0 kg with the old gains. `sim/walk_zmp_streamlined.json` now keeps the old slow set and has re-tuned
+mid and fast sets (searched at 46.6 kg by the knossos session). Same six weights, rebuilt model, pushes stayed up out of 12 (walks out of 6):
+
+| Gains | Walk 0.25 / 0.33 / 0.50 / 0.67 / 0.80 | 100 N push 0.33 m/s, left / right | 0.50 m/s | 0.67 m/s |
+|---|---|---|---|---|
+| Before (old model) | 6 / 6 / 6 / 3 / 0 | 11 / 10 | 7 / 4 (46 %) | 2 / 1 |
+| Old gains, rebuilt model | 6 / 6 / **5** / 1 / 0 | 8 / 12 | 8 / 4 (50 %) | 1 / 0 |
+| **Now** | 6 / 6 / 6 / 2 / 0 | 8 / 12 | 9 / 8 (71 %) | 4 / 2 |
+
+Hip pitch is now 170 N.m and hip roll 157 N.m (the corrected peaks); 0.67 m/s stays weak and 0.80 m/s still falls.
 <!-- /walk -->
 
 **Website:** shows the finished look with 16 poses since 18 Dec; code on `claude/streamlined-strength-pages-256158` (it deploys on every

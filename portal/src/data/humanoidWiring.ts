@@ -47,18 +47,18 @@ export const PROPOSALS: Proposal[] = [
     title: 'Battery: 12 cells in series',
     points: [
       'Use 12 lithium-ion cells in series (12S). Full, that is 50.4 V; on average about 43 V. Thirteen cells would reach 54.6 V, too close to the 55 V limit, with no room for braking power.',
-      '12S2P of high-current 18650 cells gives about 230 Wh. Lying flat in two layers, the 24 cells should fit the 130 × 168 × 37 mm space with room for the battery board (BMS).',
+      'Two layers of 18650 cells do not fit: wrapped, they need about 40 mm, and the waist frame stops the space at 37 mm. One layer of twelve 21700 cells does (12S1P, 6 across and 2 deep): about 216 Wh and 1 kg, checked in the 3D model. The space can grow from 130 to 138 mm wide for the wrap, and 28 mm is left at one end for the battery board (BMS).',
       'An XT90-S plug, which stops the spark, on the main lead. A separate plug for charging and balancing.',
       'A 12S lithium-ion balance charger. For everyday use, charge only to 4.1 V a cell (49.2 V).',
     ],
-    check: 'Fit the pack in the 3D model and weigh it against the 1.4 kg planned. Ask the pack maker for a battery board that never cuts charging on its own (see braking power).',
+    check: 'One string of cells gives 60 A at most: measure the robot’s peak current on the bench before trusting it for jumps. Ask the pack maker for a 12S battery board of at least 50 A that never cuts charging on its own (see braking power).',
   },
   {
     open: 'Fuses and their sizes',
     title: 'Fuses: one main, one per branch',
     points: [
       'Every fuse must be rated for 58 V DC or more. Ordinary car blade fuses are rated for 32 V only and may not break the current safely.',
-      'One main fuse right after the battery, slow-blow, a little below what the battery board and the main wire can carry: about 60 to 80 A.',
+      'One main fuse right after the battery, slow-blow, a little below what the cells, the battery board and the main wire can carry: about 50 A, as the 12S1P pack gives 60 A at most.',
       'On the power board: 15 to 20 A for each X10 and each RH-25 motor. 10 to 15 A for each pair of X8 motors. 5 to 7.5 A for each chain of two or three X6 or X4 motors. One fuse for each converter.',
       'A fuse protects its wire: it must be smaller than what the wire can carry, and larger than the motor’s peak current.',
     ],
@@ -125,6 +125,7 @@ export const PROPOSALS: Proposal[] = [
     title: 'Emergency stop',
     points: [
       'Two levels. Soft stop: the software tells all motors to hold or go limp slowly. Hard stop: the button opens a relay (contactor) on the 48 V motor line. The button itself does not carry the 50+ A.',
+      'The relay’s 12 V coil is fed from a small converter before the relay, through the button’s contact: pressing the button, or a broken cable, cuts the coil and opens the relay (see the Parts list).',
       'The computer and motion sensor are fed from before the relay. They keep running and recording what happened.',
       'The 12 V and 6 V converters sit after the relay, so the servos stop too.',
       'A resistor charges the motor line slowly before the relay closes, together with the capacitor the maker shows (1000 µF, 100 V).',
@@ -148,7 +149,7 @@ export const PROPOSALS: Proposal[] = [
     open: 'Computer, circuit boards and motion sensor: no model chosen',
     title: 'Computer, boards and motion sensor',
     points: [
-      'The motor bus uses six small USB adapters on a USB hub (see the Parts list). Choose the computer with enough USB ports for the hub and the servo board.',
+      'The motor bus uses six small USB adapters on two small USB hubs, with the servo board (see the Parts list). Choose a computer that can power both hubs from its own USB: the Jetson has two USB stacks of 3 A each, one for each hub.',
       'The BNO085 example is a sensible motion sensor. Mount it on the tray with soft mounts so that motor shaking does not reach it.',
     ],
     check: 'Check each board against its space in the tray before ordering.',

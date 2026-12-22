@@ -39,6 +39,9 @@ FORCES = (100, 200, 300)
 SIDES = {"front": (1, 0), "back": (-1, 0), "left": (0, 1), "right": (0, -1)}  # direction of the force, robot frame
 MASSES = (46.0, 46.24, 46.48, 46.72, 46.96, 47.2)
 PUSH_AT, PUSH_S, AFTER_S = 4.0, 0.1, 4.6
+# Streamlined humanoid's shin at both ankle crank motors' peak torque together, 7075-T6 at yield
+# (docs/plans/STREAMLINED_HUMANOID_PLAN.md, "Motor rings finished"; handoff/streamlined/HANDOFF.md open item 1).
+SHIN_FOS_STALL = {"humanoid_streamlined": 0.9}
 
 
 def _setup(run: Path, robot_file: str):
@@ -213,13 +216,25 @@ def ankle(run: Path, robot_file: str):
         caps = np.array([catalog[leg["actuator"]]["peak_torque_nm"] / 2 for leg in t["legs"]])
         both = np.all(np.abs(torque) > caps, axis=1)
         both_min = np.min(np.abs(torque) / caps, axis=1)
+        # The shin carries the ankle's pitch moment, so its load is the pitch torque as a share of the pitch torque both
+        # cranks give at peak in the same pose (J^T (peak, peak)). One crank far over the cap with the other under it
+        # can load the shin more than "both over the cap" suggests. SHIN_FOS_STALL: the shin's stress result at that load.
+        peaks = np.array([catalog[leg["actuator"]]["peak_torque_nm"] for leg in t["legs"]], float)
+        stall = np.array([abs((np.array(ank.jacobian(float(q[k, 0]), float(q[k, 1]))).T @ peaks)[1]) for k in range(len(q))])
+        share = np.abs(tau[:, 1]) / stall
+        fos = SHIN_FOS_STALL.get(cfg["name"])
         out["ankles"][t["name"]] = {"virtual_peak_nm": {"roll": round(float(np.abs(tau[:, 0]).max()), 1),
                                                         "pitch": round(float(np.abs(tau[:, 1]).max()), 1)},
                                     "both_over_cap_pct": round(100 * float(both.mean()), 3),
                                     "both_peak_of_cap": round(float(both_min.max()), 2),
+                                    "shin_load_of_stall_peak": round(float(share.max()), 3),
+                                    "shin_load_of_stall_p99": round(float(np.percentile(share, 99)), 3),
+                                    "shin_fos_est": round(fos / float(share.max()), 2) if fos else None,
                                     "motors": legs}
         print(f"  {t['name']}: both motors over the cap together {100 * float(both.mean()):.3f} % of the time; "
               f"the weaker of the two peaks at {float(both_min.max()):.2f} x cap")
+        print(f"  {t['name']}: shin load peaks at {float(share.max()):.2f} of both cranks at peak"
+              + (f", so the shin is at about {fos / float(share.max()):.1f}x (linear from {fos}x at that load)" if fos else ""))
     (run / "ankle_cranks.json").write_text(json.dumps(out, indent=2))
     print(f"wrote {run / 'ankle_cranks.json'}")
 

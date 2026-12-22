@@ -39,6 +39,7 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 
 ## Still open
 1. Ankle push-off torque needs a cap at about half of peak: both ankle motors stalled together overload the shin (0.9x). The ring pin holes are done.
+   Analysed 21 Dec in `CAD_OPEN_ITEMS.md` with the knee margin and the finger drive: software cap chosen, `train.py --real-motors --ankle-crank-cap 0.5`.
 2. **Finger drive is not designed.** The servos sit in the palm; the tendons and pulleys to the fingers do not exist yet.
 3. **Servo output:** the hubs and pulleys have a plain hole and an M3 screw. They need the 25-tooth spline or the maker's horn.
 4. Pulleys are plain cylinders (no teeth), no belt tensioners, no cable paths, sharp inner corners where a cutter needs a radius.

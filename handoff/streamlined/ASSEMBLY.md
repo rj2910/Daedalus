@@ -63,8 +63,8 @@ Still open:
 - Bench, with the makers' figures: belt tension (the belt maker's sheet), the tightening values (calculated for 12.9 screws; MyActuator's
   figures for screws into the motors), one spline hub tried on a real STS3250 before cutting all of them, and the current a motor's OUT plug may carry.
 - Board holes: the bus adapters' plate is held through the corner adapters' own holes (ODrive, 25 × 32 mm, M2.5), and the USB hubs'
-  pattern is from Adafruit's 3D model (15.24 × 25.4 mm); the hubs' deck is not drawn (`CAD_OPEN_ITEMS.md` §5). The computer's holes stay
-  provisional until NVIDIA's carrier spec is in.
+  pattern is from Adafruit's 3D model (15.24 × 25.4 mm); the hubs' deck is not drawn (`CAD_OPEN_ITEMS.md` §5). The computer's holes are
+  NVIDIA's: four M2.5 corner holes on 92 × 58 mm, on 8 mm spacers. Where its plugs go is open (`CAD_OPEN_ITEMS.md` §5).
 - The brake resistor's vented guard is not drawn.
 - The computer converter: a space on the power board until NVIDIA's carrier spec gives the kit's input range. The brake resistor's size.
 

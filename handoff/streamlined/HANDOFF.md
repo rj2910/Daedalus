@@ -62,7 +62,7 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
    the pelvis, fed by two 12 AWG pairs through a printed cable drum round the waist motor (full ±150°); 5 cables cross the waist.
    **Decided 23 Dec (owner):** the torso's lower corners and the waist frame are trimmed where they came down onto the drum in a combined
    lean (up to 18.7 mm at the torso's worst corner), so every pose stays with at least 2 mm; strength rechecked (`CAD_OPEN_ITEMS.md` §5).
-   Brake resistor, pre-charge sequencer, bus adapter and hub holes: 23 Dec. Estimate 45.4 kg with the leg board and drum, knee 1.534x. The computer's holes and converter stay provisional.
+   Brake resistor, pre-charge sequencer, bus adapter and hub holes: 23 Dec. Estimate 45.4 kg with the leg board and drum, knee 1.534x. The computer: NVIDIA's holes (92 × 58 mm, M2.5), size and mass are drawn (owner's downloads, 23 Dec); its converter is proposed (Mean Well RSDW40G-12, 12 V); its plugs' and fan's room is open (`CAD_OPEN_ITEMS.md` §5).
 5. Converters chosen 23 Dec, on the power board: 12 V Bel SQE48T20120, 6 V Pololu D42V110F6. The computer's waits for NVIDIA's carrier spec. The sizing check has no fingertip load case.
 6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model
    peaks far higher in two points where the servo stand-in is bonded on; not resolved. Printed palm: 10x or better with 2 kg at 2 g.

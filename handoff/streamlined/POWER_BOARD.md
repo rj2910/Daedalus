@@ -36,7 +36,7 @@ with where it comes from. Nothing is bought, laid out or tested.
 | Feeds | 7 MINI 58 V fuses in PCB holders: the waist pair, both shoulders, both arms (sizes as in the feed table), and two 30 A for the leg board's supply pairs. Feed wires soldered to pads, with tie slots for strain relief. (Until 23 Dec all 16 motor feeds were here; see the leg board below) | fuses: Littelfuse 997 series (parts list); sizes: feed table |
 | 12 V | Bel Power SQE48T20120 eighth brick: 36 to 75 V in (80 V continuous, 100 V for 100 ms at most), 12 V 20 A, 240 W, 94.2 % at 48 V; 11.18 mm tall, 32 g. It starts at about 35 V and stops below about 33 V. For the wrist and neck servos (10 to 15 A in use) and the 6 V module | Bel's datasheet, `vendor/bel/SQE48T20120_DS.pdf` (downloaded 23 Dec with the owner's yes) |
 | 6 V | Pololu D42V110F6, fed from the 12 V line: 6 to 60 V in, 6 V 11 A (at 42 V in), 31.8 × 43.2 × 9 mm, four M2 holes. For the finger servos | Pololu product page, read 23 Dec |
-| Computer | Space for an eighth brick, always on. Model chosen when NVIDIA's carrier board spec gives the developer kit's input range (the kit comes with a 19 V supply) | NVIDIA user guide, read 23 Dec: **carrier spec asked for** |
+| Computer | Always on. **Proposed 23 Dec:** Mean Well RSDW40G-12, 18-75 V in, 12 V 3.33 A (40 W), 2 × 1 inch board mount, in the eighth-brick space kept for it. Its datasheet is not read yet (figures from distributor pages). The kit's DC jack J16 takes 9-20 V (NVIDIA SP-11324-001 v1.3, p27; a 19 V supply comes with it): 12 V sits in the middle. The kit draws 7 to 25 W plus its USB loads, so 40 W leaves about 1.4x. It must ride the same sags as the relay coil supply (18 V minimum in; S3a's lowest bus at the 42 V floor is 21.9 V cold) | NVIDIA carrier spec, read 23 Dec |
 
 **Board:** two-layer FR4, 4 oz copper, 176 × 90 mm. The 48 V input and the feed side carry up to 50 A, so they need wide pours, or a
 copper bar along the fuse rows.
@@ -128,8 +128,8 @@ is the first fix.
 
 ## Still open
 
-- **Computer:** its hole pattern and its converter stay **provisional** until the owner fetches NVIDIA's carrier board spec
-  (behind NVIDIA's login). The tray holes for it are unchanged.
+- **Computer:** its holes and size are now NVIDIA's (spec SP-11324-001 v1.3 and NVIDIA's STEP, fetched by the owner 23 Dec; see
+  `CAD_OPEN_ITEMS.md` §5). Its converter is proposed (below); its plugs' and fan's room in the torso is open (`CAD_OPEN_ITEMS.md` §5).
 - The brake resistor's final rating: pending an S3a fall trace. Its guard is not drawn, and Arcol's hole spacing is not confirmed.
 - The pre-charge sequencer's firmware, and a check on the bench (bench B5 measures the motors' input capacitance).
 - PCB holders for the MINI fuses: not chosen. The envelope, 11 × 8 × 22 mm each, is our estimate.

@@ -396,7 +396,14 @@ on its own test. Torso material PA12-CF at 50 MPa, aluminium 7075-T6 at 503 MPa.
 | Bus adapters, 6 (ODrive USB-CAN, 36.14 × 40.16 × 13.65 mm cased) | 25 × 32 mm, M2.5 | 3 × 2 on a 1.5 mm carbon carrier plate over the tray windows, long side along y, centres x 0, ±36.14 and y 26.92, 67.08. The six fill 108.4 × 80.3 mm, so no screw fits between them: the plate's four tray screws are the corner adapters' outer holes, at x ±48.64, y 10.92 and 83.08 (they were at x ±48, y 11 and 83). M2.5 × 22 countersunk from under the tray, through the tray (2.3 mm), spacer (3), plate (1.5) and adapter (13.65), with a thin nut on top. The other 20 holes hold each adapter to the plate (M2.5 × 18, nut under the plate) |
 | USB hubs, 2 (Adafruit 5997, 20.32 × 31.59 mm) | 15.24 × 25.4 mm, holes 2.5 mm, 2.54 mm in from the board's edges | On a 3 mm printed deck over the adapters, hub centres x ±30, y 47, M2.5 × 6 into heat-set inserts. The deck is held by four M2.5 × 22 through the middle adapters' holes. The deck is not drawn; the hubs stay inside the drawn bus board box |
 | Power board (ours) | 5 × M3, see `POWER_BOARD.md` | drawn |
-| Computer | **provisional**: 4 × M3 at x ±48, y -83 and -1, as before | waits for NVIDIA's carrier board spec, which the owner may fetch later |
+| Computer (NVIDIA Jetson Orin Nano developer kit) | Carrier 100 × 79 × 1.57 mm; four 2.75 mm corner holes (M2.5) on **92 × 58 mm**, 4 mm in from the side edges, 17 mm from the I/O edge, 4 mm from the far edge; a second pair at 86 mm gives the older 86 × 58 pattern. Kit 103.0 × 90.9 × 34.8 mm with its fan heatsink, 4.9 mm of it under the board; 0.175 kg. Source: NVIDIA's STEP `P3766-P3768SKU4-P3767ENVELOPE.stp` (zip sha256 9f00ff9b…fe1c), checked against the carrier spec SP-11324-001 v1.3, ch. 4 p29 (100.00 × 79.00 mm, 16.70 mm above and 4.30 mm below the board) and p30 (kit 103.00 × 90.50 × 34.77 mm; the STEP's 90.9 is to its plugs' faces) | Drawn: `COMPUTE_HOLES` (x ±46, y -68.11 and -10.11), `COMPUTE_SPACER` 8 mm, M2.5 × 14 countersunk from under the tray; box 103 × 90.9 × 34.8, I/O edge toward -y. **Open: cable room and air** (below) |
+
+**Computer: cable room and air (checked 23 Dec, open).** The kit's I/O edge (DC jack, four USB-A in two stacks, Ethernet, USB-C) is one of
+its 103 mm sides, so in the tray it faces either the torso's right side wall (0.5 mm away, as drawn) or the bus adapters (about 3 mm): no
+plug fits either way. Its fan draws air from above, and the right shoulder pitch motor is 2.7 mm over the kit's top. The camera ribbons
+(two CSI on the far short side) and the 40-pin header (the other short side) have room. Options are with the owner (put to the coordinator
+23 Dec): power through the carrier's back-power header and a side-wall window for right-angle USB plugs; a compact carrier for the module;
+or moving the bus adapters and hubs upright onto the back panel.
 
 Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before ordering the plate.
 

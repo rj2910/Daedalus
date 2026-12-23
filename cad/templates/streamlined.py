@@ -175,7 +175,7 @@ C_COVER = "#D9DDE2"
 # stand on 3 mm spacers over the tray, so the straps pass under them.
 ELEC = {
     "battery": ((130.0, 168.0, 33.0), 1.40, (0.0, 0.0), 968.8), "driver_board": ((110.0, 80.0, 25.0), 0.25, (0.0, 47.0), 1007.3),
-    "compute": ((110.0, 90.0, 35.0), 0.35, (0.0, -42.0), 1007.3), "imu": ((30.0, 30.0, 10.0), 0.02, (0.0, 15.0), 1042.8),
+    "compute": ((103.0, 90.9, 34.8), 0.175, (0.0, -41.55), 1007.3), "imu": ((30.0, 30.0, 10.0), 0.02, (0.0, 15.0), 1042.8),
 }
 AL_G_CM3 = 2.70                     # 6061 / 7075
 CF_G_CM3 = 1.60                     # carbon-fibre laminate, about 60 % fibre
@@ -649,8 +649,14 @@ PANEL_X, PANEL_Z = -58.0, (896.0, 1114.0)                # torso back panel: eve
 TRAY_Z, TRAY_T = 1001.9, 2.3
 STRAP_X, STRAP_W, STRAP_T = (-27.0, 27.0), 20.0, 1.2     # battery straps: hook-and-loop webbing, 20 mm wide
 SLOT_Y = (84.4, 86.4)               # their slots in the tray: beside the battery, inside the torso's rails (|y| > 87.5)
-# Computer: 4 x M3, 7 mm in from the ends of its drawn box. Provisional: NVIDIA's carrier board spec (hole pattern) is not in hand.
-COMPUTE_HOLES = [(x, y) for x in (-48.0, 48.0) for y in (-83.0, -1.0)]
+# Computer: NVIDIA Jetson Orin Nano developer kit (carrier P3768 with module P3767 and its fan heatsink). From NVIDIA's STEP
+# (P3766-P3768SKU4-P3767ENVELOPE.stp) and its carrier board spec (SP-11324-001 v1.3, ch. 4 p29-30): carrier 100 x 79 x 1.57 mm, kit
+# 103.0 x 90.9 x 34.8 mm (spec 103.00 x 90.50 x 34.77), 4.9 mm of it under the board, 0.175 kg. Corner holes 2.75 mm (M2.5) on
+# 92 x 58 mm, 4 mm in from the side edges, 17 mm from the I/O edge (jack, USB, Ethernet) and 4 mm from the far one; a second pair at
+# 86 mm makes the older 86 x 58 pattern. Drawn with its I/O edge toward -y. The box is the envelope; the board sits 4.9 mm up in it.
+COMPUTE_IO = -1                     # its I/O edge faces -y (the torso's right side wall): see CAD_OPEN_ITEMS.md section 5, cable room
+COMPUTE_HOLES = [(sx * 46.0, -41.55 + dy) for sx in (-1, 1) for dy in (-26.56, 31.44)]
+COMPUTE_SPACER = 7.95               # under the computer (8 mm nominal): its underside parts (4.9 mm) plus the 3 mm the straps need; meets the board at 1012.2
 # Bus adapters (ODrive USB-CAN, 36.14 x 40.16 mm cased, M2.5 holes on 25 x 32 mm: ODrive's datasheet page) lie 3 x 2 on a 1.5 mm
 # carbon carrier plate over the tray windows, long side along y, centres x 0, +-36.14 and y 47 +- 20.08 (the six fill 108.4 x 80.3 mm).
 # The plate's four tray screws are the four corner adapters' outer holes, so no screw has to find room between the cases:
@@ -881,11 +887,13 @@ def leg_board():
 
 
 def board_spacers():
-    """Eight nylon spacers, 6 mm across and SPACER_H high, between the tray and the two boards (countersunk M3 from under the tray, nut on the board)."""
+    """Eight nylon spacers between the tray and the two boards (countersunk M2.5 from under the tray, nut on the board): 5 mm across;
+    SPACER_H high under the bus board, COMPUTE_SPACER under the computer, whose underside parts reach 4.9 mm below its board."""
     zt = TRAY_Z + TRAY_T
     p = None
     for x, y in BOARD_HOLES:
-        c = _cyl(3.0, SPACER_H, (x, y, zt + 0.05 + SPACER_H / 2), "z")
+        h = COMPUTE_SPACER if (x, y) in COMPUTE_HOLES else SPACER_H
+        c = _cyl(2.5, h, (x, y, zt + 0.05 + h / 2), "z")
         p = c if p is None else p + c
     return _tag(p, "board_spacers", "#E8E4D8")
 
@@ -1373,7 +1381,7 @@ def attachments():
     for sy in (1, -1):                                    # shin cover: M3 into rivet nuts in the carbon channel's flanges
         out.append(("cover_shank_left", "shank_plate_left", 3, [(74.0, y0 + sy * COVER_HW, z) for z in COVER_SCREW_Z], (0, -sy, 0), COVER_T + 1.5, 4.5, False))
     out.append(("power_board", "torso_back", 3, [(PB_X0 + PB_T, y, z) for y, z in PB_HOLES], (-1, 0, 0), PB_T, 5.0, False))    # into heat-set inserts
-    out.append(("electronics_tray", "board_spacers", 3, [(x, y, TRAY_Z) for x, y in COMPUTE_HOLES], (0, 0, 1), TRAY_T, 7.8, True))    # from under the tray; nut on the board
+    out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in COMPUTE_HOLES], (0, 0, 1), TRAY_T, 11.7, True))   # M2.5 x 14 from under the tray; nut on the board
     out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in BUS_HOLES], (0, 0, 1), TRAY_T, 20.0, True))     # M2.5 x 22: spacer 3, plate 1.5, adapter 13.65, then a thin nut
     out.append(("cable_drum", "waist_yaw_cup", 3, [(x, y, DRUM_FLOOR[1]) for x, y in DRUM_SCREWS], (0, 0, -1), DRUM_FLOOR[1] - DRUM_FLOOR[0], 4.0, True))
     out.append(("waist_bracket", "drum_hub", 3, [(x, y, Z_YAW + GAP + 6.0) for x, y in HUB_SCREWS], (0, 0, -1), Z_YAW + GAP + 6.0 - HUB_Z[1] - 1.0, 5.0, False))   # into heat-set inserts
@@ -1413,6 +1421,9 @@ def build():
         rig.fasten(f"{st.label}_fix", tray, rig.add(st))
     for name, (size, _, (x, y), z) in ELEC.items():
         box = _box(x - size[0] / 2, x + size[0] / 2, y - size[1] / 2, y + size[1] / 2, z, z + size[2])
+        if name == "compute":                             # nothing under its board at the corner holes (NVIDIA's STEP): room for the spacers
+            for hx, hy in COMPUTE_HOLES:
+                box -= _cyl(2.7, 4.9, (hx, hy, z + 2.45), "z")
         rig.fasten(f"{name}_mount", tray, rig.add(_tag(box, name, H.C_ELEC)))
     import converter_bracket as CB, relay_mount as RM
     br = rig.add(CB.bracket())                            # inside the front of the chest; screwed to the front wall

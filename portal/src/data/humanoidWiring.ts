@@ -65,10 +65,10 @@ export const LINES = cables.lines
 
 // Power distribution from the battery. Feeds, wire sizes and fuses: our proposal (humanoidCables.json FEEDS).
 export const POWER: Fact[] = [
-  { text: 'Battery (XT90-S) → the power board inside the back panel: main fuse 50 A, 58 V DC, on the board → two branches. The board is a custom one, defined and drawn by us (handoff/streamlined/POWER_BOARD.md): 176 × 90 mm, 0.25 kg allowed, on five M3 screws into the panel.', status: 'proposal', by: 'fuse and plug from the parts list; the board is ours, placed in the CAD and checked for clashes at 25 poses', source: 'board' },
+  { text: 'Battery (XT90-S) → the power board inside the back panel: main fuse 50 A, 58 V DC, on the board → two branches. The board is a custom one, defined and drawn by us (handoff/streamlined/POWER_BOARD.md): 176 × 90 mm, 0.22 kg allowed, on five M3 screws into the panel.', status: 'proposal', by: 'fuse and plug from the parts list; the board is ours, placed in the CAD and checked for clashes at 25 poses', source: 'board' },
   { text: 'Always on, before the relay: the computer’s own 19 V converter (fused 3 A), the relay coil’s 12 V supply (fused 2 A), and the 5 V hub supply if it is needed. The computer and the bus adapters keep running when the motors are cut, and record what happened.', status: 'proposal', by: 'ours; coil supply from the parts list' },
   { text: 'Through the motor relay (contactor, 100 A, in the chest) and back to the board: a pre-charge relay and a 47 Ω resistor charge the 1000 µF, 100 V capacitor first; a small sequencer closes the main relay only once the motor line is at 95 % of the battery voltage, and the stop button cuts both coils directly. Then one fuse per feed (table below), the 12 V converter (Bel SQE48T20120, 12 V 20 A) with the 6 V module after it (Pololu D42V110F6, 6 V 11 A), a brake switch that puts a 1.2 Ω resistor (outside the back panel) across the motor line above 52 V, run from the motor line itself so it works after a stop, and a surge clamp (TVS).', status: 'proposal', by: 'ours, after the owner’s decisions of 23 Dec from the electrical model; capacitor from the maker’s manual; converter figures from the Pololu page and Bel’s datasheet', source: 'board' },
-  { text: 'Sixteen motor feeds: each X10-200 and RH-25 and each hip turn X8 on its own; the ankle, waist and shoulder pairs and the X4 pairs share a feed that splits at a crimped Y next to the motors. No motor carries another’s current: the sheets do not rate the OUT plugs for it.', status: 'proposal', by: 'ours, after the maker’s advice to feed strong motors directly' },
+  { text: 'Sixteen motor feeds, eleven of them from the leg power board in the pelvis (both legs and the waist turning motor) and five from the torso’s board: each X10-200 and RH-25 and each hip turn X8 on its own; the ankle, waist and shoulder pairs and the X4 pairs share a feed that splits at a crimped Y next to the motors. No motor carries another’s current: the sheets do not rate the OUT plugs for it.', status: 'proposal', by: 'ours, after the maker’s advice to feed strong motors directly' },
   { text: 'Each fuse is below what its wire carries and near the feed’s rated input current (rated output power ÷ efficiency ÷ 43.2 V: an X10-200 about 13.5 A, an X8-120 about 17 A, an X6-60 about 10 A, an X4-36-L about 4 A). A pair gets less than twice that: its two motors seldom work hard together. The fuses add up to far more than the 50 A main fuse for the same reason: measure the robot’s real peak on the bench.', status: 'proposal', by: 'rated power and efficiency from the parameter sheets; the sizes are ours' },
 ]
 export const FEEDS = cables.cables.filter(c => c.kind === 'power')
@@ -113,22 +113,22 @@ export const PROPOSALS: Proposal[] = [
     open: 'The power board: defined and drawn 23 Dec; its circuit is not laid out or built',
     title: 'Power board',
     points: [
-      'A custom board, as no bought one has all of it: main fuse, pre-charge with its sequencer, the sixteen fused motor feeds and two converter feeds of the feed table (Littelfuse MINI 58V), the 12 V and 6 V converters, the computer converter, the brake switch and the surge clamp.',
+      'A custom board, as no bought one has all of it: main fuse, pre-charge with its sequencer, seven fused feeds (the arms, the shoulders, the waist pair and two 30 A pairs to the leg power board in the pelvis, which fuses the other eleven motor feeds) and two converter feeds (Littelfuse MINI 58V), the 12 V and 6 V converters, the computer converter, the brake switch and the surge clamp.',
       'Upright inside the back panel, parts forward, 5 mm off it on five printed bosses with M3 heat-set inserts. It comes off with the panel. The feed routes start at its pads, on the middle line.',
       'Checked in the CAD at 25 poses: no clashes. Closest: the computer 1.2 mm, the shoulder motors 2.4 mm, the torso 3.0 mm.',
     ],
     check: 'Lay the board out and check its heat (about 18 W in use) in the closed torso. Check each fuse against its wire once the cable is bought.',
   },
   {
-    open: 'Checked 23 Dec: the fourteen cables do not fit a coil round the waist motor. The owner decides what next',
+    open: 'Revised 23 Dec (owner): a leg power board in the pelvis and a cable drum. Drawn; one combined lean still clashes, decision pending',
     title: 'The leg cables at the waist',
     points: [
-      'Decided 23 Dec (owner): keep the central power board, so all ten leg feeds, both leg bus lines and the waist turn motor’s own feed and bus cross the waist’s turning joint (±150°). That is 25 wires (22 power wires and 3 bus pairs), 108 mm side by side.',
-      'The room round the waist motor, checked in the CAD with the power board placed: a band 54.5 mm tall, between the pelvis (z 753) and the waist bracket (z 807.5), from the motor’s cup (radius 44) to the pelvis’s side (radius about 64). The wires lie three deep in it.',
-      'A clock-spring coil there turns only about 43° in all, against the 300° needed. For 300° it would need an outer wall at about 104 mm radius and 1.06 m of loop: wider than the body there. A rolling loop needs 92 mm between its walls at 10 × the wire’s diameter; the room has 18.5 mm.',
-      'The owner’s fallback, the leg power board in the pelvis, leaves a 10 AWG pair and three bus pairs crossing (one layer). In the same room that turns about 100°. For the full ±150° it needs a cable drum of about 80 mm radius and 1.25 m of loop, which would have to clear the torso’s lower edge at full waist pitch. Its 10 AWG pair also bends tighter than 10 × its diameter round the motor (46 mm against 55).',
+      'First plan (owner, 23 Dec): keep one power board in the torso, so all ten leg feeds, both leg bus lines and the waist turning motor’s feed and bus cross the waist’s turning joint (±150°): 25 wires, 108 mm side by side. Checked in the CAD: a coil round the waist motor turns only about 43° of the 300° needed.',
+      'Revised 23 Dec (owner): a leg power board on the back of the pelvis feeds both legs and the waist turning motor (11 fuses). The torso’s board feeds it through two 12 AWG pairs, fused 30 A each. Now 5 cables cross the waist turn: the two pairs and three bus pairs, 7 wires, 31.9 mm side by side.',
+      'They cross in a printed cable drum round the waist motor, wound as a clock spring: hub radius 46.5 mm (turning with the waist), wall radius 79 mm (fixed), 1.40 m of loop. That turns 324° for the 300° needed, and no wire bends tighter than 10 × its diameter.',
+      'Checked in the CAD: clear at every waist turn, at full forward and back lean and at full side lean. It clashes only when the waist leans far forward and to the side together (over 30° and 25°): the torso’s lower edge meets the drum’s wall. The owner decides between a combined-lean limit in software (recommended), trimming the torso’s lower edge, or thinner bus cable.',
     ],
-    check: 'Owner’s choice, with a recommendation in handoff/streamlined/CAD_OPEN_ITEMS.md §5 (tools/streamlined_checks/waist_coil.py): the pelvis board plus a cable drum, or a smaller waist turn range. Nothing is switched without the owner’s go.',
+    check: 'handoff/streamlined/CAD_OPEN_ITEMS.md §5 and POWER_BOARD.md; tools/streamlined_checks/waist_coil.py. On the bench: turn the waist 150° each way and check the band neither pulls tight nor jams.',
   },
   {
     open: 'The 12 V and 6 V converters chosen 23 Dec; the computer’s converter waits for NVIDIA’s spec',

@@ -117,7 +117,7 @@ const Grid = ({ label, head, rows, cols }: { label: string; head: string[]; rows
 )
 
 const words = (j: string) => j.replace(/_left$/, '').replace(/_/g, ' ')
-const KIND: Record<string, string> = { bend: 'loop', wrap: 'coil round the motor', twist: 'twist along the axis' }
+const KIND: Record<string, string> = { bend: 'loop', wrap: 'coil round the motor', twist: 'twist along the axis', drum: 'clock spring in the cable drum' }
 
 export default function HumanoidWiring() {
   return (

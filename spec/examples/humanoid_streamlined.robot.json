@@ -18,7 +18,7 @@
       "name": "Pelvis (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.6331
+      "mass_kg": 0.6328
     },
     {
       "label": "actuator_hip_pitch_left",
@@ -558,14 +558,14 @@
       "name": "Waist yaw cup (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.1437
+      "mass_kg": 0.1432
     },
     {
       "label": "waist_bracket",
       "name": "Waist bracket (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.1853
+      "mass_kg": 0.1843
     },
     {
       "label": "waist_frame",
@@ -691,6 +691,36 @@
       "mass_kg": 0.0091
     },
     {
+      "label": "cable_drum",
+      "name": "Cable drum",
+      "layer": "structure",
+      "side": "center",
+      "printed": {
+        "material": "PA12-CF",
+        "grams": 45,
+        "hours": 2.5
+      }
+    },
+    {
+      "label": "drum_hub",
+      "name": "Drum hub",
+      "layer": "structure",
+      "side": "center",
+      "printed": {
+        "material": "PA12-CF",
+        "grams": 16,
+        "hours": 0.9
+      }
+    },
+    {
+      "label": "leg_board",
+      "name": "Leg power board (custom: 2 inputs, 11 MINI 58 V fused feeds, TVS)",
+      "layer": "electronics",
+      "side": "center",
+      "cad_fidelity": "proxy",
+      "mass_kg": 0.1
+    },
+    {
       "label": "torso",
       "name": "Torso",
       "layer": "structure",
@@ -714,11 +744,11 @@
     },
     {
       "label": "power_board",
-      "name": "Power board (custom: main fuse, pre-charge and its sequencer, 16 fused feeds, brake switch, 12 V and 6 V converters, computer converter)",
+      "name": "Power board (custom: main fuse, pre-charge and its sequencer, 7 fused feeds (two to the leg board), brake switch, 12 V and 6 V converters, computer converter)",
       "layer": "electronics",
       "side": "center",
       "cad_fidelity": "proxy",
-      "mass_kg": 0.25
+      "mass_kg": 0.22
     },
     {
       "label": "brake_resistor",
@@ -3514,6 +3544,54 @@
       ]
     },
     {
+      "name": "cable_drum_fix",
+      "type": "fixed",
+      "parent": "waist_yaw_cup",
+      "child": "cable_drum",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin_mm": [
+        0.48,
+        0.0,
+        768.55
+      ]
+    },
+    {
+      "name": "drum_hub_fix",
+      "type": "fixed",
+      "parent": "waist_bracket",
+      "child": "drum_hub",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin_mm": [
+        -0.79,
+        0.0,
+        784.54
+      ]
+    },
+    {
+      "name": "leg_board_fix",
+      "type": "fixed",
+      "parent": "pelvis",
+      "child": "leg_board",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin_mm": [
+        -80.49,
+        0.0,
+        729.21
+      ]
+    },
+    {
       "name": "torso_mount",
       "type": "fixed",
       "parent": "waist_frame",
@@ -3556,9 +3634,9 @@
         1.0
       ],
       "origin_mm": [
-        -58.56,
-        -1.58,
-        1061.65
+        -59.19,
+        -2.39,
+        1059.04
       ]
     },
     {
@@ -6472,8 +6550,8 @@
     "glb": "portal/public/models/humanoid_streamlined.glb"
   },
   "estimates": {
-    "total_mass_kg": 45.3,
+    "total_mass_kg": 45.4,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 41.58 kg (aluminium 7.92, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 0.98, electronics 2.58, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [2.5, -0.1, 639.6] mm."
+    "notes": "Modelled parts 41.71 kg (aluminium 7.91, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 1.04, electronics 2.65, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [2.3, -0.1, 639.7] mm."
   }
 }

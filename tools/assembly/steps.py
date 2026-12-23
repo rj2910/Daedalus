@@ -45,9 +45,9 @@ MOVES = [
     ("pelvis", ["pelvis"], None),
     ("ring", L("hip_pitch_ring"), None), ("ring", L("actuator_hip_pitch"), [m(Y, -LIFT)]), ("pelvis", "ring", [m(Y, LIFT)]),
     ("pelvis", L("hip_pitch_bracket"), [m(Y, LIFT)]), ("pelvis", L("actuator_hip_roll"), [m(X, -LIFT)]), ("pelvis", L("hip_strap"), [m(X, -100)]),
-    ("pelvis", "thigh", [m(Z, -300)]), ("pelvis", L("bearing_hip_roll"), [m(X, -100)]), ("pelvis", L("pin_hip_roll"), [m(X, -100)]),
+    ("pelvis", "thigh", [m(Z, -300)]), ("pelvis", L("bearing_hip_roll"), [m(X, -100)]), ("pelvis", L("pin_hip_roll"), [m(X, -100)]), ("pelvis", ["leg_board"], [m(X, -LIFT)]),
     # ---- waist
-    ("cup", ["waist_yaw_cup"], None), ("cup", ["actuator_waist_yaw"], [m(Z, -LIFT)]), ("pelvis", "cup", [m(Z, LIFT)]),
+    ("cup", ["waist_yaw_cup"], None), ("cup", ["actuator_waist_yaw"], [m(Z, -LIFT)]), ("pelvis", "cup", [m(Z, LIFT)]), ("pelvis", ["cable_drum"], [m(Z, LIFT)]), ("pelvis", ["drum_hub"], [m(Z, LIFT)]),
     ("pelvis", ["waist_bracket"], [m(Z, LIFT)]),                                         # bare: its screws lie under the cross
     ("pelvis", ["bushing_waist_front"], [m(X, -13), m(Z, 80)]), ("pelvis", ["bushing_waist_rear"], [m(X, 13), m(Z, 80)]),
     ("pelvis", ["waist_cross"], [m(Z, 100)]), ("pelvis", ["pin_waist_shaft"], [m(X, LIFT)]), ("pelvis", ["clip_waist"], [m(X, -80)]),

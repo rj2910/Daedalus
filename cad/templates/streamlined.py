@@ -181,7 +181,7 @@ CF_G_CM3 = 1.60                     # carbon-fibre laminate, about 60 % fibre
 C_CARBON, C_STEEL = "#2A2D31", "#B9BEC4"
 STEEL_G_CM3, BUSH_G_CM3 = 7.85, 1.46   # hardened pins; iglidur G bushings
 PRINT_G_CM3 = H.PRINT_G_PER_CM3
-PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount")
+PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount", "cable_drum", "drum_hub")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
 # Allowance for covers that are not drawn (kg per part, left and right alike). None is left: the owner left the covers above the knee off on
@@ -668,7 +668,7 @@ SPACER_H = 3.0                      # nylon spacers under the boards: the straps
 PB_X0, PB_T = -66.0, 1.6            # back face of the board (5 mm off the panel's inner face, x -71), board thickness (FR4, 4 oz copper)
 PB_Y, PB_Z = 88.0, (1012.0, 1102.0)  # half width; bottom (clear of the battery, top z 1001.8) and top (under the panel's screw strip, 1105)
 PB_HOLES = [(y, z) for y in (-83.0, 83.0) for z in (1017.0, 1097.0)] + [(0.0, 1017.0)]
-PB_KG = 0.25                        # allowance: board 0.07, 12 V brick, computer converter, 6 V module, fuses and holders, capacitor, studs
+PB_KG = 0.22                        # allowance: board 0.07, 12 V brick, computer converter, 6 V module, fuses and holders, capacitor, studs
 # Brake resistor (owner's decision 23 Dec, from the electrical model): 1.2 ohm, 50 W aluminium-housed, switched on at 52 V by a
 # MOSFET on the power board, run from the motor side of the relay. Outside the back panel, behind the power board, on 4 mm aluminium
 # spacers so that air passes behind it; a printed vented guard goes over it (not drawn yet). Envelope from RS's listing of the
@@ -689,7 +689,7 @@ PB_PARTS = [
     ("1000 uF 100 V capacitor, lying (18 x 36 mm)", (-51.0, -15.0, 1043.5, 1061.5), 18.0),
     ("low parts: feed pads, TVS, brake MOSFET and its 52 V comparator, pre-charge resistor (47 ohm TO-220), pre-charge sequencer", (-86.0, 86.0, 1013.0, 1042.0), LOW_D),
 ] + [(f"branch fuse {i + 1}: MINI 58 V in a PCB holder", (y - 5.5, y + 5.5, z - 4.0, z + 4.0), 22.0)
-     for i, (y, z) in enumerate((-45.5 + 13.0 * k, z) for z in (1093.0, 1082.0) for k in range(8))]
+     for i, (y, z) in enumerate((-45.5 + 13.0 * k, 1093.0) for k in range(7))]          # 7 feeds: waist pair, shoulders, arms, the two leg-board pairs
 PB_ROUND = [(f"stud {n} (M5)", (y, z), 5.0, 12.0) for n, (y, z) in zip(("battery +", "battery -", "to relay", "from relay"),
                                                                         ((-9.0, 1049.0), (1.0, 1049.0), (-9.0, 1059.0), (1.0, 1059.0)))]
 
@@ -792,6 +792,54 @@ def brake_resistor():
     for y, z in BR_HOLES:
         b += _cyl(3.5, BR_STAND, (x0 + BR_STAND / 2, y, z), "x")
     return _tag(b, "brake_resistor", H.C_ELEC)
+
+
+# Waist cables (owner's decision, 23 Dec, revised): the central board failed the coil check, so a leg power board in the pelvis feeds
+# the legs and the waist turn motor, and only two 12 AWG pairs and three bus pairs cross the waist turn: a flat band of 7 wires, 31.9 mm
+# wide, one layer, wound as a clock spring in a printed drum round the waist motor. The drum (fixed to the motor's cup) has its outer
+# wall's inside at DRUM_R[1]; the hub sleeve (screwed under the waist bracket, so it turns with it) is at DRUM_R[0]. With a loop of
+# DRUM_LOOP mm that gives about 324 deg of turn for the 300 needed (tools/streamlined_checks/waist_coil.py). Bend: 46.5 mm on the hub,
+# at least 10 x the 4.6 mm 12 AWG wire.
+DRUM_R, DRUM_LOOP = (46.5, 79.0), 1400.0
+DRUM_FLOOR, DRUM_TOP = (758.0, 760.5), 793.5             # floor on the cup's foot (its M5 screws countersunk); wall just over the 31.9 mm band
+HUB_Z = (761.0, 806.5)
+DRUM_SCREWS = [(40.0, 24.0), (-24.0, 40.0), (-40.0, -24.0), (24.0, -40.0)]    # M3 countersunk, through the floor into the cup's foot
+HUB_SCREWS = [(-20.0, sy * 46.75) for sy in (1, -1)]                           # M3 x 25 down through the bracket's plate and ribs into inserts in the sleeve's tabs
+# Leg power board: on the back of the pelvis, parts facing forward, held by four M3 x 55 through 46 mm spacer tubes into tapped holes in
+# the pelvis's rear wall. Two inputs (one 12 AWG pair each, fused 30 A on the central board): A feeds the left leg and the waist turn
+# motor, B the right leg. Eleven MINI 58 V fuses, the feed pads and a TVS.
+LB_X0, LB_T = -92.0, 1.6
+LB_Y, LB_Z = 60.0, (706.0, 752.0)
+LB_HOLES = [(y, z) for y in (-25.0, 25.0) for z in (738.0, 748.0)]
+LB_KG = 0.10                        # allowance: board 0.03, eleven fuses in holders, two M5 studs, TVS, four spacer tubes
+
+
+def cable_drum():
+    """The drum's fixed half: a floor ring and the outer wall, with four bosses down to the cup's foot and a slot where the band leaves."""
+    z0, z1 = DRUM_FLOOR
+    d = _cyl(DRUM_R[1] + 2.5, DRUM_TOP - z0, (0, 0, (z0 + DRUM_TOP) / 2), "z") - _cyl(DRUM_R[1], DRUM_TOP - z1 + 1, (0, 0, (z1 + DRUM_TOP + 1) / 2), "z")
+    d -= _cyl(43.5, 60, (0, 0, z0), "z")
+    d -= _box(-DRUM_R[1] - 4, -DRUM_R[1] + 1, -3, 3, z1 + 1.5, DRUM_TOP + 1)         # exit slot at the back, toward the leg board
+    return _tag(d, "cable_drum", H.C_LINK)
+
+
+def drum_hub():
+    """The drum's turning half: a 2 mm sleeve round the motor's cup, with two tabs screwed up into the waist bracket's ribs."""
+    h = _cyl(DRUM_R[0], HUB_Z[1] - HUB_Z[0], (0, 0, sum(HUB_Z) / 2), "z") - _cyl(DRUM_R[0] - 2.0, 60, (0, 0, sum(HUB_Z) / 2), "z")
+    for x, y in HUB_SCREWS:
+        sy = 1 if y > 0 else -1
+        h += _box(x - 5, x + 5, *sorted((sy * 38.0, sy * 49.0)), HUB_Z[1] - 6.0, HUB_Z[1] + 1.0) - _cyl(DRUM_R[0] - 2.0, 60, (0, 0, sum(HUB_Z) / 2), "z")
+    return _tag(h, "drum_hub", H.C_LINK)
+
+
+def leg_board():
+    """The leg power board as drawn: the board, the envelope of its parts on the front face, and its four spacer tubes."""
+    x1 = LB_X0 + LB_T
+    b = _box(LB_X0, x1, -LB_Y, LB_Y, *LB_Z) + _box(x1, x1 + 20.4, -56.0, 56.0, LB_Z[0] + 3, LB_Z[1] - 3)
+    for y, z in LB_HOLES:
+        b -= _cyl(4.5, 21, (x1 + 10.5, y, z), "x")
+        b += _cyl(3.0, -44.0 - x1, ((x1 - 44.0) / 2, y, z), "x")
+    return _tag(b, "leg_board", H.C_ELEC)
 
 
 def board_spacers():
@@ -1253,7 +1301,7 @@ def attachments():
         out.append(("torso", "waist_frame", 4, [(sx * (xw + 1), w, zm - 38) for w in ys], (-sx, 0, 0), 5.2, 5, False))
     for part, w in (("waist_frame", 53), ("waist_ring_b", -53)):
         out.append(("torso", part, 4, [(xw + 2, w, zm + 38)], (-1, 0, 0), 6.2, 5, False))
-    out.append(("waist_yaw_cup", "pelvis", 5, [(a, b, Z_WAIST + 5) for a in (37, -37) for b in (37, -37)], (0, 0, -1), 5, 6, False))
+    out.append(("waist_yaw_cup", "pelvis", 5, [(a, b, Z_WAIST + 5) for a in (37, -37) for b in (37, -37)], (0, 0, -1), 5, 6, True))     # countersunk: the cable drum's floor lies on the foot
     out.append(("torso_back", "torso", 3, [(-TORSO_AT(zz) - 0.0, w, zz) for zz in (PANEL_Z[0] + 4.5, PANEL_Z[1] - 4.5) for w in (54, 18, -18, -54)], (1, 0, 0), 4, 6, False))
     for x, dz, sz in WAIST_RING_AT:
         hd = 5.0 if sz == 5 else 4.0
@@ -1288,6 +1336,9 @@ def attachments():
     out.append(("power_board", "torso_back", 3, [(PB_X0 + PB_T, y, z) for y, z in PB_HOLES], (-1, 0, 0), PB_T, 5.0, False))    # into heat-set inserts
     out.append(("electronics_tray", "board_spacers", 3, [(x, y, TRAY_Z) for x, y in COMPUTE_HOLES], (0, 0, 1), TRAY_T, 7.8, True))    # from under the tray; nut on the board
     out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in BUS_HOLES], (0, 0, 1), TRAY_T, 20.0, True))     # M2.5 x 22: spacer 3, plate 1.5, adapter 13.65, then a thin nut
+    out.append(("cable_drum", "waist_yaw_cup", 3, [(x, y, DRUM_FLOOR[1]) for x, y in DRUM_SCREWS], (0, 0, -1), DRUM_FLOOR[1] - DRUM_FLOOR[0], 4.0, True))
+    out.append(("waist_bracket", "drum_hub", 3, [(x, y, Z_YAW + GAP + 6.0) for x, y in HUB_SCREWS], (0, 0, -1), Z_YAW + GAP + 6.0 - HUB_Z[1] - 1.0, 5.0, False))   # into heat-set inserts
+    out.append(("leg_board", "pelvis", 3, [(LB_X0, y, z) for y, z in LB_HOLES], (1, 0, 0), -44.0 - LB_X0, 7.0, False))   # M3 x 55 through the spacer tubes, 6 mm into the wall
     out.append(("brake_resistor", "torso_back", 3, [(-75.0 - BR_STAND - 2.0, y, z) for y, z in BR_HOLES], (1, 0, 0), BR_STAND + 2.0, 4.0, False))   # into heat-set inserts
     out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
     return out
@@ -1305,6 +1356,10 @@ def build():
     for side in ("left", "right"):
         leg(rig, pelvis, side)
     frame = waist(rig, pelvis)
+    _p = {p.label: p for p in rig.parts}
+    rig.fasten("cable_drum_fix", _p["waist_yaw_cup"], rig.add(cable_drum()))
+    rig.fasten("drum_hub_fix", _p["waist_bracket"], rig.add(drum_hub()))
+    rig.fasten("leg_board_fix", pelvis, rig.add(leg_board()))
     torso, panel = torso_part()
     torso = rig.add(torso)
     rig.fasten("torso_mount", frame, torso)
@@ -1464,7 +1519,8 @@ def part_entry(p):
 
 
 BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19),
-          "power_board": ("Power board (custom: main fuse, pre-charge and its sequencer, 16 fused feeds, brake switch, 12 V and 6 V converters, computer converter)", PB_KG),
+          "power_board": ("Power board (custom: main fuse, pre-charge and its sequencer, 7 fused feeds (two to the leg board), brake switch, 12 V and 6 V converters, computer converter)", PB_KG),
+          "leg_board": ("Leg power board (custom: 2 inputs, 11 MINI 58 V fused feeds, TVS)", LB_KG),
           "brake_resistor": ("Brake resistor, 1.2 ohm 50 W aluminium-housed (Arcol HS50 class); rating pending an S3a fall trace", BR_KG)}
 
 

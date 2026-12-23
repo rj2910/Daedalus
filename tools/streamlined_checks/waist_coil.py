@@ -89,11 +89,17 @@ def main():
     segs = C.segments()
     across = [s for s in segs if any(x["joint"] == "waist_yaw" for x in s["crossings"])]
     ods = [od for s in across for od in C.conductors(s)]
-    print(f"Room: z {Z_BAND[0]:g}-{Z_BAND[1]:g} ({Z_BAND[1] - Z_BAND[0]:g} mm), r {R_HUB:g}-{R_WALL:g} mm. Needed: {NEED:g} deg.\n")
-    report(f"Central power board (owner, 23 Dec): {len(across)} cables", ods)
-    # Fallback: one 10 AWG pair feeds a leg power board in the pelvis. The leg bus lines and the waist line's last cable still cross.
-    bus = [od for s in across if s["kind"] == "bus" for od in C.conductors(s)]
-    report("\nLeg power board in the pelvis (fallback): one 10 AWG pair and the bus lines", [C.WIRE["10 AWG"][0]] * 2 + bus)
+    print(f"Room before the drum: z {Z_BAND[0]:g}-{Z_BAND[1]:g} ({Z_BAND[1] - Z_BAND[0]:g} mm), r {R_HUB:g}-{R_WALL:g} mm. Needed: {NEED:g} deg.\n")
+    # 23 Dec, first check: the central board, 14 cables across. Kept for the record (the owner's choice that failed).
+    central = [C.WIRE[w][0] for w in ["12 AWG"] * 14 + ["14 AWG"] * 4 + ["16 AWG"] * 2] + [C.WIRE["CAN pair"][0]] * 3
+    report("Central power board (first plan, 23 Dec): 14 cables, 25 wires", central + [C.WIRE["12 AWG"][0]] * 2)
+    # As built now (owner, 23 Dec, revised): the leg board in the pelvis; what crosses is read from the routes.
+    report(f"\nLeg power board in the pelvis (owner, revised 23 Dec): {len(across)} cables", ods)
+    n, t = layers(ods, 60.0)
+    deg, L = spring(C.DRUM_R_IN, 79.0, t)
+    print(f"\nThe drum as drawn (streamlined.py DRUM_*): hub r {C.DRUM_R_IN:g}, wall r 79, band {sum(ods):.1f} mm tall in {n} layer, "
+          f"{deg:.0f} deg of turn at most (loop {L:.0f} mm); the routes use a {C.DRUM_LOOP:g} mm loop: "
+          f"{(n_hub(C.DRUM_LOOP, C.DRUM_R_IN, t) - n_wall(C.DRUM_LOOP, 79.0, t)) * 360:.0f} deg, needed {NEED:g}")
 
 
 if __name__ == "__main__":

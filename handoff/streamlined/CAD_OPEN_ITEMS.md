@@ -300,11 +300,12 @@ Branch `claude/build-round-2`, the second build round. Everything here is a prop
 - A custom board, defined by us: main fuse, pre-charge, the 16 fused feeds of the #40 feed table, brake switch, TVS, and the converters
   (12 V Bel SQE48T20120, 6 V Pololu D42V110F6, and a space for the computer converter).
 - 176 × 90 mm. It stands upright inside the back panel on five M3 × 6 screws into heat-set inserts in printed bosses, and comes off
-  with the panel. 0.25 kg allowed.
+  with the panel. 0.25 kg allowed (0.22 kg since the leg board took nine of its fuses).
 - No clashes at 25 poses. Closest parts: the computer 1.2 mm, the shoulder motors 2.4 mm.
 - Assembly: a new bench step, "Screw the power board into the back panel"; `check.py` 121 moves, 0 blocked; `access.py` 0 blocked
   screws.
-- Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg. With the brake resistor (below): 45.3 kg, drawn 41.58 kg.
+- Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg. With the brake resistor: 45.3 kg, drawn 41.58 kg. With the leg board and the
+  cable drum: **45.4 kg, drawn 41.71 kg**, 250 parts.
 - Owner's decisions from the electrical model (23 Dec), in `POWER_BOARD.md`: a 1.2 Ω, 50 W brake resistor switched at 52 V, outside the
   back panel (rating pending an S3a fall trace); a pre-charge sequencer; charge to 48.0 V at most; no walking below about 42 V when the
   battery is cold or aged.
@@ -319,7 +320,11 @@ Branch `claude/build-round-2`, the second build round. Everything here is a prop
   | `pytest sim/tests` | 33 passed | |
   | Consistency, default and `--local-models` | 0 new, 0 stale | |
 
-- Training mass: keep 46.3 kg. The estimate is 45.2 kg, so 46.3 still leaves 1.1 kg of margin, and the walker passes at every weight
+- Checks again with the leg board, drum and brake resistor (sim rebuilt: 250 parts, 41.708 kg, the same 3 touching pairs):
+  walker 6/6 and pushes 18/24 (75 %); S2 9/9, 8.91-9.36 m; S3a 9/9, 9.65-10.06 m; stand all pass (peak 16.2 / 170 N.m); 33 sim
+  tests pass; consistency 0 new, 0 stale (default and `--local-models`); validate OK; assembly 125 moves and 0 blocked screws.
+  The 25-pose clash check passes except `lean_corner` (the drum: see the waist below).
+- Training mass: keep 46.3 kg. The estimate is now 45.4 kg, which leaves 0.9 kg of margin. Earlier, at an estimate of 45.2 kg, so 46.3 still leaves 1.1 kg of margin, and the walker passes at every weight
   from 46.0 to 47.2 kg.
 
 **Waist coil room** (the owner's check, 23 Dec; `tools/streamlined_checks/waist_coil.py`). With the board placed, the room round the
@@ -334,19 +339,36 @@ waist motor is a band 54.5 mm tall (z 753 to 807.5), from the motor's cup (r 46 
 A rolling loop needs 92 mm or more between hub and wall; the room has 18.5. **The 14 cables do not fit.** The board has not been
 switched. That needs the owner's go.
 
-**Decision for the owner** (recommendation first):
+**Decision: revised 23 Dec.** The central board (the owner's choice of 23 Dec) failed this check. The owner then chose option 1 of the
+three put to them: **a leg power board in the pelvis, fed by two 12 AWG pairs, plus a printed cable drum round the waist motor**, keeping
+the full ±150°. (The other two options were a pelvis board with waist yaw limited to about ±60°, and the central board with about ±20°.)
 
-1. **Leg power board in the pelvis, fed by two 12 AWG pairs, plus a printed cable drum round the waist motor (outer r about 78 mm)
-   (recommended).**
-   - For: keeps the full ±150°; only 4 cables cross the waist; shorter leg feeds.
-   - Against: a second small board in the pelvis (about 0.1 kg, above the knee: about -0.003x); the drum must be checked in the CAD
-     against the torso's lower edge at full waist pitch, which comes down to about z 808 at r 62; 1.3 m of loop to coil.
-2. **Leg board in the pelvis, no drum, waist turn limited to about ±60°.**
-   - For: fits the room as it is.
-   - Against: a joint-limit change; the walker, the poses and the training config all need checking.
-3. **Central board, waist turn limited to about ±20°.**
-   - For: no new board.
-   - Against: the waist barely turns.
+Drawn (`streamlined.py` `LB_*`, `leg_board()`, `DRUM_*`, `cable_drum()`, `drum_hub()`; circuit in `POWER_BOARD.md`):
+- Leg board on the back of the pelvis: 11 fused feeds (both legs and the waist turning motor), two 12 AWG supply pairs from the central
+  board, fused 30 A each there. 0.10 kg. The central board keeps 7 feeds.
+- 5 cables cross the waist turn (two 12 AWG pairs and three CAN pairs: the two leg lines and the waist line's last cable): 7 wires,
+  31.9 mm side by side, one layer. (The owner's note said 4; it is 5, the same 7 wires as the check above.)
+- Drum: hub sleeve r 46.5 (turns with the waist bracket), wall inside r 79 (fixed to the motor's cup), floor z 758 to 760.5, wall top
+  z 793.5. Loop 1.40 m: 324° of turn for the 300° needed (`waist_coil.py`). Tightest bend 46.5 mm, at least 10 × 4.6 mm everywhere.
+- The routes now run the leg feeds from the leg board, and every cable across the waist turn carries the drum's 1.40 m loop
+  (`streamlined_cables.py` `DRUM_*`, `LEG_*`).
+
+Checked in the CAD (`cad model interference`, 25 poses and a grid of waist pitch -30 to 40, roll 0 to 30, yaw 0 / 90 / ±150):
+- The leg board: clear at every pose.
+- The drum: clear at every yaw, at full pitch alone (-30° and 40°) and at full roll alone (±30°).
+- **It clashes at the combined forward-and-side lean:** the torso's lower edge (and at the very end the waist ring) comes down into the
+  drum's wall. Pitch 30° with roll 30°: 47 mm³. 35° with 25°: 67 mm³. 38° with 20°: 40 mm³. 40° with 30° (the `lean_corner` pose):
+  594 mm³. Clear: roll up to 25° at 30° of pitch, 20° at 35°, 15° at 38 to 40°.
+- The wall cannot be lower: the band needs 31.9 mm and the floor already lies on the cup's foot.
+
+**Decision for the owner** (put to the coordinator 23 Dec; recommendation first):
+1. **A combined-lean limit in software (recommended):** each axis keeps its full range; at 30° of pitch, roll at most 25°, falling to 15° at
+   40°. The `lean_corner` pose becomes pitch 30° with roll 25°. For: no change to the torso; S3a stays near upright. Against: a limit change,
+   in kokalos and the training config, as a combined rule.
+2. Trim the torso's lower edge and the waist ring by up to about 10 mm where they come down. For: every pose kept. Against: a change to the
+   torso shell and a structural ring; the strength tests need rerunning.
+3. Thinner bus pairs over the drum (3 mm unshielded): the wall about 4.5 mm lower. For: no limit. Against: likely still clashes at 40° with
+   30°; noise risk next to the motor feeds.
 
 **Board holes** (item 3). From the makers' files: ODrive's datasheet page, and Adafruit's STEP of the 5997 hub
 (`vendor/adafruit/`, downloaded 23 Dec with the owner's yes; not in git).
@@ -365,23 +387,28 @@ side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(
 
 | Item | Count |
 |---|---|
-| Wire to order (with 10 % spare) | 12 AWG 25.1 m, 14 AWG 8.0 m, 16 AWG 1.6 m, 18 AWG 3.6 m |
-| Bus cable | CAN pair 7.7 m |
+| Wire to order (with 10 % spare) | 12 AWG 19.6 m, 14 AWG 4.6 m, 16 AWG 0.2 m, 18 AWG 3.6 m |
+| Bus cable | CAN pair 11.3 m (each of the three pairs across the waist carries the drum's 1.40 m loop) |
 | Servo cable | 3-core 7.0 m |
-| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 8, 19.1 mm 4, 31.8 mm 6 (the waist's 28 mm bundle) |
-| Cable ties | 75 |
+| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 14, 19.1 mm 4 |
+| Cable ties | 76 |
 | Y splices | 7 |
+
+With the leg board and the drum (revised 23 Dec): 49 cables, 32.4 m to order, 1.39 kg of wire. Before (central board): 47 cables,
+33.8 m, 1.64 kg; the waist then needed six 31.8 mm P-clips for its 28 mm bundle.
 
 **Knee recount with the assembly fasteners.** The assembly guide draws 658 screws: 1.23 kg of steel, counted from `screws.json`, 0.97 kg
 of it above the knee.
 
 | Case | Knee | Set by |
 |---|---|---|
-| As it is, with the power board | **1.545x** | single leg, knee 30°, centre of pressure at the heel |
+| With the leg board, drum and brake resistor (23 Dec, revised) | **1.534x** | single leg, knee 30°, centre of pressure at the heel |
+| +0.98 kg in the torso (double counted), same model | **1.489x, under 1.5x** | same |
+| As it is, with the power board only (first commit) | 1.545x | same |
 | Each drawn screw at its own part, taken out of the 10 % allowance (no double count) | **1.545x** | same |
 | +0.5 kg in the torso (the 22 Dec notes' assembly case) | 1.521x | same |
 | +0.97 kg in the torso: every screw above the knee on top of the allowance (double counted) | **1.499x, under 1.5x** | same |
 
 It is near the expected 1.55x and above 1.5x, as long as the screws stay inside the 10 % allowance (3.67 kg). The screws take 1.23 kg
-of it and the wire 1.64 kg, which leaves 0.8 kg for nuts, inserts, plugs, clips and the parts not yet drawn. **Flag:** if those come
+of it (1.25 kg with the leg board and drum) and the wire 1.64 kg (1.39 kg now), which leaves about 1 kg for nuts, inserts, plugs, clips and the parts not yet drawn. **Flag:** if those come
 to more, the knee falls under 1.5x. Weigh the hardware as it arrives.

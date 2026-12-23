@@ -9,9 +9,9 @@
     "meshes": "sim/humanoid_streamlined/meshes"
   },
   "mass": {
-    "total_kg": 41.5788,
+    "total_kg": 41.708,
     "actuator_kg": 28.736,
-    "spec_estimate_total_kg": 45.3,
+    "spec_estimate_total_kg": 45.4,
     "spec_estimate_actuator_kg": 28.98,
     "spec_mass_budget_kg": 38
   },
@@ -24,9 +24,11 @@
         "actuator_hip_pitch_right",
         "hip_pitch_ring_right",
         "actuator_waist_yaw",
-        "waist_yaw_cup"
+        "waist_yaw_cup",
+        "cable_drum",
+        "leg_board"
       ],
-      "mass_kg": 4.9426,
+      "mass_kg": 5.0868,
       "parent": null,
       "joint": null
     },
@@ -184,9 +186,10 @@
       "parts": [
         "waist_bracket",
         "bushing_waist_front",
-        "bushing_waist_rear"
+        "bushing_waist_rear",
+        "drum_hub"
       ],
-      "mass_kg": 0.1865,
+      "mass_kg": 0.2015,
       "parent": "pelvis",
       "joint": "waist_yaw"
     },
@@ -237,7 +240,7 @@
         "shoulder_ring_right",
         "actuator_neck_yaw"
       ],
-      "mass_kg": 8.3937,
+      "mass_kg": 8.3637,
       "parent": "waist_cross",
       "joint": "waist_pitch"
     },
@@ -700,7 +703,7 @@
   },
   "parts": {
     "pelvis": {
-      "mass_kg": 0.6331,
+      "mass_kg": 0.6328,
       "source": "spec mass_kg"
     },
     "actuator_hip_pitch_left": {
@@ -988,11 +991,11 @@
       "source": "catalog myactuator-x6-60"
     },
     "waist_yaw_cup": {
-      "mass_kg": 0.1437,
+      "mass_kg": 0.1432,
       "source": "spec mass_kg"
     },
     "waist_bracket": {
-      "mass_kg": 0.1853,
+      "mass_kg": 0.1843,
       "source": "spec mass_kg"
     },
     "waist_frame": {
@@ -1063,6 +1066,18 @@
       "mass_kg": 0.0091,
       "source": "spec mass_kg"
     },
+    "cable_drum": {
+      "mass_kg": 0.045,
+      "source": "spec printed.grams"
+    },
+    "drum_hub": {
+      "mass_kg": 0.016,
+      "source": "spec printed.grams"
+    },
+    "leg_board": {
+      "mass_kg": 0.1,
+      "source": "spec mass_kg"
+    },
     "torso": {
       "mass_kg": 0.442,
       "source": "spec printed.grams"
@@ -1072,7 +1087,7 @@
       "source": "spec printed.grams"
     },
     "power_board": {
-      "mass_kg": 0.25,
+      "mass_kg": 0.22,
       "source": "spec mass_kg"
     },
     "brake_resistor": {
@@ -2984,7 +2999,7 @@
     "ankle_rod_b_right": 1,
     "actuator_waist_yaw": 1,
     "waist_yaw_cup": 12,
-    "waist_bracket": 32,
+    "waist_bracket": 31,
     "waist_frame": 32,
     "waist_cross": 1,
     "pin_waist_shaft": 11,
@@ -3002,6 +3017,9 @@
     "actuator_waist_b": 1,
     "waist_crank_b": 32,
     "waist_rod_b": 1,
+    "cable_drum": 12,
+    "drum_hub": 32,
+    "leg_board": 12,
     "torso": 32,
     "torso_back": 29,
     "power_board": 32,
@@ -3189,6 +3207,7 @@
     "waist_ring_b": 0.02,
     "waist_crank_a": 0.02,
     "waist_crank_b": 0.02,
+    "drum_hub": 0.02,
     "torso": 0.02,
     "torso_back": 0.02,
     "power_board": 0.02,

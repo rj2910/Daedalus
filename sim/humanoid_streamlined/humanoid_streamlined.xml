@@ -69,6 +69,32 @@
     <mesh name="waist_yaw_cup_c9" file="waist_yaw_cup_c9.stl"/>
     <mesh name="waist_yaw_cup_c10" file="waist_yaw_cup_c10.stl"/>
     <mesh name="waist_yaw_cup_c11" file="waist_yaw_cup_c11.stl"/>
+    <mesh name="cable_drum" file="cable_drum.stl"/>
+    <mesh name="cable_drum_c0" file="cable_drum_c0.stl"/>
+    <mesh name="cable_drum_c1" file="cable_drum_c1.stl"/>
+    <mesh name="cable_drum_c2" file="cable_drum_c2.stl"/>
+    <mesh name="cable_drum_c3" file="cable_drum_c3.stl"/>
+    <mesh name="cable_drum_c4" file="cable_drum_c4.stl"/>
+    <mesh name="cable_drum_c5" file="cable_drum_c5.stl"/>
+    <mesh name="cable_drum_c6" file="cable_drum_c6.stl"/>
+    <mesh name="cable_drum_c7" file="cable_drum_c7.stl"/>
+    <mesh name="cable_drum_c8" file="cable_drum_c8.stl"/>
+    <mesh name="cable_drum_c9" file="cable_drum_c9.stl"/>
+    <mesh name="cable_drum_c10" file="cable_drum_c10.stl"/>
+    <mesh name="cable_drum_c11" file="cable_drum_c11.stl"/>
+    <mesh name="leg_board" file="leg_board.stl"/>
+    <mesh name="leg_board_c0" file="leg_board_c0.stl"/>
+    <mesh name="leg_board_c1" file="leg_board_c1.stl"/>
+    <mesh name="leg_board_c2" file="leg_board_c2.stl"/>
+    <mesh name="leg_board_c3" file="leg_board_c3.stl"/>
+    <mesh name="leg_board_c4" file="leg_board_c4.stl"/>
+    <mesh name="leg_board_c5" file="leg_board_c5.stl"/>
+    <mesh name="leg_board_c6" file="leg_board_c6.stl"/>
+    <mesh name="leg_board_c7" file="leg_board_c7.stl"/>
+    <mesh name="leg_board_c8" file="leg_board_c8.stl"/>
+    <mesh name="leg_board_c9" file="leg_board_c9.stl"/>
+    <mesh name="leg_board_c10" file="leg_board_c10.stl"/>
+    <mesh name="leg_board_c11" file="leg_board_c11.stl"/>
     <mesh name="hip_pitch_bracket_left" file="hip_pitch_bracket_left.stl"/>
     <mesh name="hip_pitch_bracket_left_c0" file="hip_pitch_bracket_left_c0.stl"/>
     <mesh name="hip_pitch_bracket_left_c1" file="hip_pitch_bracket_left_c1.stl"/>
@@ -917,7 +943,6 @@
     <mesh name="waist_bracket_c28" file="waist_bracket_c28.stl"/>
     <mesh name="waist_bracket_c29" file="waist_bracket_c29.stl"/>
     <mesh name="waist_bracket_c30" file="waist_bracket_c30.stl"/>
-    <mesh name="waist_bracket_c31" file="waist_bracket_c31.stl"/>
     <mesh name="bushing_waist_front" file="bushing_waist_front.stl"/>
     <mesh name="bushing_waist_front_c0" file="bushing_waist_front_c0.stl"/>
     <mesh name="bushing_waist_front_c1" file="bushing_waist_front_c1.stl"/>
@@ -984,6 +1009,39 @@
     <mesh name="bushing_waist_rear_c29" file="bushing_waist_rear_c29.stl"/>
     <mesh name="bushing_waist_rear_c30" file="bushing_waist_rear_c30.stl"/>
     <mesh name="bushing_waist_rear_c31" file="bushing_waist_rear_c31.stl"/>
+    <mesh name="drum_hub" file="drum_hub.stl"/>
+    <mesh name="drum_hub_c0" file="drum_hub_c0.stl"/>
+    <mesh name="drum_hub_c1" file="drum_hub_c1.stl"/>
+    <mesh name="drum_hub_c2" file="drum_hub_c2.stl"/>
+    <mesh name="drum_hub_c3" file="drum_hub_c3.stl"/>
+    <mesh name="drum_hub_c4" file="drum_hub_c4.stl"/>
+    <mesh name="drum_hub_c5" file="drum_hub_c5.stl"/>
+    <mesh name="drum_hub_c6" file="drum_hub_c6.stl"/>
+    <mesh name="drum_hub_c7" file="drum_hub_c7.stl"/>
+    <mesh name="drum_hub_c8" file="drum_hub_c8.stl"/>
+    <mesh name="drum_hub_c9" file="drum_hub_c9.stl"/>
+    <mesh name="drum_hub_c10" file="drum_hub_c10.stl"/>
+    <mesh name="drum_hub_c11" file="drum_hub_c11.stl"/>
+    <mesh name="drum_hub_c12" file="drum_hub_c12.stl"/>
+    <mesh name="drum_hub_c13" file="drum_hub_c13.stl"/>
+    <mesh name="drum_hub_c14" file="drum_hub_c14.stl"/>
+    <mesh name="drum_hub_c15" file="drum_hub_c15.stl"/>
+    <mesh name="drum_hub_c16" file="drum_hub_c16.stl"/>
+    <mesh name="drum_hub_c17" file="drum_hub_c17.stl"/>
+    <mesh name="drum_hub_c18" file="drum_hub_c18.stl"/>
+    <mesh name="drum_hub_c19" file="drum_hub_c19.stl"/>
+    <mesh name="drum_hub_c20" file="drum_hub_c20.stl"/>
+    <mesh name="drum_hub_c21" file="drum_hub_c21.stl"/>
+    <mesh name="drum_hub_c22" file="drum_hub_c22.stl"/>
+    <mesh name="drum_hub_c23" file="drum_hub_c23.stl"/>
+    <mesh name="drum_hub_c24" file="drum_hub_c24.stl"/>
+    <mesh name="drum_hub_c25" file="drum_hub_c25.stl"/>
+    <mesh name="drum_hub_c26" file="drum_hub_c26.stl"/>
+    <mesh name="drum_hub_c27" file="drum_hub_c27.stl"/>
+    <mesh name="drum_hub_c28" file="drum_hub_c28.stl"/>
+    <mesh name="drum_hub_c29" file="drum_hub_c29.stl"/>
+    <mesh name="drum_hub_c30" file="drum_hub_c30.stl"/>
+    <mesh name="drum_hub_c31" file="drum_hub_c31.stl"/>
     <mesh name="waist_cross" file="waist_cross.stl"/>
     <mesh name="waist_cross_hull" file="waist_cross_hull.stl"/>
     <mesh name="pin_waist_shaft" file="pin_waist_shaft.stl"/>
@@ -2268,7 +2326,7 @@
   <worldbody>
     <body name="pelvis" pos="0 0 0.6845" childclass="humanoid_streamlined">
       <freejoint name="root"/>
-      <inertial pos="0.000291586 -4.29078e-09 0.0189867" mass="4.9426" fullinertia="0.0190524 0.0180282 0.0105863 -4.17835e-08 3.09726e-05 -5.72257e-11"/>
+      <inertial pos="-0.00129627 -4.17586e-09 0.0200553" mass="5.0868" fullinertia="0.0195478 0.0190639 0.0115828 -4.17479e-08 0.000226726 -7.84027e-11"/>
       <geom name="pelvis_visual" class="visual" mesh="pelvis"/>
       <geom name="actuator_hip_pitch_left_visual" class="visual" mesh="actuator_hip_pitch_left"/>
       <geom name="hip_pitch_ring_left_visual" class="visual" mesh="hip_pitch_ring_left"/>
@@ -2276,6 +2334,8 @@
       <geom name="hip_pitch_ring_right_visual" class="visual" mesh="hip_pitch_ring_right"/>
       <geom name="actuator_waist_yaw_visual" class="visual" mesh="actuator_waist_yaw"/>
       <geom name="waist_yaw_cup_visual" class="visual" mesh="waist_yaw_cup"/>
+      <geom name="cable_drum_visual" class="visual" mesh="cable_drum"/>
+      <geom name="leg_board_visual" class="visual" mesh="leg_board"/>
       <geom name="pelvis_c0" class="collision" mesh="pelvis_c0"/>
       <geom name="pelvis_c1" class="collision" mesh="pelvis_c1"/>
       <geom name="pelvis_c2" class="collision" mesh="pelvis_c2"/>
@@ -2327,6 +2387,30 @@
       <geom name="waist_yaw_cup_c9" class="collision" mesh="waist_yaw_cup_c9"/>
       <geom name="waist_yaw_cup_c10" class="collision" mesh="waist_yaw_cup_c10"/>
       <geom name="waist_yaw_cup_c11" class="collision" mesh="waist_yaw_cup_c11"/>
+      <geom name="cable_drum_c0" class="collision" mesh="cable_drum_c0"/>
+      <geom name="cable_drum_c1" class="collision" mesh="cable_drum_c1"/>
+      <geom name="cable_drum_c2" class="collision" mesh="cable_drum_c2"/>
+      <geom name="cable_drum_c3" class="collision" mesh="cable_drum_c3"/>
+      <geom name="cable_drum_c4" class="collision" mesh="cable_drum_c4"/>
+      <geom name="cable_drum_c5" class="collision" mesh="cable_drum_c5"/>
+      <geom name="cable_drum_c6" class="collision" mesh="cable_drum_c6"/>
+      <geom name="cable_drum_c7" class="collision" mesh="cable_drum_c7"/>
+      <geom name="cable_drum_c8" class="collision" mesh="cable_drum_c8"/>
+      <geom name="cable_drum_c9" class="collision" mesh="cable_drum_c9"/>
+      <geom name="cable_drum_c10" class="collision" mesh="cable_drum_c10"/>
+      <geom name="cable_drum_c11" class="collision" mesh="cable_drum_c11"/>
+      <geom name="leg_board_c0" class="collision" mesh="leg_board_c0"/>
+      <geom name="leg_board_c1" class="collision" mesh="leg_board_c1"/>
+      <geom name="leg_board_c2" class="collision" mesh="leg_board_c2"/>
+      <geom name="leg_board_c3" class="collision" mesh="leg_board_c3"/>
+      <geom name="leg_board_c4" class="collision" mesh="leg_board_c4"/>
+      <geom name="leg_board_c5" class="collision" mesh="leg_board_c5"/>
+      <geom name="leg_board_c6" class="collision" mesh="leg_board_c6"/>
+      <geom name="leg_board_c7" class="collision" mesh="leg_board_c7"/>
+      <geom name="leg_board_c8" class="collision" mesh="leg_board_c8"/>
+      <geom name="leg_board_c9" class="collision" mesh="leg_board_c9"/>
+      <geom name="leg_board_c10" class="collision" mesh="leg_board_c10"/>
+      <geom name="leg_board_c11" class="collision" mesh="leg_board_c11"/>
       <body name="hip_pitch_bracket_left" pos="0 0.03275 -0.0025">
         <joint name="hip_pitch_left" type="hinge" axis="0 1 0" range="-1.91986 0.698132" armature="0.04539" damping="1.09688" actuatorfrcrange="-170 170"/>
         <inertial pos="-0.00344871 0.0912149 0.000122563" mass="2.7323" fullinertia="0.00440756 0.00382002 0.00426564 -3.4105e-05 1.81314e-06 1.44629e-05"/>
@@ -3193,10 +3277,11 @@
       </body>
       <body name="waist_bracket" pos="0 0 0.136">
         <joint name="waist_yaw" type="hinge" axis="0 0 1" range="-2.61799 2.61799" armature="0.00908343" damping="0.187241" actuatorfrcrange="-60 60"/>
-        <inertial pos="-0.0206134 2.94003e-18 0.00354039" mass="0.1865" fullinertia="0.000334308 0.00010641 0.000421065 8.62022e-08 -7.99702e-06 -6.95964e-20"/>
+        <inertial pos="-0.0190396 6.78375e-18 0.00043237" mass="0.2015" fullinertia="0.00037518 0.000154305 0.000458048 8.61932e-08 3.8144e-06 -1.59338e-20"/>
         <geom name="waist_bracket_visual" class="visual" mesh="waist_bracket"/>
         <geom name="bushing_waist_front_visual" class="visual" mesh="bushing_waist_front"/>
         <geom name="bushing_waist_rear_visual" class="visual" mesh="bushing_waist_rear"/>
+        <geom name="drum_hub_visual" class="visual" mesh="drum_hub"/>
         <geom name="waist_bracket_c0" class="collision" mesh="waist_bracket_c0"/>
         <geom name="waist_bracket_c1" class="collision" mesh="waist_bracket_c1"/>
         <geom name="waist_bracket_c2" class="collision" mesh="waist_bracket_c2"/>
@@ -3228,7 +3313,6 @@
         <geom name="waist_bracket_c28" class="collision" mesh="waist_bracket_c28"/>
         <geom name="waist_bracket_c29" class="collision" mesh="waist_bracket_c29"/>
         <geom name="waist_bracket_c30" class="collision" mesh="waist_bracket_c30"/>
-        <geom name="waist_bracket_c31" class="collision" mesh="waist_bracket_c31"/>
         <geom name="bushing_waist_front_c0" class="collision" mesh="bushing_waist_front_c0"/>
         <geom name="bushing_waist_front_c1" class="collision" mesh="bushing_waist_front_c1"/>
         <geom name="bushing_waist_front_c2" class="collision" mesh="bushing_waist_front_c2"/>
@@ -3293,6 +3377,38 @@
         <geom name="bushing_waist_rear_c29" class="collision" mesh="bushing_waist_rear_c29"/>
         <geom name="bushing_waist_rear_c30" class="collision" mesh="bushing_waist_rear_c30"/>
         <geom name="bushing_waist_rear_c31" class="collision" mesh="bushing_waist_rear_c31"/>
+        <geom name="drum_hub_c0" class="collision" mesh="drum_hub_c0"/>
+        <geom name="drum_hub_c1" class="collision" mesh="drum_hub_c1"/>
+        <geom name="drum_hub_c2" class="collision" mesh="drum_hub_c2"/>
+        <geom name="drum_hub_c3" class="collision" mesh="drum_hub_c3"/>
+        <geom name="drum_hub_c4" class="collision" mesh="drum_hub_c4"/>
+        <geom name="drum_hub_c5" class="collision" mesh="drum_hub_c5"/>
+        <geom name="drum_hub_c6" class="collision" mesh="drum_hub_c6"/>
+        <geom name="drum_hub_c7" class="collision" mesh="drum_hub_c7"/>
+        <geom name="drum_hub_c8" class="collision" mesh="drum_hub_c8"/>
+        <geom name="drum_hub_c9" class="collision" mesh="drum_hub_c9"/>
+        <geom name="drum_hub_c10" class="collision" mesh="drum_hub_c10"/>
+        <geom name="drum_hub_c11" class="collision" mesh="drum_hub_c11"/>
+        <geom name="drum_hub_c12" class="collision" mesh="drum_hub_c12"/>
+        <geom name="drum_hub_c13" class="collision" mesh="drum_hub_c13"/>
+        <geom name="drum_hub_c14" class="collision" mesh="drum_hub_c14"/>
+        <geom name="drum_hub_c15" class="collision" mesh="drum_hub_c15"/>
+        <geom name="drum_hub_c16" class="collision" mesh="drum_hub_c16"/>
+        <geom name="drum_hub_c17" class="collision" mesh="drum_hub_c17"/>
+        <geom name="drum_hub_c18" class="collision" mesh="drum_hub_c18"/>
+        <geom name="drum_hub_c19" class="collision" mesh="drum_hub_c19"/>
+        <geom name="drum_hub_c20" class="collision" mesh="drum_hub_c20"/>
+        <geom name="drum_hub_c21" class="collision" mesh="drum_hub_c21"/>
+        <geom name="drum_hub_c22" class="collision" mesh="drum_hub_c22"/>
+        <geom name="drum_hub_c23" class="collision" mesh="drum_hub_c23"/>
+        <geom name="drum_hub_c24" class="collision" mesh="drum_hub_c24"/>
+        <geom name="drum_hub_c25" class="collision" mesh="drum_hub_c25"/>
+        <geom name="drum_hub_c26" class="collision" mesh="drum_hub_c26"/>
+        <geom name="drum_hub_c27" class="collision" mesh="drum_hub_c27"/>
+        <geom name="drum_hub_c28" class="collision" mesh="drum_hub_c28"/>
+        <geom name="drum_hub_c29" class="collision" mesh="drum_hub_c29"/>
+        <geom name="drum_hub_c30" class="collision" mesh="drum_hub_c30"/>
+        <geom name="drum_hub_c31" class="collision" mesh="drum_hub_c31"/>
         <body name="waist_cross" pos="0 0 0.027">
           <joint name="waist_roll" type="hinge" axis="1 0 0" range="-0.523599 0.523599" armature="0.0395558" damping="0.762387" actuatorfrcrange="-169.366 169.366"/>
           <inertial pos="-0.000103859 3.02457e-14 -7.78413e-06" mass="0.084" fullinertia="1.42574e-05 9.47599e-06 2.05485e-05 -3.26553e-16 6.79097e-11 -6.87378e-18"/>
@@ -3327,7 +3443,7 @@
           <geom name="pin_waist_b" class="collision" mesh="pin_waist_b_hull"/>
           <body name="waist_frame" pos="0 0 0">
             <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.523599 0.698132" armature="0.024143" damping="0.430177" actuatorfrcrange="-123.966 123.966"/>
-            <inertial pos="0.00604786 -0.000460883 0.140696" mass="8.3937" fullinertia="0.0748496 0.0591435 0.0360405 -0.000113533 0.00492846 -0.000127786"/>
+            <inertial pos="0.00626314 -0.000478036 0.140364" mass="8.3637" fullinertia="0.0745528 0.0587717 0.0358961 -0.000122124 0.00476155 -0.000112707"/>
             <geom name="waist_frame_visual" class="visual" mesh="waist_frame"/>
             <geom name="bushing_waist_a_visual" class="visual" mesh="bushing_waist_a"/>
             <geom name="bushing_waist_b_visual" class="visual" mesh="bushing_waist_b"/>

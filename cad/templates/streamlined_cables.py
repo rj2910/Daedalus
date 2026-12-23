@@ -69,7 +69,9 @@ CHAIN = {"can2": ["waist_a", "waist_b", "waist_yaw"]}
 LINE_NOTE = {"can0": "left leg", "can1": "right leg", "can2": "waist", "can3": "left arm", "can4": "right arm",
              "servo_12v": "wrists and neck, 12 V; the 6 V finger line is left with the fingers"}
 
-# Power feeds from the power board (proposal). One fused cable each; a pair splits at a crimped Y next to its motors, so no motor carries
+# Power feeds (proposal). The leg feeds and the waist turn motor's feed start at the leg power board in the pelvis (owner, 23 Dec,
+# revised after the waist coil check); the rest at the power board in the torso, which also feeds the leg board through two 12 AWG pairs
+# (A: left leg and the waist turn motor, B: right leg), fused 30 A each. One fused cable each; a pair splits at a crimped Y next to its motors, so no motor carries
 # another's current (the makers' sheets do not rate a motor's OUT plug for that).
 FEEDS = [
     *[(f"{j}_{s}", [f"{j}_{s}"], w, a) for s in ("left", "right") for j, w, a in
@@ -80,6 +82,8 @@ FEEDS = [
     *[(f"arm_{s}", [f"shoulder_yaw_{s}", f"elbow_{s}"], "18 AWG", 10) for s in ("left", "right")],
     ("servo_12v", LINES["servo_12v"], "16 AWG", 15),
 ]
+LEG_FEEDS = {n for n, m, _, _ in FEEDS if any(x.endswith(("_left", "_right")) and not x.startswith(("shoulder", "elbow")) for x in m)} | {"waist_yaw"}
+LEG_SUPPLY = [("leg_board_a", "left leg and waist turn", "12 AWG", 30), ("leg_board_b", "right leg", "12 AWG", 30)]
 
 # Where every cable leaves the electronics. Bus lines: the back of the tray, on the middle line, where the bus adapters sit. Power feeds:
 # the power board's feed pads, low on the board inside the back panel (streamlined.py PB_*).
@@ -87,6 +91,11 @@ START = (-50.0, 0.0, 1003.0)
 START_PART = "electronics_tray"
 POWER_START = (-62.0, 0.0, 1025.0)
 POWER_PART = "power_board"
+LEG_START = (-80.0, 0.0, 728.0)          # the leg power board's feed pads, on the back of the pelvis (streamlined.py LB_*)
+LEG_PART = "leg_board"
+# The waist turn is crossed in a clock-spring drum (streamlined.py DRUM_*): every cable there runs at the hub's radius and has the drum's
+# loop as its slack, instead of the r x angle rule.
+DRUM_JOINT, DRUM_R_IN, DRUM_LOOP = "waist_yaw", 46.5, 1400.0
 
 # Clips (proposal): a nylon P-clip on an M3 screw on each side of every joint a bundle crosses, holding it where its loop starts, and a
 # cable tie every TIE_EVERY mm along the links. A bundle of round cables is sqrt(sum OD^2 / PACK) across. P-clip sizes: the common
@@ -179,7 +188,11 @@ def route(a_part, a_pt, b_part, b_pt, wires):
         p, r = crossing(j, nxt, od)
         lo, hi = j["limits_deg"]
         rng = hi - lo
-        if base(j["name"]) in TWIST:
+        if j["name"] == DRUM_JOINT:
+            p = crossing(j, nxt, od)[0]
+            x = dict(joint=j["name"], kind="drum", range_deg=rng, r_mm=DRUM_R_IN, slack_mm=round(DRUM_LOOP), bend_need_mm=round(BEND_X_OD * od, 1),
+                     set_by="drum")
+        elif base(j["name"]) in TWIST:
             free = rng / TWIST_DEG_PER_100MM * 100
             x = dict(joint=j["name"], kind="twist", range_deg=rng, free_mm=round(free), room_mm=round(link_room(j)),
                      fits=free <= link_room(j), slack_mm=0)
@@ -210,11 +223,16 @@ def segments():
         if name == "servo_12v":
             continue                                       # in the servo line's own 3-core cable
         first = motors[0]
-        r = route(POWER_PART, POWER_START, body_of(first), motor_point(first), [wire])
+        src, at = (LEG_PART, LEG_START) if name in LEG_FEEDS else (POWER_PART, POWER_START)
+        r = route(src, at, body_of(first), motor_point(first), [wire])
         tail = 0
         for a, b in zip(motors, motors[1:]):              # the Y branch to the pair's second motor
             tail += route(body_of(a), motor_point(a), body_of(b), motor_point(b), [wire])["order_mm"]
-        out.append(dict(kind="power", feed=name, to=" + ".join(motors), wire=f"2 x {wire}", fuse_a=fuse, branch_mm=tail, **r))
+        out.append(dict(kind="power", feed=name, to=" + ".join(motors), wire=f"2 x {wire}", fuse_a=fuse, branch_mm=tail,
+                        board="leg" if name in LEG_FEEDS else "main", **r))
+    for name, what, wire, fuse in LEG_SUPPLY:
+        r = route(POWER_PART, POWER_START, LEG_PART, LEG_START, [wire])
+        out.append(dict(kind="power", feed=name, to=f"leg power board ({what})", wire=f"2 x {wire}", fuse_a=fuse, branch_mm=0, board="main", **r))
     return out
 
 
@@ -278,7 +296,7 @@ def table(segs):
     rows = sorted(worst.values(), key=lambda w: list(JOINTS).index(w["joint"]) if w["joint"] in JOINTS else 999)
     for w in rows:
         w["cables"] = len(w["cables"])
-        w["set_by"] = "bend radius" if "bend radius" in w["set_by"] else ("motor" if w["set_by"] else None)
+        w["set_by"] = "drum" if "drum" in w["set_by"] else "bend radius" if "bend radius" in w["set_by"] else ("motor" if w["set_by"] else None)
     return rows
 
 

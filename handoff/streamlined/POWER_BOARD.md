@@ -1,6 +1,6 @@
 # Power board (23 Dec 2026)
 
-No bought board has what this robot needs together: sixteen fused 48 V feeds, a 50 A main fuse, pre-charge for the motor relay,
+No bought board has what this robot needs together: sixteen fused 48 V motor feeds (since 23 Dec split over two boards: 7 here, 11 on the leg board), a 50 A main fuse, pre-charge for the motor relay,
 a brake switch and resistor, and the 12 V, 6 V and computer converters. So this is a **custom board, defined here** and drawn in
 `cad/templates/streamlined.py` (`PB_*`, `power_board()`). The circuit and parts are **our proposal**. Each figure below is marked
 with where it comes from. Nothing is bought, laid out or tested.
@@ -33,7 +33,7 @@ with where it comes from. Nothing is bought, laid out or tested.
 | Relay | Out through two M5 studs to the TE Kilovac LEV100A4ANG in the chest, and back | relay: parts list |
 | Pre-charge | A small relay and a 47 Ω resistor across the main relay, run by a sequencer (below). Today, with no pre-charge, closing the relay draws up to about 260 A | 260 A, 141 ms: electrical model (#48) |
 | Motor bus | 1000 µF 100 V capacitor, TVS clamp, a 10 kΩ 1 W bleed resistor, and the brake switch (below) | 52 V: connection plan and electrical model (#48) |
-| Feeds | 16 MINI 58 V fuses in PCB holders, sizes as in the feed table; feed wires soldered to pads, with tie slots for strain relief | fuses: Littelfuse 997 series (parts list); sizes: feed table |
+| Feeds | 7 MINI 58 V fuses in PCB holders: the waist pair, both shoulders, both arms (sizes as in the feed table), and two 30 A for the leg board's supply pairs. Feed wires soldered to pads, with tie slots for strain relief. (Until 23 Dec all 16 motor feeds were here; see the leg board below) | fuses: Littelfuse 997 series (parts list); sizes: feed table |
 | 12 V | Bel Power SQE48T20120 eighth brick: 36 to 75 V in (80 V continuous, 100 V for 100 ms at most), 12 V 20 A, 240 W, 94.2 % at 48 V; 11.18 mm tall, 32 g. It starts at about 35 V and stops below about 33 V. For the wrist and neck servos (10 to 15 A in use) and the 6 V module | Bel's datasheet, `vendor/bel/SQE48T20120_DS.pdf` (downloaded 23 Dec with the owner's yes) |
 | 6 V | Pololu D42V110F6, fed from the 12 V line: 6 to 60 V in, 6 V 11 A (at 42 V in), 31.8 × 43.2 × 9 mm, four M2 holes. For the finger servos | Pololu product page, read 23 Dec |
 | Computer | Space for an eighth brick, always on. Model chosen when NVIDIA's carrier board spec gives the developer kit's input range (the kit comes with a 19 V supply) | NVIDIA user guide, read 23 Dec: **carrier spec asked for** |
@@ -41,8 +41,27 @@ with where it comes from. Nothing is bought, laid out or tested.
 **Board:** two-layer FR4, 4 oz copper, 176 × 90 mm. The 48 V input and the feed side carry up to 50 A, so they need wide pours, or a
 copper bar along the fuse rows.
 
-**Mass:** 0.25 kg allowance, set by us, not weighed or taken from datasheets: the board 0.07 kg, the rest its parts. The estimate
+**Mass:** 0.22 kg allowance (0.25 until the leg board took nine fuses), set by us, not weighed or taken from datasheets: the board 0.07 kg, the rest its parts. The estimate
 went from 44.9 to 45.2 kg with it.
+
+## Leg power board (owner's decision, 23 Dec, revised)
+
+The central board failed the waist coil check: its 14 cables across the waist's turning joint gave 43° of the 300° needed. The owner
+chose a leg power board in the pelvis, fed by two 12 AWG pairs that cross the waist in a printed cable drum, keeping the full ±150°.
+
+| Item | What (proposal) |
+|---|---|
+| Place (drawn: `leg_board`, `LB_*`) | On the back of the pelvis, parts facing it: board y ±60 mm, z 706 to 752 mm, back face at x -92. Four M3 × 55 through 46 mm aluminium spacer tubes into tapped holes in the pelvis's rear wall (x -44). No clashes at 25 poses |
+| Inputs | Pair A (left leg and the waist turning motor) and pair B (right leg), each 2 × 12 AWG, each fused 30 A (MINI 58 V) on the central board, on the motor side of the relay. Two M5 studs each |
+| Feeds | 11 MINI 58 V fuses in PCB holders, sizes as in the feed table: per leg hip swing, hip roll, hip turn, knee, the ankle pair; and the waist turning motor. A TVS clamp at the inputs |
+| Mass | 0.10 kg allowed (board, fuses and holders, studs, TVS, tubes). The central board's allowance went from 0.25 to 0.22 kg (nine fewer fuses) |
+| To check | That the 30 A supply fuses ride through each leg's peaks (S3a per-leg current: electrical session), and that 12 AWG carries a leg's RMS (S3a whole-pack RMS is 9 to 15 A for both legs, arms and waist) |
+
+**Cable drum** (drawn: `cable_drum`, `drum_hub`, `DRUM_*`): printed, PA12-CF. The fixed half lies on the waist motor's cup (four countersunk
+M3; the cup's own M5 screws are now countersunk under it): floor at z 758 to 760.5, wall inside r 79, top z 793.5. The turning half is a 2 mm
+sleeve (outside r 46.5) round the cup, held under the waist bracket by two M3 × 25 into inserts. The band (two 12 AWG pairs and three CAN
+pairs, 31.9 mm wide, one layer) is wound as a clock spring: a 1.40 m loop gives 324° of the 300° needed. The tightest bend is 46.5 mm,
+at least 10 × the 4.6 mm wire. See `CAD_OPEN_ITEMS.md` §5 for where it fits and the one place it does not.
 
 ## Brake resistor and switch (owner's decision, 23 Dec)
 

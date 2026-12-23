@@ -48,7 +48,7 @@ Closed:
 - **Board screws:** 8 countersunk M3 x 10 up through the tray, 8 nylon spacers 6 x 3 mm (`board_spacers`), 8 nylon-insert nuts. The
   straps pass under the boards on the spacers.
 - **Power board** (23 Dec, branch `claude/build-round-2`): a custom board, defined in `POWER_BOARD.md` and drawn upright inside the
-  back panel on five M3 screws into heat-set inserts. It carries the main fuse, pre-charge, the 16 fused feeds, and the 12 V and 6 V
+  back panel on five M3 screws into heat-set inserts. It carries the main fuse, pre-charge, 7 fused feeds (two of them to the leg power board in the pelvis), and the 12 V and 6 V
   converters. 0.25 kg allowed. It has a new bench step before "Close the back".
 - **Cables:** a checked wiring plan on the Build page, and the routes drawn in the CAD (`cad/templates/streamlined_cables.py`): 47 cables,
   about 34 m, 1.6 kg of wire, slack and bend radius at every joint.
@@ -56,8 +56,9 @@ Closed:
 Still open:
 - Finger drive (a separate session).
 - The cable itself: not chosen. Its lengths, clips and ties are counted (`streamlined_cables.py` `bill()`).
-- Waist crossing: **checked 23 Dec: the 14 cables do not fit** a coil round the waist motor (43° of the 300° needed;
-  `tools/streamlined_checks/waist_coil.py`). The owner decides; the recommendation is in `CAD_OPEN_ITEMS.md` §5. Not switched.
+- Waist crossing: the central board's 14 cables did not fit a coil (checked 23 Dec). **Revised 23 Dec (owner):** a leg power board in
+  the pelvis and a printed cable drum round the waist motor; 5 cables cross. Drawn, with assembly steps "Fit the leg power board" and
+  "Fit the cable drum". It clashes with the torso only at the combined forward-and-side lean: decision pending.
 - Bench, with the makers' figures: belt tension (the belt maker's sheet), the tightening values (calculated for 12.9 screws; MyActuator's
   figures for screws into the motors), one spline hub tried on a real STS3250 before cutting all of them, and the current a motor's OUT plug may carry.
 - Board holes: the bus adapters' plate is held through the corner adapters' own holes (ODrive, 25 × 32 mm, M2.5), and the USB hubs'

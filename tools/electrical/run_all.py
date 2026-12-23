@@ -27,6 +27,7 @@ import model as M  # noqa: E402
 import params as PR  # noqa: E402
 import validate  # noqa: E402
 import s3a  # noqa: E402
+import fall_guard  # noqa: E402
 
 ROOT = HERE.parents[1]
 RES = HERE / "results"
@@ -47,7 +48,7 @@ CASES = {
 LOW_CASES = ("low_fresh_hot", "low_aged_hot", "low_cold", "floor_aged_hot", "floor_cold")
 # Run only where named, not in every loop: the charger set to 50.4 V by mistake (the cells' own full charge).
 EXTRA_CASES = {"misset_50v4": dict(ocv=PR.v(PR.V_FULL), cell="fresh", wire_c=20.0, wind_c=25.0, about="50.4 V (charger misset to the cells' full charge), fresh cells")}
-WALKS = ["0.50", "0.67"]      # walker traces that stay up; 0.90 falls at 3.15 s and is used as the fall case
+WALKS = ["0.50", "0.67"]      # walking traces, cut before any fall (fall_guard.py); 0.90 falls at 3.15 s and is used as the fall case
 FINDINGS: list[dict] = []
 DETAILS: dict = {}
 
@@ -90,9 +91,21 @@ def load_trace(speed):
     if not f.exists():
         return None
     d = np.load(f)
-    return dict(t=d["t"], motors=[str(x) for x in d["motors"]], ids=[str(x) for x in d["actuators"]],
-                torque=d["motor_torque"].astype(float), speed=d["motor_speed"].astype(float), fell=float(d["fell"]),
-                source=str(d["source"]))
+    tr = dict(t=d["t"], motors=[str(x) for x in d["motors"]], ids=[str(x) for x in d["actuators"]],
+              torque=d["motor_torque"].astype(float), speed=d["motor_speed"].astype(float), fell=float(d["fell"]),
+              source=str(d["source"]))
+    if "pelvis_z" in d:
+        tr.update(pelvis_z=d["pelvis_z"].astype(float), tilt=d["tilt_rad"].astype(float), pelvis_z0=float(d["pelvis_z0"]))
+    if speed not in WALKS:
+        return tr                     # the fall case: used whole, on purpose
+    try:
+        tr = fall_guard.steady_walk(tr, f"{speed} m/s")
+    except fall_guard.FallError as e:
+        sys.exit(f"walking trace refused: {e}")
+    if tr["fall"] is not None:
+        print(f"walker {speed} m/s falls at {tr['fall']['onset_s']} s: walking rows use the {tr['fall']['kept_s']} s before {tr['fall']['cut_s']} s")
+        DETAILS.setdefault("walker_fall_guard", {})[speed] = tr["fall"]
+    return tr
 
 
 def motor_power(tr, case, v_motor=None):

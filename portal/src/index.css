@@ -110,3 +110,7 @@
 @utility glow-teal {
   box-shadow: 0 0 0 1px rgb(63 180 198 / 0.45), 0 0 24px rgb(63 180 198 / 0.25);
 }
+
+/* Sections that the page jumps to stop just below the sticky header, whatever its height (one row on wide screens,
+   two below 1280 px). App.tsx keeps --header-h current. Unlayered, so it wins over the scroll-mt-24 utility. */
+.scroll-mt-24 { scroll-margin-top: calc(var(--header-h, 5rem) + 0.75rem); }

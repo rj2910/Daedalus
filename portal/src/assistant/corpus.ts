@@ -4,10 +4,11 @@
 import { ROBOT_ENTRIES, DEFAULT_ROBOT, robotKey } from '@/data/robotEntries'
 import { GROUPS as PART_GROUPS, NOT_CHOSEN, basket, money } from '@/data/humanoidParts'
 import { HARDWARE, INITIAL_SPEC, WIRING_STEPS } from '@/data/project'
-import { costFor, usd } from '@/data/costs'
+import { budgetAssumptions, budgetFor, costFor, ROUGH_ROWS, usd } from '@/data/costs'
 import { BUS, POWER, PROPOSALS, ROUTE_FACTS, RULES, STOP, type Fact } from '@/data/humanoidWiring'
 import { GUIDE, SCREWS, SCREW_TOTAL } from '@/data/assembly'
 import { RUNTIME_LINES, S3A_LINES } from '@/data/training'
+import { summaryOf } from '@/data/specText'
 import { summary as streamlinedSummary, requirements as streamlinedReq, estimates as streamlinedEst } from '../../../spec/examples/humanoid_streamlined.robot.json'
 
 export interface Passage {
@@ -44,7 +45,12 @@ function specs(): Passage[] {
   return [
     {
       id: 'spec:streamlined', title: 'Streamlined humanoid: its spec, height and mass', place: 'Understand · Spec', robot: STREAMLINED, href: '/describe',
-      text: clean(`${streamlinedSummary} Task: ${r.task}. Standing height ${r.height_mm} mm. Payload ${r.payload_kg} kg. Estimated mass ${streamlinedEst.total_mass_kg} kg (motors ${streamlinedEst.actuator_mass_kg} kg), against a mass budget of ${r.mass_budget_kg} kg. Torque margin target ${r.torque_margin_target}×.`),
+      text: clean(`${summaryOf({ summary: streamlinedSummary, estimates: streamlinedEst })} Task: ${r.task}. Standing height ${r.height_mm} mm. Payload ${r.payload_kg} kg. Estimated mass ${streamlinedEst.total_mass_kg} kg (motors ${streamlinedEst.actuator_mass_kg} kg), against a mass target of ${r.mass_budget_kg} kg${streamlinedEst.total_mass_kg > r.mass_budget_kg ? ' (not met)' : ''}. Torque margin target ${r.torque_margin_target}×.`),
+    },
+    {
+      id: 'spec:streamlined-budget', title: 'Streamlined humanoid: rough budget and how it splits', place: 'Build · Rough budget', robot: STREAMLINED, href: '/build#budget',
+      text: `Rough budget: about ${usd(budgetFor(STREAMLINED)!.usd)} for one hobbyist build. ${budgetAssumptions(STREAMLINED).join(' ')} Rough estimates: ${ROUGH_ROWS[STREAMLINED].map(r => `${r.item} ${usd(r.usd)}`).join('; ')}.`,
+      cost: { robot: STREAMLINED, budget: true },
     },
     {
       id: 'spec:arm', title: 'Bench sorting arm: its spec (scripted demo)', place: 'Understand · Spec', robot: 'arm', href: withRobot('/describe', 'arm'),

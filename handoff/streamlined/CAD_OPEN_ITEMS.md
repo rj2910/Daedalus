@@ -305,7 +305,8 @@ Branch `claude/build-round-2`, the second build round. Everything here is a prop
 - Assembly: a new bench step, "Screw the power board into the back panel"; `check.py` 121 moves, 0 blocked; `access.py` 0 blocked
   screws.
 - Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg. With the brake resistor: 45.3 kg, drawn 41.58 kg. With the leg board and the
-  cable drum: **45.4 kg, drawn 41.71 kg**, 250 parts.
+  cable drum: 45.4 kg, drawn 41.71 kg, 250 parts. With the torso trim, NVIDIA's computer (0.175 kg, was 0.35 allowed) and the 12 V
+  quarter brick (power board 0.26 kg): **45.25 kg**, 250 parts; knee 1.542x (1.495x with the screws above the knee counted twice).
 - Owner's decisions from the electrical model (23 Dec), in `POWER_BOARD.md`: a 1.0 Ω (was 1.2 Ω), 50 W brake resistor switched at 52 V, outside the
   back panel (rating pending an S3a fall trace); a pre-charge sequencer; charge to 48.0 V at most; no walking below about 42 V when the
   battery is cold or aged.
@@ -324,7 +325,7 @@ Branch `claude/build-round-2`, the second build round. Everything here is a prop
   walker 6/6 and pushes 18/24 (75 %); S2 9/9, 8.91-9.36 m; S3a 9/9, 9.65-10.06 m; stand all pass (peak 16.2 / 170 N.m); 33 sim
   tests pass; consistency 0 new, 0 stale (default and `--local-models`); validate OK; assembly 125 moves and 0 blocked screws.
   The 25-pose clash check passes except `lean_corner` (the drum: see the waist below).
-- Training mass: keep 46.3 kg. The estimate is now 45.4 kg, which leaves 0.9 kg of margin. Earlier, at an estimate of 45.2 kg, so 46.3 still leaves 1.1 kg of margin, and the walker passes at every weight
+- Training mass: keep 46.3 kg. The estimate is now 45.25 kg (45.4 with the leg board and drum before the computer's real mass), which leaves 1.05 kg of margin. Earlier, at an estimate of 45.2 kg, so 46.3 still leaves 1.1 kg of margin, and the walker passes at every weight
   from 46.0 to 47.2 kg.
 
 **Waist coil room** (the owner's check, 23 Dec; `tools/streamlined_checks/waist_coil.py`). With the board placed, the room round the
@@ -427,7 +428,9 @@ of it above the knee.
 
 | Case | Knee | Set by |
 |---|---|---|
-| With the leg board, drum and brake resistor (23 Dec, revised) | **1.534x** | single leg, knee 30°, centre of pressure at the heel |
+| With the trim, NVIDIA's computer and the 12 V quarter brick (23 Dec, last) | **1.542x** | single leg, knee 30°, centre of pressure at the heel |
+| +0.98 kg in the torso (double counted), same model | 1.495x, under 1.5x | same |
+| With the leg board, drum and brake resistor (23 Dec, revised) | 1.534x | single leg, knee 30°, centre of pressure at the heel |
 | +0.98 kg in the torso (double counted), same model | **1.489x, under 1.5x** | same |
 | As it is, with the power board only (first commit) | 1.545x | same |
 | Each drawn screw at its own part, taken out of the 10 % allowance (no double count) | **1.545x** | same |

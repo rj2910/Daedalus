@@ -572,7 +572,7 @@
       "name": "Waist frame (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.3357
+      "mass_kg": 0.3336
     },
     {
       "label": "waist_cross",
@@ -642,7 +642,7 @@
       "name": "Waist ring b (aluminium 7075-T6)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.0998
+      "mass_kg": 0.0974
     },
     {
       "label": "actuator_waist_a",
@@ -727,8 +727,8 @@
       "side": "center",
       "printed": {
         "material": "PA12-CF",
-        "grams": 442,
-        "hours": 24.6
+        "grams": 438,
+        "hours": 24.3
       }
     },
     {
@@ -748,11 +748,11 @@
       "layer": "electronics",
       "side": "center",
       "cad_fidelity": "proxy",
-      "mass_kg": 0.22
+      "mass_kg": 0.26
     },
     {
       "label": "brake_resistor",
-      "name": "Brake resistor, 1.2 ohm 50 W aluminium-housed (Arcol HS50 class); rating pending an S3a fall trace",
+      "name": "Brake resistor, 1.0 ohm 50 W aluminium-housed (Arcol HS50 class); rating pending an S3a fall trace",
       "layer": "electronics",
       "side": "center",
       "cad_fidelity": "proxy",
@@ -770,7 +770,7 @@
       "name": "Board spacers (8 x nylon, 6 x 3 mm)",
       "layer": "electronics",
       "side": "center",
-      "mass_kg": 0.0007
+      "mass_kg": 0.0008
     },
     {
       "label": "battery_strap_rear",
@@ -808,7 +808,7 @@
       "layer": "electronics",
       "side": "center",
       "cad_fidelity": "proxy",
-      "mass_kg": 0.35
+      "mass_kg": 0.175
     },
     {
       "label": "imu",
@@ -3442,9 +3442,9 @@
         1.0
       ],
       "origin_mm": [
-        30.24,
-        -68.1,
-        905.97
+        29.55,
+        -68.09,
+        906.85
       ]
     },
     {
@@ -3602,9 +3602,9 @@
         1.0
       ],
       "origin_mm": [
-        13.41,
+        13.1,
         0.0,
-        1017.17
+        1018.57
       ]
     },
     {
@@ -3634,9 +3634,9 @@
         1.0
       ],
       "origin_mm": [
-        -59.19,
-        -2.39,
-        1059.04
+        -58.94,
+        3.35,
+        1059.94
       ]
     },
     {
@@ -3683,8 +3683,8 @@
       ],
       "origin_mm": [
         0.0,
-        2.5,
-        1005.75
+        -15.52,
+        1007.55
       ]
     },
     {
@@ -3763,8 +3763,8 @@
       ],
       "origin_mm": [
         0.0,
-        -42.0,
-        1024.8
+        -41.55,
+        1024.72
       ]
     },
     {
@@ -6550,8 +6550,8 @@
     "glb": "portal/public/models/humanoid_streamlined.glb"
   },
   "estimates": {
-    "total_mass_kg": 45.4,
+    "total_mass_kg": 45.3,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 41.71 kg (aluminium 7.91, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 1.04, electronics 2.65, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [2.3, -0.1, 639.7] mm."
+    "notes": "Modelled parts 41.56 kg (aluminium 7.91, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 1.04, electronics 2.52, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [2.2, 0.1, 638.4] mm."
   }
 }

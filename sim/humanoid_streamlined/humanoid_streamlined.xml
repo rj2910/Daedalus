@@ -1438,6 +1438,7 @@
     <mesh name="electronics_tray_c28" file="electronics_tray_c28.stl"/>
     <mesh name="electronics_tray_c29" file="electronics_tray_c29.stl"/>
     <mesh name="electronics_tray_c30" file="electronics_tray_c30.stl"/>
+    <mesh name="electronics_tray_c31" file="electronics_tray_c31.stl"/>
     <mesh name="board_spacers" file="board_spacers.stl"/>
     <mesh name="board_spacers_c0" file="board_spacers_c0.stl"/>
     <mesh name="board_spacers_c1" file="board_spacers_c1.stl"/>
@@ -3443,7 +3444,7 @@
           <geom name="pin_waist_b" class="collision" mesh="pin_waist_b_hull"/>
           <body name="waist_frame" pos="0 0 0">
             <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.523599 0.698132" armature="0.024143" damping="0.430177" actuatorfrcrange="-123.966 123.966"/>
-            <inertial pos="0.00626314 -0.000478036 0.140364" mass="8.3637" fullinertia="0.0745528 0.0587717 0.0358961 -0.000122124 0.00476155 -0.000112707"/>
+            <inertial pos="0.00603629 0.000589437 0.140077" mass="8.2203" fullinertia="0.0740899 0.0585712 0.0354973 9.74078e-06 0.0048685 -0.000495776"/>
             <geom name="waist_frame_visual" class="visual" mesh="waist_frame"/>
             <geom name="bushing_waist_a_visual" class="visual" mesh="bushing_waist_a"/>
             <geom name="bushing_waist_b_visual" class="visual" mesh="bushing_waist_b"/>
@@ -3828,6 +3829,7 @@
             <geom name="electronics_tray_c28" class="collision" mesh="electronics_tray_c28"/>
             <geom name="electronics_tray_c29" class="collision" mesh="electronics_tray_c29"/>
             <geom name="electronics_tray_c30" class="collision" mesh="electronics_tray_c30"/>
+            <geom name="electronics_tray_c31" class="collision" mesh="electronics_tray_c31"/>
             <geom name="board_spacers_c0" class="collision" mesh="board_spacers_c0"/>
             <geom name="board_spacers_c1" class="collision" mesh="board_spacers_c1"/>
             <geom name="board_spacers_c2" class="collision" mesh="board_spacers_c2"/>

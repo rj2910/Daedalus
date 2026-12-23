@@ -1,5 +1,5 @@
 {
- "seconds": 537.7,
+ "seconds": 547.4,
  "steps": [
   {
    "chapter": "Legs",
@@ -545,23 +545,23 @@
   {
    "chapter": "Torso",
    "title": "Load the electronics tray",
-   "text": "On the bench, first build the motor bus board: screw the six bus adapters to their carbon plate (20 M2.5 \u00d7 18, nuts under the plate) and the two USB hubs to their printed deck (8 M2.5 \u00d7 6 into the inserts), then lay the deck over the middle adapters and fasten it with four M2.5 \u00d7 22. Push the four countersunk M3 screws for the computer and the four countersunk M2.5 for the bus board up through the tray from below, and put a 3 mm nylon spacer on each. Lay the computer over its four and fasten it with M3 nylon-insert nuts; lay the bus board over its four (they pass through the corner adapters' outer holes) and fasten it with thin M2.5 nuts. Fit the motion sensor on its soft mounts. Then hold the battery under the tray and pull the two hook-and-loop straps round battery and tray: through the slots beside the battery, over the tray under the boards. Leave the battery unplugged.",
+   "text": "On the bench, first build the motor bus board: screw the six bus adapters to their carbon plate (20 M2.5 \u00d7 18, nuts under the plate) and the two USB hubs to their printed deck (8 M2.5 \u00d7 6 into the inserts), then lay the deck over the middle adapters and fasten it with four M2.5 \u00d7 22. Push the four countersunk M2.5 \u00d7 14 for the computer and the four countersunk M2.5 for the bus board up through the tray from below; put an 8 mm nylon spacer on each of the computer's (its underside parts need 4.9 mm) and a 3 mm one on each of the bus board's. Lay the computer (NVIDIA Orin Nano developer kit, I/O edge toward the robot's right) over its four corner holes and fasten it with M2.5 nylon-insert nuts; lay the bus board over its four (they pass through the corner adapters' outer holes) and fasten it with thin M2.5 nuts. Fit the motion sensor on its soft mounts. Then hold the battery under the tray and pull the two hook-and-loop straps round battery and tray: through the slots beside the battery, over the tray under the boards. Leave the battery unplugged.",
    "check": "Straps tight and lying flat under the boards; the battery cannot slide. Board screw heads are flush under the tray.",
    "times": 1,
    "start": 307.11,
    "screws": [
     {
-     "size": "M2.5 x 22",
+     "size": "M2.5 x 14",
      "head": "countersunk",
      "count": 4,
      "key": 1.5,
      "torque": 0.5
     },
     {
-     "size": "M3 x 10",
+     "size": "M2.5 x 22",
      "head": "countersunk",
      "count": 4,
-     "key": 2,
+     "key": 1.5,
      "torque": 0.5
     }
    ],
@@ -573,7 +573,7 @@
    "text": "Slide the tray into the grooves from behind until it stops.",
    "check": "It slides without force and does not touch the shoulder motors.",
    "times": 1,
-   "start": 356.23,
+   "start": 365.94,
    "screws": [],
    "note": null
   },
@@ -583,7 +583,7 @@
    "text": "Screw a bracket to each shoulder motor's output. The next motor covers these screws, so use thread lock and check each one twice.",
    "check": "All screws tightened and marked with paint.",
    "times": 1,
-   "start": 359.93,
+   "start": 369.64,
    "screws": [
     {
      "size": "M4 x 14",
@@ -601,7 +601,7 @@
    "text": "Slide each motor in from behind and screw it in from the front. Close it from behind with the strap.",
    "check": "The strap does not touch the motor.",
    "times": 1,
-   "start": 366.69,
+   "start": 376.4,
    "screws": [
     {
      "size": "M3 x 8",
@@ -626,7 +626,7 @@
    "text": "Slide the elbow motor into its bracket from the inner side and screw it in from the outer side. Close it with the strap and four countersunk screws.",
    "check": "Screw heads are flush: the forearm passes close over them.",
    "times": 2,
-   "start": 373.89,
+   "start": 383.6,
    "screws": [
     {
      "size": "M3 x 8",
@@ -651,7 +651,7 @@
    "text": "Push the motor into its cup and screw it in. Screw the elbow to its output with a short key, then fasten the upper link to the cup's feet.",
    "check": "The elbow turns freely under the cup.",
    "times": 2,
-   "start": 382.13,
+   "start": 391.84,
    "screws": [
     {
      "size": "M3 x 8",
@@ -683,7 +683,7 @@
    "text": "Push each arm up over its shoulder motor and screw the front arm to the output. Press in the bearing from behind and screw in the steel pin.",
    "check": "The arm swings out to the side freely.",
    "times": 1,
-   "start": 391.73,
+   "start": 401.44,
    "screws": [
     {
      "size": "M4 x 12",
@@ -701,7 +701,7 @@
    "text": "Screw the servo to the forearm's end plate with four M2 screws. The carbon forearm tube comes already bonded to its upper end; set it aside.",
    "check": "The shaft points down, out of the plate.",
    "times": 2,
-   "start": 399.96,
+   "start": 409.67,
    "screws": [],
    "note": "4 x M2, supplied with the servo"
   },
@@ -711,7 +711,7 @@
    "text": "Slide one servo into the wrist bracket from behind, then 3 mm sideways onto its plate. Screw the other servo to the wrist link. Four M2 screws each.",
    "check": "Set both servos to their middle position first.",
    "times": 2,
-   "start": 407.61,
+   "start": 417.32,
    "screws": [],
    "note": "8 x M2, supplied with the servos"
   },
@@ -721,7 +721,7 @@
    "text": "Hold the link between the bracket's arms. Push in the pin from the inner side. From the outer side, push in the large pulley together with its belt and the small pulley on the servo.",
    "check": "The link swings freely. The belt gives 2 to 3 mm when pressed.",
    "times": 2,
-   "start": 415.85,
+   "start": 425.55,
    "screws": [
     {
      "size": "M2.5 x 16",
@@ -739,7 +739,7 @@
    "text": "Push the eight small idler pins, each with its bearing, into the post on the palm floor. Lay the six small servos into their pockets in the open palm: their ears drop into slots, so they need no screws. The four finger spools sit on their servos' shafts; the finger cables are not designed yet.",
    "check": "All six lie flush. Cables run out at the wrist.",
    "times": 2,
-   "start": 426.14,
+   "start": 435.85,
    "screws": [],
    "note": null
   },
@@ -749,7 +749,7 @@
    "text": "Close the palm with four long M2.5 screws. Screw the two wrist feet on top. The fingers are shown in place only: how they are held and driven is still being designed.",
    "check": "No cable is trapped between the halves.",
    "times": 2,
-   "start": 442.32,
+   "start": 452.02,
    "screws": [
     {
      "size": "M2.5 x 16",
@@ -774,7 +774,7 @@
    "text": "Lay the belt over the hand's pulley. Bring the hand up to the wrist link, slide the axle through from the front, then fit the small pulley and the belt.",
    "check": "The hand swings side to side. The belt gives 2 to 3 mm when pressed.",
    "times": 2,
-   "start": 451.92,
+   "start": 461.62,
    "screws": [],
    "note": null
   },
@@ -784,7 +784,7 @@
    "text": "Screw the wrist to the servo's shaft. Slide the whole unit up into the forearm tube and fasten it with four screws through the tube.",
    "check": "Pull the servo cables through first.",
    "times": 2,
-   "start": 460.74,
+   "start": 470.45,
    "screws": [
     {
      "size": "M3 x 6",
@@ -802,7 +802,7 @@
    "text": "Push each forearm up over the elbow motor and screw the outer arm to the output. On the inner side, press in the bearing and screw in the steel pin. Swing the upper arm out for room.",
    "check": "The elbow bends freely through its whole range.",
    "times": 1,
-   "start": 468.09,
+   "start": 477.8,
    "screws": [
     {
      "size": "M3 x 12",
@@ -820,7 +820,7 @@
    "text": "Push the neck bracket onto the neck servo's shaft. Screw the second servo to it, press the round horn onto its shaft, then lower the head over it and screw the head to the horn.",
    "check": "The head nods and turns freely.",
    "times": 1,
-   "start": 478.98,
+   "start": 488.68,
    "screws": [],
    "note": "M2 servo and horn screws, supplied with the servo"
   },
@@ -830,7 +830,7 @@
    "text": "On the bench, lay the back panel face down. Set the power board on the five bosses inside it, parts facing up, and fasten it with five M3 \u00d7 6 cap-head screws into the heat-set inserts. Fit the seven branch fuses and the main fuse. Turn the panel over: screw the brake resistor to the outside on its two aluminium spacers, pass its two wires in through the hole beside it and solder them to the board's brake pads. Fit its vented guard.",
    "check": "The board sits flat on all five bosses. Every fuse is pushed fully home. The resistor stands 4 mm off the panel, and its guard is on.",
    "times": 1,
-   "start": 489.27,
+   "start": 498.98,
    "screws": [
     {
      "size": "M3 x 6",
@@ -855,7 +855,7 @@
    "text": "Hold the panel behind the torso and connect the power board: the five arm and waist feeds, the two leg-board supply pairs, the converter leads and the relay leads, then the battery lead last. Close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
    "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
    "times": 1,
-   "start": 513.68,
+   "start": 523.39,
    "screws": [
     {
      "size": "M3 x 10",

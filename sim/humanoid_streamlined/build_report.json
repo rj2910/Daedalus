@@ -9,9 +9,9 @@
     "meshes": "sim/humanoid_streamlined/meshes"
   },
   "mass": {
-    "total_kg": 41.708,
+    "total_kg": 41.5646,
     "actuator_kg": 28.736,
-    "spec_estimate_total_kg": 45.4,
+    "spec_estimate_total_kg": 45.3,
     "spec_estimate_actuator_kg": 28.98,
     "spec_mass_budget_kg": 38
   },
@@ -240,7 +240,7 @@
         "shoulder_ring_right",
         "actuator_neck_yaw"
       ],
-      "mass_kg": 8.3637,
+      "mass_kg": 8.2203,
       "parent": "waist_cross",
       "joint": "waist_pitch"
     },
@@ -999,7 +999,7 @@
       "source": "spec mass_kg"
     },
     "waist_frame": {
-      "mass_kg": 0.3357,
+      "mass_kg": 0.3336,
       "source": "spec mass_kg"
     },
     "waist_cross": {
@@ -1039,7 +1039,7 @@
       "source": "spec mass_kg"
     },
     "waist_ring_b": {
-      "mass_kg": 0.0998,
+      "mass_kg": 0.0974,
       "source": "spec mass_kg"
     },
     "actuator_waist_a": {
@@ -1079,7 +1079,7 @@
       "source": "spec mass_kg"
     },
     "torso": {
-      "mass_kg": 0.442,
+      "mass_kg": 0.438,
       "source": "spec printed.grams"
     },
     "torso_back": {
@@ -1087,7 +1087,7 @@
       "source": "spec printed.grams"
     },
     "power_board": {
-      "mass_kg": 0.22,
+      "mass_kg": 0.26,
       "source": "spec mass_kg"
     },
     "brake_resistor": {
@@ -1099,7 +1099,7 @@
       "source": "spec mass_kg"
     },
     "board_spacers": {
-      "mass_kg": 0.0007,
+      "mass_kg": 0.0008,
       "source": "spec mass_kg"
     },
     "battery_strap_rear": {
@@ -1119,7 +1119,7 @@
       "source": "spec mass_kg"
     },
     "compute": {
-      "mass_kg": 0.35,
+      "mass_kg": 0.175,
       "source": "spec mass_kg"
     },
     "imu": {
@@ -3024,7 +3024,7 @@
     "torso_back": 29,
     "power_board": 32,
     "brake_resistor": 32,
-    "electronics_tray": 31,
+    "electronics_tray": 32,
     "board_spacers": 8,
     "battery_strap_rear": 5,
     "battery_strap_front": 5,

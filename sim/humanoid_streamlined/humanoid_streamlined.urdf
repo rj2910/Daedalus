@@ -1107,7 +1107,7 @@
     <collision name="pin_waist_b_hull"><geometry><mesh filename="meshes/pin_waist_b_hull.stl"/></geometry></collision>
   </link>
   <link name="waist_frame">
-    <inertial><origin xyz="0.00626314 -0.000478036 0.140364" rpy="0 0 0"/><mass value="8.3637"/><inertia ixx="0.0745528" ixy="-0.000122124" ixz="0.00476155" iyy="0.0587717" iyz="-0.000112707" izz="0.0358961"/></inertial>
+    <inertial><origin xyz="0.00603629 0.000589437 0.140077" rpy="0 0 0"/><mass value="8.2203"/><inertia ixx="0.0740899" ixy="9.74078e-06" ixz="0.0048685" iyy="0.0585712" iyz="-0.000495776" izz="0.0354973"/></inertial>
     <visual name="waist_frame"><geometry><mesh filename="meshes/waist_frame.stl"/></geometry></visual>
     <visual name="bushing_waist_a"><geometry><mesh filename="meshes/bushing_waist_a.stl"/></geometry></visual>
     <visual name="bushing_waist_b"><geometry><mesh filename="meshes/bushing_waist_b.stl"/></geometry></visual>
@@ -1492,6 +1492,7 @@
     <collision name="electronics_tray_c28"><geometry><mesh filename="meshes/electronics_tray_c28.stl"/></geometry></collision>
     <collision name="electronics_tray_c29"><geometry><mesh filename="meshes/electronics_tray_c29.stl"/></geometry></collision>
     <collision name="electronics_tray_c30"><geometry><mesh filename="meshes/electronics_tray_c30.stl"/></geometry></collision>
+    <collision name="electronics_tray_c31"><geometry><mesh filename="meshes/electronics_tray_c31.stl"/></geometry></collision>
     <collision name="board_spacers_c0"><geometry><mesh filename="meshes/board_spacers_c0.stl"/></geometry></collision>
     <collision name="board_spacers_c1"><geometry><mesh filename="meshes/board_spacers_c1.stl"/></geometry></collision>
     <collision name="board_spacers_c2"><geometry><mesh filename="meshes/board_spacers_c2.stl"/></geometry></collision>

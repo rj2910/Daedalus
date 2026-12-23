@@ -74,9 +74,9 @@ What (proposal; the rating is **pending an S3a fall trace**, as S3a has no fall 
 
 | Part | Choice | Why |
 |---|---|---|
-| Resistor | 1.2 Ω, 50 W aluminium-housed wirewound (Arcol HS50 class) | At 52 V it takes 43 A, 2.25 kW: over the 2.07 kW peak. It must be at most about 1.35 Ω |
+| Resistor | **1.0 Ω** (owner, 23 Dec, from the electrical round 2; was 1.2 Ω), 50 W aluminium-housed wirewound (Arcol HS50 class) | At 52 V it takes 52 A, 2.70 kW (3.0 kW at 55 V): over the walker fall's 2.63 kW peak, which 1.2 Ω (2.25 kW) was not. With the battery refusing charge the fall then holds the bus at about 52.2 V (electrical model, 1.2 Ω gave 56.0 V) |
 | Where | On the motor side of the relay, so it works after a stop. Outside the back panel, behind the power board, on two 4 mm aluminium spacers, under a printed vented guard (guard not drawn yet). Drawn: `brake_resistor` | The outside air is its heat path; the spacers keep it off the printed panel |
-| Switch | A 100 V N-MOSFET, 3 mΩ or less, 100 A or more, on the power board, with a flyback diode across the resistor | 43 A × 3 mΩ is 5.5 W, only while braking |
+| Switch | A 100 V N-MOSFET, 3 mΩ or less, 100 A or more, on the power board, with a flyback diode across the resistor (for example Infineon IPP030N10N3 G, TO-220: to check against its sheet) | 52 A (55 A at 55 V) × 3 mΩ is 8.1 to 9.1 W, only while braking: on for a few ms at a time in a fall, about 9 A average in a stop. Its pulse current and safe-operating area are far above 55 A |
 | Control | A comparator with its own reference: on at 52.0 V, off at 51.0 V. Powered from the motor bus itself through a small regulator, so it works with the relay open and with the converters off | |
 | Energy per event | 500 J allowed, at most one event every 30 s. A fall is 13 J; damping after a stop is under 475 W for under 1 s | 475 J: the walker's stop |
 | Continuous | About 15 W in free air under the guard (a third of its rating on a heatsink). Walking with the battery refusing charge needs well under 1 W (S3a's worst stretch is 0.07 J) | |
@@ -87,7 +87,7 @@ Mass: 0.04 kg allowed (housing and spacers). The estimate went from 45.2 to 45.3
 Check on the bench before the first walk:
 - the switching point and hysteresis;
 - the housing temperature after five stops in a row from a fast walk;
-- the maker's pulse rating: 500 J in 1 s. If the 50 W size fails it, the next size up is a 100 W housing (65.5 × 47.5 × 26 mm), which would need a new place.
+- the maker's pulse rating: 500 J in 1 s, and 2.7 kW for 5 ms pulses (about 14 J each). If the 50 W size fails it, the next size up is a 100 W housing (65.5 × 47.5 × 26 mm), which would need a new place.
 
 ## Pre-charge sequencing (owner's decision, 23 Dec)
 

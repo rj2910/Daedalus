@@ -58,7 +58,8 @@ Still open:
 - The cable itself: not chosen. Its lengths, clips and ties are counted (`streamlined_cables.py` `bill()`).
 - Waist crossing: the central board's 14 cables did not fit a coil (checked 23 Dec). **Revised 23 Dec (owner):** a leg power board in
   the pelvis and a printed cable drum round the waist motor; 5 cables cross. Drawn, with assembly steps "Fit the leg power board" and
-  "Fit the cable drum". It clashes with the torso only at the combined forward-and-side lean: decision pending.
+  "Fit the cable drum". The torso's lower corners and the waist frame are trimmed where they would come down onto the drum in a combined
+  lean (owner, 23 Dec), so every pose keeps at least 2 mm.
 - Bench, with the makers' figures: belt tension (the belt maker's sheet), the tightening values (calculated for 12.9 screws; MyActuator's
   figures for screws into the motors), one spline hub tried on a real STS3250 before cutting all of them, and the current a motor's OUT plug may carry.
 - Board holes: the bus adapters' plate is held through the corner adapters' own holes (ODrive, 25 × 32 mm, M2.5), and the USB hubs'

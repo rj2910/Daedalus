@@ -306,7 +306,7 @@ Branch `claude/build-round-2`, the second build round. Everything here is a prop
   screws.
 - Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg. With the brake resistor: 45.3 kg, drawn 41.58 kg. With the leg board and the
   cable drum: **45.4 kg, drawn 41.71 kg**, 250 parts.
-- Owner's decisions from the electrical model (23 Dec), in `POWER_BOARD.md`: a 1.2 Ω, 50 W brake resistor switched at 52 V, outside the
+- Owner's decisions from the electrical model (23 Dec), in `POWER_BOARD.md`: a 1.0 Ω (was 1.2 Ω), 50 W brake resistor switched at 52 V, outside the
   back panel (rating pending an S3a fall trace); a pre-charge sequencer; charge to 48.0 V at most; no walking below about 42 V when the
   battery is cold or aged.
 - Checks after the sim rebuild (246 parts, 41.539 kg; the same 3 touching pairs as main), against main's model:
@@ -356,19 +356,37 @@ Drawn (`streamlined.py` `LB_*`, `leg_board()`, `DRUM_*`, `cable_drum()`, `drum_h
 Checked in the CAD (`cad model interference`, 25 poses and a grid of waist pitch -30 to 40, roll 0 to 30, yaw 0 / 90 / ±150):
 - The leg board: clear at every pose.
 - The drum: clear at every yaw, at full pitch alone (-30° and 40°) and at full roll alone (±30°).
-- **It clashes at the combined forward-and-side lean:** the torso's lower edge (and at the very end the waist ring) comes down into the
+- **Before the trim it clashed at the combined forward-and-side lean:** the torso's lower edge (and at the very end the waist ring) came down into the
   drum's wall. Pitch 30° with roll 30°: 47 mm³. 35° with 25°: 67 mm³. 38° with 20°: 40 mm³. 40° with 30° (the `lean_corner` pose):
   594 mm³. Clear: roll up to 25° at 30° of pitch, 20° at 35°, 15° at 38 to 40°.
 - The wall cannot be lower: the band needs 31.9 mm and the floor already lies on the cup's foot.
 
-**Decision for the owner** (put to the coordinator 23 Dec; recommendation first):
-1. **A combined-lean limit in software (recommended):** each axis keeps its full range; at 30° of pitch, roll at most 25°, falling to 15° at
-   40°. The `lean_corner` pose becomes pitch 30° with roll 25°. For: no change to the torso; S3a stays near upright. Against: a limit change,
-   in kokalos and the training config, as a combined rule.
-2. Trim the torso's lower edge and the waist ring by up to about 10 mm where they come down. For: every pose kept. Against: a change to the
-   torso shell and a structural ring; the strength tests need rerunning.
-3. Thinner bus pairs over the drum (3 mm unshielded): the wall about 4.5 mm lower. For: no limit. Against: likely still clashes at 40° with
-   30°; noise risk next to the motor feeds.
+**Decided 23 Dec (owner): trim the torso and the waist frame where they come down onto the drum.** Every pose stays; no joint or
+combined-lean limit. (The other options were a combined-lean limit in software and thinner bus cable.) Drawn: `streamlined.py`
+`DRUM_CLEAR`, `DRUM_TRIM`, `drum_room()`, `drum_trim()`; the poses from `tools/streamlined_checks/drum_trim.py`.
+- How: at each waist pitch and roll of the limits, in 5° steps, the drum's outside and top grown by 2.5 mm (`DRUM_CLEAR`) are cut from the
+  torso and the waist frame (ring b is cut out of the frame afterwards, so it is trimmed too). 26 of the 195 poses cut: pitch 25° to 40°
+  with roll 15° to 30° each way, and pitch -25° to -30° with roll 25° to 30°. Yaw does not matter: the drum is round about its axis.
+- What it takes off: the torso 6.9 cm³ at its four lower corners, **up to 18.7 mm high at the worst corner** (more than the "about 10 mm"
+  expected). The waist frame 0.8 cm³ and ring b 0.9 cm³, off the bottom of the hoops at the front, up to 10.1 mm. The back panel: nothing.
+- Clearance: the drum's wall grown by 2.0 mm and by 2.4 mm in the CAD (`DRUM_CHECK_MM`): no part touches it at any of 339 poses (the full
+  pitch × roll grid at yaw 0, and every corner with pitch 25° or more and roll 20° or more at yaw ±90° and ±150°). Grown by 2.6 mm, only
+  the torso's corner (38 mm³) and ring b (9 mm³) touch it, both at pitch 40° with roll 30° (`lean_corner`). **Smallest gap: 2.4 to 2.6 mm.**
+- The waist cable count is 5 (two 12 AWG pairs and three CAN pairs, 7 wires), as above.
+
+Strength, before and after the trim (same scripts, same loads):
+
+| Part | Test | Before | After |
+|---|---|---|---|
+| Waist frame and ring b (`ringparts.py`) | both lean motors at peak, lean / roll | 1.9x / 2.1x | 2.0x / 2.3x |
+| Waist frame and ring b, ring b screwed on (`strapparts.py`) | lean / roll | 1.7x / 1.9x | 1.7x / 1.6x: the peak is on the same face before and after, the held screw pad at x 69.3, z 954, 80 mm above the trim: mesh, not the trim |
+| Waist frame, a knock from behind (`fallparts.py`) | 1 kN | 24x | 24x |
+| Torso, back panel screwed on (`second.py`, fTetWild + CalculiX, peak node) | full reach / peak sideways / peak forward | 6.0x / 2.08x / 4.2x | 5.0x / 1.72x / 3.7x |
+| Torso, closed shell (`second.py`) | same | 5.9x / 2.02x / 6.7x | 4.7x / 1.61x / 3.5x |
+| Torso, back panel off (`strapparts.py`, the usual mesher) | same | 2.3x / 0.8x / 1.0x | 2.3x / 0.8x / 1.0x (this test has no panel: as before) |
+
+The printed torso keeps above 1.5x everywhere; its forward-lean peak is now at the trimmed front corner (x 69, z 876). The ring holds 2x
+on its own test. Torso material PA12-CF at 50 MPa, aluminium 7075-T6 at 503 MPa.
 
 **Board holes** (item 3). From the makers' files: ODrive's datasheet page, and Adafruit's STEP of the 5997 hub
 (`vendor/adafruit/`, downloaded 23 Dec with the owner's yes; not in git).

@@ -18,6 +18,7 @@ Units: millimetres, degrees.
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -669,7 +670,7 @@ PB_X0, PB_T = -66.0, 1.6            # back face of the board (5 mm off the panel
 PB_Y, PB_Z = 88.0, (1012.0, 1102.0)  # half width; bottom (clear of the battery, top z 1001.8) and top (under the panel's screw strip, 1105)
 PB_HOLES = [(y, z) for y in (-83.0, 83.0) for z in (1017.0, 1097.0)] + [(0.0, 1017.0)]
 PB_KG = 0.22                        # allowance: board 0.07, 12 V brick, computer converter, 6 V module, fuses and holders, capacitor, studs
-# Brake resistor (owner's decision 23 Dec, from the electrical model): 1.2 ohm, 50 W aluminium-housed, switched on at 52 V by a
+# Brake resistor (owner's decision 23 Dec, from the electrical model): 1.0 ohm (was 1.2), 50 W aluminium-housed, switched on at 52 V by a
 # MOSFET on the power board, run from the motor side of the relay. Outside the back panel, behind the power board, on 4 mm aluminium
 # spacers so that air passes behind it; a printed vented guard goes over it (not drawn yet). Envelope from RS's listing of the
 # Arcol HS50 (49 x 28 x 15 mm); its hole spacing is not confirmed from Arcol's drawing, so the plate is drawn 32 mm wide, with the
@@ -746,6 +747,7 @@ def torso_part(window=True):
         panel += _cyl(4.0, PB_X0 + 73.0, ((PB_X0 - 73.0) / 2, y, z), "x")
     if window: t -= win & (body(0) - body(WALL + 0.2))                                # strips and lip stay joined to the wall all round it
     panel -= _cyl(3.5, 20, (-73.0, *BR_WIRE), "x")                # the brake resistor's wires
+    t, panel = drum_trim(t), drum_trim(panel)                     # trimmed where the lower edge comes down onto the cable drum in a lean
     return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
 
 
@@ -808,6 +810,41 @@ HUB_SCREWS = [(-20.0, sy * 46.75) for sy in (1, -1)]                           #
 # Leg power board: on the back of the pelvis, parts facing forward, held by four M3 x 55 through 46 mm spacer tubes into tapped holes in
 # the pelvis's rear wall. Two inputs (one 12 AWG pair each, fused 30 A on the central board): A feeds the left leg and the waist turn
 # motor, B the right leg. Eleven MINI 58 V fuses, the feed pads and a TVS.
+DRUM_CLEAR = 2.5     # trim (owner, 23 Dec): the torso, its back panel and the waist frame keep this far off the drum at every waist pitch and roll
+DRUM_CHECK = float(os.environ.get("DRUM_CHECK_MM", "0"))     # check only: grow the drum's wall out and up by this much, then cad model interference proves the gap
+DRUM_TRIM = [(-30, -30), (-30, -25), (-30, 25), (-30, 30), (-25, -30), (-25, 30), (25, -30), (25, 30), (30, -30), (30, -25), (30, 25),
+             (30, 30), (35, -30), (35, -25), (35, -20), (35, 20), (35, 25), (35, 30), (40, -30), (40, -25), (40, -20), (40, -15), (40, 15),
+             (40, 20), (40, 25), (40, 30)]   # (pitch, roll) poses whose drum room cuts the parts, from tools/streamlined_checks/drum_trim.py
+
+
+def drum_room(p, q, clear=DRUM_CLEAR):
+    """The drum's outside and top grown by `clear`, as the torso sees it at waist pitch p and roll q (degrees). The frame turns by roll,
+    then pitch, about the u-joint, so this undoes both. The drum is round about the yaw axis, so yaw does not change it."""
+    r, z1, z0 = DRUM_R[1] + 2.5 + clear, DRUM_TOP + clear, DRUM_FLOOR[0]
+    c = _cyl(r, z1 - z0, (0, 0, (z0 + z1) / 2), "z")
+    return c.moved(bd.Pos(0, 0, Z_UW) * bd.Rotation(0, -p, 0) * bd.Rotation(-q, 0, 0) * bd.Pos(0, 0, -Z_UW))
+
+
+def drum_trim(part):
+    """`part` less the drum's room at each DRUM_TRIM pose; each cut is checked to take off only what it overlaps. DRUM_TRIM=0 in the
+    environment leaves it whole (for drum_trim.py)."""
+    if os.environ.get("DRUM_TRIM") == "0" or not part.solids():
+        return part
+    z = part.bounding_box().min.Z
+    for p, q in DRUM_TRIM:
+        r = drum_room(p, q)
+        if r.bounding_box().max.Z <= z:
+            continue
+        k = part & r
+        v = sum(x.volume for x in k.solids())
+        if v <= 1e-3:
+            continue
+        out = part - r
+        assert abs(part.volume - out.volume - v) < 0.01 * v + 1.0, ("drum trim", p, q, part.volume, out.volume, v)
+        part = out
+    return part
+
+
 LB_X0, LB_T = -92.0, 1.6
 LB_Y, LB_Z = 60.0, (706.0, 752.0)
 LB_HOLES = [(y, z) for y in (-25.0, 25.0) for z in (738.0, 748.0)]
@@ -817,9 +854,10 @@ LB_KG = 0.10                        # allowance: board 0.03, eleven fuses in hol
 def cable_drum():
     """The drum's fixed half: a floor ring and the outer wall, with four bosses down to the cup's foot and a slot where the band leaves."""
     z0, z1 = DRUM_FLOOR
-    d = _cyl(DRUM_R[1] + 2.5, DRUM_TOP - z0, (0, 0, (z0 + DRUM_TOP) / 2), "z") - _cyl(DRUM_R[1], DRUM_TOP - z1 + 1, (0, 0, (z1 + DRUM_TOP + 1) / 2), "z")
+    top = DRUM_TOP + DRUM_CHECK
+    d = _cyl(DRUM_R[1] + 2.5 + DRUM_CHECK, top - z0, (0, 0, (z0 + top) / 2), "z") - _cyl(DRUM_R[1], top - z1 + 1, (0, 0, (z1 + top + 1) / 2), "z")
     d -= _cyl(43.5, 60, (0, 0, z0), "z")
-    d -= _box(-DRUM_R[1] - 4, -DRUM_R[1] + 1, -3, 3, z1 + 1.5, DRUM_TOP + 1)         # exit slot at the back, toward the leg board
+    d -= _box(-DRUM_R[1] - 4 - DRUM_CHECK, -DRUM_R[1] + 1, -3, 3, z1 + 1.5, top + 1)         # exit slot at the back, toward the leg board
     return _tag(d, "cable_drum", H.C_LINK)
 
 
@@ -912,6 +950,7 @@ def waist(rig, pelvis):
         f += wing - bd.Pos(-21.5, (y0 + y1) / 2, zm - rm - 1.5) * bd.Rotation(0, 45, 0) * bd.Box(5, 60, 5)              # corner off: the bracket passes below in a side lean
     for x0, x1, z0 in ((40, 61, zm - rm - 3), (-7.9, 10, zm - rm - 3)):                       # beams that carry its three screws
         f += _box(x0, x1, -(lm + 1 if x0 > 0 else W_SPLIT + 8), -27, z0, zm - (28 if x0 > 0 else 38)) - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
+    f = drum_trim(f)                                      # trimmed where the frame and ring b come down onto the cable drum in a lean
     ring_b, f = f & loose, f - loose
     for x, dz, sz in WAIST_RING_AT:                       # sunk heads: the crank passes in front of them
         ring_b -= _cyl(4.7 if sz == 5 else 3.8, 12, (x, -lm - 1 + (5 if sz == 5 else 4) - 6, zm + dz), "y")
@@ -1521,7 +1560,7 @@ def part_entry(p):
 BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19),
           "power_board": ("Power board (custom: main fuse, pre-charge and its sequencer, 7 fused feeds (two to the leg board), brake switch, 12 V and 6 V converters, computer converter)", PB_KG),
           "leg_board": ("Leg power board (custom: 2 inputs, 11 MINI 58 V fused feeds, TVS)", LB_KG),
-          "brake_resistor": ("Brake resistor, 1.2 ohm 50 W aluminium-housed (Arcol HS50 class); rating pending an S3a fall trace", BR_KG)}
+          "brake_resistor": ("Brake resistor, 1.0 ohm 50 W aluminium-housed (Arcol HS50 class); rating pending an S3a fall trace", BR_KG)}
 
 
 def allowance(rig):

@@ -52,6 +52,11 @@ the inrush and clamp transients once the parts are chosen.
    harder than S3a (hip pitch RMS 72 N m against S3a's peak of 49 N m). Its position actuators know no back-EMF, so each torque is
    clipped at the motor's peak and, when pushing, at its torque-speed line at the voltage it sees, as the driver would. **Read
    every walker-based result as a stress case, not as S3a.**
+   - **A fall is never read as walking** (`fall_guard.py`). Each trace records the pelvis height and tilt. The fall onset is
+     the first step where the tilt passes 0.30 rad, or the height leaves 0.88-1.12 x standing. On main the walker peaks at
+     0.154 rad and 0.965-1.054 x. A walking trace (0.50, 0.67 m/s) that falls is cut 0.5 s before the onset. It must still
+     hold at least 4 s, else run_all stops with a message. The cut goes into `details.json` ("walker_fall_guard"). The 0.90 m/s
+     fall case is used whole, on purpose. Tests: `test_fall_guard.py` (synthetic falls).
 3. **S3a's full traces** (`s3a.py`): knossos's `demand_s3a.py` wrapper around `demand.py`, at knossos 77a3404, run on the Mac's
    CPU (2 threads, `nice`), with the owner's approval of its inline dependencies (23 Dec). Four runs: walking 1.0 and 1.5 m/s with
    the motor lines at 48 V and at 40 V, 17 s each on the full collision model. The weights were read in place, from the owner's
@@ -393,5 +398,6 @@ The jax/brax packages for S3a's traces were approved and used (23 Dec).
 | `validate.py` | the known cases |
 | `run_all.py` | the eight checks, the margin rule, findings and bring-up |
 | `capture_zmp.py` | walker traces |
+| `fall_guard.py`, `test_fall_guard.py` | cut a fall out of a walking trace, or refuse it; synthetic-fall tests |
 | `snapshot_s3a.py`, `demand_s3a_summary.json` | S3a figures from knossos |
 | `calibration.json` | bench values (all null until measured) |

@@ -13,6 +13,8 @@ verdicts (README, "Demand").
 
 Nothing in sim/walk_zmp.py is changed: it is imported as a module and mujoco.mj_step is wrapped to record each physics step.
 Ankle and waist pitch/roll torques are turned into their two crank motors with engine/ankle/rsu.py, as demand.py does.
+Each physics step also records the pelvis height and tilt, so run_all.py can find a fall in the trace (fall_guard.py).
+"fell" is the walker's own figure, in its control-loop time (sim/walk_zmp.py DT); t is physics time.
 """
 import importlib.util
 import json
@@ -45,7 +47,7 @@ def capture(w, speed: str):
     acts = [w.ACT[n] for n in names]
     dofs = [m.jnt_dofadr[w.J[n]] for n in names]
     qads = [m.jnt_qposadr[w.J[n]] for n in names]
-    log = {"tau": [], "qd": [], "q": []}
+    log = {"tau": [], "qd": [], "q": [], "z": [], "tilt": []}
     real_step = mj.mj_step
 
     def step(mm, d):
@@ -53,6 +55,10 @@ def capture(w, speed: str):
         log["tau"].append(d.actuator_force[acts].copy())
         log["qd"].append(d.qvel[dofs].copy())
         log["q"].append(d.qpos[qads].copy())
+        # pelvis (free joint) height and tilt from vertical, the same measures sim/walk_zmp.py uses for its own fall test
+        R = d.xmat[w.base].reshape(3, 3)
+        log["z"].append(float(d.qpos[2]))
+        log["tilt"].append(max(abs(np.arctan2(R[2, 1], R[2, 2])), abs(np.arcsin(np.clip(R[2, 0], -1, 1)))))
 
     step_len, step_t = GAITS[speed]
     w.mujoco.mj_step = step
@@ -62,6 +68,7 @@ def capture(w, speed: str):
         w.mujoco.mj_step = real_step
     tau, qd, q = (np.array(log[k]) for k in ("tau", "qd", "q"))
     t = np.arange(len(tau)) * m.opt.timestep
+    o["pelvis_z"], o["tilt_rad"], o["pelvis_z0"] = np.array(log["z"]), np.array(log["tilt"]), float(w.Q0[2])
     return names, t, tau, qd, q, o
 
 
@@ -104,7 +111,8 @@ def main():
         np.savez_compressed(OUT / f"traces_zmp_{s}.npz", t=t, motors=np.array(mn), actuators=np.array([ids[n] for n in mn]),
                             motor_torque=np.stack([motors[n][0] for n in mn], 1), motor_speed=np.stack([motors[n][1] for n in mn], 1),
                             source=np.array(f"sim/walk_zmp.py walk {s} m/s (steps=False, full=True), Daedalus {SCENE.relative_to(ROOT)}"),
-                            fell=np.array(-1.0 if o["fell"] is None else o["fell"]))
+                            fell=np.array(-1.0 if o["fell"] is None else o["fell"]),
+                            pelvis_z=o["pelvis_z"], tilt_rad=o["tilt_rad"], pelvis_z0=np.array(o["pelvis_z0"]))
         print(s, "m/s fell", o["fell"], "travel", round(o["travel"], 2), "m,", len(t), "steps,", len(mn), "motors")
 
 

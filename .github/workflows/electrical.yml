@@ -26,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - name: Fall guard tests (a fall is never read as walking)
+        run: uv run --python 3.12 tools/electrical/test_fall_guard.py
       - name: Walker traces (Daedalus's own sim)
         run: uv run --python 3.12 tools/electrical/capture_zmp.py
       - name: Validation cases and all checks

@@ -11,7 +11,7 @@
    ]
   },
   "actuator_hip_pitch_left": {
-   "mass_kg": 1.787,
+   "mass_kg": 1.7871,
    "com_mm": [
     0.0,
     31.7,
@@ -115,7 +115,7 @@
    ]
   },
   "actuator_knee_left": {
-   "mass_kg": 1.787,
+   "mass_kg": 1.7871,
    "com_mm": [
     0.0,
     127.4,
@@ -291,7 +291,7 @@
    ]
   },
   "actuator_hip_pitch_right": {
-   "mass_kg": 1.787,
+   "mass_kg": 1.7871,
    "com_mm": [
     0.0,
     -31.7,
@@ -395,7 +395,7 @@
    ]
   },
   "actuator_knee_right": {
-   "mass_kg": 1.787,
+   "mass_kg": 1.7871,
    "com_mm": [
     0.0,
     -127.4,
@@ -739,11 +739,11 @@
    ]
   },
   "torso_back": {
-   "mass_kg": 0.1133,
+   "mass_kg": 0.1131,
    "com_mm": [
     -71.6,
-    -0.0,
-    1005.8
+    0.0,
+    1005.7
    ]
   },
   "power_board": {
@@ -754,11 +754,19 @@
     1061.7
    ]
   },
+  "brake_resistor": {
+   "mass_kg": 0.0436,
+   "com_mm": [
+    -85.8,
+    -0.0,
+    1050.0
+   ]
+  },
   "electronics_tray": {
    "mass_kg": 0.0432,
    "com_mm": [
     0.0,
-    -2.5,
+    -2.4,
     1003.1
    ]
   },
@@ -766,8 +774,8 @@
    "mass_kg": 0.0007,
    "com_mm": [
     -0.0,
-    2.5,
-    1005.8
+    3.8,
+    1005.7
    ]
   },
   "battery_strap_rear": {

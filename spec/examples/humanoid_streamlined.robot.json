@@ -714,25 +714,33 @@
     },
     {
       "label": "power_board",
-      "name": "Power board (custom: main fuse, pre-charge, 16 fused feeds, 12 V and 6 V converters, computer converter)",
+      "name": "Power board (custom: main fuse, pre-charge and its sequencer, 16 fused feeds, brake switch, 12 V and 6 V converters, computer converter)",
       "layer": "electronics",
       "side": "center",
       "cad_fidelity": "proxy",
       "mass_kg": 0.25
     },
     {
+      "label": "brake_resistor",
+      "name": "Brake resistor, 1.2 ohm 50 W aluminium-housed (Arcol HS50 class); rating pending an S3a fall trace",
+      "layer": "electronics",
+      "side": "center",
+      "cad_fidelity": "proxy",
+      "mass_kg": 0.04
+    },
+    {
       "label": "electronics_tray",
       "name": "Electronics tray (carbon fibre)",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.0396
+      "mass_kg": 0.0397
     },
     {
       "label": "board_spacers",
       "name": "Board spacers (8 x nylon, 6 x 3 mm)",
       "layer": "electronics",
       "side": "center",
-      "mass_kg": 0.0006
+      "mass_kg": 0.0007
     },
     {
       "label": "battery_strap_rear",
@@ -3533,8 +3541,8 @@
       ],
       "origin_mm": [
         -71.59,
-        0.0,
-        1005.79
+        0.03,
+        1005.76
       ]
     },
     {
@@ -3551,6 +3559,22 @@
         -58.56,
         -1.58,
         1061.65
+      ]
+    },
+    {
+      "name": "brake_resistor_fix",
+      "type": "fixed",
+      "parent": "torso_back",
+      "child": "brake_resistor",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin_mm": [
+        -85.71,
+        0.0,
+        1050.0
       ]
     },
     {
@@ -6448,8 +6472,8 @@
     "glb": "portal/public/models/humanoid_streamlined.glb"
   },
   "estimates": {
-    "total_mass_kg": 45.2,
+    "total_mass_kg": 45.3,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 41.54 kg (aluminium 7.92, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 0.98, electronics 2.54, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [2.5, -0.1, 639.2] mm."
+    "notes": "Modelled parts 41.58 kg (aluminium 7.92, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 0.98, electronics 2.58, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [2.5, -0.1, 639.6] mm."
   }
 }

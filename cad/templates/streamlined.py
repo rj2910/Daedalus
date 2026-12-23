@@ -648,7 +648,18 @@ PANEL_X, PANEL_Z = -58.0, (896.0, 1114.0)                # torso back panel: eve
 TRAY_Z, TRAY_T = 1001.9, 2.3
 STRAP_X, STRAP_W, STRAP_T = (-27.0, 27.0), 20.0, 1.2     # battery straps: hook-and-loop webbing, 20 mm wide
 SLOT_Y = (84.4, 86.4)               # their slots in the tray: beside the battery, inside the torso's rails (|y| > 87.5)
-BOARD_HOLES = [(x, y) for x in (-48.0, 48.0) for y in (11.0, 83.0, -83.0, -1.0)]     # 4 x M3 per board, 7 mm in from the ends of the drawn boxes
+# Computer: 4 x M3, 7 mm in from the ends of its drawn box. Provisional: NVIDIA's carrier board spec (hole pattern) is not in hand.
+COMPUTE_HOLES = [(x, y) for x in (-48.0, 48.0) for y in (-83.0, -1.0)]
+# Bus adapters (ODrive USB-CAN, 36.14 x 40.16 mm cased, M2.5 holes on 25 x 32 mm: ODrive's datasheet page) lie 3 x 2 on a 1.5 mm
+# carbon carrier plate over the tray windows, long side along y, centres x 0, +-36.14 and y 47 +- 20.08 (the six fill 108.4 x 80.3 mm).
+# The plate's four tray screws are the four corner adapters' outer holes, so no screw has to find room between the cases:
+# M2.5 from under the tray, through the spacer, the plate and the adapter, nut on top. Every other adapter hole holds that
+# adapter to the plate. The two USB hubs (Adafruit 5997, 20.32 x 31.59 mm, M2.5 holes on 15.24 x 25.4 mm: Adafruit's STEP) lie on a
+# 3 mm printed deck over the adapters, held by the middle adapters' holes; they are inside the drawn driver_board box (HUB_HOLES).
+BUS_AT = [(x, 47.0 + sy * 20.08) for x in (-36.14, 0.0, 36.14) for sy in (-1, 1)]
+BUS_HOLES = [(sx * 48.64, 47.0 + sy * 36.08) for sx in (-1, 1) for sy in (-1, 1)]       # corner adapters' outer holes: x +-(36.14 + 12.5), y 47 +- (20.08 + 16)
+HUB_HOLES = [(hx + dx, 47.0 + dy) for hx in (-30.0, 30.0) for dx in (-7.62, 7.62) for dy in (-13.26, 12.14)]   # on the deck; hub centres x +-30, y 47
+BOARD_HOLES = COMPUTE_HOLES + BUS_HOLES
 SPACER_H = 3.0                      # nylon spacers under the boards: the straps (1.2 mm) pass under them
 
 # Power board: a custom board, defined here (the circuit is in handoff/streamlined/POWER_BOARD.md). It stands upright inside the back
@@ -658,6 +669,15 @@ PB_X0, PB_T = -66.0, 1.6            # back face of the board (5 mm off the panel
 PB_Y, PB_Z = 88.0, (1012.0, 1102.0)  # half width; bottom (clear of the battery, top z 1001.8) and top (under the panel's screw strip, 1105)
 PB_HOLES = [(y, z) for y in (-83.0, 83.0) for z in (1017.0, 1097.0)] + [(0.0, 1017.0)]
 PB_KG = 0.25                        # allowance: board 0.07, 12 V brick, computer converter, 6 V module, fuses and holders, capacitor, studs
+# Brake resistor (owner's decision 23 Dec, from the electrical model): 1.2 ohm, 50 W aluminium-housed, switched on at 52 V by a
+# MOSFET on the power board, run from the motor side of the relay. Outside the back panel, behind the power board, on 4 mm aluminium
+# spacers so that air passes behind it; a printed vented guard goes over it (not drawn yet). Envelope from RS's listing of the
+# Arcol HS50 (49 x 28 x 15 mm); its hole spacing is not confirmed from Arcol's drawing, so the plate is drawn 32 mm wide, with the
+# housing 18 mm wide on it, to leave room for the screw heads beside it.
+BR_Y, BR_Z, BR_STAND = (-24.5, 24.5), (1034.0, 1066.0), 4.0
+BR_HOLES = [(y, z) for y, z in ((-20.0, 1036.5), (20.0, 1063.5))]
+BR_WIRE = (-36.0, 1040.0)                                  # 7 mm hole through the back panel for its two wires
+BR_KG = 0.04
 LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFETs, resistors) behind the boards
 # Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
 PB_PARTS = [
@@ -667,7 +687,7 @@ PB_PARTS = [
     ("main fuse: MIDI 50 A in a bolt-down holder", (-52.0, -14.0, 1064.0, 1076.5), 20.0),
     ("pre-charge relay", (-12.0, 2.0, 1065.0, 1076.5), 16.0),
     ("1000 uF 100 V capacitor, lying (18 x 36 mm)", (-51.0, -15.0, 1043.5, 1061.5), 18.0),
-    ("low parts: feed pads, TVS, brake switch, pre-charge resistor, logic", (-86.0, 86.0, 1013.0, 1042.0), LOW_D),
+    ("low parts: feed pads, TVS, brake MOSFET and its 52 V comparator, pre-charge resistor (47 ohm TO-220), pre-charge sequencer", (-86.0, 86.0, 1013.0, 1042.0), LOW_D),
 ] + [(f"branch fuse {i + 1}: MINI 58 V in a PCB holder", (y - 5.5, y + 5.5, z - 4.0, z + 4.0), 22.0)
      for i, (y, z) in enumerate((-45.5 + 13.0 * k, z) for z in (1093.0, 1082.0) for k in range(8))]
 PB_ROUND = [(f"stud {n} (M5)", (y, z), 5.0, 12.0) for n, (y, z) in zip(("battery +", "battery -", "to relay", "from relay"),
@@ -725,6 +745,7 @@ def torso_part(window=True):
     for y, z in PB_HOLES * window:                        # bosses for the power board: M3 heat-set inserts, 5 deep (holes drilled by attach())
         panel += _cyl(4.0, PB_X0 + 73.0, ((PB_X0 - 73.0) / 2, y, z), "x")
     if window: t -= win & (body(0) - body(WALL + 0.2))                                # strips and lip stay joined to the wall all round it
+    panel -= _cyl(3.5, 20, (-73.0, *BR_WIRE), "x")                # the brake resistor's wires
     return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
 
 
@@ -762,6 +783,15 @@ def power_board():
     for y, z in PB_HOLES:                                 # room round each screw head: no parts within 4.5 mm of a hole
         b -= _cyl(4.5, 30, (x1 + 15.05, y, z), "x")
     return _tag(b, "power_board", H.C_ELEC)
+
+
+def brake_resistor():
+    """The brake resistor as drawn: its 2 mm mounting plate, the housing on it, and the two 4 mm aluminium spacers under its holes."""
+    x0 = -75.0 - BR_STAND
+    b = _box(x0 - 2.0, x0, *BR_Y, *BR_Z) + _box(x0 - 15.0, x0 - 2.0, BR_Y[0], BR_Y[1], BR_Z[0] + 7.0, BR_Z[1] - 7.0)
+    for y, z in BR_HOLES:
+        b += _cyl(3.5, BR_STAND, (x0 + BR_STAND / 2, y, z), "x")
+    return _tag(b, "brake_resistor", H.C_ELEC)
 
 
 def board_spacers():
@@ -1256,7 +1286,9 @@ def attachments():
     for sy in (1, -1):                                    # shin cover: M3 into rivet nuts in the carbon channel's flanges
         out.append(("cover_shank_left", "shank_plate_left", 3, [(74.0, y0 + sy * COVER_HW, z) for z in COVER_SCREW_Z], (0, -sy, 0), COVER_T + 1.5, 4.5, False))
     out.append(("power_board", "torso_back", 3, [(PB_X0 + PB_T, y, z) for y, z in PB_HOLES], (-1, 0, 0), PB_T, 5.0, False))    # into heat-set inserts
-    out.append(("electronics_tray", "board_spacers", 3, [(x, y, TRAY_Z) for x, y in BOARD_HOLES], (0, 0, 1), TRAY_T, 7.8, True))      # from under the tray; nut on the board
+    out.append(("electronics_tray", "board_spacers", 3, [(x, y, TRAY_Z) for x, y in COMPUTE_HOLES], (0, 0, 1), TRAY_T, 7.8, True))    # from under the tray; nut on the board
+    out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in BUS_HOLES], (0, 0, 1), TRAY_T, 20.0, True))     # M2.5 x 22: spacer 3, plate 1.5, adapter 13.65, then a thin nut
+    out.append(("brake_resistor", "torso_back", 3, [(-75.0 - BR_STAND - 2.0, y, z) for y, z in BR_HOLES], (1, 0, 0), BR_STAND + 2.0, 4.0, False))   # into heat-set inserts
     out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
     return out
 
@@ -1279,6 +1311,7 @@ def build():
     back = rig.add(panel)
     rig.fasten("torso_back_fix", torso, back)
     rig.fasten("power_board_fix", back, rig.add(power_board()))
+    rig.fasten("brake_resistor_fix", back, rig.add(brake_resistor()))
     tray = rig.add(tray_part())
     rig.fasten("electronics_tray_fix", torso, tray)
     rig.fasten("board_spacers_fix", tray, rig.add(board_spacers()))
@@ -1431,7 +1464,8 @@ def part_entry(p):
 
 
 BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19),
-          "power_board": ("Power board (custom: main fuse, pre-charge, 16 fused feeds, 12 V and 6 V converters, computer converter)", PB_KG)}
+          "power_board": ("Power board (custom: main fuse, pre-charge and its sequencer, 16 fused feeds, brake switch, 12 V and 6 V converters, computer converter)", PB_KG),
+          "brake_resistor": ("Brake resistor, 1.2 ohm 50 W aluminium-housed (Arcol HS50 class); rating pending an S3a fall trace", BR_KG)}
 
 
 def allowance(rig):

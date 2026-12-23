@@ -67,7 +67,7 @@ export const LINES = cables.lines
 export const POWER: Fact[] = [
   { text: 'Battery (XT90-S) → the power board inside the back panel: main fuse 50 A, 58 V DC, on the board → two branches. The board is a custom one, defined and drawn by us (handoff/streamlined/POWER_BOARD.md): 176 × 90 mm, 0.25 kg allowed, on five M3 screws into the panel.', status: 'proposal', by: 'fuse and plug from the parts list; the board is ours, placed in the CAD and checked for clashes at 25 poses', source: 'board' },
   { text: 'Always on, before the relay: the computer’s own 19 V converter (fused 3 A), the relay coil’s 12 V supply (fused 2 A), and the 5 V hub supply if it is needed. The computer and the bus adapters keep running when the motors are cut, and record what happened.', status: 'proposal', by: 'ours; coil supply from the parts list' },
-  { text: 'Through the motor relay (contactor, 100 A, in the chest) and back to the board: a pre-charge relay and resistor charge the 1000 µF, 100 V capacitor first, and the main relay closes only above 90 % of the battery voltage. Then one fuse per feed (table below), the 12 V converter (Bel SQE48T20120, 12 V 20 A) with the 6 V module after it (Pololu D42V110F6, 6 V 11 A), a brake switch for an off-board resistor above about 52 V, and a surge clamp (TVS).', status: 'proposal', by: 'ours; capacitor from the maker’s manual; converter figures from the Pololu page and Bel’s datasheet summary (datasheet asked for)', source: 'board' },
+  { text: 'Through the motor relay (contactor, 100 A, in the chest) and back to the board: a pre-charge relay and a 47 Ω resistor charge the 1000 µF, 100 V capacitor first; a small sequencer closes the main relay only once the motor line is at 95 % of the battery voltage, and the stop button cuts both coils directly. Then one fuse per feed (table below), the 12 V converter (Bel SQE48T20120, 12 V 20 A) with the 6 V module after it (Pololu D42V110F6, 6 V 11 A), a brake switch that puts a 1.2 Ω resistor (outside the back panel) across the motor line above 52 V, run from the motor line itself so it works after a stop, and a surge clamp (TVS).', status: 'proposal', by: 'ours, after the owner’s decisions of 23 Dec from the electrical model; capacitor from the maker’s manual; converter figures from the Pololu page and Bel’s datasheet', source: 'board' },
   { text: 'Sixteen motor feeds: each X10-200 and RH-25 and each hip turn X8 on its own; the ankle, waist and shoulder pairs and the X4 pairs share a feed that splits at a crimped Y next to the motors. No motor carries another’s current: the sheets do not rate the OUT plugs for it.', status: 'proposal', by: 'ours, after the maker’s advice to feed strong motors directly' },
   { text: 'Each fuse is below what its wire carries and near the feed’s rated input current (rated output power ÷ efficiency ÷ 43.2 V: an X10-200 about 13.5 A, an X8-120 about 17 A, an X6-60 about 10 A, an X4-36-L about 4 A). A pair gets less than twice that: its two motors seldom work hard together. The fuses add up to far more than the 50 A main fuse for the same reason: measure the robot’s real peak on the bench.', status: 'proposal', by: 'rated power and efficiency from the parameter sheets; the sizes are ours' },
 ]
@@ -104,7 +104,8 @@ export const PROPOSALS: Proposal[] = [
       'Use 12 lithium-ion cells in series (12S). Full, that is 50.4 V; on average about 43 V. Thirteen cells would reach 54.6 V, too close to the 55 V limit, with no room for braking power.',
       'One layer of twelve 21700 cells (12S1P, 6 across and 2 deep): 22 mm of cells, about 216 Wh and 1 kg built. Its space in the CAD is now 130 × 168 × 33 mm, under the tray, held by two hook-and-loop straps.',
       'An XT90-S plug, which stops the spark, on the main lead. A separate plug for charging and balancing.',
-      'A 12S lithium-ion balance charger. For everyday use, charge only to 4.1 V a cell (49.2 V).',
+      'A 12S lithium-ion balance charger, set to 48.0 V (4.0 V a cell) at most: the owner’s limit of 23 Dec, so that the knee motors stay within their sheet’s rule above 48 V.',
+      'Until the cells’ resistance is measured, do not walk below about 42 V when the battery is cold or aged.',
     ],
     check: 'One string of cells gives 60 A at most: measure the robot’s peak current on the bench before trusting it for jumps. Ask the pack maker for a 12S battery board of at least 50 A that never cuts charging on its own.',
   },
@@ -112,7 +113,7 @@ export const PROPOSALS: Proposal[] = [
     open: 'The power board: defined and drawn 23 Dec; its circuit is not laid out or built',
     title: 'Power board',
     points: [
-      'A custom board, as no bought one has all of it: main fuse, pre-charge, the sixteen fused motor feeds and two converter feeds of the feed table (Littelfuse MINI 58V), the 12 V and 6 V converters, the computer converter, a brake switch and the surge clamp.',
+      'A custom board, as no bought one has all of it: main fuse, pre-charge with its sequencer, the sixteen fused motor feeds and two converter feeds of the feed table (Littelfuse MINI 58V), the 12 V and 6 V converters, the computer converter, the brake switch and the surge clamp.',
       'Upright inside the back panel, parts forward, 5 mm off it on five printed bosses with M3 heat-set inserts. It comes off with the panel. The feed routes start at its pads, on the middle line.',
       'Checked in the CAD at 25 poses: no clashes. Closest: the computer 1.2 mm, the shoulder motors 2.4 mm, the torso 3.0 mm.',
     ],
@@ -139,14 +140,15 @@ export const PROPOSALS: Proposal[] = [
       'The computer gets its own converter, before the relay, so that a blocked servo or a stop cannot switch it off. The Jetson developer kit comes with a 19 V supply.',
       'Chosen 23 Dec, on the power board: 12 V Bel SQE48T20120 (eighth brick, 36 to 75 V in, 12 V 20 A); 6 V Pololu D42V110F6 (6 to 60 V in, 6 V 11 A), fed from the 12 V line, so it never sees the 48 V line’s braking peaks; the computer converter has a reserved eighth-brick space until NVIDIA’s carrier spec gives the kit’s input range.',
     ],
-    check: 'Read Bel’s datasheet (asked for) and NVIDIA’s carrier spec before ordering. Check the heat in the closed torso on the bench.',
+    check: 'Bel’s datasheet is read (23 Dec). Read NVIDIA’s carrier spec before choosing the computer converter. Check the heat in the closed torso on the bench.',
   },
   {
-    open: 'Braking power when the battery is full',
+    open: 'Braking power: the resistor is chosen (23 Dec); its final rating waits for a fall from the S3a policy',
     title: 'Braking power',
     points: [
-      'Never fill the battery completely: at 49.2 V there is room for braking power.',
-      'A brake resistor that switches on above about 52 V and off below about 50 V.',
+      'The electrical model found that in a fall the motors send back about 2 kW, which lifts the line over the motors’ 55 V even with the battery taking it; with the relay open after a stop, the legs’ damping sends 436 to 475 W into a line with no battery.',
+      'Never fill the battery completely: charge to 48.0 V at most.',
+      'A 1.2 Ω, 50 W brake resistor in an aluminium housing, outside the back panel under a vented guard, on the motor side of the relay. A MOSFET switches it on at 52 V and off at 51 V, run from the motor line itself, so it works after a stop. At 52 V it takes 2.25 kW. Allowed: 500 J per event, about 15 W continuous.',
       'A battery board that never cuts charging on its own. If it does, the braking power has nowhere to go and the voltage jumps.',
       'A surge clamp (TVS diode) on the line as the last safety. In the software, limit how hard the motors brake and how fast the X4 motors turn.',
     ],

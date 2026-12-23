@@ -275,7 +275,7 @@ Branch `claude/build-open-items`. All in `cad/templates/streamlined.py` unless n
 |---|---|---|
 | `cover_shank_*` | Shin cover: PA12 printed solid, 2 mm, over the open front of the carbon channel, 1.5 mm clear of it all round. 4 x M3 x 8 into rivet nuts in the channel's flanges | 0.04 kg each (allowance was 0.25) |
 | `battery_strap_rear/front` | 20 mm hook-and-loop webbing, 1.2 mm, round battery and tray at x = -27 / +27, through slots at \|y\| 84.4-86.4 (inside the torso's rails at \|y\| > 87.5) and over the tray under the boards | 0.01 kg each |
-| `board_spacers` | 8 nylon spacers, 6 x 3 mm, under the computer and the bus adapters' carrier plate. Countersunk M3 x 10 from under the tray, nut on the board | 0.007 kg |
+| `board_spacers` | 8 nylon spacers, 6 x 3 mm, under the computer and the bus adapters' carrier plate. Countersunk M3 x 10 from under the tray for the computer (nut on the board); countersunk M2.5 x 22 through the corner adapters for the bus board (23 Dec, §5) | 0.007 kg |
 
 Why the tray moved: the battery was 0.8 mm above the waist frame and 0.1 mm under the tray, and the computer is 2.7 mm under the
 shoulder motors, so a strap had no way round. The old slots (|y| 87-90) sat over the torso's lower rails. Now `TRAY_Z` is 1001.9
@@ -304,7 +304,10 @@ Branch `claude/build-round-2`, the second build round. Everything here is a prop
 - No clashes at 25 poses. Closest parts: the computer 1.2 mm, the shoulder motors 2.4 mm.
 - Assembly: a new bench step, "Screw the power board into the back panel"; `check.py` 121 moves, 0 blocked; `access.py` 0 blocked
   screws.
-- Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg.
+- Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg. With the brake resistor (below): 45.3 kg, drawn 41.58 kg.
+- Owner's decisions from the electrical model (23 Dec), in `POWER_BOARD.md`: a 1.2 Ω, 50 W brake resistor switched at 52 V, outside the
+  back panel (rating pending an S3a fall trace); a pre-charge sequencer; charge to 48.0 V at most; no walking below about 42 V when the
+  battery is cold or aged.
 - Checks after the sim rebuild (246 parts, 41.539 kg; the same 3 touching pairs as main), against main's model:
 
   | Check | This branch | Main |
@@ -345,10 +348,17 @@ switched. That needs the owner's go.
    - For: no new board.
    - Against: the waist barely turns.
 
-**Board holes** (item 3): only partly done. The bus adapters' pattern is from ODrive's datasheet page: 25 × 32 mm, M2.5, 36.14 ×
-40.16 × 13.65 mm with the case. Six of them fill the 110 × 82 mm carrier plate almost edge to edge. The computer's and the USB hubs'
-holes need NVIDIA's carrier board spec (behind NVIDIA's login) and Adafruit's 3D model or fab print, which are asked for through the
-coordinator. The tray holes stay as drawn until they are in, so they are still marked "not from the maker's drawing".
+**Board holes** (item 3). From the makers' files: ODrive's datasheet page, and Adafruit's STEP of the 5997 hub
+(`vendor/adafruit/`, downloaded 23 Dec with the owner's yes; not in git).
+
+| Board | Pattern (maker) | How it is held (drawn in `streamlined.py`: `BUS_AT`, `BUS_HOLES`, `HUB_HOLES`) |
+|---|---|---|
+| Bus adapters, 6 (ODrive USB-CAN, 36.14 × 40.16 × 13.65 mm cased) | 25 × 32 mm, M2.5 | 3 × 2 on a 1.5 mm carbon carrier plate over the tray windows, long side along y, centres x 0, ±36.14 and y 26.92, 67.08. The six fill 108.4 × 80.3 mm, so no screw fits between them: the plate's four tray screws are the corner adapters' outer holes, at x ±48.64, y 10.92 and 83.08 (they were at x ±48, y 11 and 83). M2.5 × 22 countersunk from under the tray, through the tray (2.3 mm), spacer (3), plate (1.5) and adapter (13.65), with a thin nut on top. The other 20 holes hold each adapter to the plate (M2.5 × 18, nut under the plate) |
+| USB hubs, 2 (Adafruit 5997, 20.32 × 31.59 mm) | 15.24 × 25.4 mm, holes 2.5 mm, 2.54 mm in from the board's edges | On a 3 mm printed deck over the adapters, hub centres x ±30, y 47, M2.5 × 6 into heat-set inserts. The deck is held by four M2.5 × 22 through the middle adapters' holes. The deck is not drawn; the hubs stay inside the drawn bus board box |
+| Power board (ours) | 5 × M3, see `POWER_BOARD.md` | drawn |
+| Computer | **provisional**: 4 × M3 at x ±48, y -83 and -1, as before | waits for NVIDIA's carrier board spec, which the owner may fetch later |
+
+Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before ordering the plate.
 
 **Cables and clips** (`streamlined_cables.py` `bill()`, on the Build page's connection plan). The rule (ours): a nylon P-clip on M3 each
 side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(Σ OD² / 0.6).

@@ -1279,6 +1279,9 @@
     <mesh name="torso_back_c23" file="torso_back_c23.stl"/>
     <mesh name="torso_back_c24" file="torso_back_c24.stl"/>
     <mesh name="torso_back_c25" file="torso_back_c25.stl"/>
+    <mesh name="torso_back_c26" file="torso_back_c26.stl"/>
+    <mesh name="torso_back_c27" file="torso_back_c27.stl"/>
+    <mesh name="torso_back_c28" file="torso_back_c28.stl"/>
     <mesh name="power_board" file="power_board.stl"/>
     <mesh name="power_board_c0" file="power_board_c0.stl"/>
     <mesh name="power_board_c1" file="power_board_c1.stl"/>
@@ -1312,6 +1315,39 @@
     <mesh name="power_board_c29" file="power_board_c29.stl"/>
     <mesh name="power_board_c30" file="power_board_c30.stl"/>
     <mesh name="power_board_c31" file="power_board_c31.stl"/>
+    <mesh name="brake_resistor" file="brake_resistor.stl"/>
+    <mesh name="brake_resistor_c0" file="brake_resistor_c0.stl"/>
+    <mesh name="brake_resistor_c1" file="brake_resistor_c1.stl"/>
+    <mesh name="brake_resistor_c2" file="brake_resistor_c2.stl"/>
+    <mesh name="brake_resistor_c3" file="brake_resistor_c3.stl"/>
+    <mesh name="brake_resistor_c4" file="brake_resistor_c4.stl"/>
+    <mesh name="brake_resistor_c5" file="brake_resistor_c5.stl"/>
+    <mesh name="brake_resistor_c6" file="brake_resistor_c6.stl"/>
+    <mesh name="brake_resistor_c7" file="brake_resistor_c7.stl"/>
+    <mesh name="brake_resistor_c8" file="brake_resistor_c8.stl"/>
+    <mesh name="brake_resistor_c9" file="brake_resistor_c9.stl"/>
+    <mesh name="brake_resistor_c10" file="brake_resistor_c10.stl"/>
+    <mesh name="brake_resistor_c11" file="brake_resistor_c11.stl"/>
+    <mesh name="brake_resistor_c12" file="brake_resistor_c12.stl"/>
+    <mesh name="brake_resistor_c13" file="brake_resistor_c13.stl"/>
+    <mesh name="brake_resistor_c14" file="brake_resistor_c14.stl"/>
+    <mesh name="brake_resistor_c15" file="brake_resistor_c15.stl"/>
+    <mesh name="brake_resistor_c16" file="brake_resistor_c16.stl"/>
+    <mesh name="brake_resistor_c17" file="brake_resistor_c17.stl"/>
+    <mesh name="brake_resistor_c18" file="brake_resistor_c18.stl"/>
+    <mesh name="brake_resistor_c19" file="brake_resistor_c19.stl"/>
+    <mesh name="brake_resistor_c20" file="brake_resistor_c20.stl"/>
+    <mesh name="brake_resistor_c21" file="brake_resistor_c21.stl"/>
+    <mesh name="brake_resistor_c22" file="brake_resistor_c22.stl"/>
+    <mesh name="brake_resistor_c23" file="brake_resistor_c23.stl"/>
+    <mesh name="brake_resistor_c24" file="brake_resistor_c24.stl"/>
+    <mesh name="brake_resistor_c25" file="brake_resistor_c25.stl"/>
+    <mesh name="brake_resistor_c26" file="brake_resistor_c26.stl"/>
+    <mesh name="brake_resistor_c27" file="brake_resistor_c27.stl"/>
+    <mesh name="brake_resistor_c28" file="brake_resistor_c28.stl"/>
+    <mesh name="brake_resistor_c29" file="brake_resistor_c29.stl"/>
+    <mesh name="brake_resistor_c30" file="brake_resistor_c30.stl"/>
+    <mesh name="brake_resistor_c31" file="brake_resistor_c31.stl"/>
     <mesh name="electronics_tray" file="electronics_tray.stl"/>
     <mesh name="electronics_tray_c0" file="electronics_tray_c0.stl"/>
     <mesh name="electronics_tray_c1" file="electronics_tray_c1.stl"/>
@@ -1344,7 +1380,6 @@
     <mesh name="electronics_tray_c28" file="electronics_tray_c28.stl"/>
     <mesh name="electronics_tray_c29" file="electronics_tray_c29.stl"/>
     <mesh name="electronics_tray_c30" file="electronics_tray_c30.stl"/>
-    <mesh name="electronics_tray_c31" file="electronics_tray_c31.stl"/>
     <mesh name="board_spacers" file="board_spacers.stl"/>
     <mesh name="board_spacers_c0" file="board_spacers_c0.stl"/>
     <mesh name="board_spacers_c1" file="board_spacers_c1.stl"/>
@@ -3292,7 +3327,7 @@
           <geom name="pin_waist_b" class="collision" mesh="pin_waist_b_hull"/>
           <body name="waist_frame" pos="0 0 0">
             <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.523599 0.698132" armature="0.024143" damping="0.430177" actuatorfrcrange="-123.966 123.966"/>
-            <inertial pos="0.00648761 -0.000463939 0.140401" mass="8.3535" fullinertia="0.0746851 0.0586481 0.0356914 -0.000115512 0.0047007 -0.000126276"/>
+            <inertial pos="0.00604786 -0.000460883 0.140696" mass="8.3937" fullinertia="0.0748496 0.0591435 0.0360405 -0.000113533 0.00492846 -0.000127786"/>
             <geom name="waist_frame_visual" class="visual" mesh="waist_frame"/>
             <geom name="bushing_waist_a_visual" class="visual" mesh="bushing_waist_a"/>
             <geom name="bushing_waist_b_visual" class="visual" mesh="bushing_waist_b"/>
@@ -3306,6 +3341,7 @@
             <geom name="torso_visual" class="visual" mesh="torso"/>
             <geom name="torso_back_visual" class="visual" mesh="torso_back"/>
             <geom name="power_board_visual" class="visual" mesh="power_board"/>
+            <geom name="brake_resistor_visual" class="visual" mesh="brake_resistor"/>
             <geom name="electronics_tray_visual" class="visual" mesh="electronics_tray"/>
             <geom name="board_spacers_visual" class="visual" mesh="board_spacers"/>
             <geom name="battery_strap_rear_visual" class="visual" mesh="battery_strap_rear"/>
@@ -3578,6 +3614,9 @@
             <geom name="torso_back_c23" class="collision" mesh="torso_back_c23"/>
             <geom name="torso_back_c24" class="collision" mesh="torso_back_c24"/>
             <geom name="torso_back_c25" class="collision" mesh="torso_back_c25"/>
+            <geom name="torso_back_c26" class="collision" mesh="torso_back_c26"/>
+            <geom name="torso_back_c27" class="collision" mesh="torso_back_c27"/>
+            <geom name="torso_back_c28" class="collision" mesh="torso_back_c28"/>
             <geom name="power_board_c0" class="collision" mesh="power_board_c0"/>
             <geom name="power_board_c1" class="collision" mesh="power_board_c1"/>
             <geom name="power_board_c2" class="collision" mesh="power_board_c2"/>
@@ -3610,6 +3649,38 @@
             <geom name="power_board_c29" class="collision" mesh="power_board_c29"/>
             <geom name="power_board_c30" class="collision" mesh="power_board_c30"/>
             <geom name="power_board_c31" class="collision" mesh="power_board_c31"/>
+            <geom name="brake_resistor_c0" class="collision" mesh="brake_resistor_c0"/>
+            <geom name="brake_resistor_c1" class="collision" mesh="brake_resistor_c1"/>
+            <geom name="brake_resistor_c2" class="collision" mesh="brake_resistor_c2"/>
+            <geom name="brake_resistor_c3" class="collision" mesh="brake_resistor_c3"/>
+            <geom name="brake_resistor_c4" class="collision" mesh="brake_resistor_c4"/>
+            <geom name="brake_resistor_c5" class="collision" mesh="brake_resistor_c5"/>
+            <geom name="brake_resistor_c6" class="collision" mesh="brake_resistor_c6"/>
+            <geom name="brake_resistor_c7" class="collision" mesh="brake_resistor_c7"/>
+            <geom name="brake_resistor_c8" class="collision" mesh="brake_resistor_c8"/>
+            <geom name="brake_resistor_c9" class="collision" mesh="brake_resistor_c9"/>
+            <geom name="brake_resistor_c10" class="collision" mesh="brake_resistor_c10"/>
+            <geom name="brake_resistor_c11" class="collision" mesh="brake_resistor_c11"/>
+            <geom name="brake_resistor_c12" class="collision" mesh="brake_resistor_c12"/>
+            <geom name="brake_resistor_c13" class="collision" mesh="brake_resistor_c13"/>
+            <geom name="brake_resistor_c14" class="collision" mesh="brake_resistor_c14"/>
+            <geom name="brake_resistor_c15" class="collision" mesh="brake_resistor_c15"/>
+            <geom name="brake_resistor_c16" class="collision" mesh="brake_resistor_c16"/>
+            <geom name="brake_resistor_c17" class="collision" mesh="brake_resistor_c17"/>
+            <geom name="brake_resistor_c18" class="collision" mesh="brake_resistor_c18"/>
+            <geom name="brake_resistor_c19" class="collision" mesh="brake_resistor_c19"/>
+            <geom name="brake_resistor_c20" class="collision" mesh="brake_resistor_c20"/>
+            <geom name="brake_resistor_c21" class="collision" mesh="brake_resistor_c21"/>
+            <geom name="brake_resistor_c22" class="collision" mesh="brake_resistor_c22"/>
+            <geom name="brake_resistor_c23" class="collision" mesh="brake_resistor_c23"/>
+            <geom name="brake_resistor_c24" class="collision" mesh="brake_resistor_c24"/>
+            <geom name="brake_resistor_c25" class="collision" mesh="brake_resistor_c25"/>
+            <geom name="brake_resistor_c26" class="collision" mesh="brake_resistor_c26"/>
+            <geom name="brake_resistor_c27" class="collision" mesh="brake_resistor_c27"/>
+            <geom name="brake_resistor_c28" class="collision" mesh="brake_resistor_c28"/>
+            <geom name="brake_resistor_c29" class="collision" mesh="brake_resistor_c29"/>
+            <geom name="brake_resistor_c30" class="collision" mesh="brake_resistor_c30"/>
+            <geom name="brake_resistor_c31" class="collision" mesh="brake_resistor_c31"/>
             <geom name="electronics_tray_c0" class="collision" mesh="electronics_tray_c0"/>
             <geom name="electronics_tray_c1" class="collision" mesh="electronics_tray_c1"/>
             <geom name="electronics_tray_c2" class="collision" mesh="electronics_tray_c2"/>
@@ -3641,7 +3712,6 @@
             <geom name="electronics_tray_c28" class="collision" mesh="electronics_tray_c28"/>
             <geom name="electronics_tray_c29" class="collision" mesh="electronics_tray_c29"/>
             <geom name="electronics_tray_c30" class="collision" mesh="electronics_tray_c30"/>
-            <geom name="electronics_tray_c31" class="collision" mesh="electronics_tray_c31"/>
             <geom name="board_spacers_c0" class="collision" mesh="board_spacers_c0"/>
             <geom name="board_spacers_c1" class="collision" mesh="board_spacers_c1"/>
             <geom name="board_spacers_c2" class="collision" mesh="board_spacers_c2"/>

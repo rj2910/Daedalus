@@ -40,6 +40,14 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
   Scripts: `tools/streamlined_checks/` (`cad run mountparts.py` and `bearingparts.py`, then `CASES=out_mounts python3 fe.py` and
   `CASES=out_bearing python3 fe.py`).
 
+## Battery and power rules (owner, 23 Dec 2026)
+- **Battery charge limit: 48.0 V (4.0 V a cell).** Set the charger to this. The 12S P50B pack is 50.4 V when full, but above 48 V the
+  X10-200 sheet's note 2 limits the knee to its rated 74 rpm (7.75 rad/s), and S3a's knees reach 8.3 to 8.6 rad/s.
+- **Until the cells' resistance is measured, don't walk below about 42 V when the battery is cold or aged.**
+- A brake resistor (1.2 Ω, switched on at 52 V, on the motor side of the relay) and a pre-charge sequencer are on the power board.
+  Their values are in `POWER_BOARD.md`; the brake resistor's final rating waits for an S3a fall trace.
+- Source: the electrical model, `tools/electrical/README.md`, "Results in short".
+
 ## Still open
 1. Ankle push-off torque needs a cap at 52.5 N.m per crank motor (kept from the earlier half-of-105 figure, about 44 % of the X8-120's 120 N.m peak): both ankle motors stalled together overload the shin (0.9x). The ring pin holes are done.
    Analysed 21 Dec in `CAD_OPEN_ITEMS.md` with the knee margin and the finger drive: software cap chosen, `train.py --real-motors --ankle-crank-cap-nm 52.5`.
@@ -51,6 +59,7 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
    **Covers, battery straps, board screws:** drawn 22 Dec (`ASSEMBLY.md`, "Still open"). Estimate 44.9 kg (45.3 before), knee 1.563x.
    **Power board:** defined and drawn 23 Dec (`POWER_BOARD.md`, `CAD_OPEN_ITEMS.md` §5). Estimate 45.2 kg, knee 1.545x. The waist's 14 cables
    do not fit a coil round the waist motor (`tools/streamlined_checks/waist_coil.py`). The owner decides; the board is not switched.
+   Brake resistor, pre-charge sequencer, bus adapter and hub holes: 23 Dec. Estimate 45.3 kg. The computer's holes and converter stay provisional.
 5. Converters chosen 23 Dec, on the power board: 12 V Bel SQE48T20120, 6 V Pololu D42V110F6. The computer's waits for NVIDIA's carrier spec. The sizing check has no fingertip load case.
 6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model
    peaks far higher in two points where the servo stand-in is bonded on; not resolved. Printed palm: 10x or better with 2 kg at 2 g.

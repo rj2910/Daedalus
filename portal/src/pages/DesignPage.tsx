@@ -9,7 +9,7 @@ import { MARGIN_TARGET, marginColor } from '@/data/project'
 import { designCheckpoint } from '@/data/cost'
 import { sizingFor, sizingMethodLine } from '@/data/sizing'
 import { actuatorRows, glbUrl, humanize, partName, ROBOTS, rowMargin, type Morphology, type RobotEntry, type RobotSpec } from '@/data/robots'
-import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat } from '@/components/kit'
+import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat, VrLink } from '@/components/kit'
 import { Page, Stagger } from '@/components/motion'
 import type { MotionData, ReplayClock, StageCommand } from '@/components/viewer/RobotStage'
 import { useGlbStatus } from '@/components/viewer/useGlbStatus'
@@ -67,6 +67,19 @@ function IconButton({ label, onClick, disabled, children }: { label: string; onC
       className="grid size-7 place-items-center rounded-full text-muted-foreground transition hover:bg-white/10 hover:text-foreground disabled:pointer-events-none disabled:opacity-30">
       {children}
     </button>
+  )
+}
+
+/** The VR app has two builds: the streamlined humanoid and the tabletop arm. */
+function VrBanner({ arm }: { arm: boolean }) {
+  return (
+    <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3">
+      <p className="text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">See it built in VR.</span>{' '}
+        Two technicians assemble the {arm ? 'tabletop arm' : 'streamlined humanoid'} part by part and talk you through every step. Meta Quest or any browser.
+      </p>
+      <VrLink kit={arm ? 'arm' : 'humanoid'} />
+    </div>
   )
 }
 
@@ -240,6 +253,8 @@ export default function DesignPage() {
       <PageHeader eyebrow="02 · Design & simulate" title={spec ? spec.name : `${entry.label}, ${entry.pending}`}
         subtitle={spec?.summary ?? spec?.description ?? `${entry.blurb}. The 3D view appears here as soon as its spec and model land.`}
         right={<RobotPicker value={morph} onChange={pick} />} />
+
+      <VrBanner arm={entry.morphology === 'arm'} />
 
       {imp && <ProvenanceBar entry={imp} />}
 

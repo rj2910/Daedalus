@@ -58,9 +58,21 @@ The rule, in theseus's servo loop, per servo:
 
 What it covers:
 - Fingers: all 12 eased is about 4.3 A at 6 V against the D24V150F6's 15 A (3.5x). Before they ease (0.3 s), 14.4 A, 1.04x.
-- 12 V line, everything blocked: once eased, 8 × 1.7 A + 2.4 A = 15.8 A against 20 A (1.27x). **In the first 0.3 s it is 41.6 A, and
-  neither the rule nor the 20 A brick covers that:** the brick would go into its current limit and the 12 V servos and fingers drop out
-  until it recovers. The options are with the owner (put to the coordinator, 23 Dec).
+- 12 V line, everything blocked: once eased, 8 × 1.7 A + 2.4 A = 15.8 A against 20 A (1.27x). In the first 0.3 s it is 41.6 A, over
+  the brick's 20 A.
+
+**Everything blocked at once is a fault (owner's decision, 23 Dec, option 1).** It means a crash or a jam, not use. Three things cover it:
+1. the stall rule above, which eases every servo within 0.3 s;
+2. the 12 V brick's own current limit, which holds the line until the load drops. **Conditional:** the Bel UIQ48T20120 datasheet must
+   show automatic recovery (hiccup or auto-restart), not a latch-off. Not read yet; if it latches, this decision goes back to the owner;
+3. **theseus re-homes the 12 V servos after a dropout** (requirement): when the servo bus loses the wrist, neck or finger servos, or
+   their voltage reading falls under 9 V, theseus marks them unpowered, waits until all 20 answer again with 11 V or more for 0.5 s,
+   rereads their positions, sets torque limits back to the eased values, and moves them back to their commanded pose at low speed. It
+   logs the dropout with its time. Each dropout counts as a fault for the next start-up check.
+
+What it does not touch: the legs, waist and arms run on the 48 V motor line (through the relay and the leg board), and the stop circuit
+and relay coils run on the always-on branch before the relay (Mean Well DDR-15L-12, fused 2 A), and the computer on its own converter.
+None of them is fed from the 12 V brick, so a 12 V dropout leaves walking, the stop button and the computer running.
 
 ## Leg power board (owner's decision, 23 Dec, revised)
 

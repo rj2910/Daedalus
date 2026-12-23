@@ -12,7 +12,7 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 ## Where things are
 | What | Where |
 |---|---|
-| Skeleton CAD, covers (concept only) | `cad/templates/streamlined.py`, `streamlined_concept.py` |
+| Skeleton CAD; finished look (the same robot, coloured by material) | `cad/templates/streamlined.py`, `streamlined_concept.py` |
 | Spec, simulation model | `spec/examples/humanoid_streamlined.robot.json`, `sim/humanoid_streamlined/` |
 | Decisions and all measured results | `docs/plans/STREAMLINED_HUMANOID_PLAN.md` |
 | Walking check | `sim/walk_zmp.py`, gains `sim/walk_zmp_streamlined.json` |

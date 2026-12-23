@@ -1,5 +1,6 @@
-// The finished look: the robot with its covers on, and the poses the viewer offers. Written by
-// cad/templates/streamlined_concept.py --portal; the GLB beside it holds the frame and the covers.
+// The finished look: the robot as built, coloured by material, and the poses the viewer offers. Written by
+// cad/templates/streamlined_concept.py --portal. The streamlined robot has no covers beyond its shin covers, which are
+// parts of the frame, so `covers` and `hidden` are empty for it.
 import streamlined from './humanoid_streamlined_finished.json'
 import type { RobotSpec, SpecJoint, SpecPart, Vec3 } from './robots'
 

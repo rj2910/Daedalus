@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["cad[build123d,mujoco]==0.11.25", "trimesh>=4", "scipy", "numpy", "coacd==1.0.7"]
+# dependencies = ["cad[build123d,mujoco]==0.11.25", "trimesh>=4", "scipy", "numpy", "coacd==1.0.7", "networkx"]
 # ///
 """sim/build.py with its slow step, the convex decomposition of every part, spread over several processes.
 

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["cad[build123d,mujoco]==0.11.25", "trimesh>=4", "scipy", "numpy", "coacd==1.0.7"]
+# dependencies = ["cad[build123d,mujoco]==0.11.25", "trimesh>=4", "scipy", "numpy", "coacd==1.0.7", "networkx"]
 # ///
 """Generate URDF + MJCF + meshes for a Daedalus robot from its spec, the actuator catalog and its CAD module.
 

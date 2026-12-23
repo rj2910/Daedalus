@@ -233,7 +233,8 @@ Checks:
 - **Still open:**
   - The thumb drive.
   - Once the assembly guide's fasteners are counted in the torso, the knee is expected near 1.55x.
-  - The concept covers on the website (`streamlined_concept.py`) show covers the robot no longer carries.
+  - ~~The concept covers on the website (`streamlined_concept.py`) show covers the robot no longer carries.~~ Done 23 Dec: the
+    finished look is now the robot as built, coloured by material, with no added covers; its GLB and pose pictures are re-rendered.
 
 ### Hip pitch bracket gussets (added 22 Dec at the owner's go, from the perdix finding)
 

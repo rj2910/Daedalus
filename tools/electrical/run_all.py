@@ -7,6 +7,7 @@
     uv run tools/electrical/capture_zmp.py        # once: Daedalus's own walker traces (needs mujoco)
     uv run tools/electrical/run_all.py            # the checks (numpy only)
     uv run tools/electrical/run_all.py --check    # also exit 1 if a validation case is off
+    uv run tools/electrical/run_all.py --s3a <dir> # recompute the S3a rows from demand.py's demand_full_<tag>.npz (else the committed ones)
 
 Margin rule (owner, 23 Dec): pass needs margin >= 1.5 (current, heat, voltage room), or >= 2.0 where any input is an
 assumption or approximate. Margin >= 1 but under the target is "marginal". Under 1 is "fail". No limit or no value: "unknown".
@@ -25,6 +26,7 @@ sys.path.insert(0, str(HERE))
 import model as M  # noqa: E402
 import params as PR  # noqa: E402
 import validate  # noqa: E402
+import s3a  # noqa: E402
 
 ROOT = HERE.parents[1]
 RES = HERE / "results"
@@ -140,6 +142,16 @@ def run_case(tr, case_name):
     return net
 
 
+def window_rms(x, dt, seconds):
+    """Largest RMS over any window of `seconds` (x without NaN)."""
+    x = np.nan_to_num(np.asarray(x, float))
+    w = max(1, int(round(seconds / dt)))
+    if len(x) < w:
+        return rms(x)
+    c = np.convolve(x ** 2, np.ones(w) / w, "valid")
+    return float(np.sqrt(c.max()))
+
+
 def rms(x):
     return float(np.sqrt(np.nanmean(np.square(x))))
 
@@ -153,7 +165,8 @@ def check_battery(runs):
             n = runs[(sp, cn)]
             ok = ~n["collapse"]                    # statistics over steps with a stable solution; collapse reported apart
             ip, vb = n["i_pack"][ok], n["v_board"][ok]
-            out[f"{sp}/{cn}"] = dict(i_pack_peak=float(np.nanmax(ip)), i_pack_rms=rms(ip), i_pack_mean=float(np.nanmean(ip)),
+            dt = float(np.diff(TRACES[sp]["t"]).mean())
+            out[f"{sp}/{cn}"] = dict(i_pack_peak=float(np.nanmax(ip)), i_pack_rms_1s=window_rms(ip, dt, 1.0), i_pack_rms=rms(ip), i_pack_mean=float(np.nanmean(ip)),
                                      i_pack_min=float(np.nanmin(ip)), v_board_min=float(np.nanmin(vb)), v_board_max=float(np.nanmax(vb)),
                                      sag_peak=float(case_sag(cn, ip)), r_pack=M.pack_r(CASES[cn]["cell"]),
                                      collapse_pct=float(100 * n["collapse"].mean()),
@@ -162,10 +175,12 @@ def check_battery(runs):
     worst = max(out.values(), key=lambda r: r["i_pack_peak"])
     src = "Daedalus walker traces (sim/walk_zmp.py, 0.67 m/s; harder on the legs than S3a), network solved per 2 ms step"
     w67 = {cn: out[f"0.67/{cn}"] for cn in CASES}
-    verdict(w67["low_fresh_hot"]["i_pack_peak"], PR.v(PR.MAIN_FUSE_A), ["sheet", "repo", "approximate"], item="Pack peak current vs 50 A main fuse rating (walk 0.67 m/s, 40 V)",
-            group="1 Battery", source=src, note="A fuse carries short peaks above its rating; the verdict on tripping needs the MIDA curve (unknown). This compares the peak with the rating only.")
-    verdict(w67["low_fresh_hot"]["i_pack_rms"], PR.v(PR.MAIN_FUSE_A), ["sheet", "repo", "approximate"], item="Pack RMS current vs 50 A main fuse rating (walk 0.67 m/s, 40 V)", group="1 Battery", source=src)
-    verdict(w67["low_fresh_hot"]["i_pack_peak"], PR.v(PR.CELL_MAX_A), ["sheet", "repo", "approximate"], item="Pack peak current vs 60 A cell rating (walk 0.67 m/s, 40 V)", group="1 Battery", source=src)
+    for cn in ("full_fresh_cool", "low_fresh_hot"):
+        r = w67[cn]
+        verdict(r["i_pack_rms_1s"], PR.v(PR.CELL_MAX_A), ["sheet", "repo", "approximate"], item=f"Pack worst 1 s RMS current vs 60 A continuous cell rating (walk 0.67 m/s, {CASES[cn]['about']})",
+                group="1 Battery", source=src, note=f"whole-walk RMS {r['i_pack_rms']:.1f} A; millisecond peaks {r['i_pack_peak']:.0f} A go against the P50B pulse rating, which is not in the repo")
+        verdict(r["i_pack_rms"], PR.v(PR.MAIN_FUSE_A), ["sheet", "repo", "approximate"], item=f"Pack RMS current vs 50 A main fuse rating (walk 0.67 m/s, {CASES[cn]['about']})", group="1 Battery", source=src,
+                note=f"peaks {r['i_pack_peak']:.0f} A: whether the MIDA-50A rides through them needs its curve (unknown)")
     for sp in WALKS:
         for cn in CASES:
             r = out[f"{sp}/{cn}"]
@@ -550,8 +565,17 @@ def bringup(runs):
             col = f" The bus COLLAPSES on {100 * (~ok).mean():.1f} % of steps (left out of these figures): stop if the board voltage dips under 25 V." if (~ok).any() else ""
             L.append(f"- {CASES[cn2]['about']}: pack mean {np.nanmean(n2['i_pack'][ok]):.1f} A, RMS {rms(n2['i_pack'][ok]):.1f} A, peak {np.nanmax(n2['i_pack'][ok]):.1f} A, "
                      f"lowest board {np.nanmin(n2['v_board'][ok]):.1f} V, highest {np.nanmax(n2['v_board'][ok]):.1f} V; hottest feed {hot} RMS {rms(n2['i_feed'][hot][ok]):.1f} A.{col}")
-    L += ["", "These are from Daedalus's ZMP walker, which crouches and works the hips harder than S3a. With S3a's traces (once demand.py runs) the numbers will be updated; "
-          "until then read them as an upper band for S3a.", ""]
+    L += ["", "These are from Daedalus's ZMP walker, which crouches and works the hips harder than S3a: an upper band.", ""]
+    sd = {k: v for k, v in DETAILS.get("s3a", {}).items() if "/" in k}
+    if sd:
+        L += ["### S3a, the policy that will walk (demand.py traces; waist, arms and servos from the walker)", "",
+              "| Run | Pack case | Mean A | RMS A | Peak A | Lowest board V | Highest board V | Collapse % | Hottest feed RMS A |", "|---|---|---|---|---|---|---|---|---|"]
+        for k, v in sd.items():
+            tag, cn = k.split("/")
+            hf = max(v["feeds"], key=lambda f: v["feeds"][f]["i_rms"])
+            L.append(f"| {tag} ({v['speed_m_s']} m/s) | {CASES[cn]['about']} | {v['i_pack_mean']:.1f} | {v['i_pack_rms']:.1f} | {v['i_pack_peak']:.1f} | {v['v_board_min']:.1f} | "
+                     f"{v['v_board_max']:.1f} | {v['collapse_pct']:.2f} | {hf} {v['feeds'][hf]['i_rms']:.1f} |")
+        L += ["", "Use the S3a rows as the prediction for stage 4 when S3a walks; the walker rows when the walker does.", ""]
     (RES / "bringup.md").write_text("\n".join(L) + "\n")
 
 
@@ -605,6 +629,9 @@ def main():
     check_converters(runs)
     check_can()
     check_stop()
+    s3a_dir = Path(sys.argv[sys.argv.index("--s3a") + 1]) if "--s3a" in sys.argv else None
+    how = s3a.checks(sys.modules[__name__], s3a_dir)
+    print("S3a traces:", how)
     bringup(runs)
     counts = write_tables()
     print("validation:", ", ".join(f"{r['case']}: {'ok' if r['ok'] else 'OFF'}" for r in val))

@@ -32,5 +32,20 @@ Walker trace, first 0.9 s (standing in its crouch): pack 4.2 A mean at 40 V (com
 - 40 V low, fresh cells, copper 100 C: pack mean 16.2 A, RMS 20.1 A, peak 65.4 A, lowest board 27.4 V, highest 39.4 V; hottest feed hip_pitch_left RMS 4.9 A.
 - 40 V low, cold cells (2.5x R), copper 20 C: pack mean 12.9 A, RMS 15.3 A, peak 42.4 A, lowest board 20.4 V, highest 39.4 V; hottest feed knee_right RMS 3.3 A. The bus COLLAPSES on 11.8 % of steps (left out of these figures): stop if the board voltage dips under 25 V.
 
-These are from Daedalus's ZMP walker, which crouches and works the hips harder than S3a. With S3a's traces (once demand.py runs) the numbers will be updated; until then read them as an upper band for S3a.
+These are from Daedalus's ZMP walker, which crouches and works the hips harder than S3a: an upper band.
+
+### S3a, the policy that will walk (demand.py traces; waist, arms and servos from the walker)
+
+| Run | Pack case | Mean A | RMS A | Peak A | Lowest board V | Highest board V | Collapse % | Hottest feed RMS A |
+|---|---|---|---|---|---|---|---|---|
+| 48v_1.0 (1.05 m/s) | 50.4 V full, fresh cells, copper 20 C (regen worst) | 7.7 | 8.9 | 44.3 | 41.9 | 50.5 | 0.00 | knee_right 1.7 |
+| 48v_1.5 (1.48 m/s) | 50.4 V full, fresh cells, copper 20 C (regen worst) | 8.8 | 10.2 | 42.5 | 42.2 | 50.6 | 0.00 | ankle_left 1.8 |
+| 40v_1.0 (1.05 m/s) | 40 V low, fresh cells, copper 100 C | 10.9 | 12.5 | 72.7 | 26.0 | 39.8 | 0.00 | waist_yaw 1.9 |
+| 40v_1.0 (1.05 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 11.3 | 13.1 | 65.6 | 21.5 | 39.8 | 0.08 | waist_yaw 2.0 |
+| 40v_1.0 (1.05 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 10.7 | 12.1 | 42.3 | 20.5 | 40.0 | 1.68 | ankle_left 1.8 |
+| 40v_1.5 (1.48 m/s) | 40 V low, fresh cells, copper 100 C | 12.6 | 14.5 | 59.8 | 28.5 | 40.0 | 0.00 | ankle_left 2.7 |
+| 40v_1.5 (1.48 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 13.2 | 15.3 | 63.7 | 22.0 | 40.0 | 0.21 | ankle_left 2.9 |
+| 40v_1.5 (1.48 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 12.5 | 14.4 | 42.1 | 20.5 | 40.3 | 2.62 | ankle_left 2.7 |
+
+Use the S3a rows as the prediction for stage 4 when S3a walks; the walker rows when the walker does.
 

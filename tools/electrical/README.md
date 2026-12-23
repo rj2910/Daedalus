@@ -13,9 +13,11 @@ to flag anything that would fail or run out of rating **before** the robot is bu
 uv run tools/electrical/capture_zmp.py          # Daedalus's own walker: torque and speed of every motor (needs mujoco, as sim/ does)
 uv run tools/electrical/run_all.py --check      # validation cases, then every check (numpy only); exit 1 if a validation is off
 python3 tools/electrical/snapshot_s3a.py <knossos checkout>   # refresh the S3a figures (demand_s3a_summary.json)
+uv run tools/electrical/run_all.py --s3a <dir>  # recompute the S3a rows from demand.py's traces (below); else the committed ones are used
 ```
 
-CI (`.github/workflows/electrical.yml`) runs both on every PR that touches the model or its inputs.
+CI (`.github/workflows/electrical.yml`) runs the first two on every PR that touches the model or its inputs. CI has no S3a
+weights, so it merges the committed S3a rows (`results/findings_s3a.json`). A run with and without `--s3a` gives the same table.
 
 ## Simulator
 
@@ -48,9 +50,24 @@ the inrush and clamp transients once the parts are chosen.
    harder than S3a (hip pitch RMS 72 N m against S3a's peak of 49 N m). Its position actuators know no back-EMF, so each torque is
    clipped at the motor's peak and, when pushing, at its torque-speed line at the voltage it sees, as the driver would. **Read
    every walker-based result as a stress case, not as S3a.**
-3. **Not yet: S3a's full traces.** `training/locomotion/demand.py` with knossos's `demand_s3a.py` wrapper writes them (CPU, local).
-   It needs jax and brax. Their install is waiting for the owner's yes. When they arrive, `run_all.py` takes the same npz
-   format and the battery, feed and regen findings become S3a's.
+3. **S3a's full traces** (`s3a.py`): knossos's `demand_s3a.py` wrapper around `demand.py`, at knossos 77a3404, run on the Mac's
+   CPU (2 threads, `nice`), with the owner's approval of its inline dependencies (23 Dec). Four runs: walking 1.0 and 1.5 m/s with
+   the motor lines at 48 V and at 40 V, 17 s each on the full collision model. The weights were read in place, from the owner's
+   results folder, through links in a scratch folder; nothing was copied.
+   - The runs reproduce knossos's published results: 1.05 and 1.48 m/s, no falls (`deploy/demand_40v.json`).
+   - demand.py logs the leg motors and the waist cranks. The waist turn, arm motors and servos come from the walker's 0.67 m/s
+     trace, repeated to S3a's length. They draw little.
+   - The 48 V runs go through the full-pack case, the 40 V runs through the three low cases.
+   - Committed: the S3a findings and details, and `results/s3a_pack_10ms.csv` (pack current and board voltage in 10 ms bins).
+     The traces themselves stay out of git.
+
+   To redo them (from a knossos checkout, `training/locomotion`, with a folder holding links to the run's `run.json` and
+   `policy_latest.params`):
+
+   ```
+   OMP_NUM_THREADS=2 XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=2" JAX_PLATFORMS=cpu \
+     nice -n 10 uv run --script results/2026-12-22-humanoid-streamlined-rtx4090-s3a/demand_s3a.py . <dir> --bus-voltage 40 --top 1.5 --tag 40v_1.5
+   ```
 
 ## Model
 
@@ -81,6 +98,7 @@ the inrush and clamp transients once the parts are chosen.
 | CAN command and reply at 1 Mbit/s | 222-270 us | kokalos: 222-270 us |
 | RC pre-charge at 3 tau, stepwise | 0.9502 | 1 - e^-3 |
 | Feed solver, 50 mOhm, 1500 W at 40 V | 39.4449 A | closed form |
+| S3a demand runs: speed reached at 1.0 / 1.5 m/s, falls | 1.05 / 1.48 m/s, none | knossos `demand_40v.json`: 1.05 / 1.48, none |
 
 The unfitted loss model reads 1-6 efficiency points high: the gap is gear and drive loss. The fitted `eta_g` (0.89-0.99) closes
 it. The RH-25 prints no efficiency, so its 0.70 is an assumption.
@@ -102,17 +120,28 @@ Battery and temperature cases:
 
 Totals: see the top of [results/findings.md](results/findings.md). The ones that matter:
 
+Demand: **S3a** is the policy that will walk, so its rows decide. The walker's rows are a stress case.
+
+**S3a (traces): what passes**
+- Every leg motor's RMS phase current: 2.3x or more under rated. The tightest is hip pitch at 5.5 A against 12.7 A.
+- Pack RMS 9-15 A; worst 1 s RMS 11.8-20.2 A against the 60 A continuous cell rating, 2.97x or more. Pack RMS against the
+  50 A main fuse: 3.3x or more.
+- Every feed's heating and drop, with large margins. The highest feed RMS is 2.7 A, on the ankle.
+- Bus rise while walking on a full pack that takes the charge: under 0.2 V.
+
 **Fail: design changes or decisions needed**
 1. **Braking power has nowhere safe to go.**
    - In the walker's fall at full charge, the motors push about 2 kW back. Even with the pack taking it, the bus reaches
      **57 V**, over the motors' 55 V.
    - If the pack cannot take it (BMS stops charging, or the relay is open), the fall's 12.7 J into 1000 uF would mean about
      **167 V**.
+   - Even S3a's normal walking would take a 1000 uF bus with no pack to 53.2 V (marginal).
    - A brake resistor is required. At 52 V it must be at most about 1.4 Ohm and switched; it is not chosen.
+   - S3a has no fall trace: the fall is the walker's.
 2. **Stop with the relay open.**
    - kokalos damps every motor (kd 3) 2-4 ms after the button. Once the relay has opened, the legs' damping sends about
-     **475 W** into a bus with no battery.
-   - 1000 uF reaches 55 V in **0.5 ms**. The brake resistor must sit after the relay and run from the bus itself.
+     **436 W** (S3a's fastest leg moment; walker 475 W) into a bus with no battery.
+   - 1000 uF reaches 55 V in **0.56 ms**. The brake resistor must sit after the relay and run from the bus itself.
    - Alternatively, the stop order must make sure damping and an open relay never overlap without it.
 3. **Knee above its rated speed when the pack is over 48 V.** S3a's knees peak at 8.3-8.6 rad/s. Sheet note 2 says that above
    the rated 48 V the speed must stay under the rated 74 rpm (7.75 rad/s). A pack charged to 49.2 or 50.4 V breaks that rule.
@@ -120,18 +149,23 @@ Totals: see the top of [results/findings.md](results/findings.md). The ones that
    - charge to 4.0 V a cell (48.0 V) at most;
    - cap knee speed while the bus is over 48 V;
    - ask MyActuator what the note protects.
-4. **Pack current and sag (walker, stress case).**
-   - Walking 0.67 m/s on a full pack peaks at 69 A. At 40 V it peaks at 98 A, over the 60 A cell rating and the 50 A main fuse.
-   - At 40 V the bus collapses on 4-35 % of steps (fresh to cold cells). This rests on our assumed cell resistance.
-   - A collapse also takes the relay coil supply under its 18 V minimum, so the relay would drop mid-step.
-   - **S3a needs much less torque. These verdicts must be redone with S3a's traces and the P50B sheet's resistance before
-     anything is changed.**
-5. The walker's hip pitch RMS current is 1.5x rated. This is the walker's crouch, not S3a: S3a's hip pitch peak is 49 N m
-   against a rated 60.
+4. **Low, aged or cold pack (S3a at 40 V).**
+   - With aged or cold cells the bus has no stable voltage on 0.1-2.6 % of 2 ms steps: the S3a peaks (42-73 A for
+     milliseconds) ask more than the pack can give.
+   - With fresh cells it holds, at 26-28 V lowest.
+   - The relay coil supply's margin over its 18 V minimum is 1.1-1.6x: marginal.
+   - **This rests on our assumed cell resistance (15 / 22.5 / 37.5 mOhm).** The P50B sheet or bench B3 decides it.
+   - Until then, recommended: do not walk under about 42 V on a cold or old pack.
+   - The converters, when chosen, must ride through a dip to 20 V.
+5. **Walker only (stress case, not S3a):**
+   - pack peaks 69-98 A and wide collapse at 40 V;
+   - hip pitch RMS 1.5x rated.
+   S3a's own traces above clear both.
 
 **Marginal**
 - Leg CAN lines: 67-81 % load at 500 Hz, known from kokalos. A margin of 1.5 would need under 67 %.
-- Knee and waist-turn RMS under the walker: 1.1-1.35x.
+- Knee and waist-turn RMS under the walker: 1.1-1.35x. Under S3a the knee is 2.7x. The waist turn has no S3a trace: its figure
+  is the walker's.
 - S3a crank speeds at 40 V and 1.5 m/s: no-load speed is only 1.17-1.33x their peak.
 - STS3250 peak current against its 3.8 A cut.
 - Coil supply 75 V maximum against braking.
@@ -243,7 +277,7 @@ All URLs are already in `humanoidParts.ts`:
 - TE LEV100A4ANG sheet: make/break, drop-out.
 - Mean Well DDR-15 sheet: start-up, hold-up.
 
-The jax/brax packages for S3a's traces are asked for separately.
+The jax/brax packages for S3a's traces were approved and used (23 Dec).
 
 ## Files
 

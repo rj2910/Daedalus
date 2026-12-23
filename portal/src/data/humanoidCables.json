@@ -1492,7 +1492,7 @@
    "order_mm": 620.0
   },
   {
-   "kind": "power",
+   "kind": "supply",
    "feed": "leg_board_a",
    "to": "leg power board (left leg and waist turn)",
    "wire": "2 x 12 AWG",
@@ -1533,7 +1533,7 @@
    "order_mm": 2110.0
   },
   {
-   "kind": "power",
+   "kind": "supply",
    "feed": "leg_board_b",
    "to": "leg power board (right leg)",
    "wire": "2 x 12 AWG",

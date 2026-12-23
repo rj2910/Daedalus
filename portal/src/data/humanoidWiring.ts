@@ -71,7 +71,7 @@ export const POWER: Fact[] = [
   { text: 'Sixteen motor feeds, eleven of them from the leg power board in the pelvis (both legs and the waist turning motor) and five from the torso’s board: each X10-200 and RH-25 and each hip turn X8 on its own; the ankle, waist and shoulder pairs and the X4 pairs share a feed that splits at a crimped Y next to the motors. No motor carries another’s current: the sheets do not rate the OUT plugs for it.', status: 'proposal', by: 'ours, after the maker’s advice to feed strong motors directly' },
   { text: 'Each fuse is below what its wire carries and near the feed’s rated input current (rated output power ÷ efficiency ÷ 43.2 V: an X10-200 about 13.5 A, an X8-120 about 17 A, an X6-60 about 10 A, an X4-36-L about 4 A). A pair gets less than twice that: its two motors seldom work hard together. The fuses add up to far more than the 50 A main fuse for the same reason: measure the robot’s real peak on the bench.', status: 'proposal', by: 'rated power and efficiency from the parameter sheets; the sizes are ours' },
 ]
-export const FEEDS = cables.cables.filter(c => c.kind === 'power')
+export const FEEDS = cables.cables.filter(c => c.kind === 'power' || c.kind === 'supply')
 
 // The stop path: a hardware stop that cuts motor power, and theseus's software stop that damps first.
 export const STOP: Fact[] = [

@@ -232,7 +232,8 @@ def segments():
                         board="leg" if name in LEG_FEEDS else "main", **r))
     for name, what, wire, fuse in LEG_SUPPLY:
         r = route(POWER_PART, POWER_START, LEG_PART, LEG_START, [wire])
-        out.append(dict(kind="power", feed=name, to=f"leg power board ({what})", wire=f"2 x {wire}", fuse_a=fuse, branch_mm=0, board="main", **r))
+        # kind "supply", not "power": a power row's "to" names its motors (tools/electrical reads them); this one feeds a board
+        out.append(dict(kind="supply", feed=name, to=f"leg power board ({what})", wire=f"2 x {wire}", fuse_a=fuse, branch_mm=0, board="main", **r))
     return out
 
 

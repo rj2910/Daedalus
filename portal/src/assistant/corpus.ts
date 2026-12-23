@@ -4,7 +4,7 @@
 import { ROBOT_ENTRIES, DEFAULT_ROBOT, robotKey } from '@/data/robotEntries'
 import { GROUPS as PART_GROUPS, NOT_CHOSEN, basket, money } from '@/data/humanoidParts'
 import { HARDWARE, INITIAL_SPEC, WIRING_STEPS } from '@/data/project'
-import { budgetFor, costFor, usd } from '@/data/costs'
+import { budgetAssumptions, budgetFor, costFor, ROUGH_ROWS, usd } from '@/data/costs'
 import { BUS, POWER, PROPOSALS, ROUTE_FACTS, RULES, STOP, type Fact } from '@/data/humanoidWiring'
 import { GUIDE, SCREWS, SCREW_TOTAL } from '@/data/assembly'
 import { RUNTIME_LINES, S3A_LINES } from '@/data/training'
@@ -48,8 +48,8 @@ function specs(): Passage[] {
       text: clean(`${summaryOf({ summary: streamlinedSummary, estimates: streamlinedEst })} Task: ${r.task}. Standing height ${r.height_mm} mm. Payload ${r.payload_kg} kg. Estimated mass ${streamlinedEst.total_mass_kg} kg (motors ${streamlinedEst.actuator_mass_kg} kg), against a mass target of ${r.mass_budget_kg} kg${streamlinedEst.total_mass_kg > r.mass_budget_kg ? ' (not met)' : ''}. Torque margin target ${r.torque_margin_target}×.`),
     },
     {
-      id: 'spec:streamlined-budget', title: 'Streamlined humanoid: budget target', place: 'Understand · Spec', robot: STREAMLINED, href: '/describe',
-      text: `Budget (target) ${usd(budgetFor(STREAMLINED)!.usd)} for one hobbyist build. A target, not a quote: the known part prices come to ${usd(Math.round(costFor(STREAMLINED)!.total))} so far, and the rest is room for the parts not priced yet and a contingency.`,
+      id: 'spec:streamlined-budget', title: 'Streamlined humanoid: rough budget and how it splits', place: 'Build · Rough budget', robot: STREAMLINED, href: '/build#budget',
+      text: `Rough budget: about ${usd(budgetFor(STREAMLINED)!.usd)} for one hobbyist build. ${budgetAssumptions(STREAMLINED).join(' ')} Rough estimates: ${ROUGH_ROWS[STREAMLINED].map(r => `${r.item} ${usd(r.usd)}`).join('; ')}.`,
       cost: { robot: STREAMLINED, budget: true },
     },
     {

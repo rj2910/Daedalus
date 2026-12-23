@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import BudgetBreakdown from '@/components/BudgetBreakdown'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Box, Download, Lock } from 'lucide-react'
@@ -17,7 +18,7 @@ import { CostNote } from '@/components/CostNote'
 import { DEFAULT_ROBOT, entryFor } from '@/data/robotEntries'
 import { costFor, usd } from '@/data/costs'
 
-const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'wiring', label: 'Connection plan' }]
+const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'budget', label: 'Rough budget' }, { id: 'wiring', label: 'Connection plan' }]
 const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', label: 'Tabletop arm' }]
 
 export default function BuildPage() {
@@ -49,6 +50,7 @@ export default function BuildPage() {
       </nav>
       <div id="steps" className="flex scroll-mt-24 flex-col gap-8"><AssemblyGuide /></div>
       <div id="parts" className="scroll-mt-24 pt-6"><HumanoidParts /></div>
+      <div id="budget" className="scroll-mt-24 pt-6"><BudgetBreakdown robot="humanoid_streamlined" /></div>
       <div id="wiring" className="scroll-mt-24 pt-6"><HumanoidWiring /></div>
     </Page>
   )

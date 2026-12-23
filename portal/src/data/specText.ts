@@ -12,10 +12,11 @@ export function summaryOf(spec: Pick<RobotSpec, 'summary' | 'estimates'>): strin
   return spec.summary.replace(/\b\d+(?:\.\d+)?\s?kg\b/, `${est} kg`)
 }
 
-/** "38 kg target", with "(not met: estimate 44.9 kg)" when the estimate is over it. */
-export function massBudgetText(spec: MassFields): string | undefined {
-  const budget = spec.requirements.mass_budget_kg
-  if (budget === undefined) return undefined
+/** "44.9 kg estimate (target 38 kg, not met)", or whichever of the two the spec has. */
+export function massText(spec: MassFields): string | undefined {
+  const target = spec.requirements.mass_budget_kg
   const est = spec.estimates?.total_mass_kg
-  return est !== undefined && est > budget ? `${budget} kg target (not met: estimate ${est} kg)` : `${budget} kg target`
+  if (est === undefined) return target !== undefined ? `${target} kg target` : undefined
+  if (target === undefined) return `${est} kg estimate`
+  return `${est} kg estimate (target ${target} kg, ${est > target ? 'not met' : 'met'})`
 }

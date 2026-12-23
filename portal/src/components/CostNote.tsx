@@ -2,44 +2,36 @@
 // One component, used everywhere a cost appears; the robot's entry in data/costs.ts fills in the date and source.
 import { Popover } from 'radix-ui'
 import { cn } from '@/lib/utils'
-import { budgetFor, costFor, usd, type RobotCost } from '@/data/costs'
+import { budgetAssumptions, budgetFor, costFor, PRICE_EXCLUDES, PRICES_CHANGE, usd, type RobotCost } from '@/data/costs'
 
 export interface CostNoteProps {
   /** The robot whose cost this is (an id from data/costs.ts), or its entry. */
   robot?: string | null
   cost?: RobotCost | null
-  /** A spec budget: a target, not a cost. */
+  /** A budget, not a cost. */
   budget?: boolean
   /** An example price for a part not chosen yet, read on its own date. */
   example?: boolean
   className?: string
 }
 
-/** What the `*` after a budget says: the target's assumptions, worked out from the robot's priced parts today. */
+/** What the `*` after a budget says: its assumptions, worked out from the robot's priced parts today. */
 function budgetLines(robot: string | null | undefined, c: RobotCost | null): string[] | null {
   const b = budgetFor(robot ?? c?.robot)
   if (!b) return null
-  const lines = [
-    b.illustrative
-      ? 'An illustrative target for the demo, not a quote.'
-      : 'A target for one hobbyist build, not a quote and not the price of a product.',
-    b.source,
-  ]
+  if (!b.illustrative) {
+    const lines = budgetAssumptions(b.robot)
+    if (lines.length) return lines
+  }
+  const lines = [b.illustrative ? 'An illustrative figure for the demo, not a quote.' : 'A rough budget, not a quote.', b.source]
   if (c) {
     lines.push(`Priced so far: ${usd(c.total)}, the ${c.what}${c.asOf ? ` read on ${c.asOf}` : ' (illustrative, no shop read)'}.`)
-    const gap = b.usd - c.total
-    if (!c.complete && c.missing) {
-      lines.push(`Not priced yet: ${c.missing}`)
-      lines.push(gap > 0
-        ? `The other ${usd(Math.round(gap))} of the target is room for those parts and a contingency. Whether it is enough is not known until they are priced.`
-        : `The priced parts already exceed the target by ${usd(Math.round(-gap))}.`)
-    } else {
-      lines.push(gap >= 0 ? `That leaves ${usd(Math.round(gap))} of the target as a contingency.` : `That is ${usd(Math.round(-gap))} over the target.`)
-      if (c.missing) lines.push(`Also not counted: ${c.missing}`)
-    }
-  } else lines.push('No part of this robot is priced yet.')
-  lines.push('In US dollars (USD). Shipping, tax, import duty, tools and spares are not included.')
-  lines.push('Prices change, often without notice: check each shop before you buy.')
+    const gap = Math.round(b.usd - c.total)
+    lines.push(gap >= 0 ? `That leaves ${usd(gap)} as a contingency.` : `That is ${usd(-gap)} over the budget.`)
+    if (c.missing) lines.push(`${c.complete ? 'Also not counted' : 'Not priced yet'}: ${c.missing}`)
+  }
+  lines.push('In US dollars (USD). ' + PRICE_EXCLUDES)
+  lines.push(PRICES_CHANGE)
   return lines
 }
 
@@ -48,17 +40,14 @@ export function CostNote({ robot, cost, budget, example, className }: CostNotePr
   const fromBudget = budget ? budgetLines(robot, c) : null
   const lines: string[] = fromBudget ?? []
   if (!fromBudget) {
-    if (budget) lines.push('This is the budget the spec sets for the robot: a target for the design, not a price.')
-    lines.push('An estimate only, not a quote.')
-    if (c?.kind === 'shop') lines.push(`Prices in US dollars (USD), read on each shop’s own page on ${c.asOf}${example ? ' or on the date given in the line' : ''}.`)
+    lines.push(example ? 'An example price for a part not chosen yet; it is not in the total. Not a quote.' : 'An estimate only, not a quote.')
+    if (c?.kind === 'shop') lines.push(`In US dollars (USD), read on each shop’s own page on ${c.asOf}${example ? ' or on the date given in the line' : ''}.`)
     else if (c?.kind === 'illustrative') lines.push('In US dollars (USD). These are illustrative demo figures: no shop price was read, so there is no date.')
     else lines.push('In US dollars (USD).')
-    if (example) lines.push('This part is not chosen yet: the price is for an example model and is not in the total.')
     if (c) lines.push(`Source: ${c.source}`)
-    lines.push('Shipping, tax, import duty, tools and spares are not included unless a line says so.')
-    if (c && !c.complete && c.missing) lines.push(`Not priced yet: ${c.missing}`)
-    else if (c?.missing) lines.push(`Also not counted: ${c.missing}`)
-    lines.push('Prices change, often without notice: check the shop before you buy.')
+    if (c?.missing) lines.push(`${c.complete ? 'Also not counted' : 'Not priced yet'}: ${c.missing}`)
+    lines.push(PRICE_EXCLUDES)
+    lines.push(PRICES_CHANGE + ' Check the shop before you buy.')
   }
 
   return (

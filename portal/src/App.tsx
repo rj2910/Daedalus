@@ -108,7 +108,20 @@ function TopBar() {
 /** A new page opens at its top (or at its #section), not at the scroll position of the page before it. */
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
-  useEffect(() => { if (!hash) window.scrollTo(0, 0) }, [pathname, hash])
+  useEffect(() => {
+    if (!hash) { window.scrollTo(0, 0); return }
+    // A #section on another page: wait for it to render, then jump to it.
+    let tries = 40, t = 0
+    const go = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)))
+      if (!el) { if (tries-- > 0) t = window.setTimeout(go, 100); return }
+      el.scrollIntoView({ block: 'start' })
+      // Pictures above it may still be loading and push it down: look again once they have.
+      t = window.setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop || '0')) > 40) el.scrollIntoView({ block: 'start' }) }, 900)
+    }
+    go()
+    return () => window.clearTimeout(t)
+  }, [pathname, hash])
   return null
 }
 

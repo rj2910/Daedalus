@@ -1,12 +1,12 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Activity, AlertTriangle, ExternalLink, Ghost, Lightbulb, ShieldCheck, Smile, Expand, Focus, Gauge, Minus, Plus, RotateCw, Scan, Shrink, Sparkles, Undo2 } from 'lucide-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Slider } from '@/components/ui/slider'
 import { cn } from '@/lib/utils'
 import { MARGIN_TARGET, marginColor } from '@/data/project'
-import { checkpointCost, budgetFor } from '@/data/costs'
+import { checkpointCost, budgetFor, budgetSplit, usd } from '@/data/costs'
 import { summaryOf } from '@/data/specText'
 import { CostNote } from '@/components/CostNote'
 import { sizingFor, sizingMethodLine } from '@/data/sizing'
@@ -270,6 +270,12 @@ export default function DesignPage() {
         <Stagger key={spec.id} className={cn('grid grid-cols-2 gap-6', STAT_COLS[stats.length])} delay={0.15}>
           {stats.map(st => <Stat key={st.label} {...st} />)}
         </Stagger>
+      )}
+      {spec && budgetSplit(spec.id) && (
+        <p className="-mt-2 text-sm text-muted-foreground">
+          {budgetFor(spec.id)!.label} about {usd(budgetFor(spec.id)!.usd)}<CostNote robot={spec.id} budget /> ·{' '}
+          <Link to="/build#budget" className="text-teal hover:underline">see how it splits on Build</Link>
+        </p>
       )}
 
       <motion.section ref={sectionRef} initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}

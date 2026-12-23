@@ -162,9 +162,18 @@ KNEE_BOX_TOP = Z_KNEE - R("knee") - 2
 H_A = KNEE_BOX_TOP - PLATE - 1 - R("ankle_a") - Z_U0          # ankle motors stacked under the knee
 H_B = H_A - R("ankle_a") - R("ankle_b") - 1
 HEAD_TOP = 1320.0
+# Shin cover: a printed shell over the open front of the carbon shin channel (x 56-82, +/-30 about the leg), 2 mm thick, held by four M3 screws
+# into rivet nuts in the channel's side flanges. The only cover the robot carries (the owner left the covers above the knee off, 22 Dec 2026).
+COVER_X, COVER_HW, COVER_T = (64.0, 85.5), 33.5, 2.0       # 1.5 mm clear of the channel all round (its corners, the rivet nuts' heads)
+COVER_Z = (Z_U0 + 32.0, KNEE_BOX_TOP + 14.0)                # the channel runs from z_fork (Z_U0 + 28) to KNEE_BOX_TOP + 18
+COVER_SCREW_Z = (Z_U0 + 70.0, Z_U0 + 240.0)
+C_COVER = "#D9DDE2"
 
-ELEC = {  # size (x, y, z), kg, centre (x, y), bottom z: as humanoid.py, re-proportioned to lie over the waist motors
-    "battery": ((130.0, 168.0, 37.2), 1.40, (0.0, 0.0), 967.6), "driver_board": ((110.0, 80.0, 25.0), 0.25, (0.0, 47.0), 1007.3),
+# size (x, y, z), kg, centre (x, y), bottom z: as humanoid.py, re-proportioned to lie over the waist motors. The battery's space is 33 mm high
+# (the 12S1P pack of 21700 cells is 22 mm of cells, plus wrap and its board): 1.2 mm under it for the straps, above the waist frame. The boards
+# stand on 3 mm spacers over the tray, so the straps pass under them.
+ELEC = {
+    "battery": ((130.0, 168.0, 33.0), 1.40, (0.0, 0.0), 968.8), "driver_board": ((110.0, 80.0, 25.0), 0.25, (0.0, 47.0), 1007.3),
     "compute": ((110.0, 90.0, 35.0), 0.35, (0.0, -42.0), 1007.3), "imu": ((30.0, 30.0, 10.0), 0.02, (0.0, 15.0), 1042.8),
 }
 AL_G_CM3 = 2.70                     # 6061 / 7075
@@ -175,10 +184,13 @@ PRINT_G_CM3 = H.PRINT_G_PER_CM3
 PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
-# Allowance for covers (kg per part, left and right alike): not modelled in the skeleton. Only the shins have covers: the owner left the
-# covers above the knee off on 22 Dec 2026 (1.5 kg, for the knee's margin; handoff/streamlined/CAD_OPEN_ITEMS.md). Was torso 0.60,
-# pelvis 0.10, head 0.06, link_thigh 0.25, link_upper 0.07, link_forearm 0.05. Total now 0.5 kg.
-COVERS = {"link_shank": 0.25}
+# Allowance for covers that are not drawn (kg per part, left and right alike). None is left: the owner left the covers above the knee off on
+# 22 Dec 2026 (1.5 kg, for the knee's margin; handoff/streamlined/CAD_OPEN_ITEMS.md), and the shin covers are drawn (cover_shank_*, about
+# 0.05 kg each, in place of the 0.25 kg each allowed until then). Was torso 0.60, pelvis 0.10, head 0.06, link_thigh 0.25, link_shank 0.25,
+# link_upper 0.07, link_forearm 0.05.
+COVERS = {}
+COVER_G_CM3 = 1.01                  # PA12, printed solid (MJF): the covers are thin shells, no infill
+NYLON_G_CM3 = 1.14                  # nylon spacers; the straps' webbing is counted at the same density (it is lighter)
 
 
 # Front of each motor, from the maker's 3D files: the housing's screw face lies `back` mm behind the output face, round a turning
@@ -591,9 +603,11 @@ def leg(rig, pelvis, side):
     plate = _box(ra + 8, ra + 34, y0 - 30, y0 + 30, z_fork, KNEE_BOX_TOP + 18) - _box(ra + 12, ra + 37, y0 - 26.5, y0 + 26.5, z_fork - 1, KNEE_BOX_TOP + 19)
     shank = rig.add(_tag(sh, f"link_shank_{side}", H.C_LINK))
     rev("knee", thigh, shank, (0, y0, Z_KNEE), "y")
+    cover = _round_z(_box(*COVER_X, y0 - COVER_HW, y0 + COVER_HW, *COVER_Z), 6) - _round_z(_box(COVER_X[0] - 1, COVER_X[1] - COVER_T, y0 - COVER_HW + COVER_T, y0 + COVER_HW - COVER_T, COVER_Z[0] - 1, COVER_Z[1] + 1), 4)
     idler_bearing(rig, "knee", side, shank, strap, (0, y0 - s * ks, Z_KNEE), "y", -s)
     pl = rig.add(_tag(plate, f"shank_plate_{side}", C_CARBON))
     rig.fasten(f"shank_plate_{side}_mount", shank, pl)
+    rig.fasten(f"cover_shank_{side}_fix", pl, rig.add(_tag(cover, f"cover_shank_{side}", C_COVER)))
     rig.actuator("ankle_a", f"ankle_a_{side}", (0, y0, za), "y", shank)
     rig.actuator("ankle_b", f"ankle_b_{side}", (0, y0, zb), "y", shank)
 
@@ -631,7 +645,11 @@ def leg(rig, pelvis, side):
 # ---- Upper body -----------------------------------------------------------------------------------
 SIDE, SIDE_Z = 5.0, 962.0
 PANEL_X, PANEL_Z = -58.0, (896.0, 1114.0)                # torso back panel: everything behind this plane, between these heights
-TRAY_Z, TRAY_T = 1004.9, 2.3
+TRAY_Z, TRAY_T = 1001.9, 2.3
+STRAP_X, STRAP_W, STRAP_T = (-27.0, 27.0), 20.0, 1.2     # battery straps: hook-and-loop webbing, 20 mm wide
+SLOT_Y = (84.4, 86.4)               # their slots in the tray: beside the battery, inside the torso's rails (|y| > 87.5)
+BOARD_HOLES = [(x, y) for x in (-48.0, 48.0) for y in (11.0, 83.0, -83.0, -1.0)]     # 4 x M3 per board, 7 mm in from the ends of the drawn boxes
+SPACER_H = 3.0                      # nylon spacers under the boards: the straps (1.2 mm) pass under them
 
 
 def torso_part(window=True):
@@ -689,12 +707,34 @@ def torso_part(window=True):
 def tray_part():
     """Carbon plate that slides into the torso from behind with the battery strapped under it and the boards on top."""
     p = _box(PANEL_X + 4, 54, -91.5, 91.5, TRAY_Z, TRAY_Z + TRAY_T)
-    for x in (-27, 27):                                   # slots for the battery straps, beside the battery and between the boards
-        for y in (-88.5, 88.5):
-            p -= _box(x - 11, x + 11, y - 1.5, y + 1.5, TRAY_Z - 1, TRAY_Z + 5)
+    for x in STRAP_X:                                     # slots for the battery straps, beside the battery and inside the rails
+        for sy in (1, -1):
+            p -= _box(x - STRAP_W / 2 - 1, x + STRAP_W / 2 + 1, *sorted((sy * SLOT_Y[0], sy * SLOT_Y[1])), TRAY_Z - 1, TRAY_Z + 5)
     for x in (-27, 27):
         p -= _round_z(_box(x - 19, x + 19, -70, -12, TRAY_Z - 1, TRAY_Z + 5), 6) + _round_z(_box(x - 19, x + 19, 18, 76, TRAY_Z - 1, TRAY_Z + 5), 6)
     return _tag(p, "electronics_tray", C_CARBON)
+
+
+def battery_straps():
+    """Two loops of 20 mm hook-and-loop webbing round the battery and the tray, through the tray's slots and over the tray under the boards."""
+    (bx, by, bh), _, _, bz = ELEC["battery"]
+    yi, zt = by / 2 + 0.6, TRAY_Z + TRAY_T
+    out = []
+    for x, name in zip(STRAP_X, ("rear", "front")):
+        a, b = x - STRAP_W / 2, x + STRAP_W / 2
+        loop = _box(a, b, -yi - STRAP_T, yi + STRAP_T, bz - 0.1 - STRAP_T, zt + 0.05 + STRAP_T) - _box(a - 1, b + 1, -yi, yi, bz - 0.1, zt + 0.05)
+        out.append(_tag(loop, f"battery_strap_{name}", "#3B3F45"))
+    return out
+
+
+def board_spacers():
+    """Eight nylon spacers, 6 mm across and SPACER_H high, between the tray and the two boards (countersunk M3 from under the tray, nut on the board)."""
+    zt = TRAY_Z + TRAY_T
+    p = None
+    for x, y in BOARD_HOLES:
+        c = _cyl(3.0, SPACER_H, (x, y, zt + 0.05 + SPACER_H / 2), "z")
+        p = c if p is None else p + c
+    return _tag(p, "board_spacers", "#E8E4D8")
 
 
 W_SPLIT = 57.5                      # waist frame: motor b's ring starts here
@@ -1176,6 +1216,9 @@ def attachments():
     for half, b in (("palm_back_left", 12), ("palm_left", -12)):                             # each foot holds both halves of the palm
         out.append(("hand_mount_left", half, 3, [lean((a, y + b, zf)) for a in (-33.5, 10)], down, 4, 3.5, False))
         out.append(("hand_mount_front_left", half, 3, [lean((34.5, y + b, zf))], down, 4, 3.5, False))
+    for sy in (1, -1):                                    # shin cover: M3 into rivet nuts in the carbon channel's flanges
+        out.append(("cover_shank_left", "shank_plate_left", 3, [(74.0, y0 + sy * COVER_HW, z) for z in COVER_SCREW_Z], (0, -sy, 0), COVER_T + 1.5, 4.5, False))
+    out.append(("electronics_tray", "board_spacers", 3, [(x, y, TRAY_Z) for x, y in BOARD_HOLES], (0, 0, 1), TRAY_T, 7.8, True))      # from under the tray; nut on the board
     out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
     return out
 
@@ -1198,6 +1241,9 @@ def build():
     rig.fasten("torso_back_fix", torso, rig.add(panel))
     tray = rig.add(tray_part())
     rig.fasten("electronics_tray_fix", torso, tray)
+    rig.fasten("board_spacers_fix", tray, rig.add(board_spacers()))
+    for st in battery_straps():
+        rig.fasten(f"{st.label}_fix", tray, rig.add(st))
     for name, (size, _, (x, y), z) in ELEC.items():
         box = _box(x - size[0] / 2, x + size[0] / 2, y - size[1] / 2, y + size[1] / 2, z, z + size[2])
         rig.fasten(f"{name}_mount", tray, rig.add(_tag(box, name, H.C_ELEC)))
@@ -1303,6 +1349,16 @@ def part_entry(p):
         kg = cc * STEEL_G_CM3 / 1000
         e.update(mass_kg=round(kg, 4), name="Converter rail (steel DIN rail)")
         return e, kg, "steel"
+    if lab.startswith("cover_"):
+        kg = cc * COVER_G_CM3 / 1000
+        e.update(layer="skin", mass_kg=round(kg, 4), name=e["name"] + " (PA12, printed solid, 2 mm)")
+        e["printed"] = {"material": "PA12", "grams": round(kg * 1000), "hours": round(kg * 1000 / H.PRINT_G_PER_H, 1)}
+        return e, kg, "covers"
+    if lab.startswith(("battery_strap", "board_spacers")):
+        kg = cc * NYLON_G_CM3 / 1000
+        e.update(layer="electronics", mass_kg=round(kg, 4),
+                 name="Battery strap (20 mm hook-and-loop webbing)" if lab.startswith("battery") else "Board spacers (8 x nylon, 6 x 3 mm)")
+        return e, kg, "straps and spacers"
     if lab.startswith(("link_", "foot_")) or lab == "head":
         e["layer"] = "links"
     if lab.startswith(("palm_", "finger_")):
@@ -1427,7 +1483,8 @@ def spec(rig):
         "assets": {"cad_module": "cad/templates/streamlined.py", "glb": "portal/public/models/humanoid_streamlined.glb"},
         "estimates": {"total_mass_kg": round(total, 1), "actuator_mass_kg": round(by["actuators"], 2),
                       "notes": f"Modelled parts {m:.2f} kg (" + ", ".join(f"{k} {v:.2f}" for k, v in by.items()) +
-                               f"), +{H.MISC_FRACTION:.0%} fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), +{covers:g} kg allowance for covers. CoM {com} mm."},
+                               f"), +{H.MISC_FRACTION:.0%} fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), " +
+                               (f"+{covers:g} kg allowance for covers" if covers else "covers drawn (shins only)") + f". CoM {com} mm."},
     }
 
 

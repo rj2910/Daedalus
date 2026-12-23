@@ -56,8 +56,5 @@ export const OPEN_ITEMS = [
   'No robot has been built from this guide yet. The pictures and the video are computer drawings of the design, and each part was checked on the computer for a clear way in.',
   'Fingers are shown in place only. How they are held and driven is still being designed.',
   'Wiring is not part of the steps yet. The wiring plan below says which motor is on which line and fuse, and the cable routes and their slack at each joint are worked out from the CAD; the power board, the converters and the cable clips are still to choose and place.',
-  'The outer covers and how they are fastened are not drawn yet.',
-  'Battery straps and the screws for the electronics boards are not chosen yet.',
-  'Servo shaft fittings and belt tensioning still need detail from the makers.',
-  'Tightening values are calculated for class 12.9 screws. Confirm them against each motor maker’s sheet before you build.',
+  'The servo hubs are drawn with a 25-tooth spline that matches the STS3250 sheet (25 teeth, 5.9 mm); try one on a real servo before cutting them all. Belt tension and the tightening values (calculated for class 12.9 screws) still need the makers’ figures: check both on the bench before you build.',
 ]

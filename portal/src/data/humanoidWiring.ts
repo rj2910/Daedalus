@@ -100,7 +100,7 @@ export const PROPOSALS: Proposal[] = [
     title: 'Battery: 12 cells in series',
     points: [
       'Use 12 lithium-ion cells in series (12S). Full, that is 50.4 V; on average about 43 V. Thirteen cells would reach 54.6 V, too close to the 55 V limit, with no room for braking power.',
-      'One layer of twelve 21700 cells (12S1P, 6 across and 2 deep): 22 mm of cells, about 216 Wh and 1 kg built. Its space in the CAD is 130 × 168 × 37 mm, under the tray; the straps that hold it are not drawn yet.',
+      'One layer of twelve 21700 cells (12S1P, 6 across and 2 deep): 22 mm of cells, about 216 Wh and 1 kg built. Its space in the CAD is now 130 × 168 × 33 mm, under the tray, held by two hook-and-loop straps.',
       'An XT90-S plug, which stops the spark, on the main lead. A separate plug for charging and balancing.',
       'A 12S lithium-ion balance charger. For everyday use, charge only to 4.1 V a cell (49.2 V).',
     ],
@@ -117,13 +117,13 @@ export const PROPOSALS: Proposal[] = [
     check: 'Check each fuse against its wire once the cable is bought, and the board against its place in the torso.',
   },
   {
-    open: 'Fourteen cables cross the waist’s turning joint (±150°)',
+    open: 'Decided 23 Dec (owner): keep the central power board, so fourteen cables cross the waist’s turning joint (±150°). Its coil room is not checked yet',
     title: 'The leg cables at the waist',
     points: [
       'All ten leg feeds, both leg bus lines and the waist turn motor’s own feed and bus cross the waist’s turning joint. Each needs about 290 mm of loop coiled round the waist motor (radius 46 mm), and the waist’s pitch and roll add 60 to 70 mm more.',
-      'Simpler: a small leg power board in the pelvis, fed by one 10 AWG pair. Then only that pair and the two leg bus lines cross the waist.',
+      'The fallback: a small leg power board in the pelvis, fed by one 10 AWG pair. Then only that pair and the two leg bus lines cross the waist.',
     ],
-    check: 'Check the room for the coil round the waist motor in the CAD before choosing. This is a decision for the owner.',
+    check: 'When the power board is placed, check in the CAD that the 0.29 m coil fits round the waist motor. If it does not, switch to the leg power board in the pelvis (owner, 23 Dec).',
   },
   {
     open: 'The 12 V, 6 V and 19 V converters',

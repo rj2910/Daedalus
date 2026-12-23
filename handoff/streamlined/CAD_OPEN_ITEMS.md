@@ -265,3 +265,28 @@ The chosen size is the smallest of those tried that gets back to the old 3.3x.
 - **Clash check:** none.
 - `tools/assembly/steps.py` now also places the finger spools and idlers, so every part has an assembly step.
 
+
+## 4. Covers, battery straps, board screws and cable routes (22 Dec 2026)
+
+Branch `claude/build-open-items`. All in `cad/templates/streamlined.py` unless noted.
+
+| Part | What | Mass |
+|---|---|---|
+| `cover_shank_*` | Shin cover: PA12 printed solid, 2 mm, over the open front of the carbon channel, 1.5 mm clear of it all round. 4 x M3 x 8 into rivet nuts in the channel's flanges | 0.04 kg each (allowance was 0.25) |
+| `battery_strap_rear/front` | 20 mm hook-and-loop webbing, 1.2 mm, round battery and tray at x = -27 / +27, through slots at \|y\| 84.4-86.4 (inside the torso's rails at \|y\| > 87.5) and over the tray under the boards | 0.01 kg each |
+| `board_spacers` | 8 nylon spacers, 6 x 3 mm, under the computer and the bus adapters' carrier plate. Countersunk M3 x 10 from under the tray, nut on the board | 0.007 kg |
+
+Why the tray moved: the battery was 0.8 mm above the waist frame and 0.1 mm under the tray, and the computer is 2.7 mm under the
+shoulder motors, so a strap had no way round. The old slots (|y| 87-90) sat over the torso's lower rails. Now `TRAY_Z` is 1001.9
+(3 mm lower, its grooves with it), the battery's space is 130 x 168 x 33 mm (the 12S1P pack: 22 mm of cells; still 1.4 kg), and the
+boards stay where they were on 3 mm spacers.
+
+`COVERS` is now empty. Estimate 44.9 kg (45.3), drawn 41.29 kg (41.18). Knee 1.563x (`knee_margin.py`). Checks: 245 parts, no
+interference at 25 poses; `tools/assembly/check.py` 120 moves, none blocked; `access.py` every screw reachable; no new overlaps in the
+built pose.
+
+**Cable routes** (`cad/templates/streamlined_cables.py`, writes `portal/src/data/humanoidCables.json`; `cad run ... --draw` shows them on
+the robot). Lines from kokalos, feeds and wire sizes ours. Each crossing: radius = motor radius + 6 mm, or 10 x the thickest wire's
+diameter; slack = radius x range x 1.2; hip yaw twists along the thigh (100 mm free of 162). 47 cables, 33.6 m to order, 1.62 kg of
+wire, inside the 10 % allowance for fasteners, bearings and wiring. The waist's turning joint carries 14 cables with 0.29 m of coil each:
+room not checked. Decided 23 Dec (owner): keep the central board; check the coil room when the power board is placed, and switch to a leg power board in the pelvis (leaves 4) if it does not fit.

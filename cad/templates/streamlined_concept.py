@@ -150,7 +150,8 @@ def humanoid_streamlined_concept():
 
 
 INSIDE = ("torso", "torso_back", "electronics_tray", "horn_neck_pitch", "head", *S.ELEC,
-          "converter_bracket", "converter_rail", "converter_12v", "relay_mount", "contactor")                           # replaced by covers, or wholly inside them
+          "converter_bracket", "converter_rail", "converter_12v", "relay_mount", "contactor",                          # replaced by covers, or wholly inside them
+          "board_spacers", "battery_strap_rear", "battery_strap_front", "cover_shank_left", "cover_shank_right")      # the drawn shin covers sit under the concept's
 
 
 def write_portal(path):

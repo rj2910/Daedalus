@@ -12,6 +12,7 @@ KEY = {(2.5, False): 2, (3, False): 2.5, (4, False): 3, (5, False): 4, (3, True)
 # N.m. Into metal: 75 % of a 12.9 screw's proof load, dry (as in tools/streamlined_checks/bolts.py); countersunk M3 is held lower by its small socket.
 TORQUE = {(2.5, False): 0.8, (3, False): 2.0, (4, False): 5.0, (5, False): 10.0, (3, True): 1.5}
 PLASTIC = 0.6                                              # M2.5 and M3 into the printed parts' threaded inserts
+SOFT = {"shank_plate": 1.0, "board_spacers": 0.5}          # M3 into rivet nuts in carbon; M3 nut on a circuit board over a nylon spacer
 PRINTED = ("torso", "palm_", "converter_bracket", "relay_mount")
 
 F, B, R_, L_, T_, U_ = "front", "back", "right", "left", "top", "under"
@@ -19,7 +20,7 @@ F, B, R_, L_, T_, U_ = "front", "back", "right", "left", "top", "under"
 STEPS = [
  ("Legs", "Press in the ankle bushings", ["link_shank", "bushing_ankle_a", "bushing_ankle_b"], (50, 15), "Press a plain bushing into each side of the ankle fork at the bottom of the shin frame, from the inside, until its collar sits flat.", "Both collars face each other and sit flat.", 2),
  ("Legs", "Fit the two ankle motors", ["actuator_ankle_a", "actuator_ankle_b"], (115, 15), "Slide the upper motor in from the inner side and the lower one from the outer side. Line up the two round pins, then put in the countersunk screws from the output side.", "Both motors sit flat on their rings. Screw heads are flush.", 2),
- ("Legs", "Screw on the shin plate", ["shank_plate"], (40, 12), "Set the carbon shin plate against the front of the frame and fasten it with eight screws. Tighten crosswise.", "No gap between plate and frame.", 2),
+ ("Legs", "Screw on the shin plate and its cover", ["shank_plate", "cover_shank"], (40, 12), "Set the carbon shin plate against the front of the frame and fasten it with eight screws. Tighten crosswise. Then push the printed shin cover over the open front of the plate and screw it on with four M3 screws, two each side, into the rivet nuts already set in the plate's flanges.", "No gap between plate and frame. The cover sits flat and does not rattle.", 2),
  ("Legs", "Add the ankle cranks", ["ankle_crank_a", "ankle_crank_b"], (150, 18), "Turn both motor outputs to zero, then screw one crank to each output so that both arms point straight back.", "Both arms are level and point to the heel.", 2),
  ("Legs", "Build the ankle joint on the foot", ["foot", "bushing_ankle_front", "bushing_ankle_rear", "ankle_cross", "pin_ankle_shaft", "clip_ankle"], (40, 28), "Press the two bushings into the foot's lugs. Drop the cross between them, slide the hollow steel shaft through from the front and snap the clip on behind. Lock the shaft with the M4 set screw in the cross.", "The cross rocks freely, with no play.", 2),
  ("Legs", "Join foot and shin", ["foot*", "pin_ankle_a", "pin_ankle_b"], (55, 12), "Bring the foot up into the ankle fork. Screw one steel pin into the cross from each side, with thread lock, until its head stops.", "The foot tips up and down and side to side without scraping.", 2),
@@ -44,7 +45,7 @@ STEPS = [
  ("Torso", "Fit the neck servo", ["actuator_neck_yaw"], (160, -12), "Reach in through the open back, push the servo up against the roof and screw it in from above with four M2 screws.", "The shaft stands in the middle of the hole.", 1),
  ("Torso", "Fit the shoulder motors", ["shoulder_ring", "actuator_shoulder_pitch", "sring*"], (55, 16), "Screw each motor to its ring on the bench, push it into the side of the torso and fasten the ring with eight countersunk screws. The torso is printed: tighten these gently.", "The ring is flush with the torso's wall.", 1),
  ("Torso", "Lower the torso onto the waist", ["torso*"], (50, 14), "Lower the torso over the waist frame. Fasten it with six screws at the front and four at the back.", "Start all ten screws by hand before tightening any.", 1),
- ("Torso", "Load the electronics tray", ["electronics_tray", "battery", "driver_board", "compute", "imu"], (140, 28), "On the bench, strap the battery under the tray. Fix the motor driver board, the computer and the motion sensor on top. Leave the battery unplugged.", "Straps tight, battery connector free.", 1),
+ ("Torso", "Load the electronics tray", ["electronics_tray", "board_spacers", "driver_board", "compute", "imu", "battery", "battery_strap_rear"], (140, 28), "On the bench, push the eight countersunk M3 screws up through the tray from below, put a 3 mm nylon spacer on each, lay the motor bus board and the computer over them and fasten each with four nylon-insert nuts. Fit the motion sensor on its soft mounts. Then hold the battery under the tray and pull the two hook-and-loop straps round battery and tray: through the slots beside the battery, over the tray under the boards. Leave the battery unplugged.", "Straps tight and lying flat under the boards; the battery cannot slide. Board screw heads are flush under the tray.", 1),
  ("Torso", "Slide the tray into the torso", ["tray*"], (155, 18), "Slide the tray into the grooves from behind until it stops.", "It slides without force and does not touch the shoulder motors.", 1),
  ("Arms", "Add the shoulder brackets", ["shoulder_bracket"], (55, 14), "Screw a bracket to each shoulder motor's output. The next motor covers these screws, so use thread lock and check each one twice.", "All screws tightened and marked with paint.", 1),
  ("Arms", "Fit the shoulder side motors and straps", ["actuator_shoulder_roll", "shoulder_strap"], (135, 14), "Slide each motor in from behind and screw it in from the front. Close it from behind with the strap.", "The strap does not touch the motor.", 1),
@@ -54,7 +55,7 @@ STEPS = [
  ("Forearms and hands", "Fit the wrist turning servo", ["link_forearm", "forearm_end", "actuator_wrist_roll"], (40, 18), "Screw the servo to the forearm's end plate with four M2 screws. The carbon forearm tube comes already bonded to its upper end; set it aside.", "The shaft points down, out of the plate.", 2),
  ("Forearms and hands", "Fit the two wrist servos", ["wrist_bracket", "actuator_wrist_pitch", "wrist_link", "actuator_wrist_yaw"], (140, 12), "Slide one servo into the wrist bracket from behind, then 3 mm sideways onto its plate. Screw the other servo to the wrist link. Four M2 screws each.", "Set both servos to their middle position first.", 2),
  ("Forearms and hands", "Join the wrist", ["wlink*", "wrist_pitch_pin", "wrist_pitch_pulley"], (60, 12), "Hold the link between the bracket's arms. Push in the pin from the inner side. From the outer side, push in the large pulley together with its belt and the small pulley on the servo.", "The link swings freely. The belt gives 2 to 3 mm when pressed.", 2),
- ("Forearms and hands", "Put the servos in the palm", ["palm", "actuator_finger_index_mcp", "actuator_finger_middle_mcp", "actuator_finger_ring_mcp", "actuator_finger_little_mcp", "actuator_thumb_rotation", "actuator_thumb_mcp"], (65, 14), "Lay the six small servos into their pockets in the open palm. Their ears drop into slots, so they need no screws.", "All six lie flush. Cables run out at the wrist.", 2),
+ ("Forearms and hands", "Put the servos in the palm", ["palm", *[f"pin_finger_idler_{f}_{k}" for f in ("index", "middle", "ring", "little") for k in "ab"], "actuator_finger_index_mcp", "actuator_finger_middle_mcp", "actuator_finger_ring_mcp", "actuator_finger_little_mcp", "actuator_thumb_rotation", "actuator_thumb_mcp", *[f"spool_finger_{f}" for f in ("index", "middle", "ring", "little")]], (65, 14), "Push the eight small idler pins, each with its bearing, into the post on the palm floor. Lay the six small servos into their pockets in the open palm: their ears drop into slots, so they need no screws. The four finger spools sit on their servos' shafts; the finger cables are not designed yet.", "All six lie flush. Cables run out at the wrist.", 2),
  ("Forearms and hands", "Close the palm", ["palm_back", "hand_mount", "hand_mount_front", "finger_index_proximal"], (60, 16), "Close the palm with four long M2.5 screws. Screw the two wrist feet on top. The fingers are shown in place only: how they are held and driven is still being designed.", "No cable is trapped between the halves.", 2),
  ("Forearms and hands", "Join hand and wrist", ["hand*", "wrist_yaw_pin", "wrist_pulley_yaw", "wrist_belt_yaw"], (40, 10), "Lay the belt over the hand's pulley. Bring the hand up to the wrist link, slide the axle through from the front, then fit the small pulley and the belt.", "The hand swings side to side. The belt gives 2 to 3 mm when pressed.", 2),
  ("Forearms and hands", "Close the forearm", ["wrist*", "fend*"], (45, 10), "Screw the wrist to the servo's shaft. Slide the whole unit up into the forearm tube and fasten it with four screws through the tube.", "Pull the servo cables through first.", 2),
@@ -67,7 +68,7 @@ for _t in ("Fit the neck servo", "Fit the wrist turning servo"): EXTRA[_t] = dic
 for _t in ("Build the ankle joint on the foot", "Build the waist joint"): EXTRA[_t] = dict(note="1 x M4 set screw")
 for _t in ("Join foot and shin", "Set the frame on the waist joint"): EXTRA[_t] = dict(note="2 screw-in steel pins")
 EXTRA["Close the frame with the second motor"] = dict(note="2 steel pins, 5 x 16 mm")
-EXTRA["Load the electronics tray"] = dict(note="Battery straps and board screws")
+EXTRA["Load the electronics tray"] = dict(note="8 M3 nylon-insert nuts, 8 nylon spacers 6 x 3 mm, 2 hook-and-loop straps 20 x 450 mm")
 EXTRA["Fit the converter bracket and relay mount"] = dict(note="Button head M3: 2 x 12, 3 x 10, 2 x 8; 7 M3 nuts; 2 x M4 x 8 countersunk")
 EXTRA["Fit the neck and head"] = dict(note="M2 servo and horn screws, supplied with the servo")
 EXTRA["Fit the two wrist servos"] = dict(note="8 x M2, supplied with the servos")
@@ -115,9 +116,9 @@ def screw_list(screws):
     c = Counter()
     for s in screws:
         want = s["grip"] + s["deep"]; n = max([x for x in STANDARD if x <= want + 0.01], default=STANDARD[0])
-        plastic = s["thread"].startswith(PRINTED)
+        plastic = s["thread"].startswith(PRINTED) or next((v for k, v in SOFT.items() if s["thread"].startswith(k)), False)
         c[(s["size"], n, s["csk"], plastic)] += 1
-    return [dict(size=f"M{z:g} x {n}", head="countersunk" if csk else "cap head", count=q, key=KEY[(z, csk)], torque=PLASTIC if pl else TORQUE[(z, csk)]) for (z, n, csk, pl), q in sorted(c.items())]
+    return [dict(size=f"M{z:g} x {n}", head="countersunk" if csk else "cap head", count=q, key=KEY[(z, csk)], torque=(PLASTIC if pl is True else pl) if pl else TORQUE[(z, csk)]) for (z, n, csk, pl), q in sorted(c.items())]
 
 
 if __name__ == "__main__":

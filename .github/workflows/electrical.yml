@@ -1,0 +1,31 @@
+name: Electrical model
+
+# tools/electrical: the power and motor-bus model must reproduce its known cases (validate.py) and run end to end on the
+# walker's traces. Findings themselves (pass/fail) are for the owner, not a CI gate.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/electrical/**"
+      - "sim/walk_zmp.py"
+      - "sim/walk_zmp_streamlined.json"
+      - "sim/humanoid_streamlined/**"
+      - "portal/src/data/humanoidCables.json"
+      - "spec/examples/humanoid_streamlined.robot.json"
+      - "engine/ankle/rsu.py"
+      - ".github/workflows/electrical.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Walker traces (Daedalus's own sim)
+        run: uv run --python 3.12 tools/electrical/capture_zmp.py
+      - name: Validation cases and all checks
+        run: uv run --python 3.12 tools/electrical/run_all.py --check

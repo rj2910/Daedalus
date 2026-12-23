@@ -1,0 +1,258 @@
+"""Every number the electrical model uses, each with where it came from.
+
+Kinds of value (the `kind` of every P):
+  sheet       read off a maker's sheet (vendored PDF or a sheet quoted in the repo), page given
+  repo        a figure already in the repo (file given)
+  physics     a physical constant or a standard table
+  assumption  NOT from a sheet: ours, stated, flagged in every finding that uses it, and listed in the README
+  unknown     no figure; the finding that needs it is "unknown" until the sheet or a bench measure supplies it
+
+Vendored PDFs are git-ignored (vendor/myactuator/, vendor/feetech/; URLs and sha256 in Daedalus PR #40). They were read on
+23 Dec 2026 with pypdfium2 (the same tool as handoff/streamlined/checks/pdf.py).
+
+Bench measurements replace the values marked `calibrate=` through calibration.json (see calibration.py).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import math
+
+
+@dataclass(frozen=True)
+class P:
+    value: object
+    unit: str
+    kind: str            # sheet | repo | physics | assumption | unknown
+    source: str
+    calibrate: str = ""  # name of the calibration.json key that overrides it, if any
+
+
+_CAL = None
+
+
+def calibration() -> dict:
+    """calibration.json next to this file: bench measurements that replace marked parameters (null = not measured yet)."""
+    global _CAL
+    if _CAL is None:
+        import json
+        from pathlib import Path
+        f = Path(__file__).with_name("calibration.json")
+        _CAL = json.loads(f.read_text()) if f.exists() else {}
+    return _CAL
+
+
+def v(p: P):
+    """The value of p: the bench value from calibration.json when one is set for it, else the cited value."""
+    if p.calibrate:
+        meas = calibration().get("values", {}).get(p.calibrate, {}).get("measured")
+        if meas is not None:
+            return meas
+    return p.value
+
+
+def motor_cal(model_id: str, key: str):
+    """Per-motor bench value (calibration.json motors.<id>.<key>.measured), or None."""
+    return calibration().get("motors", {}).get(model_id, {}).get(key, {}).get("measured")
+
+
+# --------------------------------------------------------------------------------------------------------------------------
+# Motors. MyActuator RMD-X V4.1 parameter sheets (vendor/myactuator/<model>/param.pdf, p.1) and the RH-25 drawing
+# (vendor/myactuator/myactuator-rh-25/drawing.pdf, p.1). "Line resistance" is line to line, star wound (sheet: wiring mode Y),
+# so copper loss = 3 x I_phase^2 x R_line/2 = 1.5 x I^2 x R_line. Torque constants are at the output shaft, per A rms phase.
+# current_points: (output torque N m, phase current A rms) pairs printed on the sheet (rated, peak, stall and the "Stall Torque
+# Data" table); between them the model interpolates, beyond the last it extends at the sheet's Kt.
+# --------------------------------------------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Motor:
+    id: str
+    model: str
+    sheet: str
+    ratio: float
+    v_rated: float
+    v_max: float
+    no_load_rpm: float
+    no_load_a: float           # no-load input current at v_rated and no-load speed
+    rated_rpm: float
+    rated_nm: float
+    rated_w: float
+    rated_a: float             # rated phase current, A rms
+    peak_nm: float
+    peak_a: float | None       # phase current at peak torque, A rms (None: not printed)
+    efficiency: float | None   # rated-point efficiency, fraction (None: not printed)
+    kt: float                  # N m / A rms, output side
+    r_line: float              # ohm, line to line, at the sheet's temperature (not stated: taken as 25 C)
+    l_line_mh: float
+    current_points: tuple = ()
+    stall_table: tuple = ()    # (torque N m, temperature rise C, seconds, A rms): the sheet's "Stall Torque Data"
+    notes: str = ""
+
+
+MOTORS = {
+    "myactuator-x10-200": Motor(
+        "myactuator-x10-200", "X10-200 (RMD-X10-P20-200-E)", "vendor/myactuator/myactuator-x10-200/param.pdf p.1 (RMD-X V4.1)",
+        ratio=20, v_rated=48, v_max=55, no_load_rpm=80, no_load_a=1.0, rated_rpm=74, rated_nm=60, rated_w=465,
+        rated_a=12.7, peak_nm=170, peak_a=None, efficiency=0.80, kt=5.1, r_line=0.217, l_line_mh=0.304,
+        current_points=((60, 12.7), (200, 56.6)),
+        notes="Stall 200 N m at 56.6 A rms. Peak 170 N m has no printed current: interpolated (47.1 A)."),
+    "myactuator-x8-120": Motor(
+        "myactuator-x8-120", "X8-120 (RMD-X8-P20-120-E)", "vendor/myactuator/myactuator-x8-120/param.pdf p.1 (RMD-X V4.1)",
+        ratio=19.612, v_rated=48, v_max=55, no_load_rpm=158, no_load_a=1.6, rated_rpm=127, rated_nm=43, rated_w=574,
+        rated_a=17.6, peak_nm=120, peak_a=43.8, efficiency=0.79, kt=2.4, r_line=0.18, l_line_mh=0.31,
+        current_points=((43, 17.6), (64.5, 23.3), (86, 31.1), (107.5, 38.9), (120, 43.8)),
+        stall_table=((64.5, 7, 15, 23.3), (86, 10, 10, 31.1), (107.5, 26, 8, 38.9), (129, 30, 5, 43.8)),
+        notes="The stall table prints 129 N m at 43.8 A, the same current as the 120 N m peak; the model uses 120 N m at 43.8 A."),
+    "myactuator-x6-60": Motor(
+        "myactuator-x6-60", "X6-60 (RMD-X6-P20-60-E)", "vendor/myactuator/myactuator-x6-60/param.pdf p.1 (RMD-X V4.1)",
+        ratio=19.612, v_rated=48, v_max=55, no_load_rpm=176, no_load_a=0.9, rated_rpm=153, rated_nm=20, rated_w=320,
+        rated_a=9.5, peak_nm=60, peak_a=29.1, efficiency=0.727, kt=2.1, r_line=0.41, l_line_mh=0.51,
+        current_points=((20, 9.5), (30, 12.7), (40, 17.7), (50, 22.6), (60, 29.1)),
+        stall_table=((30, 17, 15, 12.7), (40, 29, 10, 17.7), (50, 37, 8, 22.6), (60, 24, 5, 28.3))),
+    "myactuator-x4-36-l": Motor(
+        "myactuator-x4-36-l", "X4-36-L (RMD-X4-P36-36-E-L)", "vendor/myactuator/myactuator-x4-36-l/param.pdf p.1 (RMD-X V4.1)",
+        ratio=36, v_rated=24, v_max=55, no_load_rpm=111, no_load_a=0.9, rated_rpm=83, rated_nm=10.5, rated_w=100,
+        rated_a=6.1, peak_nm=30, peak_a=None, efficiency=0.647, kt=1.8, r_line=0.4, l_line_mh=0.18,
+        current_points=((10.5, 6.1), (36, 21.2)),
+        notes="Rated at 24 V. Sheet note 2: above the rated voltage, keep under the rated speed (83 rpm = 8.69 rad/s). "
+              "Stall 36 N m at 21.2 A rms. The sheet's 100 W rated power is above 10.5 N m x 83 rpm = 91 W."),
+    "myactuator-rh-25": Motor(
+        "myactuator-rh-25", "RH-25 (EPS-RH-25-100-E-N-D)", "vendor/myactuator/myactuator-rh-25/drawing.pdf p.1",
+        ratio=100, v_rated=48, v_max=55, no_load_rpm=30, no_load_a=2.0, rated_rpm=25, rated_nm=108, rated_w=282,
+        rated_a=10.6, peak_nm=157, peak_a=14.1, efficiency=None, kt=10.1, r_line=0.16, l_line_mh=0.33,
+        current_points=((108, 10.6), (157, 14.1)),
+        notes="The drawing prints 'Peak speed 30 RPM' (taken as no-load) and no efficiency ('-'). 55 V maximum is not printed on "
+              "the drawing; the wiring plan applies the X-series 55 V rule to it."),
+}
+
+# Gear and drive loss not covered by copper and no-load losses: fitted per motor so the model gives the sheet's efficiency
+# at the sheet's rated point (validate.py shows the fit and the unfitted error). RH-25 prints no efficiency:
+RH25_GEAR_EFF = P(0.70, "-", "assumption", "RH-25 prints no efficiency. 0.70 is ours (harmonic drives run about 0.6-0.8); "
+                  "used only for motoring draw; the hip roll turns slowly, so its share of pack current is small")
+# No-load loss: the sheet gives input current at no-load speed only. Model: loss = v_rated x no_load_a x |w| / w_no_load
+# (friction power rising with speed), plus a standstill draw per driver that no sheet gives:
+DRIVER_STANDBY_W = P(3.0, "W", "assumption", "MyActuator gives no standstill (logic) draw. 3 W per driver is ours; "
+                     "bench item B1 measures it", calibrate="driver_standby_w")
+
+# Copper resistance rise. alpha of annealed copper, IEC 60028: 0.00393 /K at 20 C.
+CU_ALPHA = P(0.00393, "1/K", "physics", "IEC 60028 annealed copper")
+WINDING_HOT_C = P(100.0, "C", "assumption", "hot winding for the hot case; MyActuator's insulation class F allows 155 C. "
+                  "The sheet's stall table gives rises of 7-37 C in 5-15 s from an unstated start")
+
+# --------------------------------------------------------------------------------------------------------------------------
+# Servos (12 V line). Feetech STS3250 specification A/0 (vendor/feetech/sts3250/STS3250-C001Specification.pdf), section 5.
+# --------------------------------------------------------------------------------------------------------------------------
+STS3250 = dict(
+    stall_a=P(4.2, "A", "sheet", "STS3250 spec 5-4: stall current 4.2 A at 12 V"),
+    stall_nm=P(4.9, "N m", "sheet", "STS3250 spec: stall torque 50 kg cm at 12 V"),
+    rated_a=P(1.4, "A", "sheet", "STS3250 spec 5-4: rated current 1400 mA"),
+    running_a=P(0.28, "A", "sheet", "STS3250 spec 5-4: running current (no load) 280 mA"),
+    idle_a=P(0.024, "A", "sheet", "STS3250 spec 5-4: idle current (stopped) 24 mA"),
+    kt=P(11 * 0.0980665, "N m/A", "sheet", "STS3250 spec 5-4: Kt 11 kg cm/A"),
+    overcurrent=P((3.8, 2.0), "A, s", "sheet", "STS3250 spec, protection: above 3.8 A for 2 s it cuts its output"),
+    v_window=P((4.0, 14.0), "V", "sheet", "STS3250 spec, protection: below 4 V or above 14 V it protects itself"),
+    plug=P("5264-3P, 15 cm", "-", "sheet", "STS3250 spec 7-1: connector 5264-3P, 15 cm lead; no wire size or contact rating printed"),
+)
+STS3032_STALL_A = P(1.2, "A", "repo", "humanoidWiring.ts CONNECTIONS (STS3032 page, read 19 Dec): up to 1.2 A each blocked")
+FINGER_SERVOS = P(12, "-", "repo", "humanoidWiring.ts CONNECTIONS: 12 STS3032 on the 6 V line")
+
+# --------------------------------------------------------------------------------------------------------------------------
+# Battery: 12S1P Molicel INR-21700-P50B (humanoidParts.ts NOT_CHOSEN, Battery: "5 Ah, 60 A each: 43.2 V, 50.4 V full").
+# The P50B sheet itself is not in the repo or vendor/: its resistance, charge current and curves are not read.
+# --------------------------------------------------------------------------------------------------------------------------
+CELLS_S = P(12, "-", "repo", "humanoidParts.ts, Battery: 12S1P")
+CELL_AH = P(5.0, "Ah", "repo", "humanoidParts.ts, Battery: P50B 5 Ah")
+CELL_MAX_A = P(60.0, "A", "repo", "humanoidParts.ts, Battery: P50B 60 A each (continuous discharge on Molicel's sheet)")
+V_FULL = P(50.4, "V", "repo", "humanoidWiring.ts: 50.4 V full (4.2 V a cell)")
+V_EVERYDAY_FULL = P(49.2, "V", "repo", "humanoidWiring.ts PROPOSALS: charge to 4.1 V a cell for everyday use")
+V_NOMINAL = P(43.2, "V", "repo", "humanoidWiring.ts: 43.2 V (3.6 V a cell)")
+V_LOW = P(40.0, "V", "repo", "task brief and knossos S3a deploy/demand_40v.json: about 40 V at low charge (3.33 V a cell)")
+CELL_R_MOHM = {   # DC resistance per cell, 10 s pulse class. NOT from the P50B sheet (not read).
+    "fresh": P(15.0, "mOhm", "assumption", "ours: P50B sheet not read. Replace with the sheet's DCIR or bench item B3", calibrate="cell_r_mohm_fresh"),
+    "aged": P(22.5, "mOhm", "assumption", "ours: 1.5 x fresh, a cell near 80 % capacity", calibrate="cell_r_mohm_aged"),
+    "cold": P(37.5, "mOhm", "assumption", "ours: 2.5 x fresh at about 0 C", calibrate="cell_r_mohm_cold"),
+}
+CELL_MAX_CHARGE_A = P(None, "A", "unknown", "P50B maximum charge current: not in the repo (sheet not read). Needed for regen into a full pack")
+# Path from cells to the power board, other than the cells: interconnects, battery board (BMS) switches, XT90-S, main fuse,
+# contactor contacts, board copper. None of these sheets is in the repo:
+PATH_R_MOHM = P(12.0, "mOhm", "assumption", "ours: BMS switches 4, main fuse 2, contactor 1, XT90 pair 1, 1 m of 10 AWG lead 3.3, "
+                "nickel strips 1. Bench item B3 measures the whole path", calibrate="path_r_mohm")
+
+# --------------------------------------------------------------------------------------------------------------------------
+# Wires. Feeds from portal/src/data/humanoidCables.json (cad/templates/streamlined_cables.py): wire size, fuse, route, slack,
+# branch. Resistance per metre at 20 C from the AWG diameters (ASTM B258) and annealed copper's resistivity (IEC 60028).
+# --------------------------------------------------------------------------------------------------------------------------
+AWG_MOHM_PER_M_20C = P({10: 3.277, 12: 5.211, 14: 8.286, 16: 13.17, 18: 20.95, 26: 133.9}, "mOhm/m", "physics",
+                       "ASTM B258 diameters, annealed copper 1.7241 uOhm cm at 20 C (solid; fine strand is within 2-3 %)")
+AWG_AREA_MM2 = P({10: 5.261, 12: 3.309, 14: 2.081, 16: 1.309, 18: 0.823, 26: 0.129}, "mm2", "physics", "ASTM B258")
+MOTOR_LEADS = P({"myactuator-x10-200": (0.20, 12), "myactuator-x4-36-l": (0.20, 18)}, "m, AWG", "repo",
+                "humanoidWiring.ts: X10-200 XT60H-F on a 20 cm 12 AWG lead; X4-36-L 20 cm 18 AWG lead. The X8, X6 and RH-25 "
+                "cable sheets' lead lengths are not quoted in the repo: taken as part of the route")
+WIRE_OD_MM = P({10: 4.6, 12: 3.8, 14: 3.2, 16: 2.8, 18: 2.4}, "mm", "assumption",
+               "ours: typical fine-strand silicone wire outside diameters; the cable is not chosen (humanoidParts.ts)")
+CONVECTION_H = P(8.0, "W/m2K", "assumption", "ours: still air inside a closed torso, wire in a loose bundle. Free air is 10-15")
+AMBIENT_C = P(40.0, "C", "assumption", "ours: air inside the closed torso near the motors while walking")
+WIRE_MAX_C = P(105.0, "C", "assumption", "ours: the lowest common rating of robot/drag-chain cable insulation (80-105 C); silicone "
+               "is 150-200 C. The cable is not chosen")
+CU_VOL_HEAT = P(3.45e6, "J/m3K", "physics", "copper: 8960 kg/m3 x 385 J/kg K")
+
+# --------------------------------------------------------------------------------------------------------------------------
+# Fuses. Sizes from humanoidCables.json FEEDS; types from humanoidParts.ts.
+# --------------------------------------------------------------------------------------------------------------------------
+MAIN_FUSE_A = P(50.0, "A", "repo", "humanoidParts.ts: OptiFuse MIDA-50A, MIDI, 58 V DC, breaks 2 kA, 'fast-acting'")
+BRANCH_FUSE = P("Littelfuse 997 MINI 58V", "-", "repo", "humanoidParts.ts: 2-30 A, breaks 1 kA at 58 V DC, fast-acting")
+FUSE_CURVES = P(None, "-", "unknown", "Neither the Littelfuse 997 nor the OptiFuse MIDA time-current curve or I2t is in the repo. "
+                "Coordination and nuisance-trip verdicts stay 'unknown' until the sheets are read")
+
+# --------------------------------------------------------------------------------------------------------------------------
+# Relay, pre-charge, capacitor, stop path.
+# --------------------------------------------------------------------------------------------------------------------------
+RELAY = dict(
+    model=P("TE Kilovac LEV100A4ANG", "-", "repo", "humanoidParts.ts, Motor relay"),
+    rated_a=P(100.0, "A", "repo", "humanoidParts.ts: 100 A (TE sheet via Farnell)"),
+    coil=P((12.0, 8.0, 0.461, 5.5), "V nominal, V pick-up, A, W", "repo", "humanoidParts.ts: 12 V coil, pick-up 8 V, 461 mA, 5.5 W"),
+    dropout_v=P(None, "V", "unknown", "LEV100 coil drop-out voltage: not in the repo"),
+    dropout_ms=P(None, "ms", "unknown", "LEV100 release time (with and without a coil diode): not in the repo"),
+    make_break=P(None, "-", "unknown", "LEV100 make/break rating at 48 V DC, contact resistance and capacitive inrush limit: not in the repo"),
+)
+BUS_CAP_UF = P(1000.0, "uF", "repo", "humanoidWiring.ts RULES/POWER: 1000 uF, 100 V after the relay (maker's manual 5.1 example)")
+MOTOR_INPUT_CAP_UF = P(None, "uF", "unknown", "MyActuator gives no input capacitance per motor; 20 motors may add far more than "
+                       "the 1000 uF. Bench item B5 measures the total", calibrate="motor_input_cap_uf_total")
+PRECHARGE_R = P(None, "Ohm", "unknown", "pre-charge resistor not chosen (humanoidParts.ts, Motor relay)")
+COIL_SUPPLY = P(("Mean Well DDR-15L-12", 18.0, 75.0, 1.25), "model, V in min, V in max, A out", "repo",
+                "humanoidParts.ts: Relay coil supply, 18 to 75 V in, 12 V 1.25 A")
+BRAKE_ON_V = P(52.0, "V", "repo", "humanoidWiring.ts POWER/PROPOSALS: brake resistor switches in above about 52 V, off below about 50")
+MOTOR_V_MAX = P(55.0, "V", "sheet", "every MyActuator parameter sheet, note 1: maximum operating voltage 55 V")
+MOTOR_V_MIN = P(20.0, "V", "sheet", "MyActuator parameter sheets: voltage range 20-55 V")
+
+STOP = dict(  # humanoidWiring.ts STOP (theseus a839184, kokalos 24f9b75): measured with simulated motors
+    software_damp_ms=P((2.0, 4.0), "ms", "repo", "humanoidWiring.ts STOP: stop button -> every motor damped 2-4 ms later (theseus e2e on CI)"),
+    damp_kd=P(3.0, "N m s/rad", "repo", "humanoidWiring.ts STOP: damps every motor kp 0, kd 3"),
+    theseus_stale_ms=P(15.0, "ms", "repo", "humanoidWiring.ts STOP: theseus damps a silent motor at 15 ms"),
+    kokalos_cut_ms=P(20.0, "ms", "repo", "humanoidWiring.ts STOP: kokalos cuts torque at 20 ms"),
+    motor_timeout_ms=P(100.0, "ms", "repo", "humanoidWiring.ts RULES: motors cut themselves after 100 ms (0xB3)"),
+)
+
+# --------------------------------------------------------------------------------------------------------------------------
+# Converters and other loads.
+# --------------------------------------------------------------------------------------------------------------------------
+COMPUTER_W = P((7.0, 25.0), "W", "repo", "humanoidParts.ts, Computer: Jetson Orin Nano Super 7 to 25 W, 19 V, 45 W supply with the kit")
+COMPUTER_CONVERTER = P(None, "-", "unknown", "19 V converter not chosen; NVIDIA carrier input spec not read (behind NVIDIA's login)")
+SERVO_CONVERTERS = P(None, "-", "unknown", "12 V and 6 V converters not chosen (humanoidParts.ts; build round 2 is choosing them)")
+CONVERTER_EFF = P(0.90, "-", "assumption", "ours: buck converter efficiency for the 12 V, 6 V and 19 V loads until they are chosen")
+USB_W = P(10.0, "W", "assumption", "ours: six USB-CAN adapters and two hubs, from the computer's USB (inside its 25 W? not known): "
+          "counted separately to be safe")
+
+# --------------------------------------------------------------------------------------------------------------------------
+# CAN. humanoidWiring.ts BUS (kokalos README): 1 Mbit/s, 500 Hz, 222-270 us per command and reply.
+# --------------------------------------------------------------------------------------------------------------------------
+CAN = dict(
+    bitrate=P(1_000_000, "bit/s", "repo", "humanoidWiring.ts BUS; MyActuator protocol V4.3 1.1"),
+    cycle_hz=P(500.0, "Hz", "repo", "humanoidWiring.ts BUS: every motor 500 times a second"),
+    pair_us=P((222.0, 270.0), "us", "repo", "humanoidWiring.ts BUS (kokalos README): one command and its reply"),
+    load_aim=P(0.75, "-", "repo", "humanoidWiring.ts BUS: kokalos warns above 75 %"),
+    prop_ns_per_m=P(5.0, "ns/m", "physics", "twisted pair, velocity factor about 0.66"),
+    transceiver_loop_ns=P(255.0, "ns", "assumption", "ours: a typical 1 Mbit/s transceiver loop delay (TX to RX); the motors' and "
+                          "the ODrive adapter's transceivers are not named"),
+    sample_point=P(0.75, "-", "assumption", "ours: a common 1 Mbit/s sample point; kokalos/gs_usb setting not read"),
+    termination_ohm=P(120.0, "Ohm", "repo", "humanoidWiring.ts RULES: 120 Ohm at the adapter and at the last motor"),
+    max_stub_m=P(0.3, "m", "physics", "ISO 11898-2 guidance for 1 Mbit/s: unterminated stubs under 0.3 m"),
+)

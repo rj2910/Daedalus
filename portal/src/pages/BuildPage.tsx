@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Box, Download, Glasses, Lock } from 'lucide-react'
+import { Box, Download, Lock } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import { HARDWARE, HARDWARE_TOTAL, PRINT_PARTS, WIRING_STEPS } from '@/data/project'
 import { useProject } from '@/data/ProjectContext'
-import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat } from '@/components/kit'
+import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat, VrLink } from '@/components/kit'
 import { Page, Stagger } from '@/components/motion'
 import AssemblyGuide from '@/components/AssemblyGuide'
 import HumanoidParts from '@/components/HumanoidParts'
@@ -16,7 +16,6 @@ import HumanoidWiring from '@/components/HumanoidWiring'
 
 const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'wiring', label: 'Connection plan' }]
 const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', label: 'Tabletop arm' }]
-const VR_APP = 'https://rj2910.github.io/Daedalus-VR/'
 
 export default function BuildPage() {
   const [params, setParams] = useSearchParams()
@@ -29,11 +28,7 @@ export default function BuildPage() {
             className={cn('rounded-full border px-4 py-2 text-sm transition', kit === k.id ? 'border-teal bg-teal/15 text-teal' : 'border-line text-muted-foreground hover:text-foreground')}>{k.label}</button>
         ))}
       </div>
-      <a href={kit === 'arm' ? `${VR_APP}?kit=arm` : VR_APP} target="_blank" rel="noopener"
-        title="Watch two technicians build it in 3D, with narration. Works on Meta Quest and in any browser."
-        className="inline-flex items-center gap-2 rounded-full border border-teal bg-teal/15 px-4 py-2 text-sm font-medium text-teal transition hover:bg-teal/25">
-        <Glasses className="size-4" />Watch the build in VR
-      </a>
+      <VrLink kit={kit} />
     </div>
   )
   if (kit === 'arm') return <ArmKit tabs={tabs} />

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { Check, UserCheck } from 'lucide-react'
+import { Check, Glasses, UserCheck } from 'lucide-react'
 import {
   Box, Cable, Cpu, Hand, MessageSquareText, PencilRuler, Printer, Rocket, Repeat, Settings2, Video, Wrench, BrainCircuit, Workflow,
   type LucideIcon,
@@ -16,6 +16,19 @@ export const STAGE_ICONS: Record<string, LucideIcon> = {
   print: Printer, wiring: Cable, policy: BrainCircuit, sim2real: Repeat, deploy: Rocket,
 }
 export const GROUP_ICONS: Record<GroupId, LucideIcon> = { understand: Hand, design: Workflow, build: Wrench, train: Cpu }
+
+/** The Daedalus VR app (rj2910/Daedalus-VR): two technicians build the robot in 3D, with narration. */
+export const VR_APP = 'https://rj2910.github.io/Daedalus-VR/'
+export const vrUrl = (kit: 'humanoid' | 'arm') => (kit === 'arm' ? `${VR_APP}?kit=arm` : VR_APP)
+
+export function VrLink({ kit, className, children = 'Watch the build in VR' }: { kit: 'humanoid' | 'arm'; className?: string; children?: ReactNode }) {
+  return (
+    <a href={vrUrl(kit)} target="_blank" rel="noopener"
+      className={cn('inline-flex items-center gap-2 rounded-full border border-teal bg-teal/15 px-4 py-2 text-sm font-medium text-teal transition hover:bg-teal/25', className)}>
+      <Glasses className="size-4" />{children}
+    </a>
+  )
+}
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={cn('font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-teal', className)}>{children}</p>

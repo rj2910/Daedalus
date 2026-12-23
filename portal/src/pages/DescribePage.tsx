@@ -128,7 +128,7 @@ function PickedRobotSpec({ robot }: { robot: string }) {
   ] as [string, React.ReactNode][]).filter(([, v]) => v !== undefined) : []
   return (
     <Panel className="p-6">
-      <PanelTitle hint={<span className="inline-flex items-center gap-1.5 font-mono"><FileJson className="size-3.5" />{id}.robot.json</span>}>{entryFor(robot).label}: its spec</PanelTitle>
+      <PanelTitle hint={<span className="inline-flex items-center gap-1.5 break-all font-mono"><FileJson className="size-3.5 shrink-0" />{id}.robot.json</span>}>{entryFor(robot).label}: its spec</PanelTitle>
       {spec === undefined ? <p className="text-sm text-muted-foreground">Loading the spec…</p>
         : spec === null ? <p className="text-sm text-muted-foreground">{entryFor(robot).blurb}. Its spec is not written yet ({entryFor(robot).pending}).</p>
         : (
@@ -194,10 +194,10 @@ export default function DescribePage() {
           ? 'Bring an open-source robot or your own files. Daedalus reads them, checks them with the same tools it uses for its own robots, and shows every correction next to the original.'
           : 'Describe the job in your own words and show it once on video. Daedalus turns that into a precise spec, with no engineering terms needed.'}
         right={
-          <div role="radiogroup" aria-label="How to start" className="glass flex flex-wrap items-center gap-1 self-start rounded-2xl p-1">
+          <div role="radiogroup" aria-label="How to start" className="glass grid grid-cols-2 items-center gap-1 self-start rounded-2xl p-1 sm:flex">
             {([['new', 'Describe a new robot'], ['import', 'Start from an existing design']] as const).map(([id, label]) => (
               <button key={id} role="radio" aria-checked={mode === id} onClick={() => setMode(id)}
-                className={cn('relative rounded-full px-3.5 py-1.5 text-xs font-medium transition', mode === id ? 'text-ink' : 'text-muted-foreground hover:text-foreground')}>
+                className={cn('relative rounded-full px-3.5 py-1.5 text-center text-xs font-medium transition', mode === id ? 'text-ink' : 'text-muted-foreground hover:text-foreground')}>
                 {mode === id && <motion.span layoutId="describe-mode" className="absolute inset-0 rounded-full bg-gradient-to-r from-teal-deep to-teal shadow-[0_0_18px_rgba(63,180,198,0.45)]" transition={{ type: 'spring', bounce: 0.18, duration: 0.5 }} />}
                 <span className="relative">{label}</span>
               </button>

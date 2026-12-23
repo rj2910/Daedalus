@@ -1,5 +1,5 @@
 // What the site assistant can answer from: passages built at build time from the same data the pages show, plus the
-// streamlined humanoid's hand-off docs (handoff/streamlined/*.md). Nothing is written here by hand, so the assistant
+// streamlined humanoid's hand-off docs (handoff/streamlined/*.md, read through the `?handoff` loader in vite.config.ts). Nothing is written here by hand, so the assistant
 // cannot drift from the pages. Loaded only when the assistant is opened.
 import { ROBOT_ENTRIES, DEFAULT_ROBOT, robotKey } from '@/data/robotEntries'
 import { GROUPS as PART_GROUPS, NOT_CHOSEN, basket, money } from '@/data/humanoidParts'
@@ -137,7 +137,7 @@ function training(): Passage[] {
 
 // ---- hand-off docs ------------------------------------------------------------------------------------------------
 
-const DOCS = import.meta.glob<string>('../../../handoff/streamlined/*.md', { query: '?raw', import: 'default', eager: true })
+const DOCS = import.meta.glob<string>('../../../handoff/streamlined/*.md', { query: '?handoff', import: 'default', eager: true })
 const DOC_URL = 'https://github.com/rj2910/Daedalus/blob/main/handoff/streamlined/'
 
 /** GitHub's heading anchor: lower case, punctuation dropped, spaces to hyphens. */

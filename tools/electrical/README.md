@@ -34,7 +34,8 @@ the inrush and clamp transients once the parts are chosen.
 | Motor constants (Kt, line resistance, rated, peak and stall points, no-load current, efficiency, 55 V limit) | Vendored MyActuator RMD-X V4.1 parameter sheets and the RH-25 drawing, p.1, read 23 Dec (`params.py` cites each) |
 | Servo currents, protections | Feetech STS3250 specification A/0, section 5 |
 | Feeds: wire size, fuse, route, slack, branch | `portal/src/data/humanoidCables.json` (16 feeds) |
-| Battery, fuses, relay, coil supply, computer | `portal/src/data/humanoidParts.ts`, `humanoidWiring.ts` |
+| Cell resistance and charge current; main fuse opening times and interrupting rating; coil supply switch-off, hold-up and start-up | Maker sheets downloaded 23 Dec with the owner's yes, git-ignored in `vendor/datasheets/` (URL, size and sha256 in `params.py`): Molicel P50B v1.1, OptiFuse MIDA Rev N, Mean Well DDR-15 (2026-03-31) |
+| Battery, fuses, relay, coil supply, computer (the rest) | `portal/src/data/humanoidParts.ts`, `humanoidWiring.ts`. The Littelfuse 997 and TE LEV100 sheets were refused by the makers' sites (HTTP 403) and are not read |
 | Stop chain timings | `humanoidWiring.ts` STOP (theseus a839184, kokalos 24f9b75) |
 | CAN lines, chains, lengths | `humanoidCables.json` lines and bus segments; `humanoidWiring.ts` BUS |
 | Demand | see below |
@@ -124,17 +125,21 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 
 **S3a (traces): what passes**
 - Every leg motor's RMS phase current: 2.3x or more under rated. The tightest is hip pitch at 5.5 A against 12.7 A.
-- Pack RMS 9-15 A; worst 1 s RMS 11.8-20.2 A against the 60 A continuous cell rating, 2.97x or more. Pack RMS against the
+- Pack RMS 9-15 A; worst 1 s RMS 11.7-20.6 A against the 60 A continuous cell rating, 2.9x or more. Pack RMS against the
   50 A main fuse: 3.3x or more.
+- The main fuse rides through every S3a and walker peak: by the MIDA sheet's minimum opening times (90 s at 150 %, 1 s at
+  200 %), the millisecond peaks are hundreds of times too short to open it.
+- Regen current into a full pack while walking: 1 A at most, against the P50B's 25 A maximum charge.
+- Relay coil supply with fresh cells: the bus never goes under its 17 V switch-off.
 - Every feed's heating and drop, with large margins. The highest feed RMS is 2.7 A, on the ankle.
 - Bus rise while walking on a full pack that takes the charge: under 0.2 V.
 
 **Fail: design changes or decisions needed**
 1. **Braking power has nowhere safe to go.**
    - In the walker's fall at full charge, the motors push about 2 kW back. Even with the pack taking it, the bus reaches
-     **57 V**, over the motors' 55 V.
+     **56.4 V**, over the motors' 55 V, and 36 A goes into the cells: over the P50B's 25 A maximum charge (sheet).
    - If the pack cannot take it (BMS stops charging, or the relay is open), the fall's 12.7 J into 1000 uF would mean about
-     **167 V**.
+     **171 V**.
    - Even S3a's normal walking would take a 1000 uF bus with no pack to 53.2 V (marginal).
    - A brake resistor is required. At 52 V it must be at most about 1.4 Ohm and switched; it is not chosen.
    - S3a has no fall trace: the fall is the walker's.
@@ -150,12 +155,15 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
    - cap knee speed while the bus is over 48 V;
    - ask MyActuator what the note protects.
 4. **Low, aged or cold pack (S3a at 40 V).**
-   - With aged or cold cells the bus has no stable voltage on 0.1-2.6 % of 2 ms steps: the S3a peaks (42-73 A for
-     milliseconds) ask more than the pack can give.
-   - With fresh cells it holds, at 26-28 V lowest.
-   - The relay coil supply's margin over its 18 V minimum is 1.1-1.6x: marginal.
-   - **This rests on our assumed cell resistance (15 / 22.5 / 37.5 mOhm).** The P50B sheet or bench B3 decides it.
-   - Until then, recommended: do not walk under about 42 V on a cold or old pack.
+   - Fresh cells use the P50B sheet's typical DC resistance, 12.8 mOhm. Aged and cold are still our 1.5x and 2.5x of it,
+     since the sheet gives no figure for either.
+   - With fresh cells the bus holds: 30-31 V lowest, never under the coil supply's 17 V switch-off.
+   - Aged cells: the bus has no stable voltage on 0.04-0.05 % of 2 ms steps. The dips last 4-6 ms, inside the coil supply's
+     16 ms hold-up, so the relay holds.
+   - Cold cells: 0.6-1.3 % of steps. The longest dip is 24 ms at 1.5 m/s, past the hold-up. The 12 V stops, the relay drops
+     mid-step, and restarting takes 120 + 85 ms (DDR-15L sheet): **fail**. At 1.0 m/s the dip is 10 ms: marginal.
+   - The 40 V walking limit build round 2 is taking (no walking below about 42 V cold or aged) covers this. Bench B3
+     measures the real aged and cold resistance.
    - The converters, when chosen, must ride through a dip to 20 V.
 5. **Walker only (stress case, not S3a):**
    - pack peaks 69-98 A and wide collapse at 40 V;
@@ -169,22 +177,27 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 - S3a crank speeds at 40 V and 1.5 m/s: no-load speed is only 1.17-1.33x their peak.
 - STS3250 peak current against its 3.8 A cut.
 - Coil supply 75 V maximum against braking.
+- Coil supply at 40 V with fresh cells: lowest bus 30-31 V against the 17 V switch-off, 1.7-1.8x.
 
 **Pass with margin**
 - Every feed's wire heating: current margin 2.5x or more, even at 100 C in 40 C air with a 105 C cable.
 - Every feed's drop: 1.1 V or less at peak.
 - Relay continuous current: 2.7x.
-- Fault current against the fuses' 1 kA breaking capacity: 3.9x.
+- Fault current against the branch fuses' 1 kA breaking capacity: 3.9x.
+- A short right after the main fuse: 304 A against the MIDA's 1 kA at 58 V DC, 3.3x. The MIDA sheet gives 1 kA at 58 V
+  (2 kA only at 32 V): `humanoidParts.ts` says 2 kA and should be corrected.
 - CAN line lengths against the 1 Mbit/s timing limit: 11x or more.
 - Coil supply load: 2.7x.
 
 **Unknown, and why**
-- Every fuse's trip and coordination verdict: neither the Littelfuse 997 nor the OptiFuse MIDA curve is in the repo. The
-  weakest fault (cold pack, ankle feed) is 83 A: 3.3x its 25 A fuse but only 1.7x the 50 A main. Selectivity is not proven.
+- Branch fuse trips and coordination: the Littelfuse 997 sheet was refused by its site (403).
+  - The weakest fault (cold pack, ankle feed) is 96 A: 3.8x its 25 A fuse and 1.9x the 50 A main.
+  - The MIDA sheet says the main needs at least 1.9 s to open at that current. The branch fuse must clear well inside that,
+    but whether it does needs the 997 curve.
 - Pre-charge sequencing: the stop button drives the coil directly. Nothing delays the close until the bus is charged.
-- The relay's make, break and drop-out figures.
+- The relay's make, break and drop-out figures (TE sheet refused, 403).
 - The motors' input capacitance.
-- P50B charge current and resistance.
+- P50B pulse rating and resistance when aged or cold: the sheet gives neither.
 - The 12 V, 6 V and 19 V converters (not chosen).
 - The 5264 servo plug's current: the whole 12 V chain, up to 33.6 A stalled, passes the first plug.
 - CAN termination as built.
@@ -205,7 +218,7 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 
 | Assumption | Value | Replaced by |
 |---|---|---|
-| P50B DC resistance per cell, fresh / aged / cold | 15 / 22.5 / 37.5 mOhm | P50B sheet, or bench B3 (`calibration.json`) |
+| P50B DC resistance per cell, aged / cold (fresh is the sheet's typical 12.8 mOhm) | 19.2 / 32.0 mOhm (1.5x / 2.5x the sheet) | bench B3 (`calibration.json`) |
 | Path resistance, cells to board | 12 mOhm | B3 |
 | Driver standby draw | 3 W each | B1 |
 | RH-25 gear efficiency | 0.70 | B2 (`gear_eff`) |
@@ -250,10 +263,10 @@ place of the cited or assumed value.
 8. **B8 CAN**:
    - 60 Ohm across CAN_H to CAN_L on each line, power off.
    - At 500 Hz, measure the real time per motor on can0 and can1 (kokalos timer). Over 75 %: move hip yaw to can5.
-9. **Fuses**: read the Littelfuse 997 and MIDA curves.
+9. **Fuses**: read the Littelfuse 997 curve (the MIDA's is in).
    - Check each feed's peak profile (`details.json`, `feeds_*`: peak, longest time over rating, worst 100 ms I2t) against
-     them.
-   - Check that the branch total-clearing I2t stays under the main fuse's melting I2t at 83 A.
+     it.
+   - Check that a 25 A branch fuse clears 96 A well inside the MIDA-50A's 1.9 s minimum.
 10. **12 V servo chain**:
     - The 5264 plug's rating.
     - 1 Mbit/s errors over the full 6.4 m chain while the motors run.
@@ -268,14 +281,20 @@ place of the cited or assumed value.
 
 A reading outside its band stops the bring-up until it is explained.
 
-## Downloads that would close unknowns (not done: each needs the owner's yes)
+## Datasheets
 
-All URLs are already in `humanoidParts.ts`:
-- Molicel P50B sheet: resistance, charge current.
-- Littelfuse 997 MINI 58V sheet: curves, I2t.
-- OptiFuse MIDA sheet.
-- TE LEV100A4ANG sheet: make/break, drop-out.
-- Mean Well DDR-15 sheet: start-up, hold-up.
+Downloaded 23 Dec with the owner's yes, from the makers' own sites, into the git-ignored `vendor/datasheets/` (nothing
+committed). URL, size and sha256 for each are in `params.py`:
+- Molicel P50B v1.1 (393,656 bytes): DC resistance 12.8 mOhm typical, charge 25 A maximum and 5 A standard.
+- OptiFuse MIDA Rev N (897,886 bytes): opening times and interrupting rating.
+- Mean Well DDR-15 (690,943 bytes): 17 V switch-off, 16 ms hold-up, 120 + 85 ms start.
+
+Refused by the maker's site (HTTP 403), not read:
+- Littelfuse 997 MINI 58V: curves, I2t.
+- TE LEV100: make/break, drop-out.
+
+Either the owner saves them from a browser into `vendor/datasheets/` (`littelfuse-997.pdf`, `te-lev100.pdf`), or the named
+distributor copies are used.
 
 The jax/brax packages for S3a's traces were approved and used (23 Dec).
 

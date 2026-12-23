@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Box, Download, Lock } from 'lucide-react'
+import { Box, Download, Glasses, Lock } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -16,16 +16,24 @@ import HumanoidWiring from '@/components/HumanoidWiring'
 
 const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'wiring', label: 'Connection plan' }]
 const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', label: 'Tabletop arm' }]
+const VR_APP = 'https://rj2910.github.io/Daedalus-VR/'
 
 export default function BuildPage() {
   const [params, setParams] = useSearchParams()
   const kit = params.get('kit') === 'arm' ? 'arm' : 'humanoid'
   const tabs = (
-    <div role="group" aria-label="Robot to build" className="flex flex-wrap gap-2">
-      {KITS.map(k => (
-        <button key={k.id} type="button" aria-pressed={kit === k.id} onClick={() => setParams(k.id === 'arm' ? { kit: 'arm' } : {}, { replace: true })}
-          className={cn('rounded-full border px-4 py-2 text-sm transition', kit === k.id ? 'border-teal bg-teal/15 text-teal' : 'border-line text-muted-foreground hover:text-foreground')}>{k.label}</button>
-      ))}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div role="group" aria-label="Robot to build" className="flex flex-wrap gap-2">
+        {KITS.map(k => (
+          <button key={k.id} type="button" aria-pressed={kit === k.id} onClick={() => setParams(k.id === 'arm' ? { kit: 'arm' } : {}, { replace: true })}
+            className={cn('rounded-full border px-4 py-2 text-sm transition', kit === k.id ? 'border-teal bg-teal/15 text-teal' : 'border-line text-muted-foreground hover:text-foreground')}>{k.label}</button>
+        ))}
+      </div>
+      <a href={kit === 'arm' ? `${VR_APP}?kit=arm` : VR_APP} target="_blank" rel="noopener"
+        title="Watch two technicians build it in 3D, with narration. Works on Meta Quest and in any browser."
+        className="inline-flex items-center gap-2 rounded-full border border-teal bg-teal/15 px-4 py-2 text-sm font-medium text-teal transition hover:bg-teal/25">
+        <Glasses className="size-4" />Watch the build in VR
+      </a>
     </div>
   )
   if (kit === 'arm') return <ArmKit tabs={tabs} />

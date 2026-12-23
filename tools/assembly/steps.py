@@ -92,5 +92,6 @@ MOVES = [
     ("pelvis", "fore", [m(DOWN, 220)]), ("pelvis", L("bearing_elbow"), [m(OUT, -60)]), ("pelvis", L("pin_elbow"), [m(OUT, -60)]),
     # ---- neck and head
     ("pelvis", ["neck_bracket"], [m(Z, 100)]), ("pelvis", ["actuator_neck_pitch"], [m(Y, -80)]), ("pelvis", ["horn_neck_pitch"], [m(Y, 60)]), ("headu", ["head"], None), ("pelvis", "headu", [m(Z, 120)]),
-    ("pelvis", ["torso_back"], [m(X, -LIFT)]),
+    ("back", ["torso_back"], None), ("back", ["power_board"], [m(X, 60)]),               # on the bench: the board off its bosses, forward
+    ("pelvis", "back", [m(X, -LIFT)]),
 ]

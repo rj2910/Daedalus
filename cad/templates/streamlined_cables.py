@@ -81,9 +81,19 @@ FEEDS = [
     ("servo_12v", LINES["servo_12v"], "16 AWG", 15),
 ]
 
-# Where every cable leaves the electronics: the back of the tray, on the middle line (the power board and the bus adapters sit there).
+# Where every cable leaves the electronics. Bus lines: the back of the tray, on the middle line, where the bus adapters sit. Power feeds:
+# the power board's feed pads, low on the board inside the back panel (streamlined.py PB_*).
 START = (-50.0, 0.0, 1003.0)
 START_PART = "electronics_tray"
+POWER_START = (-62.0, 0.0, 1025.0)
+POWER_PART = "power_board"
+
+# Clips (proposal): a nylon P-clip on an M3 screw on each side of every joint a bundle crosses, holding it where its loop starts, and a
+# cable tie every TIE_EVERY mm along the links. A bundle of round cables is sqrt(sum OD^2 / PACK) across. P-clip sizes: the common
+# nylon range, inches in mm.
+TIE_EVERY = 100.0
+PACK = 0.6
+PCLIP = (4.8, 6.4, 9.5, 12.7, 15.9, 19.1, 25.4, 31.8)
 
 JOINTS = {j["name"]: j for j in SPEC["joints"]}
 PARENT = {j["child"]: j for j in SPEC["joints"]}
@@ -200,7 +210,7 @@ def segments():
         if name == "servo_12v":
             continue                                       # in the servo line's own 3-core cable
         first = motors[0]
-        r = route(START_PART, START, body_of(first), motor_point(first), [wire])
+        r = route(POWER_PART, POWER_START, body_of(first), motor_point(first), [wire])
         tail = 0
         for a, b in zip(motors, motors[1:]):              # the Y branch to the pair's second motor
             tail += route(body_of(a), motor_point(a), body_of(b), motor_point(b), [wire])["order_mm"]
@@ -215,6 +225,40 @@ def mass_kg(segs):
         n = 2 if s["wire"].startswith("2 x") else 1
         g += n * WIRE[w][1] * (s["order_mm"] + s.get("branch_mm", 0)) / 1000
     return g / 1000
+
+
+def conductors(s):
+    """Outside diameters of the separate wires in a cable: a feed is two wires."""
+    w = s["wire"].replace("2 x ", "")
+    return [WIRE[w][0]] * (2 if s["wire"].startswith("2 x") else 1)
+
+
+def bill(segs):
+    """What to order for the routes: wire by kind, Y splices, and the clips. Proposal: the rules above, not a fitted harness."""
+    wire = {}
+    for s in segs:
+        w = s["wire"].replace("2 x ", "")
+        n = 2 if s["wire"].startswith("2 x") else 1
+        wire[w] = wire.get(w, 0.0) + n * (s["order_mm"] + s.get("branch_mm", 0)) / 1000
+    crossings, links = {}, {}
+    for s in segs:
+        for k, x in enumerate(s["crossings"]):
+            crossings.setdefault(x["joint"], []).append(s)
+        for k, (a, b) in enumerate(zip(s["points"], s["points"][1:])):
+            o = s["owners"][k]
+            links.setdefault(o, {})[id(s)] = max(links.get(o, {}).get(id(s), 0.0), norm(sub(b, a)))
+    clips, rows = {}, []
+    for j, ss in crossings.items():
+        d = math.sqrt(sum(od * od for c in ss for od in conductors(c)) / PACK)
+        size = next((c for c in PCLIP if c >= d), None)
+        rows.append(dict(joint=j, cables=len(ss), bundle_mm=round(d, 1), pclip_mm=size))
+        key = f"{size} mm" if size else f"none fits: {d:.0f} mm bundle, split it"
+        clips[key] = clips.get(key, 0) + 2
+    ties = sum(math.ceil(max(v.values()) / TIE_EVERY) for v in links.values())
+    ys = sum(len(motors) - 1 for name, motors, _, _ in FEEDS if name != "servo_12v")      # one Y per pair: two crimps, + and -
+    return dict(wire_m={k: round(v, 1) for k, v in sorted(wire.items())}, pclips=dict(sorted(clips.items())), cable_ties=ties,
+                y_splices=ys, crossings=sorted(rows, key=lambda r: -r["bundle_mm"]),
+                rules=f"P-clip each side of every joint crossed; a tie every {TIE_EVERY:g} mm of link; bundle = sqrt(sum OD^2 / {PACK})")
 
 
 def table(segs):
@@ -250,6 +294,7 @@ def main():
         "joints": rows,
         "cables": [{k: v for k, v in s.items() if k not in ("points", "owners")} for s in segs],
         "copper_kg": round(kg, 2),
+        "bill": bill(segs),
         "total_order_m": round(sum(s["order_mm"] + s.get("branch_mm", 0) for s in segs) / 1000, 1),
     }
     OUT.write_text(json.dumps(data, indent=1) + "\n")
@@ -257,6 +302,10 @@ def main():
     for w in rows:
         print(f"{w['joint']:22s} {w['kind']:6s} {w['range_deg']:6.0f} {w['r_mm']:6.1f} {w['slack_mm']:6d} {w['free_mm']:5d} {w['room_mm'] or 0:5d}  "
               f"{w['set_by'] or ('fits' if w['fits'] else 'DOES NOT FIT'):10s} {w['cables']}")
+    b = data["bill"]
+    print("wire to order, m:", b["wire_m"], "| P-clips:", b["pclips"], "| ties:", b["cable_ties"], "| Y splices:", b["y_splices"], "(two crimps each)")
+    for r in b["crossings"][:6]:
+        print(f"  {r['joint']:22s} {r['cables']:2d} cables, bundle {r['bundle_mm']:5.1f} mm, P-clip {r['pclip_mm']}")
     print(f"{len(segs)} cables, {data['total_order_m']} m to order, about {kg:.2f} kg of wire; wrote {OUT.relative_to(REPO)}")
     return segs
 

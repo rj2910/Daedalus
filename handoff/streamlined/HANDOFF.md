@@ -49,7 +49,9 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 4. Pulleys are plain cylinders (no teeth), no belt tensioners, sharp inner corners where a cutter needs a radius. **Cable paths:** drawn 22 Dec
    as routes with their slack at every joint (`cad/templates/streamlined_cables.py`, see `ASSEMBLY.md`); clips and clearance are fitted on the first robot.
    **Covers, battery straps, board screws:** drawn 22 Dec (`ASSEMBLY.md`, "Still open"). Estimate 44.9 kg (45.3 before), knee 1.563x.
-5. The STS3032 needs 6 V, the wrist servos 12 V. Neither converter is chosen or in the CAD (the wiring plan sizes them). The sizing check has no fingertip load case.
+   **Power board:** defined and drawn 23 Dec (`POWER_BOARD.md`, `CAD_OPEN_ITEMS.md` §5). Estimate 45.2 kg, knee 1.545x. The waist's 14 cables
+   do not fit a coil round the waist motor (`tools/streamlined_checks/waist_coil.py`). The owner decides; the board is not switched.
+5. Converters chosen 23 Dec, on the power board: 12 V Bel SQE48T20120, 6 V Pololu D42V110F6. The computer's waits for NVIDIA's carrier spec. The sizing check has no fingertip load case.
 6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model
    peaks far higher in two points where the servo stand-in is bonded on; not resolved. Printed palm: 10x or better with 2 kg at 2 g.
 7. Walking: see below.

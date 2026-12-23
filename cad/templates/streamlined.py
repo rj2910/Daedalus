@@ -651,6 +651,28 @@ SLOT_Y = (84.4, 86.4)               # their slots in the tray: beside the batter
 BOARD_HOLES = [(x, y) for x in (-48.0, 48.0) for y in (11.0, 83.0, -83.0, -1.0)]     # 4 x M3 per board, 7 mm in from the ends of the drawn boxes
 SPACER_H = 3.0                      # nylon spacers under the boards: the straps (1.2 mm) pass under them
 
+# Power board: a custom board, defined here (the circuit is in handoff/streamlined/POWER_BOARD.md). It stands upright inside the back
+# panel, parts facing forward, on five printed bosses with M3 heat-set inserts, and comes off with the panel. Behind the computer and
+# the bus board (x < -55) only low parts fit (LOW_D); above them (z > 1043) the parts may reach forward to the shoulder motors.
+PB_X0, PB_T = -66.0, 1.6            # back face of the board (5 mm off the panel's inner face, x -71), board thickness (FR4, 4 oz copper)
+PB_Y, PB_Z = 88.0, (1012.0, 1102.0)  # half width; bottom (clear of the battery, top z 1001.8) and top (under the panel's screw strip, 1105)
+PB_HOLES = [(y, z) for y in (-83.0, 83.0) for z in (1017.0, 1097.0)] + [(0.0, 1017.0)]
+PB_KG = 0.25                        # allowance: board 0.07, 12 V brick, computer converter, 6 V module, fuses and holders, capacitor, studs
+LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFETs, resistors) behind the boards
+# Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
+PB_PARTS = [
+    ("12 V converter: eighth brick 36-75 V in, 12 V 20 A (Bel SQE48T20120)", (55.0, 77.8, 1043.5, 1101.9), 12.0),
+    ("computer converter, always on: space for an eighth brick (model after NVIDIA's carrier spec)", (-77.8, -55.0, 1043.5, 1101.9), 12.0),
+    ("6 V finger converter: Pololu D42V110F6 on 3 mm standoffs", (7.0, 50.2, 1044.0, 1075.8), 12.0),
+    ("main fuse: MIDI 50 A in a bolt-down holder", (-52.0, -14.0, 1064.0, 1076.5), 20.0),
+    ("pre-charge relay", (-12.0, 2.0, 1065.0, 1076.5), 16.0),
+    ("1000 uF 100 V capacitor, lying (18 x 36 mm)", (-51.0, -15.0, 1043.5, 1061.5), 18.0),
+    ("low parts: feed pads, TVS, brake switch, pre-charge resistor, logic", (-86.0, 86.0, 1013.0, 1042.0), LOW_D),
+] + [(f"branch fuse {i + 1}: MINI 58 V in a PCB holder", (y - 5.5, y + 5.5, z - 4.0, z + 4.0), 22.0)
+     for i, (y, z) in enumerate((-45.5 + 13.0 * k, z) for z in (1093.0, 1082.0) for k in range(8))]
+PB_ROUND = [(f"stud {n} (M5)", (y, z), 5.0, 12.0) for n, (y, z) in zip(("battery +", "battery -", "to relay", "from relay"),
+                                                                        ((-9.0, 1049.0), (1.0, 1049.0), (-9.0, 1059.0), (1.0, 1059.0)))]
+
 
 def torso_part(window=True):
     """Chest shell and its back panel. window=False: one closed shell, for the strength test of the robot in use."""
@@ -700,6 +722,8 @@ def torso_part(window=True):
             b -= _box(-95, -50, *sorted((s * (y - r), s * (y + 1))), z1 - gap - r, z1 + 1) - _cyl(r, 60, (-75, s * (y - r), z1 - gap - r), "x")
         return b
     win, panel = opening(0.0), (body(0) - body(WALL)) & opening(0.3)
+    for y, z in PB_HOLES * window:                        # bosses for the power board: M3 heat-set inserts, 5 deep (holes drilled by attach())
+        panel += _cyl(4.0, PB_X0 + 73.0, ((PB_X0 - 73.0) / 2, y, z), "x")
     if window: t -= win & (body(0) - body(WALL + 0.2))                                # strips and lip stay joined to the wall all round it
     return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
 
@@ -725,6 +749,19 @@ def battery_straps():
         loop = _box(a, b, -yi - STRAP_T, yi + STRAP_T, bz - 0.1 - STRAP_T, zt + 0.05 + STRAP_T) - _box(a - 1, b + 1, -yi, yi, bz - 0.1, zt + 0.05)
         out.append(_tag(loop, f"battery_strap_{name}", "#3B3F45"))
     return out
+
+
+def power_board():
+    """The power board as one part: the board (back face at PB_X0) and the envelopes of its parts, forward of it. attach() drills its holes."""
+    x1 = PB_X0 + PB_T
+    b = _box(PB_X0, x1, -PB_Y, PB_Y, *PB_Z)
+    for _, (y0, y1, z0, z1), d in PB_PARTS:
+        b += _box(x1, x1 + d, y0, y1, z0, z1)
+    for _, (y, z), r, d in PB_ROUND:
+        b += _cyl(r, d, (x1 + d / 2, y, z), "x")
+    for y, z in PB_HOLES:                                 # room round each screw head: no parts within 4.5 mm of a hole
+        b -= _cyl(4.5, 30, (x1 + 15.05, y, z), "x")
+    return _tag(b, "power_board", H.C_ELEC)
 
 
 def board_spacers():
@@ -1218,6 +1255,7 @@ def attachments():
         out.append(("hand_mount_front_left", half, 3, [lean((34.5, y + b, zf))], down, 4, 3.5, False))
     for sy in (1, -1):                                    # shin cover: M3 into rivet nuts in the carbon channel's flanges
         out.append(("cover_shank_left", "shank_plate_left", 3, [(74.0, y0 + sy * COVER_HW, z) for z in COVER_SCREW_Z], (0, -sy, 0), COVER_T + 1.5, 4.5, False))
+    out.append(("power_board", "torso_back", 3, [(PB_X0 + PB_T, y, z) for y, z in PB_HOLES], (-1, 0, 0), PB_T, 5.0, False))    # into heat-set inserts
     out.append(("electronics_tray", "board_spacers", 3, [(x, y, TRAY_Z) for x, y in BOARD_HOLES], (0, 0, 1), TRAY_T, 7.8, True))      # from under the tray; nut on the board
     out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
     return out
@@ -1238,7 +1276,9 @@ def build():
     torso, panel = torso_part()
     torso = rig.add(torso)
     rig.fasten("torso_mount", frame, torso)
-    rig.fasten("torso_back_fix", torso, rig.add(panel))
+    back = rig.add(panel)
+    rig.fasten("torso_back_fix", torso, back)
+    rig.fasten("power_board_fix", back, rig.add(power_board()))
     tray = rig.add(tray_part())
     rig.fasten("electronics_tray_fix", torso, tray)
     rig.fasten("board_spacers_fix", tray, rig.add(board_spacers()))
@@ -1390,7 +1430,8 @@ def part_entry(p):
     return e, kg, "aluminium"
 
 
-BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19)}
+BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19),
+          "power_board": ("Power board (custom: main fuse, pre-charge, 16 fused feeds, 12 V and 6 V converters, computer converter)", PB_KG)}
 
 
 def allowance(rig):

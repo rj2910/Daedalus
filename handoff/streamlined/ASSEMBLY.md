@@ -47,17 +47,22 @@ Closed:
   inside the torso's rails. For room, the tray is 3 mm lower (`TRAY_Z` 1001.9) and the battery's space is 33 mm high (the 12S1P pack is 22 mm of cells).
 - **Board screws:** 8 countersunk M3 x 10 up through the tray, 8 nylon spacers 6 x 3 mm (`board_spacers`), 8 nylon-insert nuts. The
   straps pass under the boards on the spacers.
+- **Power board** (23 Dec, branch `claude/build-round-2`): a custom board, defined in `POWER_BOARD.md` and drawn upright inside the
+  back panel on five M3 screws into heat-set inserts. It carries the main fuse, pre-charge, the 16 fused feeds, and the 12 V and 6 V
+  converters. 0.25 kg allowed. It has a new bench step before "Close the back".
 - **Cables:** a checked wiring plan on the Build page, and the routes drawn in the CAD (`cad/templates/streamlined_cables.py`): 47 cables,
   about 34 m, 1.6 kg of wire, slack and bend radius at every joint.
 
 Still open:
 - Finger drive (a separate session).
-- Power board, the 12 V, 6 V and 19 V converters, and the cable itself: not chosen, so not drawn. The power board needs a place at the back of the tray.
-- Waist crossing, decided 23 Dec (owner): keep the central power board, so 14 cables cross the waist's turning joint with about 0.29 m
-  of coil each round the waist motor. When the power board is placed, check that the coil fits; if not, switch to a leg power board in the pelvis (leaves 4).
+- The cable itself: not chosen. Its lengths, clips and ties are counted (`streamlined_cables.py` `bill()`).
+- Waist crossing: **checked 23 Dec: the 14 cables do not fit** a coil round the waist motor (43° of the 300° needed;
+  `tools/streamlined_checks/waist_coil.py`). The owner decides; the recommendation is in `CAD_OPEN_ITEMS.md` §5. Not switched.
 - Bench, with the makers' figures: belt tension (the belt maker's sheet), the tightening values (calculated for 12.9 screws; MyActuator's
   figures for screws into the motors), one spline hub tried on a real STS3250 before cutting all of them, and the current a motor's OUT plug may carry.
-- The board screw holes are at the ends of the boxes drawn for the boards: move them to the chosen boards' own holes.
+- Board holes: the bus adapters' pattern is known (ODrive, 25 × 32 mm, M2.5); the computer's and the USB hubs' wait for NVIDIA's and
+  Adafruit's drawings. The tray holes are still at the ends of the boxes drawn for the boards.
+- The computer converter: a space on the power board until NVIDIA's carrier spec gives the kit's input range. The brake resistor's size.
 
 ## Who does what
 - This branch: CAD, spec, guide. Session `build-page-parts` (branch `claude/build-page-parts-e0780b`): realistic screw pictures, parts to buy

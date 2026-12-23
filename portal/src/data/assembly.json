@@ -1,5 +1,5 @@
 {
- "seconds": 428.4,
+ "seconds": 448.1,
  "steps": [
   {
    "chapter": "Legs",
@@ -776,11 +776,29 @@
   },
   {
    "chapter": "Head and closing",
-   "title": "Close the back",
-   "text": "Connect the battery last, then close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
-   "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
+   "title": "Screw the power board into the back panel",
+   "text": "On the bench, lay the back panel face down. Set the power board on the five bosses inside it, parts facing up, and fasten it with five M3 \u00d7 6 cap-head screws into the heat-set inserts. Fit the sixteen branch fuses and the main fuse.",
+   "check": "The board sits flat on all five bosses. Every fuse is pushed fully home.",
    "times": 1,
    "start": 412.89,
+   "screws": [
+    {
+     "size": "M3 x 6",
+     "head": "cap head",
+     "count": 5,
+     "key": 2.5,
+     "torque": 0.6
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Head and closing",
+   "title": "Close the back",
+   "text": "Hold the panel behind the torso and connect the power board: the sixteen motor feeds, the converter leads and the relay leads, then the battery lead last. Close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
+   "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
+   "times": 1,
+   "start": 426.13,
    "screws": [
     {
      "size": "M3 x 10",

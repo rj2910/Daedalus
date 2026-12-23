@@ -1,6 +1,6 @@
 import { CircleCheck, ExternalLink, PencilRuler, TriangleAlert } from 'lucide-react'
 import { GlowPill, Panel, PanelTitle } from '@/components/kit'
-import { BUS, CONNECTIONS, FEEDS, LINES, POWER, PROPOSALS, ROUTE_FACTS, ROUTES, RULES, SOURCES, STOP, type Fact, type Source, type Status } from '@/data/humanoidWiring'
+import { BILL, BUS, CONNECTIONS, FEEDS, LINES, POWER, PROPOSALS, ROUTE_FACTS, ROUTES, RULES, SOURCES, STOP, type Fact, type Source, type Status } from '@/data/humanoidWiring'
 
 type Box = { x: number; y: number; w: number; h: number; lines: string[]; open?: boolean }
 type Wire = { d: string; data?: boolean; label?: [number, number, string, ('start' | 'middle' | 'end')?] }
@@ -127,7 +127,7 @@ export default function HumanoidWiring() {
           <h2 className="font-display text-2xl font-semibold">Connection plan</h2>
           <GlowPill tone="warn">Checked plan, not built</GlowPill>
         </div>
-        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Which part connects to which, on which motor line, from which fuse, along which route. Every item is marked: <span className="text-teal">checked</span> against the maker’s sheet or our own tested code, or <span className="text-warn">our proposal</span>. Nothing is built: the power board, the converters and the cable itself are still to choose, and the first robot is wired on the bench, one motor at a time.</p>
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Which part connects to which, on which motor line, from which fuse, along which route. Every item is marked: <span className="text-teal">checked</span> against the maker’s sheet or our own tested code, or <span className="text-warn">our proposal</span>. Nothing is built: the power board is defined and placed but not laid out, the cable itself is still to choose, and the first robot is wired on the bench, one motor at a time.</p>
       </div>
 
       <Panel className="p-4 sm:p-6">
@@ -194,6 +194,18 @@ export default function HumanoidWiring() {
         <Facts items={ROUTE_FACTS} />
         <Grid label="Slack at each joint" head={['Joint', 'Range', 'How it crosses', 'Radius', 'Slack per cable', 'Cables']} cols="1.4fr 4rem 1.6fr 4.5rem 6rem 4rem"
           rows={ROUTES.joints.map(j => [words(j.joint), `${j.range_deg}°`, KIND[j.kind] + (j.set_by === 'bend radius' ? ', wider for the bend' : ''), j.kind === 'twist' ? '–' : `${j.r_mm} mm`, j.kind === 'twist' ? `${j.free_mm} mm free of ${j.room_mm}` : `${j.slack_mm} mm`, j.cables])} />
+      </Panel>
+
+      <Panel className="space-y-5 p-6">
+        <PanelTitle>Cables and clips to order</PanelTitle>
+        <p className="text-sm text-muted-foreground">Counted from the routes above, with 10 % spare on every length. {BILL.rules}.</p>
+        <Grid label="Wire to order" head={['Wire', 'Length to order']} cols="1fr 8rem"
+          rows={Object.entries(BILL.wire_m).map(([w, m]) => [w === 'CAN pair' ? 'CAN, shielded twisted pair' : w === 'servo 3-core' ? 'Servo cable, 3 cores' : `${w}, fine-strand silicone`, `${m} m`])} />
+        <Grid label="Clips to order" head={['Clip', 'How many']} cols="1fr 8rem"
+          rows={[...Object.entries(BILL.pclips).map(([k, n]) => [`Nylon P-clip, ${k}, with an M3 screw`, n]), ['Cable ties, 2.5 mm wide', BILL.cable_ties], ['Y splices for the paired feeds (two crimps each)', BILL.y_splices]]} />
+        <Grid label="Largest bundles" head={['Joint', 'Cables', 'Bundle', 'P-clip']} cols="1.4fr 4rem 5rem 5rem"
+          rows={BILL.crossings.slice(0, 6).map(c => [words(c.joint), c.cables, `${c.bundle_mm} mm`, c.pclip_mm ? `${c.pclip_mm} mm` : 'split'])} />
+        <Mark status="proposal" by="the clip rule and bundle sizes are ours; fit the clips on the first robot" />
       </Panel>
 
       <div id="wiring-proposal" className="scroll-mt-24">

@@ -1093,9 +1093,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 410,
+   "route_mm": 432,
    "slack_mm": 414,
-   "order_mm": 910.0
+   "order_mm": 930.0
   },
   {
    "kind": "power",
@@ -1142,9 +1142,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 543,
+   "route_mm": 565,
    "slack_mm": 628,
-   "order_mm": 1290.0
+   "order_mm": 1310.0
   },
   {
    "kind": "power",
@@ -1200,9 +1200,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 616,
+   "route_mm": 639,
    "slack_mm": 695,
-   "order_mm": 1440.0
+   "order_mm": 1470.0
   },
   {
    "kind": "power",
@@ -1267,9 +1267,9 @@
      "slack_mm": 0
     }
    ],
-   "route_mm": 827,
+   "route_mm": 849,
    "slack_mm": 711,
-   "order_mm": 1690.0
+   "order_mm": 1720.0
   },
   {
    "kind": "power",
@@ -1307,9 +1307,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 410,
+   "route_mm": 432,
    "slack_mm": 414,
-   "order_mm": 910.0
+   "order_mm": 930.0
   },
   {
    "kind": "power",
@@ -1356,9 +1356,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 543,
+   "route_mm": 565,
    "slack_mm": 628,
-   "order_mm": 1290.0
+   "order_mm": 1310.0
   },
   {
    "kind": "power",
@@ -1414,9 +1414,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 616,
+   "route_mm": 639,
    "slack_mm": 695,
-   "order_mm": 1440.0
+   "order_mm": 1470.0
   },
   {
    "kind": "power",
@@ -1481,9 +1481,9 @@
      "slack_mm": 0
     }
    ],
-   "route_mm": 827,
+   "route_mm": 849,
    "slack_mm": 711,
-   "order_mm": 1690.0
+   "order_mm": 1720.0
   },
   {
    "kind": "power",
@@ -1557,9 +1557,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 948,
+   "route_mm": 970,
    "slack_mm": 925,
-   "order_mm": 2060.0
+   "order_mm": 2080.0
   },
   {
    "kind": "power",
@@ -1633,9 +1633,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 948,
+   "route_mm": 970,
    "slack_mm": 925,
-   "order_mm": 2060.0
+   "order_mm": 2080.0
   },
   {
    "kind": "power",
@@ -1673,9 +1673,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 317,
+   "route_mm": 340,
    "slack_mm": 398,
-   "order_mm": 790.0
+   "order_mm": 810.0
   },
   {
    "kind": "power",
@@ -1685,9 +1685,9 @@
    "fuse_a": 25,
    "branch_mm": 90.0,
    "crossings": [],
-   "route_mm": 117,
+   "route_mm": 140,
    "slack_mm": 0,
-   "order_mm": 130.0
+   "order_mm": 150.0
   },
   {
    "kind": "power",
@@ -1697,9 +1697,9 @@
    "fuse_a": 20,
    "branch_mm": 410.0,
    "crossings": [],
-   "route_mm": 120,
+   "route_mm": 112,
    "slack_mm": 0,
-   "order_mm": 130.0
+   "order_mm": 120.0
   },
   {
    "kind": "power",
@@ -1709,9 +1709,9 @@
    "fuse_a": 20,
    "branch_mm": 410.0,
    "crossings": [],
-   "route_mm": 120,
+   "route_mm": 112,
    "slack_mm": 0,
-   "order_mm": 130.0
+   "order_mm": 120.0
   },
   {
    "kind": "power",
@@ -1740,9 +1740,9 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 258,
+   "route_mm": 244,
    "slack_mm": 318,
-   "order_mm": 630.0
+   "order_mm": 620.0
   },
   {
    "kind": "power",
@@ -1771,11 +1771,178 @@
      "set_by": "motor"
     }
    ],
-   "route_mm": 258,
+   "route_mm": 244,
    "slack_mm": 318,
-   "order_mm": 630.0
+   "order_mm": 620.0
   }
  ],
- "copper_kg": 1.62,
- "total_order_m": 33.6
+ "copper_kg": 1.64,
+ "bill": {
+  "wire_m": {
+   "12 AWG": 25.1,
+   "14 AWG": 8.0,
+   "16 AWG": 1.6,
+   "18 AWG": 3.6,
+   "CAN pair": 7.7,
+   "servo 3-core": 7.0
+  },
+  "pclips": {
+   "12.7 mm": 12,
+   "15.9 mm": 8,
+   "19.1 mm": 4,
+   "31.8 mm": 6,
+   "6.4 mm": 2,
+   "9.5 mm": 16
+  },
+  "cable_ties": 75,
+  "y_splices": 7,
+  "crossings": [
+   {
+    "joint": "waist_pitch",
+    "cables": 14,
+    "bundle_mm": 28.0,
+    "pclip_mm": 31.8
+   },
+   {
+    "joint": "waist_roll",
+    "cables": 14,
+    "bundle_mm": 28.0,
+    "pclip_mm": 31.8
+   },
+   {
+    "joint": "waist_yaw",
+    "cables": 14,
+    "bundle_mm": 28.0,
+    "pclip_mm": 31.8
+   },
+   {
+    "joint": "hip_pitch_left",
+    "cables": 5,
+    "bundle_mm": 17.1,
+    "pclip_mm": 19.1
+   },
+   {
+    "joint": "hip_pitch_right",
+    "cables": 5,
+    "bundle_mm": 17.1,
+    "pclip_mm": 19.1
+   },
+   {
+    "joint": "hip_roll_left",
+    "cables": 4,
+    "bundle_mm": 14.8,
+    "pclip_mm": 15.9
+   },
+   {
+    "joint": "hip_roll_right",
+    "cables": 4,
+    "bundle_mm": 14.8,
+    "pclip_mm": 15.9
+   },
+   {
+    "joint": "hip_yaw_left",
+    "cables": 3,
+    "bundle_mm": 13.2,
+    "pclip_mm": 15.9
+   },
+   {
+    "joint": "hip_yaw_right",
+    "cables": 3,
+    "bundle_mm": 13.2,
+    "pclip_mm": 15.9
+   },
+   {
+    "joint": "knee_left",
+    "cables": 2,
+    "bundle_mm": 10.2,
+    "pclip_mm": 12.7
+   },
+   {
+    "joint": "knee_right",
+    "cables": 2,
+    "bundle_mm": 10.2,
+    "pclip_mm": 12.7
+   },
+   {
+    "joint": "shoulder_pitch_left",
+    "cables": 4,
+    "bundle_mm": 10.1,
+    "pclip_mm": 12.7
+   },
+   {
+    "joint": "shoulder_roll_left",
+    "cables": 4,
+    "bundle_mm": 10.1,
+    "pclip_mm": 12.7
+   },
+   {
+    "joint": "shoulder_pitch_right",
+    "cables": 4,
+    "bundle_mm": 10.1,
+    "pclip_mm": 12.7
+   },
+   {
+    "joint": "shoulder_roll_right",
+    "cables": 4,
+    "bundle_mm": 10.1,
+    "pclip_mm": 12.7
+   },
+   {
+    "joint": "shoulder_yaw_left",
+    "cables": 3,
+    "bundle_mm": 9.0,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "shoulder_yaw_right",
+    "cables": 3,
+    "bundle_mm": 9.0,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "elbow_left",
+    "cables": 2,
+    "bundle_mm": 6.9,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "wrist_roll_left",
+    "cables": 2,
+    "bundle_mm": 6.9,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "wrist_pitch_left",
+    "cables": 2,
+    "bundle_mm": 6.9,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "elbow_right",
+    "cables": 2,
+    "bundle_mm": 6.9,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "wrist_roll_right",
+    "cables": 2,
+    "bundle_mm": 6.9,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "wrist_pitch_right",
+    "cables": 2,
+    "bundle_mm": 6.9,
+    "pclip_mm": 9.5
+   },
+   {
+    "joint": "neck_yaw",
+    "cables": 1,
+    "bundle_mm": 4.9,
+    "pclip_mm": 6.4
+   }
+  ],
+  "rules": "P-clip each side of every joint crossed; a tie every 100 mm of link; bundle = sqrt(sum OD^2 / 0.6)"
+ },
+ "total_order_m": 33.8
 }

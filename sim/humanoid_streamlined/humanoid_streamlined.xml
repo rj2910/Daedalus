@@ -1270,6 +1270,48 @@
     <mesh name="torso_back_c14" file="torso_back_c14.stl"/>
     <mesh name="torso_back_c15" file="torso_back_c15.stl"/>
     <mesh name="torso_back_c16" file="torso_back_c16.stl"/>
+    <mesh name="torso_back_c17" file="torso_back_c17.stl"/>
+    <mesh name="torso_back_c18" file="torso_back_c18.stl"/>
+    <mesh name="torso_back_c19" file="torso_back_c19.stl"/>
+    <mesh name="torso_back_c20" file="torso_back_c20.stl"/>
+    <mesh name="torso_back_c21" file="torso_back_c21.stl"/>
+    <mesh name="torso_back_c22" file="torso_back_c22.stl"/>
+    <mesh name="torso_back_c23" file="torso_back_c23.stl"/>
+    <mesh name="torso_back_c24" file="torso_back_c24.stl"/>
+    <mesh name="torso_back_c25" file="torso_back_c25.stl"/>
+    <mesh name="power_board" file="power_board.stl"/>
+    <mesh name="power_board_c0" file="power_board_c0.stl"/>
+    <mesh name="power_board_c1" file="power_board_c1.stl"/>
+    <mesh name="power_board_c2" file="power_board_c2.stl"/>
+    <mesh name="power_board_c3" file="power_board_c3.stl"/>
+    <mesh name="power_board_c4" file="power_board_c4.stl"/>
+    <mesh name="power_board_c5" file="power_board_c5.stl"/>
+    <mesh name="power_board_c6" file="power_board_c6.stl"/>
+    <mesh name="power_board_c7" file="power_board_c7.stl"/>
+    <mesh name="power_board_c8" file="power_board_c8.stl"/>
+    <mesh name="power_board_c9" file="power_board_c9.stl"/>
+    <mesh name="power_board_c10" file="power_board_c10.stl"/>
+    <mesh name="power_board_c11" file="power_board_c11.stl"/>
+    <mesh name="power_board_c12" file="power_board_c12.stl"/>
+    <mesh name="power_board_c13" file="power_board_c13.stl"/>
+    <mesh name="power_board_c14" file="power_board_c14.stl"/>
+    <mesh name="power_board_c15" file="power_board_c15.stl"/>
+    <mesh name="power_board_c16" file="power_board_c16.stl"/>
+    <mesh name="power_board_c17" file="power_board_c17.stl"/>
+    <mesh name="power_board_c18" file="power_board_c18.stl"/>
+    <mesh name="power_board_c19" file="power_board_c19.stl"/>
+    <mesh name="power_board_c20" file="power_board_c20.stl"/>
+    <mesh name="power_board_c21" file="power_board_c21.stl"/>
+    <mesh name="power_board_c22" file="power_board_c22.stl"/>
+    <mesh name="power_board_c23" file="power_board_c23.stl"/>
+    <mesh name="power_board_c24" file="power_board_c24.stl"/>
+    <mesh name="power_board_c25" file="power_board_c25.stl"/>
+    <mesh name="power_board_c26" file="power_board_c26.stl"/>
+    <mesh name="power_board_c27" file="power_board_c27.stl"/>
+    <mesh name="power_board_c28" file="power_board_c28.stl"/>
+    <mesh name="power_board_c29" file="power_board_c29.stl"/>
+    <mesh name="power_board_c30" file="power_board_c30.stl"/>
+    <mesh name="power_board_c31" file="power_board_c31.stl"/>
     <mesh name="electronics_tray" file="electronics_tray.stl"/>
     <mesh name="electronics_tray_c0" file="electronics_tray_c0.stl"/>
     <mesh name="electronics_tray_c1" file="electronics_tray_c1.stl"/>
@@ -3250,7 +3292,7 @@
           <geom name="pin_waist_b" class="collision" mesh="pin_waist_b_hull"/>
           <body name="waist_frame" pos="0 0 0">
             <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.523599 0.698132" armature="0.024143" damping="0.430177" actuatorfrcrange="-123.966 123.966"/>
-            <inertial pos="0.00850397 -0.000429491 0.138119" mass="8.1025" fullinertia="0.0725944 0.0559947 0.0340453 -0.00010064 0.00347262 -0.000147511"/>
+            <inertial pos="0.00648761 -0.000463939 0.140401" mass="8.3535" fullinertia="0.0746851 0.0586481 0.0356914 -0.000115512 0.0047007 -0.000126276"/>
             <geom name="waist_frame_visual" class="visual" mesh="waist_frame"/>
             <geom name="bushing_waist_a_visual" class="visual" mesh="bushing_waist_a"/>
             <geom name="bushing_waist_b_visual" class="visual" mesh="bushing_waist_b"/>
@@ -3263,6 +3305,7 @@
             <geom name="waist_rod_b_visual" class="visual" mesh="waist_rod_b"/>
             <geom name="torso_visual" class="visual" mesh="torso"/>
             <geom name="torso_back_visual" class="visual" mesh="torso_back"/>
+            <geom name="power_board_visual" class="visual" mesh="power_board"/>
             <geom name="electronics_tray_visual" class="visual" mesh="electronics_tray"/>
             <geom name="board_spacers_visual" class="visual" mesh="board_spacers"/>
             <geom name="battery_strap_rear_visual" class="visual" mesh="battery_strap_rear"/>
@@ -3526,6 +3569,47 @@
             <geom name="torso_back_c14" class="collision" mesh="torso_back_c14"/>
             <geom name="torso_back_c15" class="collision" mesh="torso_back_c15"/>
             <geom name="torso_back_c16" class="collision" mesh="torso_back_c16"/>
+            <geom name="torso_back_c17" class="collision" mesh="torso_back_c17"/>
+            <geom name="torso_back_c18" class="collision" mesh="torso_back_c18"/>
+            <geom name="torso_back_c19" class="collision" mesh="torso_back_c19"/>
+            <geom name="torso_back_c20" class="collision" mesh="torso_back_c20"/>
+            <geom name="torso_back_c21" class="collision" mesh="torso_back_c21"/>
+            <geom name="torso_back_c22" class="collision" mesh="torso_back_c22"/>
+            <geom name="torso_back_c23" class="collision" mesh="torso_back_c23"/>
+            <geom name="torso_back_c24" class="collision" mesh="torso_back_c24"/>
+            <geom name="torso_back_c25" class="collision" mesh="torso_back_c25"/>
+            <geom name="power_board_c0" class="collision" mesh="power_board_c0"/>
+            <geom name="power_board_c1" class="collision" mesh="power_board_c1"/>
+            <geom name="power_board_c2" class="collision" mesh="power_board_c2"/>
+            <geom name="power_board_c3" class="collision" mesh="power_board_c3"/>
+            <geom name="power_board_c4" class="collision" mesh="power_board_c4"/>
+            <geom name="power_board_c5" class="collision" mesh="power_board_c5"/>
+            <geom name="power_board_c6" class="collision" mesh="power_board_c6"/>
+            <geom name="power_board_c7" class="collision" mesh="power_board_c7"/>
+            <geom name="power_board_c8" class="collision" mesh="power_board_c8"/>
+            <geom name="power_board_c9" class="collision" mesh="power_board_c9"/>
+            <geom name="power_board_c10" class="collision" mesh="power_board_c10"/>
+            <geom name="power_board_c11" class="collision" mesh="power_board_c11"/>
+            <geom name="power_board_c12" class="collision" mesh="power_board_c12"/>
+            <geom name="power_board_c13" class="collision" mesh="power_board_c13"/>
+            <geom name="power_board_c14" class="collision" mesh="power_board_c14"/>
+            <geom name="power_board_c15" class="collision" mesh="power_board_c15"/>
+            <geom name="power_board_c16" class="collision" mesh="power_board_c16"/>
+            <geom name="power_board_c17" class="collision" mesh="power_board_c17"/>
+            <geom name="power_board_c18" class="collision" mesh="power_board_c18"/>
+            <geom name="power_board_c19" class="collision" mesh="power_board_c19"/>
+            <geom name="power_board_c20" class="collision" mesh="power_board_c20"/>
+            <geom name="power_board_c21" class="collision" mesh="power_board_c21"/>
+            <geom name="power_board_c22" class="collision" mesh="power_board_c22"/>
+            <geom name="power_board_c23" class="collision" mesh="power_board_c23"/>
+            <geom name="power_board_c24" class="collision" mesh="power_board_c24"/>
+            <geom name="power_board_c25" class="collision" mesh="power_board_c25"/>
+            <geom name="power_board_c26" class="collision" mesh="power_board_c26"/>
+            <geom name="power_board_c27" class="collision" mesh="power_board_c27"/>
+            <geom name="power_board_c28" class="collision" mesh="power_board_c28"/>
+            <geom name="power_board_c29" class="collision" mesh="power_board_c29"/>
+            <geom name="power_board_c30" class="collision" mesh="power_board_c30"/>
+            <geom name="power_board_c31" class="collision" mesh="power_board_c31"/>
             <geom name="electronics_tray_c0" class="collision" mesh="electronics_tray_c0"/>
             <geom name="electronics_tray_c1" class="collision" mesh="electronics_tray_c1"/>
             <geom name="electronics_tray_c2" class="collision" mesh="electronics_tray_c2"/>

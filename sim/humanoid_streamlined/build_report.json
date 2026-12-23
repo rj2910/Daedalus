@@ -9,9 +9,9 @@
     "meshes": "sim/humanoid_streamlined/meshes"
   },
   "mass": {
-    "total_kg": 41.2876,
+    "total_kg": 41.5386,
     "actuator_kg": 28.736,
-    "spec_estimate_total_kg": 44.9,
+    "spec_estimate_total_kg": 45.2,
     "spec_estimate_actuator_kg": 28.98,
     "spec_mass_budget_kg": 38
   },
@@ -216,6 +216,7 @@
         "waist_rod_b",
         "torso",
         "torso_back",
+        "power_board",
         "electronics_tray",
         "board_spacers",
         "battery_strap_rear",
@@ -235,7 +236,7 @@
         "shoulder_ring_right",
         "actuator_neck_yaw"
       ],
-      "mass_kg": 8.1025,
+      "mass_kg": 8.3535,
       "parent": "waist_cross",
       "joint": "waist_pitch"
     },
@@ -1066,8 +1067,12 @@
       "source": "spec printed.grams"
     },
     "torso_back": {
-      "mass_kg": 0.103,
+      "mass_kg": 0.104,
       "source": "spec printed.grams"
+    },
+    "power_board": {
+      "mass_kg": 0.25,
+      "source": "spec mass_kg"
     },
     "electronics_tray": {
       "mass_kg": 0.0396,
@@ -2993,7 +2998,8 @@
     "waist_crank_b": 32,
     "waist_rod_b": 1,
     "torso": 32,
-    "torso_back": 17,
+    "torso_back": 26,
+    "power_board": 32,
     "electronics_tray": 32,
     "board_spacers": 8,
     "battery_strap_rear": 5,
@@ -3179,6 +3185,7 @@
     "waist_crank_b": 0.02,
     "torso": 0.02,
     "torso_back": 0.02,
+    "power_board": 0.02,
     "electronics_tray": 0.02,
     "board_spacers": 0.02,
     "battery_strap_rear": 0.02,

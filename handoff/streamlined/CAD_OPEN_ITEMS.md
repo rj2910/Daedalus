@@ -291,3 +291,87 @@ the robot). Lines from kokalos, feeds and wire sizes ours. Each crossing: radius
 diameter; slack = radius x range x 1.2; hip yaw twists along the thigh (100 mm free of 162). 47 cables, 33.6 m to order, 1.62 kg of
 wire, inside the 10 % allowance for fasteners, bearings and wiring. The waist's turning joint carries 14 cables with 0.29 m of coil each:
 room not checked. Decided 23 Dec (owner): keep the central board; check the coil room when the power board is placed, and switch to a leg power board in the pelvis (leaves 4) if it does not fit.
+
+## 5. Power board, waist cables, board holes, cables and clips, knee recount (23 Dec 2026)
+
+Branch `claude/build-round-2`, the second build round. Everything here is a proposal; nothing is bought or built.
+
+**Power board** (`cad/templates/streamlined.py` `PB_*`, `power_board()`; circuit in `POWER_BOARD.md`):
+- A custom board, defined by us: main fuse, pre-charge, the 16 fused feeds of the #40 feed table, brake switch, TVS, and the converters
+  (12 V Bel SQE48T20120, 6 V Pololu D42V110F6, and a space for the computer converter).
+- 176 × 90 mm. It stands upright inside the back panel on five M3 × 6 screws into heat-set inserts in printed bosses, and comes off
+  with the panel. 0.25 kg allowed.
+- No clashes at 25 poses. Closest parts: the computer 1.2 mm, the shoulder motors 2.4 mm.
+- Assembly: a new bench step, "Screw the power board into the back panel"; `check.py` 121 moves, 0 blocked; `access.py` 0 blocked
+  screws.
+- Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg.
+- Checks after the sim rebuild (246 parts, 41.539 kg; the same 3 touching pairs as main), against main's model:
+
+  | Check | This branch | Main |
+  |---|---|---|
+  | Walker (knossos 194cff1, six weights 46.0-47.2 kg) | walk 6/6, pushes 19/24 (79 %) | 6/6, 18/24 |
+  | S2 sim2sim | 9/9 walk, 8.93-9.38 m | 9/9 |
+  | S3a sim2sim | 9/9 walk, 9.66-10.08 m | 9/9, about 10.07 m |
+  | Stand test | all pass, peak 16.1 / 170 N.m | |
+  | `pytest sim/tests` | 33 passed | |
+  | Consistency, default and `--local-models` | 0 new, 0 stale | |
+
+- Training mass: keep 46.3 kg. The estimate is 45.2 kg, so 46.3 still leaves 1.1 kg of margin, and the walker passes at every weight
+  from 46.0 to 47.2 kg.
+
+**Waist coil room** (the owner's check, 23 Dec; `tools/streamlined_checks/waist_coil.py`). With the board placed, the room round the
+waist motor is a band 54.5 mm tall (z 753 to 807.5), from the motor's cup (r 46 with 2 mm clear) to the pelvis's sides (r 64.5).
+
+| Cables crossing the waist | Wires | Layers | Clock spring in the room | For ±150° |
+|---|---|---|---|---|
+| Central board (owner, 23 Dec): 14 cables | 25, 108 mm side by side | 3 (12.9 mm) | **43°** | outer wall at r 104 mm, 1.06 m loop: wider than the body |
+| Leg board in the pelvis, one 10 AWG pair | 5, 24.5 mm | 1 (5.5 mm) | 101° | r 80 mm, 1.25 m; 10 AWG bends too tight round the motor (46 < 55 mm) |
+| Leg board in the pelvis, two 12 AWG pairs | 7, 31.9 mm | 1 (4.6 mm) | 120° | r 78 mm, 1.34 m loop |
+
+A rolling loop needs 92 mm or more between hub and wall; the room has 18.5. **The 14 cables do not fit.** The board has not been
+switched. That needs the owner's go.
+
+**Decision for the owner** (recommendation first):
+
+1. **Leg power board in the pelvis, fed by two 12 AWG pairs, plus a printed cable drum round the waist motor (outer r about 78 mm)
+   (recommended).**
+   - For: keeps the full ±150°; only 4 cables cross the waist; shorter leg feeds.
+   - Against: a second small board in the pelvis (about 0.1 kg, above the knee: about -0.003x); the drum must be checked in the CAD
+     against the torso's lower edge at full waist pitch, which comes down to about z 808 at r 62; 1.3 m of loop to coil.
+2. **Leg board in the pelvis, no drum, waist turn limited to about ±60°.**
+   - For: fits the room as it is.
+   - Against: a joint-limit change; the walker, the poses and the training config all need checking.
+3. **Central board, waist turn limited to about ±20°.**
+   - For: no new board.
+   - Against: the waist barely turns.
+
+**Board holes** (item 3): only partly done. The bus adapters' pattern is from ODrive's datasheet page: 25 × 32 mm, M2.5, 36.14 ×
+40.16 × 13.65 mm with the case. Six of them fill the 110 × 82 mm carrier plate almost edge to edge. The computer's and the USB hubs'
+holes need NVIDIA's carrier board spec (behind NVIDIA's login) and Adafruit's 3D model or fab print, which are asked for through the
+coordinator. The tray holes stay as drawn until they are in, so they are still marked "not from the maker's drawing".
+
+**Cables and clips** (`streamlined_cables.py` `bill()`, on the Build page's connection plan). The rule (ours): a nylon P-clip on M3 each
+side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(Σ OD² / 0.6).
+
+| Item | Count |
+|---|---|
+| Wire to order (with 10 % spare) | 12 AWG 25.1 m, 14 AWG 8.0 m, 16 AWG 1.6 m, 18 AWG 3.6 m |
+| Bus cable | CAN pair 7.7 m |
+| Servo cable | 3-core 7.0 m |
+| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 8, 19.1 mm 4, 31.8 mm 6 (the waist's 28 mm bundle) |
+| Cable ties | 75 |
+| Y splices | 7 |
+
+**Knee recount with the assembly fasteners.** The assembly guide draws 658 screws: 1.23 kg of steel, counted from `screws.json`, 0.97 kg
+of it above the knee.
+
+| Case | Knee | Set by |
+|---|---|---|
+| As it is, with the power board | **1.545x** | single leg, knee 30°, centre of pressure at the heel |
+| Each drawn screw at its own part, taken out of the 10 % allowance (no double count) | **1.545x** | same |
+| +0.5 kg in the torso (the 22 Dec notes' assembly case) | 1.521x | same |
+| +0.97 kg in the torso: every screw above the knee on top of the allowance (double counted) | **1.499x, under 1.5x** | same |
+
+It is near the expected 1.55x and above 1.5x, as long as the screws stay inside the 10 % allowance (3.67 kg). The screws take 1.23 kg
+of it and the wire 1.64 kg, which leaves 0.8 kg for nuts, inserts, plugs, clips and the parts not yet drawn. **Flag:** if those come
+to more, the knee falls under 1.5x. Weigh the hardware as it arrives.

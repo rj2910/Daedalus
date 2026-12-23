@@ -1049,7 +1049,7 @@
     <collision name="pin_waist_b_hull"><geometry><mesh filename="meshes/pin_waist_b_hull.stl"/></geometry></collision>
   </link>
   <link name="waist_frame">
-    <inertial><origin xyz="0.00850397 -0.000429491 0.138119" rpy="0 0 0"/><mass value="8.1025"/><inertia ixx="0.0725944" ixy="-0.00010064" ixz="0.00347262" iyy="0.0559947" iyz="-0.000147511" izz="0.0340453"/></inertial>
+    <inertial><origin xyz="0.00648761 -0.000463939 0.140401" rpy="0 0 0"/><mass value="8.3535"/><inertia ixx="0.0746851" ixy="-0.000115512" ixz="0.0047007" iyy="0.0586481" iyz="-0.000126276" izz="0.0356914"/></inertial>
     <visual name="waist_frame"><geometry><mesh filename="meshes/waist_frame.stl"/></geometry></visual>
     <visual name="bushing_waist_a"><geometry><mesh filename="meshes/bushing_waist_a.stl"/></geometry></visual>
     <visual name="bushing_waist_b"><geometry><mesh filename="meshes/bushing_waist_b.stl"/></geometry></visual>
@@ -1062,6 +1062,7 @@
     <visual name="waist_rod_b"><geometry><mesh filename="meshes/waist_rod_b.stl"/></geometry></visual>
     <visual name="torso"><geometry><mesh filename="meshes/torso.stl"/></geometry></visual>
     <visual name="torso_back"><geometry><mesh filename="meshes/torso_back.stl"/></geometry></visual>
+    <visual name="power_board"><geometry><mesh filename="meshes/power_board.stl"/></geometry></visual>
     <visual name="electronics_tray"><geometry><mesh filename="meshes/electronics_tray.stl"/></geometry></visual>
     <visual name="board_spacers"><geometry><mesh filename="meshes/board_spacers.stl"/></geometry></visual>
     <visual name="battery_strap_rear"><geometry><mesh filename="meshes/battery_strap_rear.stl"/></geometry></visual>
@@ -1325,6 +1326,47 @@
     <collision name="torso_back_c14"><geometry><mesh filename="meshes/torso_back_c14.stl"/></geometry></collision>
     <collision name="torso_back_c15"><geometry><mesh filename="meshes/torso_back_c15.stl"/></geometry></collision>
     <collision name="torso_back_c16"><geometry><mesh filename="meshes/torso_back_c16.stl"/></geometry></collision>
+    <collision name="torso_back_c17"><geometry><mesh filename="meshes/torso_back_c17.stl"/></geometry></collision>
+    <collision name="torso_back_c18"><geometry><mesh filename="meshes/torso_back_c18.stl"/></geometry></collision>
+    <collision name="torso_back_c19"><geometry><mesh filename="meshes/torso_back_c19.stl"/></geometry></collision>
+    <collision name="torso_back_c20"><geometry><mesh filename="meshes/torso_back_c20.stl"/></geometry></collision>
+    <collision name="torso_back_c21"><geometry><mesh filename="meshes/torso_back_c21.stl"/></geometry></collision>
+    <collision name="torso_back_c22"><geometry><mesh filename="meshes/torso_back_c22.stl"/></geometry></collision>
+    <collision name="torso_back_c23"><geometry><mesh filename="meshes/torso_back_c23.stl"/></geometry></collision>
+    <collision name="torso_back_c24"><geometry><mesh filename="meshes/torso_back_c24.stl"/></geometry></collision>
+    <collision name="torso_back_c25"><geometry><mesh filename="meshes/torso_back_c25.stl"/></geometry></collision>
+    <collision name="power_board_c0"><geometry><mesh filename="meshes/power_board_c0.stl"/></geometry></collision>
+    <collision name="power_board_c1"><geometry><mesh filename="meshes/power_board_c1.stl"/></geometry></collision>
+    <collision name="power_board_c2"><geometry><mesh filename="meshes/power_board_c2.stl"/></geometry></collision>
+    <collision name="power_board_c3"><geometry><mesh filename="meshes/power_board_c3.stl"/></geometry></collision>
+    <collision name="power_board_c4"><geometry><mesh filename="meshes/power_board_c4.stl"/></geometry></collision>
+    <collision name="power_board_c5"><geometry><mesh filename="meshes/power_board_c5.stl"/></geometry></collision>
+    <collision name="power_board_c6"><geometry><mesh filename="meshes/power_board_c6.stl"/></geometry></collision>
+    <collision name="power_board_c7"><geometry><mesh filename="meshes/power_board_c7.stl"/></geometry></collision>
+    <collision name="power_board_c8"><geometry><mesh filename="meshes/power_board_c8.stl"/></geometry></collision>
+    <collision name="power_board_c9"><geometry><mesh filename="meshes/power_board_c9.stl"/></geometry></collision>
+    <collision name="power_board_c10"><geometry><mesh filename="meshes/power_board_c10.stl"/></geometry></collision>
+    <collision name="power_board_c11"><geometry><mesh filename="meshes/power_board_c11.stl"/></geometry></collision>
+    <collision name="power_board_c12"><geometry><mesh filename="meshes/power_board_c12.stl"/></geometry></collision>
+    <collision name="power_board_c13"><geometry><mesh filename="meshes/power_board_c13.stl"/></geometry></collision>
+    <collision name="power_board_c14"><geometry><mesh filename="meshes/power_board_c14.stl"/></geometry></collision>
+    <collision name="power_board_c15"><geometry><mesh filename="meshes/power_board_c15.stl"/></geometry></collision>
+    <collision name="power_board_c16"><geometry><mesh filename="meshes/power_board_c16.stl"/></geometry></collision>
+    <collision name="power_board_c17"><geometry><mesh filename="meshes/power_board_c17.stl"/></geometry></collision>
+    <collision name="power_board_c18"><geometry><mesh filename="meshes/power_board_c18.stl"/></geometry></collision>
+    <collision name="power_board_c19"><geometry><mesh filename="meshes/power_board_c19.stl"/></geometry></collision>
+    <collision name="power_board_c20"><geometry><mesh filename="meshes/power_board_c20.stl"/></geometry></collision>
+    <collision name="power_board_c21"><geometry><mesh filename="meshes/power_board_c21.stl"/></geometry></collision>
+    <collision name="power_board_c22"><geometry><mesh filename="meshes/power_board_c22.stl"/></geometry></collision>
+    <collision name="power_board_c23"><geometry><mesh filename="meshes/power_board_c23.stl"/></geometry></collision>
+    <collision name="power_board_c24"><geometry><mesh filename="meshes/power_board_c24.stl"/></geometry></collision>
+    <collision name="power_board_c25"><geometry><mesh filename="meshes/power_board_c25.stl"/></geometry></collision>
+    <collision name="power_board_c26"><geometry><mesh filename="meshes/power_board_c26.stl"/></geometry></collision>
+    <collision name="power_board_c27"><geometry><mesh filename="meshes/power_board_c27.stl"/></geometry></collision>
+    <collision name="power_board_c28"><geometry><mesh filename="meshes/power_board_c28.stl"/></geometry></collision>
+    <collision name="power_board_c29"><geometry><mesh filename="meshes/power_board_c29.stl"/></geometry></collision>
+    <collision name="power_board_c30"><geometry><mesh filename="meshes/power_board_c30.stl"/></geometry></collision>
+    <collision name="power_board_c31"><geometry><mesh filename="meshes/power_board_c31.stl"/></geometry></collision>
     <collision name="electronics_tray_c0"><geometry><mesh filename="meshes/electronics_tray_c0.stl"/></geometry></collision>
     <collision name="electronics_tray_c1"><geometry><mesh filename="meshes/electronics_tray_c1.stl"/></geometry></collision>
     <collision name="electronics_tray_c2"><geometry><mesh filename="meshes/electronics_tray_c2.stl"/></geometry></collision>

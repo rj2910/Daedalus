@@ -3,7 +3,7 @@
  "payload_kg": 0,
  "parts": {
   "pelvis": {
-   "mass_kg": 0.6898,
+   "mass_kg": 0.6899,
    "com_mm": [
     2.3,
     0.0,
@@ -11,7 +11,7 @@
    ]
   },
   "actuator_hip_pitch_left": {
-   "mass_kg": 1.7869,
+   "mass_kg": 1.787,
    "com_mm": [
     0.0,
     31.7,
@@ -43,7 +43,7 @@
    ]
   },
   "actuator_hip_roll_left": {
-   "mass_kg": 2.6368,
+   "mass_kg": 2.637,
    "com_mm": [
     -3.1,
     128.5,
@@ -75,7 +75,7 @@
    ]
   },
   "actuator_hip_yaw_left": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     -0.0,
     128.5,
@@ -115,7 +115,7 @@
    ]
   },
   "actuator_knee_left": {
-   "mass_kg": 1.7869,
+   "mass_kg": 1.787,
    "com_mm": [
     0.0,
     127.4,
@@ -123,7 +123,7 @@
    ]
   },
   "link_shank_left": {
-   "mass_kg": 0.641,
+   "mass_kg": 0.6411,
    "com_mm": [
     20.8,
     131.5,
@@ -163,7 +163,7 @@
    ]
   },
   "actuator_ankle_a_left": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     0.0,
     127.7,
@@ -171,7 +171,7 @@
    ]
   },
   "actuator_ankle_b_left": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     0.0,
     129.3,
@@ -291,7 +291,7 @@
    ]
   },
   "actuator_hip_pitch_right": {
-   "mass_kg": 1.7869,
+   "mass_kg": 1.787,
    "com_mm": [
     0.0,
     -31.7,
@@ -323,7 +323,7 @@
    ]
   },
   "actuator_hip_roll_right": {
-   "mass_kg": 2.6368,
+   "mass_kg": 2.637,
    "com_mm": [
     -3.1,
     -128.5,
@@ -355,7 +355,7 @@
    ]
   },
   "actuator_hip_yaw_right": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     -0.0,
     -128.5,
@@ -395,7 +395,7 @@
    ]
   },
   "actuator_knee_right": {
-   "mass_kg": 1.7869,
+   "mass_kg": 1.787,
    "com_mm": [
     0.0,
     -127.4,
@@ -403,7 +403,7 @@
    ]
   },
   "link_shank_right": {
-   "mass_kg": 0.641,
+   "mass_kg": 0.6411,
    "com_mm": [
     20.8,
     -131.5,
@@ -443,7 +443,7 @@
    ]
   },
   "actuator_ankle_a_right": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     -0.0,
     -127.7,
@@ -451,7 +451,7 @@
    ]
   },
   "actuator_ankle_b_right": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     -0.0,
     -129.3,
@@ -595,7 +595,7 @@
    ]
   },
   "waist_frame": {
-   "mass_kg": 0.3657,
+   "mass_kg": 0.3658,
    "com_mm": [
     20.4,
     14.5,
@@ -683,7 +683,7 @@
    ]
   },
   "actuator_waist_a": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     18.0,
     38.2,
@@ -707,7 +707,7 @@
    ]
   },
   "actuator_waist_b": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     18.0,
     -38.2,
@@ -731,7 +731,7 @@
    ]
   },
   "torso": {
-   "mass_kg": 0.4815,
+   "mass_kg": 0.4816,
    "com_mm": [
     13.4,
     -0.0,
@@ -739,11 +739,19 @@
    ]
   },
   "torso_back": {
-   "mass_kg": 0.1126,
+   "mass_kg": 0.1133,
    "com_mm": [
     -71.6,
     -0.0,
-    1005.5
+    1005.8
+   ]
+  },
+  "power_board": {
+   "mass_kg": 0.2724,
+   "com_mm": [
+    -58.6,
+    -1.6,
+    1061.7
    ]
   },
   "electronics_tray": {
@@ -779,7 +787,7 @@
    ]
   },
   "battery": {
-   "mass_kg": 1.5254,
+   "mass_kg": 1.5255,
    "com_mm": [
     -0.0,
     -0.0,
@@ -923,7 +931,7 @@
    ]
   },
   "shoulder_yaw_cup_left": {
-   "mass_kg": 0.0773,
+   "mass_kg": 0.0774,
    "com_mm": [
     -0.0,
     176.3,
@@ -1459,7 +1467,7 @@
    ]
   },
   "shoulder_yaw_cup_right": {
-   "mass_kg": 0.0773,
+   "mass_kg": 0.0774,
    "com_mm": [
     -0.0,
     -176.3,

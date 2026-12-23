@@ -30,7 +30,7 @@ function Marked({ text, terms }: { text: string; terms: string[] }) {
   return <>{parts.map((p, i) => (i % 2 === 1 && set.has(words(p)[0] ?? '') ? <mark key={i} className="rounded bg-teal/20 px-0.5 text-foreground">{p}</mark> : p))}</>
 }
 
-function PassageCard({ hit, onGo }: { hit: Hit; onGo: (href: string) => void }) {
+function PassageCard({ hit, onGo }: { hit: Hit; onGo: (href: string, robot?: string) => void }) {
   const p: Passage = hit.passage
   const text = excerpt(p.text, hit.terms)
   return (
@@ -44,14 +44,14 @@ function PassageCard({ hit, onGo }: { hit: Hit; onGo: (href: string) => void }) 
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {p.external
           ? <a href={p.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-teal hover:underline">Read it in {p.place.split(' · ')[1]} <ExternalLink className="size-3" /></a>
-          : <button type="button" onClick={() => onGo(p.href)} className="inline-flex items-center gap-1 text-teal hover:underline">Open it on the site <ArrowRight className="size-3" /></button>}
+          : <button type="button" onClick={() => onGo(p.href, p.robot)} className="inline-flex items-center gap-1 text-teal hover:underline">Open it on the site <ArrowRight className="size-3" /></button>}
         {p.source && <a href={p.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-teal hover:underline">Source: {p.source.label} <ExternalLink className="size-3" /></a>}
       </div>
     </li>
   )
 }
 
-function Answer({ turn, robotLabel, speaking, onSpeak, onGo }: { turn: Turn; robotLabel: string; speaking: boolean; onSpeak: () => void; onGo: (href: string) => void }) {
+function Answer({ turn, robotLabel, speaking, onSpeak, onGo }: { turn: Turn; robotLabel: string; speaking: boolean; onSpeak: () => void; onGo: (href: string, robot?: string) => void }) {
   return (
     <div className="flex flex-col gap-2">
       <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-teal/15 px-3 py-2 text-sm">{turn.question}</p>
@@ -82,7 +82,7 @@ export interface AssistantPanelProps {
   setTurns: (f: (t: Turn[]) => Turn[]) => void
   robot: string
   robotLabel: string
-  onGo: (href: string) => void
+  onGo: (href: string, robot?: string) => void
 }
 
 export default function AssistantPanel({ turns, setTurns, robot, robotLabel, onGo }: AssistantPanelProps) {

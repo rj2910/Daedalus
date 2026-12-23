@@ -26,14 +26,17 @@ function scrollToSection(id: string, tries = 40) {
 export function SiteAssistant() {
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
-  const { robot } = useProject()
+  const { robot, setRobot } = useProject()
   const navigate = useNavigate()
   const label = entryFor(robot).label
 
   const onOpenChange = (o: boolean) => { setOpen(o); if (!o) stopSpeaking() }
 
-  const go = (href: string) => {
+  // Open a passage's place on the site. The passage's robot becomes the picked robot, as if picked on Design, so the
+  // page shows that robot (Build would otherwise keep showing the last robot picked).
+  const go = (href: string, about?: string) => {
     onOpenChange(false)
+    if (about && about !== robot) setRobot(about)
     const [path, hash] = href.split('#')
     navigate(path)
     if (hash) scrollToSection(hash)

@@ -152,6 +152,58 @@ def window_rms(x, dt, seconds):
     return float(np.sqrt(c.max()))
 
 
+def cell_kinds(cn):
+    """kinds of the cell-resistance input for a case: fresh is the sheet's typical, aged and cold are our multiples of it"""
+    return kinds_of(PR.CELL_R_MOHM[CASES[cn]["cell"]], PR.PATH_R_MOHM)
+
+
+def mida_min_open_s(mult):
+    """OptiFuse MIDA minimum opening time at a multiple of its rating (sheet table, log-log between points)"""
+    tab = sorted((k, v[0]) for k, v in PR.v(PR.MAIN_FUSE_OPEN_S).items())
+    if mult < tab[0][0]:
+        return math.inf
+    for (k0, t0), (k1, t1) in zip(tab, tab[1:]):
+        if mult <= k1:
+            f = math.log(mult / k0) / math.log(k1 / k0)
+            return math.exp(math.log(t0) + f * (math.log(t1) - math.log(t0)))
+    return tab[-1][1]
+
+
+def main_fuse_ride_through(i, dt):
+    """For each multiple on the MIDA table (150-500 %), the longest stretch above it vs the fuse's minimum opening time there.
+    Returns (margin, worst multiple, longest stretch s, min opening s). Pulses are taken one at a time: repeated pulses heat the
+    element more than one, which only the I2t curve (not printed) would capture."""
+    best = (math.inf, None, 0.0, math.inf)
+    i = np.nan_to_num(np.asarray(i, float))
+    for k in (1.5, 2.0, 3.0, 5.0):
+        run = _longest_run(i > k * PR.v(PR.MAIN_FUSE_A)) * dt
+        t_min = mida_min_open_s(k)
+        m = t_min / run if run > 0 else math.inf
+        if m < best[0] or best[1] is None:
+            best = (m, k, run, t_min)
+    return best
+
+
+def coil_dip(v_board, collapse, dt):
+    """longest stretch (s) with the bus under the coil supply's 17 V switch-off, collapsed steps counted as under it"""
+    off = PR.v(PR.COIL_SUPPLY_UVLO)[1]
+    return _longest_run(np.asarray(collapse) | (np.nan_to_num(v_board, nan=0.0) < off)) * dt
+
+
+def coil_supply_row(dip_s, v_min, item, group, source, inputs, extra=""):
+    """DDR-15L-12: a dip under 17 V shorter than its 16 ms hold-up is ridden through; a longer one stops the 12 V, the relay
+    drops, and the supply needs 120 ms setup + 85 ms rise before the relay can close again."""
+    hold = PR.v(PR.COIL_SUPPLY_HOLDUP_MS)
+    off = PR.v(PR.COIL_SUPPLY_UVLO)[1]
+    setup, rise = PR.v(PR.COIL_SUPPLY_START_MS)
+    if dip_s <= 0:
+        return verdict(v_min, off, inputs, kind="min", item=item, group=group, source=source,
+                       note=f"lowest {v_min:.1f} V against the DDR-15L-12's {off:.0f} V switch-off (sheet; on again at 18 V). {extra}")
+    return verdict(hold, dip_s * 1000, inputs + ["approximate"], kind="min", item=item + " (value = hold-up ms, limit = longest dip ms)", group=group, source=source,
+                   note=f"the bus is under {off:.0f} V (or collapsed) for up to {dip_s*1000:.0f} ms; the sheet's hold-up is {hold:.0f} ms at full load (longer at the coil's 5.5 W). "
+                        f"Past it the 12 V stops, the relay drops mid-step, and restarting takes {setup:.0f} ms + {rise:.0f} ms. {extra}")
+
+
 def rms(x):
     return float(np.sqrt(np.nanmean(np.square(x))))
 
@@ -180,24 +232,24 @@ def check_battery(runs):
         verdict(r["i_pack_rms_1s"], PR.v(PR.CELL_MAX_A), ["sheet", "repo", "approximate"], item=f"Pack worst 1 s RMS current vs 60 A continuous cell rating (walk 0.67 m/s, {CASES[cn]['about']})",
                 group="1 Battery", source=src, note=f"whole-walk RMS {r['i_pack_rms']:.1f} A; millisecond peaks {r['i_pack_peak']:.0f} A go against the P50B pulse rating, which is not in the repo")
         verdict(r["i_pack_rms"], PR.v(PR.MAIN_FUSE_A), ["sheet", "repo", "approximate"], item=f"Pack RMS current vs 50 A main fuse rating (walk 0.67 m/s, {CASES[cn]['about']})", group="1 Battery", source=src,
-                note=f"peaks {r['i_pack_peak']:.0f} A: whether the MIDA-50A rides through them needs its curve (unknown)")
+                note=f"peaks {r['i_pack_peak']:.0f} A for milliseconds: see the MIDA ride-through rows (3 Fuses)")
     for sp in WALKS:
         for cn in CASES:
             r = out[f"{sp}/{cn}"]
             if r["collapse_pct"] > 0:
                 FINDINGS.append(dict(group="1 Battery", item=f"Bus collapse: demand above what the pack can deliver (walk {sp} m/s, {CASES[cn]['about']})",
                                      value=_r(r["collapse_pct"]), limit=0.0, margin=0.0, target=2.0, status="fail", confidence="low",
-                                     inputs=["assumption", "approximate"], source=src.replace("0.67", sp),
+                                     inputs=cell_kinds(cn) + ["approximate"], source=src.replace("0.67", sp),
                                      note=f"{r['collapse_pct']:.2f} % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than "
                                           f"{CASES[cn]['ocv']:.1f} V across {r['r_pack']*1000:.0f} mOhm can give. On the robot the motors would sag under 20 V and drop out. "
-                                          "Depends on the cell resistance (assumed) and on the walker's demand (harder than S3a)."))
+                                          "Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."))
     for cn in ("low_fresh_hot", "low_aged_hot", "low_cold"):
         r = w67[cn]
         if r["collapse_pct"] > 0:
             continue
-        verdict(r["v_board_min"], PR.v(PR.MOTOR_V_MIN), bat_in + ["approximate"], kind="min",
+        verdict(r["v_board_min"], PR.v(PR.MOTOR_V_MIN), cell_kinds(cn) + ["approximate"], kind="min",
                 item=f"Lowest board voltage, walk 0.67 m/s, {CASES[cn]['about']}", group="1 Battery", source=src,
-                note=f"peak {r['i_pack_peak']:.1f} A, RMS {r['i_pack_rms']:.1f} A, sag {r['sag_peak']:.1f} V across {r['r_pack']*1000:.0f} mOhm. Limit: the motors' 20 V minimum. Cell resistance is our assumption (P50B sheet not read).")
+                note=f"peak {r['i_pack_peak']:.1f} A, RMS {r['i_pack_rms']:.1f} A, sag {r['sag_peak']:.1f} V across {r['r_pack']*1000:.0f} mOhm. Limit: the motors' 20 V minimum. Cell resistance: P50B sheet typical 12.8 mOhm (fresh), our 1.5x / 2.5x for aged / cold.")
     return out
 
 
@@ -319,11 +371,30 @@ def check_wires(runs):
     DETAILS["fault_currents"] = rows
     lo = min(rows.values(), key=lambda r: r["x_branch"])
     hi = max(rows.values(), key=lambda r: r["i_fault"])
-    verdict(lo["x_branch"], None, ["repo", "assumption", "unknown"], item="Fault on one feed: branch fuse clears before the 50 A main", group="3 Fuses",
-            source="bolted fault at the motor end; pack resistance assumed", note=f"weakest case: {lo['i_fault']:.0f} A = {lo['x_branch']:.1f}x the branch fuse but only {lo['x_main']:.1f}x the main. "
-            "Selectivity needs branch total-clearing I2t < main melting I2t: both curves are missing (Littelfuse 997, OptiFuse MIDA)")
-    verdict(hi["i_fault"], 1000.0, ["repo", "assumption"], item="Largest fault current vs branch fuse breaking capacity (1 kA at 58 V DC)", group="3 Fuses",
-            source="full fresh pack, short at a feed", note="Littelfuse 997 MINI 58V breaks 1 kA (humanoidParts.ts); main MIDA 2 kA")
+    t_main = mida_min_open_s(lo["x_main"])
+    lo["main_min_open_s"] = t_main
+    verdict(lo["x_branch"], None, ["repo", "assumption", "sheet", "unknown"], item="Fault on one feed: branch fuse clears before the 50 A main", group="3 Fuses",
+            source="bolted fault at the motor end; cold pack (our 2.5x of the sheet's cell resistance)",
+            note=f"weakest case: {lo['i_fault']:.0f} A = {lo['x_branch']:.1f}x the branch fuse and {lo['x_main']:.2f}x the main. The MIDA-50A (sheet) needs at least "
+                 f"{t_main:.1f} s to open there, so the branch fuse must clear {lo['i_fault']:.0f} A in well under that. Its curve is the Littelfuse 997 sheet, "
+                 "which the maker's site refused (403): still unknown")
+    verdict(hi["i_fault"], 1000.0, ["repo", "sheet"], item="Largest fault current vs branch fuse breaking capacity (1 kA at 58 V DC)", group="3 Fuses",
+            source="full fresh pack, short at a feed", note="Littelfuse 997 MINI 58V breaks 1 kA (humanoidParts.ts; its own sheet refused, 403)")
+    r_short = M.pack_r("fresh")
+    i_short = CASES["full_fresh_cool"]["ocv"] / r_short
+    DETAILS["pack_short_a"] = i_short
+    verdict(i_short, PR.v(PR.MAIN_FUSE_BREAK_A), ["sheet", "assumption"], item="Short right after the main fuse vs the MIDA's 1 kA interrupting rating at 58 V DC", group="3 Fuses",
+            source="50.4 V across the pack alone (12 x 12.8 mOhm sheet + 12 mOhm path, assumed)",
+            note=f"{i_short:.0f} A. The MIDA sheet gives 1000 A at 58 V DC (2000 A only at 32 V DC): humanoidParts.ts's '2 kA at 58 V' should read 1 kA")
+    # Main fuse ride-through on the walker's pack current (sheet's minimum opening times)
+    for cn in ("full_fresh_cool", "low_fresh_hot", "low_cold"):
+        n = runs[("0.67", cn)]
+        m_, k, run, tmin = main_fuse_ride_through(n["i_pack"][~n["collapse"]], dt)
+        DETAILS.setdefault("main_fuse_ride_through", {})[f"walker_0.67/{cn}"] = dict(margin=m_, multiple=k, longest_s=run, min_open_s=tmin)
+        verdict(tmin, run, cell_kinds(cn) + ["sheet", "approximate"], kind="min", item=f"Main fuse MIDA-50A rides through the walker's peaks (walk 0.67 m/s, {CASES[cn]['about']}) "
+                "(value = min opening s, limit = longest stretch s)", group="3 Fuses", source="walker 0.67 m/s, collapsed steps left out; OptiFuse MIDA Rev N opening times",
+                note=f"tightest at {k*100:.0f} % of 50 A: above it for {run*1000:.0f} ms at most, the fuse needs at least {tmin:.2f} s there. "
+                     "Pulses taken one at a time; repeated pulses heat it more (no I2t on the sheet); derating above 25 C not applied")
     return out
 
 
@@ -359,7 +430,9 @@ def check_relay(runs):
             source="walker 0.67 m/s, collapsed steps left out", note=f"peaks reach {np.nanmax(n['i_pack'][ok]):.0f} A for milliseconds; the 100 A is a continuous rating, the LEV100's short-time rating is not in the repo")
     FINDINGS.append(dict(group="4 Relay", item="Pre-charge sequencing: what holds the relay open until the bus is charged", value=None, limit=None, margin=None, target=1.5,
                          status="unknown", confidence="high", inputs=["repo"], source="humanoidWiring.ts STOP and POWER",
-                         note="The stop button sits directly in the coil circuit, so releasing it closes the relay at once. Nothing in the plan delays the close until "
+                         note="The stop button sits directly in the coil circuit, so releasing it closes the relay at once. At power-on the DDR-15L-12's own start "
+                              f"({PR.v(PR.COIL_SUPPLY_START_MS)[0]:.0f} ms setup + {PR.v(PR.COIL_SUPPLY_START_MS)[1]:.0f} ms rise, sheet) delays the first close by about 0.2 s, "
+                              "but not after a stop is released, since the supply stays on. Nothing in the plan delays the close until "
                               "the pre-charge resistor has charged the bus. A design item: a delay (timer relay or a small controller) between the button and the coil, "
                               "and a pre-charge path that does not keep the motor line live while stopped."))
     FINDINGS.append(dict(group="4 Relay", item="Relay contact rating at 48 V DC (make, break, capacitive inrush) and coil drop-out", value=None, limit=None, margin=None,
@@ -400,8 +473,10 @@ def check_regen(runs):
             group="5 Regen", source="walker 0.90 m/s trace (falls at 3.15 s), network solved with negative motor power",
             note=f"regen peak {fall['regen_peak_a']:.1f} A ({fall['regen_peak_w']:.0f} W) through {M.pack_r('fresh')*1000:.0f} mOhm lifts the bus to {fall['v_board_max']:.1f} V even with the pack "
                  "taking charge: over the motors' 55 V. Brake resistor needed at full charge; at 49.2 V (everyday charge) the rise is the same")
-    verdict(w["regen_peak_a"], PR.v(PR.CELL_MAX_CHARGE_A), ["unknown"], item="Regen current into a full pack vs the P50B maximum charge current", group="5 Regen",
-            source="walker 0.67 m/s", note=f"{w['regen_peak_a']:.1f} A peak. The P50B charge limit is not in the repo")
+    for sp, r in (("0.67", w), ("0.90", fall)):
+        verdict(r["regen_peak_a"], PR.v(PR.CELL_MAX_CHARGE_A), ["sheet", "approximate"], item=f"Regen current into a full pack vs the P50B 25 A maximum charge ({'fall' if r['fell'] > 0 else 'walk'} {sp} m/s, 50.4 V)",
+                group="5 Regen", source=f"walker {sp} m/s", note=f"{r['regen_peak_a']:.1f} A peak for milliseconds. Sheet: 25 A maximum (70 C cut-off), 5 A standard. "
+                "At 100 % charge the battery board may refuse charge entirely: then the isolated-bus rows apply")
     for sp in ("0.67", "0.90"):
         r = out[sp]
         verdict(r["v_if_isolated"], PR.v(PR.MOTOR_V_MAX), ["repo", "sheet", "approximate"], item=f"Bus voltage if the pack cannot take regen (BMS charge cut or relay open), 1000 uF only, worst braking stretch ({'fall' if r['fell'] > 0 else 'walk'} {sp} m/s)",
@@ -443,16 +518,12 @@ def check_converters(runs):
             n = runs[(sp, cn)]
             ok = ~n["collapse"]
             out[f"{sp}/{cn}"] = dict(v_min=float(np.nanmin(n["v_board"][ok])), collapse_pct=float(100 * n["collapse"].mean()))
-    collapsed = {k: v for k, v in out.items() if v["collapse_pct"] > 0}
-    worst = min(v["v_min"] for v in out.values())
-    if collapsed:
-        FINDINGS.append(dict(group="6 Converters", item="Relay coil supply (DDR-15L-12) input vs its 18 V minimum, at the lowest pack voltage", value=None, limit=cs[1],
-                             margin=0.0, target=2.0, status="fail", confidence="low", inputs=["assumption", "approximate", "repo"], source="walker traces, 40 V cases",
-                             note="In " + ", ".join(collapsed) + " the bus collapses (1 Battery): it falls through 18 V, the coil supply stops, the relay drops and cuts the motors mid-step. "
-                                  f"Where it does not collapse the lowest is {worst:.1f} V."))
-    else:
-      verdict(worst, cs[1], kinds_of(PR.CELL_R_MOHM["cold"]) + ["sheet", "repo"], kind="min", item="Relay coil supply (DDR-15L-12) input vs its 18 V minimum, at the lowest pack voltage",
-              group="6 Converters", source="walker traces, 40 V, worst of fresh/aged/cold", note=f"lowest {worst:.1f} V. If it drops out, the coil drops and the relay cuts the motors mid-step")
+            out[f"{sp}/{cn}"]["dip_s"] = coil_dip(n["v_board"], n["collapse"], float(np.diff(TRACES[sp]["t"]).mean()))
+    for cn in ("low_fresh_hot", "low_aged_hot", "low_cold"):
+        k = max((f"{sp}/{cn}" for sp in WALKS), key=lambda q: (out[q]["dip_s"], -out[q]["v_min"]))
+        coil_supply_row(out[k]["dip_s"], out[k]["v_min"], f"Relay coil supply (DDR-15L-12) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
+                        "6 Converters", "walker traces, 40 V; DDR-15 spec p.3", cell_kinds(cn) + ["sheet"],
+                        extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
     verdict(PR.v(PR.RELAY["coil"])[2], cs[3], ["repo"], item="Relay coil supply load: 0.461 A coil vs 1.25 A rating", group="6 Converters", source="humanoidParts.ts")
     vmax = DETAILS["regen"]["0.67"]["v_board_max"]
     verdict(vmax, cs[2], ["repo", "assumption"], item="Relay coil supply input vs 75 V maximum (pack side, braking into a full pack)", group="6 Converters", source="walker 0.67 m/s")
@@ -467,7 +538,8 @@ def check_converters(runs):
     verdict(PR.v(PR.FINGER_SERVOS) * PR.v(PR.STS3032_STALL_A), None, ["repo", "unknown"], item="6 V finger converter: all 12 STS3032 blocked", group="6 Converters", source="humanoidWiring.ts",
             note="Converter not chosen; the finger design owns the load profile")
     verdict(PR.v(PR.COMPUTER_W)[1], None, ["repo", "unknown"], item="19 V computer converter: Jetson Orin Nano Super up to 25 W", group="6 Converters", source="humanoidParts.ts",
-            note="Converter and NVIDIA carrier input range unknown; must take 36-55 V in and ride through pack sag (see 1 Battery) and start before the relay closes")
+            note="Converter and NVIDIA carrier input range unknown; must take 36-55 V in and ride through pack sag (see 1 Battery) and start before the relay closes. "
+                 "For scale, the DDR-15L family (sheet) switches off at 17 V and holds up 16 ms")
     i_first = float(np.max(i12))
     verdict(i_first, None, ["sheet", "unknown"], item="12 V servo daisy chain: current through the first 5264 plug (all 8 servos' current)", group="6 Converters",
             source="STS3250 spec 7-1 (5264-3P plug, no rating printed)", note=f"walking peak {i_first:.2f} A, all stalled {stall:.1f} A through one 3-pin plug. Rating unknown: feed the chain from both ends or in branches if it is low")

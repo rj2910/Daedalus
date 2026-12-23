@@ -93,7 +93,9 @@ def checks(R, s3a_dir: Path | None):
             det[f"{tag}/{cn}"] = dict(i_pack_peak=float(ip.max()), i_pack_rms=R.rms(ip), i_pack_rms_1s=R.window_rms(ip, dt, 1.0), i_pack_mean=float(ip.mean()), v_board_min=float(vb.min()),
                                       v_board_max=float(vb.max()), collapse_pct=float(100 * (~ok).mean()), regen_peak_a=float(max(0.0, -ip.min())),
                                       regen_peak_w=float(max(0.0, -p_net.min())), worst_regen_j=e_worst, line_cut_pct={k: 100 * v for k, v in n["line_cut"].items() if k in tr["leg"]},
-                                      leg_phase_rms_a=leg_i, feeds=feeds, speed_m_s=tr["meta"]["result"]["speed_m_s"], fell=tr["meta"]["result"]["fell"])
+                                      leg_phase_rms_a=leg_i, feeds=feeds, speed_m_s=tr["meta"]["result"]["speed_m_s"], fell=tr["meta"]["result"]["fell"],
+                                      main_fuse=dict(zip(("margin", "multiple", "longest_s", "min_open_s"), R.main_fuse_ride_through(ip, dt))),
+                                      coil_dip_s=R.coil_dip(n["v_board"], n["collapse"], dt))
             # 10 ms bins
             b = max(1, int(round(0.01 / dt)))
             for j in range(0, len(tr["t"]) - b + 1, b):
@@ -109,18 +111,23 @@ def checks(R, s3a_dir: Path | None):
         g = "1 Battery (S3a)"
         if r["collapse_pct"] > 0:
             R.FINDINGS.append(dict(group=g, item=f"S3a {tag}: bus collapse ({about})", value=round(r["collapse_pct"], 3), limit=0.0, margin=0.0, target=2.0, status="fail",
-                                   confidence="low", inputs=["assumption", "approximate"], source=src(tag),
-                                   note="% of 2 ms steps with no stable board voltage: demand above what the pack can give at the assumed cell resistance"))
+                                   confidence="low", inputs=R.cell_kinds(cn) + ["approximate"], source=src(tag),
+                                   note=f"% of 2 ms steps with no stable board voltage: demand above what {R.CASES[cn]['ocv']:.0f} V across {M.pack_r(R.CASES[cn]['cell'])*1000:.0f} mOhm can give "
+                                        "(cell resistance: sheet typical 12.8 mOhm fresh; aged and cold are our 1.5x / 2.5x)"))
         R.verdict(r["i_pack_rms_1s"], PR.v(PR.CELL_MAX_A), ["sheet", "repo", "approximate"] + (["assumption"] if cn != "full_fresh_cool" else []),
                   item=f"S3a {tag}: pack worst 1 s RMS current vs 60 A continuous cell rating ({about})", group=g, source=src(tag),
                   note=f"whole-walk RMS {r['i_pack_rms']:.1f} A, mean {r['i_pack_mean']:.1f} A; peak {r['i_pack_peak']:.1f} A for milliseconds (P50B pulse rating not in the repo); "
                        f"lowest board {r['v_board_min']:.1f} V")
         R.verdict(r["i_pack_rms"], PR.v(PR.MAIN_FUSE_A), ["repo", "approximate"], item=f"S3a {tag}: pack RMS current vs 50 A main fuse ({about})", group=g, source=src(tag),
-                  note=f"peak {r['i_pack_peak']:.1f} A for milliseconds; the trip verdict on peaks needs the MIDA curve (unknown)")
-        R.verdict(r["v_board_min"], PR.v(PR.COIL_SUPPLY)[1], ["repo", "assumption", "approximate"], kind="min",
-                  item=f"S3a {tag}: lowest board voltage vs the relay coil supply's 18 V minimum ({about})", group=g, source=src(tag),
-                  note=f"sag {R.CASES[cn]['ocv'] - r['v_board_min']:.1f} V at {r['i_pack_peak']:.1f} A through {M.pack_r(R.CASES[cn]['cell'])*1000:.0f} mOhm (cell resistance assumed). "
-                       "The motors need 20 V; the converters (not chosen) must ride through this")
+                  note=f"peak {r['i_pack_peak']:.1f} A for milliseconds: see the MIDA ride-through row")
+        mf = r["main_fuse"]
+        R.verdict(mf["min_open_s"], mf["longest_s"], R.cell_kinds(cn) + ["sheet", "approximate"], kind="min",
+                  item=f"S3a {tag}: main fuse MIDA-50A rides through the peaks ({about}) (value = min opening s, limit = longest stretch s)", group="3 Fuses (S3a)", source=src(tag),
+                  note=(f"tightest at {mf['multiple']*100:.0f} % of 50 A: above it for {mf['longest_s']*1000:.0f} ms at most; the sheet's minimum opening time there is {mf['min_open_s']:.2f} s. "
+                        if mf["longest_s"] > 0 else "never above 150 % of 50 A (75 A). ") + "Pulses one at a time (no I2t on the sheet); derating above 25 C not applied")
+        R.coil_supply_row(r["coil_dip_s"], r["v_board_min"], f"S3a {tag}: relay coil supply (DDR-15L-12) rides through the bus sag ({about})", g, src(tag),
+                          R.cell_kinds(cn) + ["sheet"], extra=f"Sag {R.CASES[cn]['ocv'] - r['v_board_min']:.1f} V at {r['i_pack_peak']:.1f} A through {M.pack_r(R.CASES[cn]['cell'])*1000:.0f} mOhm. "
+                          "The motors need 20 V; the 12 V, 6 V and 19 V converters (not chosen) must ride through this too")
     # 2 motors: RMS current of every leg motor, worst case over tags
     worst = {}
     for key, r in det.items():
@@ -158,6 +165,8 @@ def checks(R, s3a_dir: Path | None):
         R.FINDINGS.append(dict(group="5 Regen (S3a)", item=f"S3a {tag}: bus rise above 50.4 V while walking, pack taking the charge", value=R._r(rise), limit=R._r(room),
                                margin=R._r(m_), target=2.0, status="pass" if m_ >= 2 else "marginal" if m_ >= 1 else "fail", confidence="medium",
                                inputs=["repo", "sheet", "assumption"], source=src(tag), note=f"net regen peak {r['regen_peak_w']:.0f} W / {r['regen_peak_a']:.1f} A"))
+        R.verdict(r["regen_peak_a"], PR.v(PR.CELL_MAX_CHARGE_A), ["sheet", "approximate"], item=f"S3a {tag}: regen current into a full pack vs the P50B 25 A maximum charge",
+                  group="5 Regen (S3a)", source=src(tag), note=f"{r['regen_peak_a']:.1f} A peak (sheet: 25 A maximum, 5 A standard)")
         v_iso = math.sqrt(v0 ** 2 + 2 * r["worst_regen_j"] / c)
         R.verdict(v_iso, PR.v(PR.MOTOR_V_MAX), ["repo", "sheet", "approximate"], item=f"S3a {tag}: bus if the pack cannot take regen, 1000 uF only", group="5 Regen (S3a)", source=src(tag),
                   note=f"worst stretch of net regen {r['worst_regen_j']:.3f} J")

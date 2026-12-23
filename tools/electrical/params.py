@@ -10,6 +10,15 @@ Kinds of value (the `kind` of every P):
 Vendored PDFs are git-ignored (vendor/myactuator/, vendor/feetech/; URLs and sha256 in Daedalus PR #40). They were read on
 23 Dec 2026 with pypdfium2 (the same tool as handoff/streamlined/checks/pdf.py).
 
+Power-part sheets (owner's approval, 23 Dec 2026), git-ignored in vendor/datasheets/, from the makers' own sites:
+  molicel-p50b.pdf     https://www.molicel.com/wp-content/uploads/Product-Data-Sheet-of-INR-21700-P50B-80122.pdf
+                       393,656 bytes, sha256 867a4873b71a7c5b758be83f8371daf5ca5cb624675ac85b405dc227504df20c (Version 1.1)
+  optifuse-mida.pdf    https://www.optifuse.com/optifuse_ecommerce_tools/datasheets/MIDA.pdf
+                       897,886 bytes, sha256 2cec004a2a614d4240dae81a735cb33225e8a598ef399a1343705c5f1b453a83 (Rev N 08/2025)
+  meanwell-ddr-15.pdf  https://www.meanwell.com/Upload/PDF/DDR-15/DDR-15-SPEC.PDF
+                       690,943 bytes, sha256 1ad4946787ecaf9962f1e067e89a967f96dbe9dae86a70f4806053707edc2e19 (2026-03-31)
+Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403); not read, their figures stay unknown.
+
 Bench measurements replace the values marked `calibrate=` through calibration.json (see calibration.py).
 """
 from __future__ import annotations
@@ -156,21 +165,23 @@ FINGER_SERVOS = P(12, "-", "repo", "humanoidWiring.ts CONNECTIONS: 12 STS3032 on
 
 # --------------------------------------------------------------------------------------------------------------------------
 # Battery: 12S1P Molicel INR-21700-P50B (humanoidParts.ts NOT_CHOSEN, Battery: "5 Ah, 60 A each: 43.2 V, 50.4 V full").
-# The P50B sheet itself is not in the repo or vendor/: its resistance, charge current and curves are not read.
+# Molicel product data sheet INR-21700-P50B, Version 1.1 (vendor/datasheets/molicel-p50b.pdf, p.1).
 # --------------------------------------------------------------------------------------------------------------------------
 CELLS_S = P(12, "-", "repo", "humanoidParts.ts, Battery: 12S1P")
 CELL_AH = P(5.0, "Ah", "repo", "humanoidParts.ts, Battery: P50B 5 Ah")
-CELL_MAX_A = P(60.0, "A", "repo", "humanoidParts.ts, Battery: P50B 60 A each (continuous discharge on Molicel's sheet)")
+CELL_MAX_A = P(60.0, "A", "sheet", "P50B sheet p.1: discharge current (80 C cut-off), continuous 60 A")
 V_FULL = P(50.4, "V", "repo", "humanoidWiring.ts: 50.4 V full (4.2 V a cell)")
 V_EVERYDAY_FULL = P(49.2, "V", "repo", "humanoidWiring.ts PROPOSALS: charge to 4.1 V a cell for everyday use")
 V_NOMINAL = P(43.2, "V", "repo", "humanoidWiring.ts: 43.2 V (3.6 V a cell)")
 V_LOW = P(40.0, "V", "repo", "task brief and knossos S3a deploy/demand_40v.json: about 40 V at low charge (3.33 V a cell)")
-CELL_R_MOHM = {   # DC resistance per cell, 10 s pulse class. NOT from the P50B sheet (not read).
-    "fresh": P(15.0, "mOhm", "assumption", "ours: P50B sheet not read. Replace with the sheet's DCIR or bench item B3", calibrate="cell_r_mohm_fresh"),
-    "aged": P(22.5, "mOhm", "assumption", "ours: 1.5 x fresh, a cell near 80 % capacity", calibrate="cell_r_mohm_aged"),
-    "cold": P(37.5, "mOhm", "assumption", "ours: 2.5 x fresh at about 0 C", calibrate="cell_r_mohm_cold"),
+CELL_R_MOHM = {   # DC resistance per cell
+    "fresh": P(12.8, "mOhm", "sheet", "P50B sheet p.1: typical impedance, DC (50 % SOC) 12.8 mOhm (AC 6.5). Typical, not maximum; "
+               "pulse length and temperature not printed. Bench item B3 measures ours", calibrate="cell_r_mohm_fresh"),
+    "aged": P(19.2, "mOhm", "assumption", "ours: 1.5 x the sheet's 12.8, a cell near 80 % capacity (the sheet gives no aged figure)", calibrate="cell_r_mohm_aged"),
+    "cold": P(32.0, "mOhm", "assumption", "ours: 2.5 x the sheet's 12.8 at about 0 C (the sheet's temperature curve is a graph with no resistance)", calibrate="cell_r_mohm_cold"),
 }
-CELL_MAX_CHARGE_A = P(None, "A", "unknown", "P50B maximum charge current: not in the repo (sheet not read). Needed for regen into a full pack")
+CELL_MAX_CHARGE_A = P(25.0, "A", "sheet", "P50B sheet p.1: charge current (70 C cut-off), maximum 25 A (standard 5.0 A). Limit for regen into a full pack")
+CELL_STD_CHARGE_A = P(5.0, "A", "sheet", "P50B sheet p.1: charge current, standard 5.0 A")
 # Path from cells to the power board, other than the cells: interconnects, battery board (BMS) switches, XT90-S, main fuse,
 # contactor contacts, board copper. None of these sheets is in the repo:
 PATH_R_MOHM = P(12.0, "mOhm", "assumption", "ours: BMS switches 4, main fuse 2, contactor 1, XT90 pair 1, 1 m of 10 AWG lead 3.3, "
@@ -197,10 +208,16 @@ CU_VOL_HEAT = P(3.45e6, "J/m3K", "physics", "copper: 8960 kg/m3 x 385 J/kg K")
 # --------------------------------------------------------------------------------------------------------------------------
 # Fuses. Sizes from humanoidCables.json FEEDS; types from humanoidParts.ts.
 # --------------------------------------------------------------------------------------------------------------------------
-MAIN_FUSE_A = P(50.0, "A", "repo", "humanoidParts.ts: OptiFuse MIDA-50A, MIDI, 58 V DC, breaks 2 kA, 'fast-acting'")
+MAIN_FUSE_A = P(50.0, "A", "repo", "humanoidParts.ts: OptiFuse MIDA-50A, MIDI, 58 V DC")
+MAIN_FUSE_BREAK_A = P(1000.0, "A", "sheet", "OptiFuse MIDA Rev N p.1: interrupting rating 2000 A at 32 V DC, 1000 A at 58 V DC. "
+                      "(humanoidParts.ts says 2 kA at 58 V DC: that is the 32 V figure)")
+MAIN_FUSE_OPEN_S = P({1.1: (14400.0, None), 1.5: (90.0, 3600.0), 2.0: (1.0, 100.0), 3.0: (0.3, 3.0), 5.0: (0.1, 1.0)},
+                     "multiple of rating: (min s, max s)", "sheet",
+                     "OptiFuse MIDA Rev N p.2: opening time vs % of rated current, 110 % 4 hr min; 150 % 90-3600 s; 200 % 1-100 s; "
+                     "300 % 300 ms-3 s; 500 % 100 ms-1 s. 'Graphical data is for reference only'; derating curve applies above 25 C")
 BRANCH_FUSE = P("Littelfuse 997 MINI 58V", "-", "repo", "humanoidParts.ts: 2-30 A, breaks 1 kA at 58 V DC, fast-acting")
-FUSE_CURVES = P(None, "-", "unknown", "Neither the Littelfuse 997 nor the OptiFuse MIDA time-current curve or I2t is in the repo. "
-                "Coordination and nuisance-trip verdicts stay 'unknown' until the sheets are read")
+FUSE_CURVES = P(None, "-", "unknown", "Littelfuse 997 time-current curve and I2t: the maker's site refused the download (403). "
+                "Branch-fuse trip and coordination verdicts stay 'unknown' until it is read")
 
 # --------------------------------------------------------------------------------------------------------------------------
 # Relay, pre-charge, capacitor, stop path.
@@ -217,8 +234,12 @@ BUS_CAP_UF = P(1000.0, "uF", "repo", "humanoidWiring.ts RULES/POWER: 1000 uF, 10
 MOTOR_INPUT_CAP_UF = P(None, "uF", "unknown", "MyActuator gives no input capacitance per motor; 20 motors may add far more than "
                        "the 1000 uF. Bench item B5 measures the total", calibrate="motor_input_cap_uf_total")
 PRECHARGE_R = P(None, "Ohm", "unknown", "pre-charge resistor not chosen (humanoidParts.ts, Motor relay)")
-COIL_SUPPLY = P(("Mean Well DDR-15L-12", 18.0, 75.0, 1.25), "model, V in min, V in max, A out", "repo",
-                "humanoidParts.ts: Relay coil supply, 18 to 75 V in, 12 V 1.25 A")
+COIL_SUPPLY = P(("Mean Well DDR-15L-12", 18.0, 75.0, 1.25), "model, V in min, V in max, A out", "sheet",
+                "Mean Well DDR-15 spec 2026-03-31 p.3, DDR-15L-12: input 18-75 V DC, 12 V 1.25 A")
+COIL_SUPPLY_UVLO = P((18.0, 17.0), "V on, V off", "sheet", "DDR-15 spec p.3, L-type: under-voltage lockout, power ON >= 18 V, OFF <= 17 V")
+COIL_SUPPLY_HOLDUP_MS = P(16.0, "ms", "sheet", "DDR-15 spec p.3: hold-up time (typ.), L-type 16 ms at 48 V DC input, rated load. "
+                          "The relay coil is 5.5 W of the 15 W, so the real hold-up is longer: 16 ms is the conservative figure")
+COIL_SUPPLY_START_MS = P((120.0, 85.0), "ms setup, ms rise", "sheet", "DDR-15 spec p.3: setup, rise time 120 ms, 85 ms at full load")
 BRAKE_ON_V = P(52.0, "V", "repo", "humanoidWiring.ts POWER/PROPOSALS: brake resistor switches in above about 52 V, off below about 50")
 MOTOR_V_MAX = P(55.0, "V", "sheet", "every MyActuator parameter sheet, note 1: maximum operating voltage 55 V")
 MOTOR_V_MIN = P(20.0, "V", "sheet", "MyActuator parameter sheets: voltage range 20-55 V")

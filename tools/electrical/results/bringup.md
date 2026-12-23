@@ -24,13 +24,13 @@ Six leg motors idle: 0.38 A at 48 V (assumed standby; measure it in stage 1 firs
 
 ## Stage 3: the whole robot on the gantry, feet on the floor, standing
 
-Walker trace, first 0.9 s (standing in its crouch): pack 4.2 A mean at 40 V (computer, USB and coil included: 53 W). S3a stands less crouched: expect less. Board voltage 38.6 V at 40 V open circuit.
+Walker trace, first 0.9 s (standing in its crouch): pack 4.2 A mean at 40 V (computer, USB and coil included: 53 W). S3a stands less crouched: expect less. Board voltage 38.8 V at 40 V open circuit.
 
 ## Stage 4: walking on the gantry (hoist slack), 0.5 m/s
 
-- 50.4 V full, fresh cells, copper 20 C (regen worst): pack mean 11.6 A, RMS 14.9 A, peak 44.7 A, lowest board 41.8 V, highest 50.2 V; hottest feed hip_pitch_left RMS 4.2 A.
-- 40 V low, fresh cells, copper 100 C: pack mean 16.2 A, RMS 20.1 A, peak 65.4 A, lowest board 27.4 V, highest 39.4 V; hottest feed hip_pitch_left RMS 4.9 A.
-- 40 V low, cold cells (2.5x R), copper 20 C: pack mean 12.9 A, RMS 15.3 A, peak 42.4 A, lowest board 20.4 V, highest 39.4 V; hottest feed knee_right RMS 3.3 A. The bus COLLAPSES on 11.8 % of steps (left out of these figures): stop if the board voltage dips under 25 V.
+- 50.4 V full, fresh cells, copper 20 C (regen worst): pack mean 11.5 A, RMS 14.7 A, peak 44.0 A, lowest board 43.1 V, highest 50.2 V; hottest feed hip_pitch_left RMS 4.2 A.
+- 40 V low, fresh cells, copper 100 C: pack mean 15.9 A, RMS 19.6 A, peak 62.2 A, lowest board 29.7 V, highest 39.5 V; hottest feed hip_pitch_left RMS 4.7 A.
+- 40 V low, cold cells (2.5x R), copper 20 C: pack mean 13.6 A, RMS 16.3 A, peak 48.9 A, lowest board 20.7 V, highest 39.5 V; hottest feed knee_right RMS 3.3 A. The bus COLLAPSES on 6.8 % of steps (left out of these figures): stop if the board voltage dips under 25 V.
 
 These are from Daedalus's ZMP walker, which crouches and works the hips harder than S3a: an upper band.
 
@@ -38,14 +38,14 @@ These are from Daedalus's ZMP walker, which crouches and works the hips harder t
 
 | Run | Pack case | Mean A | RMS A | Peak A | Lowest board V | Highest board V | Collapse % | Hottest feed RMS A |
 |---|---|---|---|---|---|---|---|---|
-| 48v_1.0 (1.05 m/s) | 50.4 V full, fresh cells, copper 20 C (regen worst) | 7.7 | 8.9 | 44.3 | 41.9 | 50.5 | 0.00 | knee_right 1.7 |
-| 48v_1.5 (1.48 m/s) | 50.4 V full, fresh cells, copper 20 C (regen worst) | 8.8 | 10.2 | 42.5 | 42.2 | 50.6 | 0.00 | ankle_left 1.8 |
-| 40v_1.0 (1.05 m/s) | 40 V low, fresh cells, copper 100 C | 10.9 | 12.5 | 72.7 | 26.0 | 39.8 | 0.00 | waist_yaw 1.9 |
-| 40v_1.0 (1.05 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 11.3 | 13.1 | 65.6 | 21.5 | 39.8 | 0.08 | waist_yaw 2.0 |
-| 40v_1.0 (1.05 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 10.7 | 12.1 | 42.3 | 20.5 | 40.0 | 1.68 | ankle_left 1.8 |
-| 40v_1.5 (1.48 m/s) | 40 V low, fresh cells, copper 100 C | 12.6 | 14.5 | 59.8 | 28.5 | 40.0 | 0.00 | ankle_left 2.7 |
-| 40v_1.5 (1.48 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 13.2 | 15.3 | 63.7 | 22.0 | 40.0 | 0.21 | ankle_left 2.9 |
-| 40v_1.5 (1.48 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 12.5 | 14.4 | 42.1 | 20.5 | 40.3 | 2.62 | ankle_left 2.7 |
+| 48v_1.0 (1.05 m/s) | 50.4 V full, fresh cells, copper 20 C (regen worst) | 7.7 | 8.8 | 43.4 | 43.2 | 50.4 | 0.00 | knee_right 1.7 |
+| 48v_1.5 (1.48 m/s) | 50.4 V full, fresh cells, copper 20 C (regen worst) | 8.8 | 10.1 | 41.7 | 43.5 | 50.6 | 0.00 | ankle_left 1.8 |
+| 40v_1.0 (1.05 m/s) | 40 V low, fresh cells, copper 100 C | 10.8 | 12.3 | 63.0 | 29.6 | 39.9 | 0.00 | waist_yaw 1.9 |
+| 40v_1.0 (1.05 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 11.1 | 12.8 | 64.0 | 24.5 | 39.8 | 0.04 | waist_yaw 2.0 |
+| 40v_1.0 (1.05 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 10.6 | 12.2 | 49.0 | 20.6 | 40.0 | 0.56 | ankle_left 1.8 |
+| 40v_1.5 (1.48 m/s) | 40 V low, fresh cells, copper 100 C | 12.5 | 14.3 | 55.4 | 30.8 | 40.0 | 0.00 | ankle_left 2.6 |
+| 40v_1.5 (1.48 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 12.9 | 15.0 | 78.4 | 21.0 | 40.0 | 0.05 | ankle_left 2.8 |
+| 40v_1.5 (1.48 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 12.2 | 14.1 | 49.5 | 20.4 | 40.3 | 1.27 | ankle_left 2.7 |
 
 Use the S3a rows as the prediction for stage 4 when S3a walks; the walker rows when the walker does.
 

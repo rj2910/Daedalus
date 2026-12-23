@@ -29,6 +29,7 @@ MOVES = [
     ("shin", L("bushing_ankle_a"), [m(Y, -13), m(Z, -80)]), ("shin", L("bushing_ankle_b"), [m(Y, 13), m(Z, -80)]),
     ("shin", L("actuator_ankle_a"), [m(Y, -LIFT)]), ("shin", L("actuator_ankle_b"), [m(Y, LIFT)]),
     ("shin", L("shank_plate"), [m(X, LIFT)]),
+    ("shin", L("cover_shank"), [m(X, LIFT)]),                                            # rivet nuts already set in the plate's flanges
     ("shin", L("ankle_crank_a"), [m(Y, LIFT)]), ("shin", L("ankle_crank_b"), [m(Y, -LIFT)]),
     ("foot", L("foot"), None),
     ("foot", L("bushing_ankle_front"), [m(X, -13), m(Z, 80)]), ("foot", L("bushing_ankle_rear"), [m(X, 13), m(Z, 80)]),
@@ -64,7 +65,9 @@ MOVES = [
     ("torso", ["actuator_neck_yaw"], [m(Z, -60), m(X, -260)]),
     ("sring", L("shoulder_ring"), None), ("sring", L("actuator_shoulder_pitch"), [m(Y, -LIFT)]), ("torso", "sring", [m(Y, LIFT)]),
     ("pelvis", "torso", [m(Z, 300)]),
-    ("tray", ["electronics_tray"], None), ("tray", ["battery"], [m(Z, -80)]), ("tray", ["driver_board"], [m(Z, 80)]), ("tray", ["compute"], [m(Z, 80)]), ("tray", ["imu"], [m(Z, 80)]),
+    ("tray", ["electronics_tray"], None), ("tray", ["board_spacers"], [m(Z, 80)]),         # board screws go in from under the tray, before the battery
+    ("tray", ["driver_board"], [m(Z, 80)]), ("tray", ["compute"], [m(Z, 80)]), ("tray", ["imu"], [m(Z, 80)]),
+    ("tray", ["battery"], [m(Z, -80)]), ("tray", ["battery_strap_rear", "battery_strap_front"], FLEX),   # webbing: threaded through the slots, no path
     ("pelvis", "tray", [m(X, -300)]),
     # ---- arm
     ("pelvis", L("shoulder_bracket"), [m(Y, LIFT)]), ("pelvis", L("actuator_shoulder_roll"), [m(X, -LIFT)]), ("pelvis", L("shoulder_strap"), [m(X, -100)]),

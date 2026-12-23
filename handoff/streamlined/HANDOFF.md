@@ -46,8 +46,10 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 2. **Finger drive:** the four fingers are drawn (22 Dec): spool, idlers, grooves and PIP/DIP coupling (see `CAD_OPEN_ITEMS.md` item 3).
    Still to do: the thumb's two servos are not connected, the cables are not drawn, and a 1 kg pinch does not pass.
 3. **Servo output:** done 22 Dec. The hubs have an internal 25-tooth spline (wire EDM) and a retaining screw (the maker's horn does not fit).
-4. Pulleys are plain cylinders (no teeth), no belt tensioners, no cable paths, sharp inner corners where a cutter needs a radius.
-5. The STS3032 needs 6 V, the wrist servos 12 V. Neither supply is in the CAD. The sizing check has no fingertip load case.
+4. Pulleys are plain cylinders (no teeth), no belt tensioners, sharp inner corners where a cutter needs a radius. **Cable paths:** drawn 22 Dec
+   as routes with their slack at every joint (`cad/templates/streamlined_cables.py`, see `ASSEMBLY.md`); clips and clearance are fitted on the first robot.
+   **Covers, battery straps, board screws:** drawn 22 Dec (`ASSEMBLY.md`, "Still open"). Estimate 44.9 kg (45.3 before), knee 1.563x.
+5. The STS3032 needs 6 V, the wrist servos 12 V. Neither converter is chosen or in the CAD (the wiring plan sizes them). The sizing check has no fingertip load case.
 6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model
    peaks far higher in two points where the servo stand-in is bonded on; not resolved. Printed palm: 10x or better with 2 kg at 2 g.
 7. Walking: see below.
@@ -93,4 +95,5 @@ push) and `wave6/streamlined-final-look`. Refresh steps: top of `tools/streamlin
 4. Website: models, pictures and all 18 clips show the 46.4 kg design (19 Dec).
 
 ## Not checked by anyone
-Real hardware, prices and delivery times, cooling, wiring, bearings, fatigue.
+Real hardware, prices and delivery times, cooling, bearings, fatigue. The wiring plan is checked against the makers' sheets and
+kokalos/theseus where it says so; the rest of it is our proposal, and none of it is wired or tested.

@@ -509,10 +509,12 @@ def check_relay(runs):
     src = "R2 POWER_BOARD.md pre-charge sequencing; RC charge of the bus"
     verdict(v / r, PR.v(PC["relay_a"]), ["repo"], item="Pre-charge relay: current at the start (48 V across 47 Ohm) vs its 5 A", group="4 Relay", source=src,
             note=f"{v / r:.2f} A falling with tau {tau * 1000:.0f} ms (1000 uF). The relay also has to break it if the 2 s timeout opens everything with a short: still {v / r:.2f} A")
-    verdict(inrush, PR.v(PR.RELAY["rated_a"]), ["repo", "assumption"], item="Main relay inrush when it closes after pre-charge (5 % of 48 V left, fresh pack)", group="4 Relay", source=src,
+    mb = PR.v(PR.RELAY["make_break"])
+    verdict(inrush, 50.0, ["repo", "sheet", "assumption"], item="Main relay inrush when it closes after pre-charge (5 % of 48 V left, fresh pack) vs the LEV100's 50 A make/break rating", group="4 Relay", source=src + "; TE LEV100 sheet p.5",
             note=f"The sequencer closes at 95 % and no sooner than {PR.v(PC['min_ms']):.0f} ms: at 1000 uF the 150 ms floor governs (95 % at {t_frac * 1000:.0f} ms), {left_1000 * 100:.1f} % left, "
                  f"{left_1000 * v / r_src:.1f} A; with the motors' own capacitance (unknown) the 95 % rule caps it at {inrush:.1f} A through {r_src * 1000:.0f} mOhm. "
-                 f"Without pre-charge it was up to {v / r_src:.0f} A. The LEV100's capacitive make rating is not read (TE refused the download): its 100 A continuous rating stands in")
+                 f"Without pre-charge it was up to {v / r_src:.0f} A, against the sheet's 600 A make-only rating for just {mb['make_only_600a_cycles']} cycles. "
+                 f"The 50 A rating is for {mb['make_break_50a_400v_cycles']:,} cycles at 400 V; at 48 V it is easier still")
     FINDINGS.append(dict(group="4 Relay", item="Pre-charge resistor: energy per charge and peak power (47 Ohm TO-220, 20 W class)", value=_r(0.5 * c * v * v), limit=None, margin=None,
                          target=1.5, status="unknown", confidence="medium", inputs=["repo", "unknown"], source=src,
                          note=f"{0.5 * c * v * v:.2f} J per charge at 48 V with 1000 uF (more with the motors' capacitance, bench B5), {p_start:.0f} W at the first instant. "
@@ -528,16 +530,35 @@ def check_relay(runs):
                               "MyActuator gives no figure; bench B5 measures it"))
     n = runs[("0.67", "low_fresh_hot")]
     ok = ~n["collapse"]
-    verdict(rms(n["i_pack"][ok]), PR.v(PR.RELAY["rated_a"]), ["repo", "approximate"], item="Relay continuous current (pack RMS, walk 0.67 m/s, 40 V) vs 100 A", group="4 Relay",
-            source="walker 0.67 m/s, collapsed steps left out", note=f"peaks reach {np.nanmax(n['i_pack'][ok]):.0f} A for milliseconds; the 100 A is a continuous rating, the LEV100's short-time rating is not in the repo")
+    verdict(rms(n["i_pack"][ok]), PR.v(PR.RELAY["rated_a"]), ["sheet", "approximate"], item="Relay continuous current (pack RMS, walk 0.67 m/s, 40 V) vs 100 A", group="4 Relay",
+            source="walker 0.67 m/s, collapsed steps left out", note=f"peaks reach {np.nanmax(n['i_pack'][ok]):.0f} A for milliseconds. Sheet: 100 A continuous with an 8.4 mm2 (8 AWG) conductor, 200 A for 3 minutes; "
+                 "a 10 AWG lead runs the terminals a little hotter, far below that at this current")
     FINDINGS.append(dict(group="4 Relay", item="Pre-charge sequencing: what holds the relay open until the bus is charged", value=None, limit=None, margin=None, target=1.5,
                          status="pass", confidence="medium", inputs=["repo"], source="R2 POWER_BOARD.md, Pre-charge sequencing",
                          note=f"R2's sequencer closes the 47 Ohm path first and the main coil only at 95 % and after {PR.v(PC['min_ms']):.0f} ms, then opens the pre-charge relay "
                               f"{PR.v(PC['overlap_ms']):.0f} ms later; a 2 s timeout opens everything. The stop loop feeds both coils in series with the controller's switches, "
                               "so stop cuts both in hardware and the pre-charge path cannot keep the motor line live while stopped. Design only: firmware and the bench check (B5) are open"))
-    FINDINGS.append(dict(group="4 Relay", item="Relay contact rating at 48 V DC (make, break, capacitive inrush) and coil drop-out", value=None, limit=None, margin=None,
-                         target=1.5, status="unknown", confidence="low", inputs=["unknown"], source="TE LEV100A4ANG sheet: TE refused the download (403)",
-                         note="read the TE sheet. Pre-charge now limits the make current to about 15 A (row above), so the open question is mainly break and drop-out"))
+    te = "TE LEV100 sheet p.5 (Farnell copy)"
+    i_break = float(np.nanmax(n["i_pack"][ok]))
+    verdict(i_break, 200.0, ["sheet", "approximate"], item="Relay breaking the motor line on a stop at the worst moment (walker peak, 40 V) vs the 200 A make/break rating",
+            group="4 Relay", source="walker 0.67 m/s; " + te,
+            note=f"{i_break:.0f} A at the walker's peak; S3a's peak is 78 A. Sheet, at 400 V: 200 A make/break for {mb['make_break_200a_400v_cycles']} cycles, 100 A for "
+                 f"{mb['make_break_100a_400v_cycles']:,}, 50 A for {mb['make_break_50a_400v_cycles']:,}; at 48 V the arc is far shorter, so life is longer (not printed). "
+                 "A stop usually breaks far less: kokalos damps 2-4 ms before the contacts open (8 Stop)")
+    i_short = PR.v(PR.V_FULL) / M.pack_r("fresh")
+    k = i_short / PR.v(PR.MAIN_FUSE_A)
+    FINDINGS.append(dict(group="4 Relay", item="Relay carrying a short on the motor side until the main fuse opens", value=_r(i_short), limit=None, margin=None, target=2.0,
+                         status="unknown", confidence="medium", inputs=["sheet", "assumption"], source=te + "; OptiFuse MIDA sheet",
+                         note=f"{i_short:.0f} A ({k:.1f}x the MIDA-50A, which opens in 0.1-1 s at 5x by its sheet). The LEV100 sheet gives {mb['short_circuit_half_cycle_a']:.0f} A for half a "
+                              f"60 Hz cycle (8.3 ms) and 200 A for 3 minutes; nothing covers {i_short:.0f} A for up to 1 s, and 1,000 A break-only is rated for {mb['break_only_1000a_400v_cycles']} cycles. "
+                              "Expect contact wear or welding after such a fault: replace or test the relay after any short"))
+    verdict(12.0, PR.v(PR.RELAY["pickup_hot_v"]), ["sheet"], kind="min", item="Relay coil: 12 V supply vs the LEV100's 9.6 V maximum pick-up at 85 C", group="4 Relay", source=te + "; DDR-15L-12",
+            note="the coil closes reliably from the DDR-15's 12 V with 1.25x in hand at 85 C (8 V at 20 C: 1.5x). Coil wire drop from the power board to the chest is not counted")
+    verdict(12.0, PR.v(PR.RELAY["coil_max_v"]), ["sheet"], item="Relay coil: 12 V supply vs the 16 V maximum coil voltage", group="4 Relay", source=te + "; DDR-15L-12")
+    FINDINGS.append(dict(group="4 Relay", item="Relay coil drop-out: what opens the relay", value=PR.v(PR.RELAY["dropout_v"]), limit=None, margin=None, target=1.5,
+                         status="pass", confidence="high", inputs=["sheet"], source=te,
+                         note=f"the contacts open only when the coil falls under {PR.v(PR.RELAY['dropout_v']):.1f} V. A sag of the 12 V supply does not open it; only the stop loop opening "
+                              f"or the DDR-15 stopping (a bus dip past its 16 ms hold-up, 6 Converters) does. Release time {PR.v(PR.RELAY['dropout_ms']):.0f} ms"))
     return DETAILS["precharge"]
 
 
@@ -761,10 +782,12 @@ def check_can():
 def check_stop():
     S = PR.STOP
     sw = PR.v(S["software_damp_ms"])
-    FINDINGS.append(dict(group="8 Stop", item="Order of events after the stop button", value=None, limit=None, margin=None, target=1.5, status="unknown", confidence="medium",
-                         inputs=["repo", "unknown"], source="humanoidWiring.ts STOP; LEV100 drop-out not in the repo",
-                         note=f"theseus damps every motor {sw[0]:.0f}-{sw[1]:.0f} ms after the button (with the planned second contact). The relay opens after its drop-out time "
-                              "(unknown; a coil diode slows it). From then on damping pushes power into a bus with no battery (see 5 Regen): the brake resistor must work then."))
+    rel = PR.v(PR.RELAY["dropout_ms"])
+    FINDINGS.append(dict(group="8 Stop", item="Order of events after the stop button (value = relay release ms, limit = latest damping start ms)", value=rel, limit=sw[1], margin=None, target=1.5,
+                         status="pass", confidence="medium", inputs=["repo", "sheet"], source="humanoidWiring.ts STOP; TE LEV100 sheet p.5",
+                         note=f"theseus damps every motor {sw[0]:.0f}-{sw[1]:.0f} ms after the button (with the planned second contact); the stop loop cuts the coil at once and the "
+                              f"contacts open about {rel:.0f} ms later (sheet release time; longer with a plain diode across the coil, bench B7). So damping starts with the battery still "
+                              "connected, and the brake resistor takes over when the relay opens (5 Regen). The order holds as long as the release stays slower than 4 ms"))
     c = PR.v(PR.BUS_CAP_UF) * 1e-6
     idle = 20 * PR.v(PR.DRIVER_STANDBY_W)
     v0 = PR.v(PR.V_CHARGE_LIMIT)

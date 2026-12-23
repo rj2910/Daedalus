@@ -2100,19 +2100,20 @@
  },
  {
   "group": "4 Relay",
-  "item": "Main relay inrush when it closes after pre-charge (5 % of 48 V left, fresh pack)",
+  "item": "Main relay inrush when it closes after pre-charge (5 % of 48 V left, fresh pack) vs the LEV100's 50 A make/break rating",
   "value": 14.5,
-  "limit": 100.0,
-  "margin": 6.9,
+  "limit": 50.0,
+  "margin": 3.45,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
   "inputs": [
    "assumption",
-   "repo"
+   "repo",
+   "sheet"
   ],
-  "source": "R2 POWER_BOARD.md pre-charge sequencing; RC charge of the bus",
-  "note": "The sequencer closes at 95 % and no sooner than 150 ms: at 1000 uF the 150 ms floor governs (95 % at 141 ms), 4.1 % left, 11.9 A; with the motors' own capacitance (unknown) the 95 % rule caps it at 14.5 A through 166 mOhm. Without pre-charge it was up to 290 A. The LEV100's capacitive make rating is not read (TE refused the download): its 100 A continuous rating stands in"
+  "source": "R2 POWER_BOARD.md pre-charge sequencing; RC charge of the bus; TE LEV100 sheet p.5",
+  "note": "The sequencer closes at 95 % and no sooner than 150 ms: at 1000 uF the 150 ms floor governs (95 % at 141 ms), 4.1 % left, 11.9 A; with the motors' own capacitance (unknown) the 95 % rule caps it at 14.5 A through 166 mOhm. Without pre-charge it was up to 290 A, against the sheet's 600 A make-only rating for just 25 cycles. The 50 A rating is for 50,000 cycles at 400 V; at 48 V it is easier still"
  },
  {
   "group": "4 Relay",
@@ -2173,10 +2174,10 @@
   "confidence": "medium",
   "inputs": [
    "approximate",
-   "repo"
+   "sheet"
   ],
   "source": "walker 0.67 m/s, collapsed steps left out",
-  "note": "peaks reach 114 A for milliseconds; the 100 A is a continuous rating, the LEV100's short-time rating is not in the repo"
+  "note": "peaks reach 114 A for milliseconds. Sheet: 100 A continuous with an 8.4 mm2 (8 AWG) conductor, 200 A for 3 minutes; a 10 AWG lead runs the terminals a little hotter, far below that at this current"
  },
  {
   "group": "4 Relay",
@@ -2195,18 +2196,80 @@
  },
  {
   "group": "4 Relay",
-  "item": "Relay contact rating at 48 V DC (make, break, capacitive inrush) and coil drop-out",
-  "value": null,
+  "item": "Relay breaking the motor line on a stop at the worst moment (walker peak, 40 V) vs the 200 A make/break rating",
+  "value": 114.4,
+  "limit": 200.0,
+  "margin": 1.749,
+  "target": 2.0,
+  "status": "marginal",
+  "confidence": "medium",
+  "inputs": [
+   "approximate",
+   "sheet"
+  ],
+  "source": "walker 0.67 m/s; TE LEV100 sheet p.5 (Farnell copy)",
+  "note": "114 A at the walker's peak; S3a's peak is 78 A. Sheet, at 400 V: 200 A make/break for 500 cycles, 100 A for 6,000, 50 A for 50,000; at 48 V the arc is far shorter, so life is longer (not printed). A stop usually breaks far less: kokalos damps 2-4 ms before the contacts open (8 Stop)"
+ },
+ {
+  "group": "4 Relay",
+  "item": "Relay carrying a short on the motor side until the main fuse opens",
+  "value": 304.3,
+  "limit": null,
+  "margin": null,
+  "target": 2.0,
+  "status": "unknown",
+  "confidence": "medium",
+  "inputs": [
+   "sheet",
+   "assumption"
+  ],
+  "source": "TE LEV100 sheet p.5 (Farnell copy); OptiFuse MIDA sheet",
+  "note": "304 A (6.1x the MIDA-50A, which opens in 0.1-1 s at 5x by its sheet). The LEV100 sheet gives 1250 A for half a 60 Hz cycle (8.3 ms) and 200 A for 3 minutes; nothing covers 304 A for up to 1 s, and 1,000 A break-only is rated for 25 cycles. Expect contact wear or welding after such a fault: replace or test the relay after any short"
+ },
+ {
+  "group": "4 Relay",
+  "item": "Relay coil: 12 V supply vs the LEV100's 9.6 V maximum pick-up at 85 C",
+  "value": 12.0,
+  "limit": 9.6,
+  "margin": 1.25,
+  "target": 1.5,
+  "status": "marginal",
+  "confidence": "high",
+  "inputs": [
+   "sheet"
+  ],
+  "source": "TE LEV100 sheet p.5 (Farnell copy); DDR-15L-12",
+  "note": "the coil closes reliably from the DDR-15's 12 V with 1.25x in hand at 85 C (8 V at 20 C: 1.5x). Coil wire drop from the power board to the chest is not counted"
+ },
+ {
+  "group": "4 Relay",
+  "item": "Relay coil: 12 V supply vs the 16 V maximum coil voltage",
+  "value": 12.0,
+  "limit": 16.0,
+  "margin": 1.333,
+  "target": 1.5,
+  "status": "marginal",
+  "confidence": "high",
+  "inputs": [
+   "sheet"
+  ],
+  "source": "TE LEV100 sheet p.5 (Farnell copy); DDR-15L-12",
+  "note": ""
+ },
+ {
+  "group": "4 Relay",
+  "item": "Relay coil drop-out: what opens the relay",
+  "value": 1.2,
   "limit": null,
   "margin": null,
   "target": 1.5,
-  "status": "unknown",
-  "confidence": "low",
+  "status": "pass",
+  "confidence": "high",
   "inputs": [
-   "unknown"
+   "sheet"
   ],
-  "source": "TE LEV100A4ANG sheet: TE refused the download (403)",
-  "note": "read the TE sheet. Pre-charge now limits the make current to about 15 A (row above), so the open question is mainly break and drop-out"
+  "source": "TE LEV100 sheet p.5 (Farnell copy)",
+  "note": "the contacts open only when the coil falls under 1.2 V. A sag of the 12 V supply does not open it; only the stop loop opening or the DDR-15 stopping (a bus dip past its 16 ms hold-up, 6 Converters) does. Release time 10 ms"
  },
  {
   "group": "5 Regen",
@@ -2960,19 +3023,19 @@
  },
  {
   "group": "8 Stop",
-  "item": "Order of events after the stop button",
-  "value": null,
-  "limit": null,
+  "item": "Order of events after the stop button (value = relay release ms, limit = latest damping start ms)",
+  "value": 10.0,
+  "limit": 4.0,
   "margin": null,
   "target": 1.5,
-  "status": "unknown",
+  "status": "pass",
   "confidence": "medium",
   "inputs": [
    "repo",
-   "unknown"
+   "sheet"
   ],
-  "source": "humanoidWiring.ts STOP; LEV100 drop-out not in the repo",
-  "note": "theseus damps every motor 2-4 ms after the button (with the planned second contact). The relay opens after its drop-out time (unknown; a coil diode slows it). From then on damping pushes power into a bus with no battery (see 5 Regen): the brake resistor must work then."
+  "source": "humanoidWiring.ts STOP; TE LEV100 sheet p.5",
+  "note": "theseus damps every motor 2-4 ms after the button (with the planned second contact); the stop loop cuts the coil at once and the contacts open about 10 ms later (sheet release time; longer with a plain diode across the coil, bench B7). So damping starts with the battery still connected, and the brake resistor takes over when the relay opens (5 Regen). The order holds as long as the release stays slower than 4 ms"
  },
  {
   "group": "8 Stop",

@@ -105,16 +105,23 @@ def motor_power(tr, case, v_motor=None):
         if mid in PR.MOTORS:
             m = PR.MOTORS[mid]
             clipped[n] = float((np.abs(T) > m.peak_nm).mean())
-            Tc = np.clip(T, -m.peak_nm, m.peak_nm)
             volts = case["ocv"] if v_motor is None else np.nan_to_num(v_motor[n], nan=0.5 * case["ocv"])
-            cap = M.line_torque(m, W, volts)
-            push = Tc * W > 0
-            line_cut[n] = float((push & (np.abs(Tc) > cap)).mean())
-            Tc = np.where(push, np.sign(Tc) * np.minimum(np.abs(Tc), cap), Tc)
+            Tc, cap, cut = driver_torque(m, T, W, volts)
+            line_cut[n] = float(cut.mean())
             p[n] = M.input_power(m, Tc, W, winding_c=case["wind_c"])
         elif mid == "feetech-sts3250":
             servo_i[n] = M.sts3250_current(T, W)
     return p, clipped, servo_i, line_cut
+
+
+def driver_torque(m, T, W, volts):
+    """The torque the driver gives for asked torque T at speed W with `volts` at the motor: clipped at the motor's peak and,
+    when pushing, at its torque-speed line. Returns (torque, line torque available, where the line cut it)."""
+    Tc = np.clip(T, -m.peak_nm, m.peak_nm)
+    cap = M.line_torque(m, W, volts)
+    push = Tc * W > 0
+    cut = push & (np.abs(Tc) > cap)
+    return np.where(push, np.sign(Tc) * np.minimum(np.abs(Tc), cap), Tc), cap, cut
 
 
 def aux_power(servo_i):
@@ -139,20 +146,24 @@ def brake():
     return (PR.v(PR.BRAKE["on_v"]), PR.v(PR.BRAKE["r_ohm"]) + PR.v(PR.BRAKE["fet_mohm"]) / 1000)
 
 
-def isolated_bus(p_net, dt, v0, r_ohm=None):
+def isolated_bus(p_net, dt, v0, r_ohm=None, trace=False):
     """The motor side with the pack not taking charge (battery board refusing it, or the relay open), R2's brake on it.
     C dV/dt = -P/V - brake - bleed, the comparator's 51/52 V hysteresis kept; 5 us steps while power comes back (so the bus
     cannot jump past the comparator in one step), 200 us otherwise. Power drawn (P > 0) still comes
     from the pack (its discharge path conducts), so V does not fall under v0. Returns the highest V, the energy into the
-    resistor and the switch, and the longest time the switch stays on in one go."""
+    resistor and the switch, and the longest time the switch stays on in one go.
+    trace=True also returns, per step of p_net, the highest V in the step (v_trace) and the brake current averaged over it
+    (i_brake_trace): the same numbers, kept for export_power3d.py."""
     B = PR.BRAKE
     c = PR.v(PR.BUS_CAP_UF) * 1e-6
     r, rf = (r_ohm or PR.v(B["r_ohm"])), PR.v(B["fet_mohm"]) / 1000
     von, voff, rb = PR.v(B["on_v"]), PR.v(B["off_v"]), PR.v(PR.PRECHARGE["bleed_ohm"])
     vv, on, vmax, e_r, e_f, run, best = v0, False, v0, 0.0, 0.0, 0.0, 0.0
+    tv, ti = [], []
     for pw in np.nan_to_num(np.asarray(p_net, float)):
         sub = max(1, int(round(dt / (5e-6 if pw < 0 else 2e-4))))
         h = dt / sub
+        sv, sq = vv, 0.0
         for _ in range(sub):
             on = vv >= von or (on and vv > voff)
             ib = vv / (r + rf) if on else 0.0
@@ -162,7 +173,14 @@ def isolated_bus(p_net, dt, v0, r_ohm=None):
             e_f += ib * ib * rf * h
             run = run + h if on else 0.0
             best = max(best, run)
-    return dict(v_max=vmax, e_res_j=e_r, e_fet_j=e_f, p_avg_w=e_r / (len(p_net) * dt), longest_on_s=best)
+            sv, sq = max(sv, vv), sq + ib * h
+        if trace:
+            tv.append(sv)
+            ti.append(sq / dt)
+    out = dict(v_max=vmax, e_res_j=e_r, e_fet_j=e_f, p_avg_w=e_r / (len(p_net) * dt), longest_on_s=best)
+    if trace:
+        out.update(v_trace=np.array(tv), i_brake_trace=np.array(ti))
+    return out
 
 
 def housing_peak_c(e_j, dur_s, gap_s, n):
@@ -208,12 +226,13 @@ def run_case(tr, case_name):
     fs = feeds()
     vm, net = None, None
     for _ in range(3):
+        vm_used = vm
         p, clipped, servo_i, line_cut = motor_power(tr, case, vm)
         p_aux, i12 = aux_power(servo_i)
         p_aux = np.broadcast_to(p_aux, tr["t"].shape).astype(float)
         net = M.solve_network(p, fs, case["ocv"], M.pack_r(case["cell"]), case["wire_c"], p_aux, brake())
         vm = net["v_motor"]
-    net.update(p_motor=p, clipped=clipped, line_cut=line_cut, i12=i12, p_aux=p_aux, feeds=fs)
+    net.update(p_motor=p, clipped=clipped, line_cut=line_cut, i12=i12, p_aux=p_aux, feeds=fs, v_used=vm_used)
     return net
 
 

@@ -11,6 +11,7 @@ on:
       - "sim/walk_zmp_streamlined.json"
       - "sim/humanoid_streamlined/**"
       - "portal/src/data/humanoidCables.json"
+      - "portal/src/data/power3d/**"
       - "spec/examples/humanoid_streamlined.robot.json"
       - "engine/ankle/rsu.py"
       - ".github/workflows/electrical.yml"
@@ -29,3 +30,5 @@ jobs:
         run: uv run --python 3.12 tools/electrical/capture_zmp.py
       - name: Validation cases and all checks
         run: uv run --python 3.12 tools/electrical/run_all.py --check
+      - name: Power in 3D export matches the model (portal/src/data/power3d)
+        run: uv run --python 3.12 tools/electrical/export_power3d.py --check

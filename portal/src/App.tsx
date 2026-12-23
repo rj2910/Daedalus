@@ -109,7 +109,7 @@ export default function App() {
         </AnimatePresence>
       </main>
       <footer className="mx-auto mt-16 max-w-[1440px] px-6 text-xs text-muted-foreground">
-        The streamlined humanoid's figures come from its CAD model, the sizing engine and simulation; it is not built yet. The interview, the arm's prices and the training curve are sample data.
+        The streamlined humanoid's figures come from its CAD model, the sizing engine and simulation; it is not built yet. The interview and the arm's prices are sample data.
       </footer>
     </div>
     </MotionConfig>

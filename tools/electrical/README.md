@@ -35,7 +35,7 @@ the inrush and clamp transients once the parts are chosen.
 | Servo currents, protections | Feetech STS3250 specification A/0, section 5 |
 | Feeds: wire size, fuse, route, slack, branch | `portal/src/data/humanoidCables.json` (16 feeds) |
 | Cell resistance and charge current; main fuse opening times and interrupting rating; coil supply switch-off, hold-up and start-up | Maker sheets downloaded 23 Dec with the owner's yes, git-ignored in `vendor/datasheets/` (URL, size and sha256 in `params.py`): Molicel P50B v1.1, OptiFuse MIDA Rev N, Mean Well DDR-15 (2026-03-31) |
-| Battery, fuses, relay, coil supply, computer (the rest) | `portal/src/data/humanoidParts.ts`, `humanoidWiring.ts`. The Littelfuse 997 and TE LEV100 sheets were refused by the makers' sites (HTTP 403) and are not read |
+| Battery, fuses, relay, coil supply, computer (the rest) | `portal/src/data/humanoidParts.ts`, `humanoidWiring.ts`. The TE LEV100 figures come from TE's own sheet (Farnell's copy). The Littelfuse 997 sheet is not read |
 | Stop chain timings | `humanoidWiring.ts` STOP (theseus a839184, kokalos 24f9b75) |
 | CAN lines, chains, lengths | `humanoidCables.json` lines and bus segments; `humanoidWiring.ts` BUS |
 | Brake resistor, pre-charge, 12 V and 6 V converters, charge limit, walking floor | Build round 2, Daedalus PR #51 (472990a): `handoff/streamlined/POWER_BOARD.md`, `HANDOFF.md` (cited "R2") |
@@ -143,7 +143,8 @@ The model now has:
 
 `EXTRA_FEEDS` in `params.py` is where round 2's pelvis leg board goes when it comes: two 12 AWG pairs over a cable drum.
 
-Totals: before round 2, fail 25, marginal 22, unknown 48, pass 156. Now fail 48, marginal 30, unknown 46, pass 182. Most of
+Totals: before round 2, fail 25, marginal 22, unknown 48, pass 156. Now fail 48, marginal 33, unknown 45, pass 184, with the TE
+relay sheet folded in (see Datasheets). Most of
 the new fails come from two new things: the 42 V floor cases and the Bel's 33 V stop. Neither was checked before.
 
 | Check | Before round 2 | Now |
@@ -155,7 +156,11 @@ the new fails come from two new things: the 42 V floor cases and the Bel's 33 V 
 | Stop with the relay open, damping 436-475 W | 55 V in 0.6 ms, **fail** | Brake takes 9 A of its 43 A, bus held at 51-52 V: **pass** (4.7x walker, 5.2x S3a) |
 | S3a walking, pack refusing charge | 53.2 V, **marginal** | 49.4-51.0 V, **pass** |
 | Knee over rated speed above 48 V | **fail** | **pass**: the pack is never above 48 V (but this depends on the charger's setting) |
-| Inrush when the relay closes | up to 290 A, unknown | 14.5 A at most, **pass** (6.9x against 100 A; the LEV100's make rating is still unread) |
+| Inrush when the relay closes | up to 290 A, unknown | 14.5 A at most against the LEV100's 50 A make/break, **pass** (3.4x). Without pre-charge, 290 A would be against a 600 A make-only rating good for 25 cycles |
+| Relay breaking at the worst moment | unknown | Walker peak 114 A against 200 A make/break (500 cycles at 400 V): **marginal** (1.75). S3a's peak is 78 A |
+| Relay carrying a short until the main fuse opens | unknown | 304 A for up to 1 s: the sheet covers 1,250 A for 8.3 ms and 200 A for 3 minutes, nothing in between: **unknown**. Test or replace the relay after any short |
+| Relay coil from the 12 V supply | unknown | Pick-up 9.6 V max at 85 C: 1.25x, **marginal**; 16 V maximum: 1.33x, **marginal**. Drop-out 1.2 V: a sag of the 12 V does not open it |
+| Stop order | unknown | Damping at 2-4 ms, contacts open about 10 ms after the button (sheet release time): **pass**. A plain coil diode lengthens it (bench B7) |
 | Pre-charge sequencing | nothing delays the close, unknown | R2's sequencer, both coils in the stop loop: **pass** (design; firmware and bench open) |
 | Pre-charge relay | - | 1.02 A against 5 A, **pass** |
 | Brake energy, walker fall (pack refusing) | - | 43 J against 500 J, **pass**. The housing rises about 1.7 C |
@@ -240,8 +245,9 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 **Pass with margin**
 - Every feed's wire heating: current margin 2.5x or more, even at 100 C in 40 C air with a 105 C cable.
 - Every feed's drop: 1.1 V or less at peak.
-- Relay continuous current: 3.1x.
-- Inrush when the relay closes after pre-charge: 14.5 A at most, 6.9x. Pre-charge relay: 4.9x.
+- Relay continuous current: 3.1x against the sheet's 100 A.
+- Inrush when the relay closes after pre-charge: 14.5 A at most against the 50 A make/break rating, 3.4x. Pre-charge relay: 4.9x.
+- Stop order: kokalos damps at 2-4 ms, the relay opens about 10 ms after the button (TE sheet).
 - Fault current against the branch fuses' 1 kA breaking capacity: 3.9x or more.
 - A short right after the main fuse: 304 A at 50.4 V against the MIDA's 1 kA at 58 V DC, 3.3x. Round 2 corrected
   `humanoidParts.ts` to 1 kA.
@@ -249,11 +255,13 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 - Brake energy in the walker's fall: 43 J against 500 J.
 
 **Unknown, and why**
-- Branch fuse trips and coordination: the Littelfuse 997 sheet was refused by its site (403).
+- Branch fuse trips and coordination: the Littelfuse 997 sheet was refused by Littelfuse's site (403), and Arrow's copy did not
+  answer (the server did not respond to the HEAD request).
   - The weakest fault (cold pack, ankle feed) is 96 A: 3.8x its 25 A fuse and 1.9x the 50 A main.
   - The MIDA sheet says the main needs at least 1.9 s to open at that current. The branch fuse must clear well inside that,
     but whether it does needs the 997 curve.
-- The relay's break and drop-out figures (TE sheet refused, 403).
+- The relay carrying a 304 A short for up to 1 s until the main fuse opens: no point on the TE sheet covers it. The sheet
+  gives no contact resistance and no 48 V switching figures (only 400 V).
 - The pre-charge resistor's pulse rating (the part is not named):
   - 1.15 J per charge.
   - **98 J** if the motor side is shorted and the 2 s timeout runs out. If that is too much for the part, the sequencer can
@@ -335,6 +343,8 @@ place of the cited or assumed value.
 6. **B6 heat**: thermocouple on the hip pitch and knee feeds and the board while walking on the gantry for 10 minutes.
 7. **B7 stop chain**: button, then coil, then contacts, timed with a scope.
    - Repeat while kokalos damps a leg that is swinging, the pack disconnected after the relay. Watch the bus voltage.
+   - The sheet's release time is 10 ms. Measure it with the coil suppression as built: a plain diode makes it longer.
+   - Check the coil voltage at the relay (after the wire from the power board) against the 9.6 V hot pick-up.
 8. **B8 CAN**:
    - 60 Ohm across CAN_H to CAN_L on each line, power off.
    - At 500 Hz, measure the real time per motor on can0 and can1 (kokalos timer). Over 75 %: move hip yaw to can5.
@@ -364,12 +374,13 @@ committed). URL, size and sha256 for each are in `params.py`:
 - OptiFuse MIDA Rev N (897,886 bytes): opening times and interrupting rating.
 - Mean Well DDR-15 (690,943 bytes): 17 V switch-off, 16 ms hold-up, 120 + 85 ms start.
 
-Refused by the maker's site (HTTP 403), not read:
-- Littelfuse 997 MINI 58V: curves, I2t.
-- TE LEV100: make/break, drop-out.
-
-Either the owner saves them from a browser into `vendor/datasheets/` (`littelfuse-997.pdf`, `te-lev100.pdf`), or the named
-distributor copies are used.
+Both makers' own sites refused the other two (HTTP 403). With the owner's yes, the distributor copies were tried (23 Dec):
+- **TE LEV100**, from Farnell (162,501 bytes; `vendor/datasheets/te-lev100.pdf`): Tyco Electronics (TE) KILOVAC LEV100 Series,
+  document 6-1773450-9, TE's own sheet. Read: coil pick-up 8 V (9.6 V max at 85 C), drop-out 1.2 V, 16 V maximum; operate
+  25 ms; release 10 ms; 100 A continuous and 200 A for 3 minutes; make/break ratings at 400 V; 1,250 A short circuit for half a cycle.
+- **Littelfuse 997 MINI 58V**, from Arrow: the server did not answer (an HTTP/2 stream error, then a 30 s timeout on the HEAD
+  request). Stopped there, as asked. The branch-fuse curves, I2t, and the order between the branch and main fuses at 96 A
+  stay unknown.
 
 The jax/brax packages for S3a's traces were approved and used (23 Dec).
 

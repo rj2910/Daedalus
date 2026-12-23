@@ -34,15 +34,33 @@ with where it comes from. Nothing is bought, laid out or tested.
 | Pre-charge | A small relay and a 47 Ω resistor across the main relay, run by a sequencer (below). Today, with no pre-charge, closing the relay draws up to about 260 A | 260 A, 141 ms: electrical model (#48) |
 | Motor bus | 1000 µF 100 V capacitor, TVS clamp, a 10 kΩ 1 W bleed resistor, and the brake switch (below) | 52 V: connection plan and electrical model (#48) |
 | Feeds | 7 MINI 58 V fuses in PCB holders: the waist pair, both shoulders, both arms (sizes as in the feed table), and two 30 A for the leg board's supply pairs. Feed wires soldered to pads, with tie slots for strain relief. (Until 23 Dec all 16 motor feeds were here; see the leg board below) | fuses: Littelfuse 997 series (parts list); sizes: feed table |
-| 12 V | Bel Power SQE48T20120 eighth brick: 36 to 75 V in (80 V continuous, 100 V for 100 ms at most), 12 V 20 A, 240 W, 94.2 % at 48 V; 11.18 mm tall, 32 g. It starts at about 35 V and stops below about 33 V. For the wrist and neck servos (10 to 15 A in use) and the 6 V module | Bel's datasheet, `vendor/bel/SQE48T20120_DS.pdf` (downloaded 23 Dec with the owner's yes) |
-| 6 V | Pololu D42V110F6, fed from the 12 V line: 6 to 60 V in, 6 V 11 A (at 42 V in), 31.8 × 43.2 × 9 mm, four M2 holes. For the finger servos | Pololu product page, read 23 Dec |
+| 12 V | **Changed 23 Dec (owner, electrical round 2): a wide-input brick.** Proposed: Bel Power UIQ48T20120 quarter brick, 18 to 75 V in (100 V for 100 ms), 12 V 20 A, 240 W, 92.5 %. Backup: Delta Q36SR12020 (18 to 75 V, 240 W, 93 %; 30-week lead on Digi-Key). Its datasheet is asked for: mass, height, turn-on and turn-off voltages, hold-up and current limit are not read yet. It replaces the Bel SQE48T20120 (36 to 75 V in, stops below about 33 V), which dropped out in every 40 V and 42 V case: S3a's bus at the 42 V floor dips to 23.0 V (aged cells) and 21.9 V (cold) for 8 to 38 ms, and to 20.9 V at 40 V cold. An 18 V brick rides all of these; only the model's collapse steps (0.4 to 0.7 % of steps, cold) go lower. For the wrist and neck servos (10 to 15 A in use) and the 6 V module | Search pages of Bel's and Delta's datasheets, 23 Dec; datasheet download asked for |
+| 6 V | **Changed 23 Dec (owner): a 15 A module.** Proposed: Pololu D24V150F6, fed from the 12 V line: 4.5 to 40 V in, 6 V ±4 %, 15 A typical (falling with input voltage and heat: Pololu's graph), current limit about 32 A, over-temperature and short-circuit protection, reverse-voltage protection, 43.2 × 31.8 × 11 mm, four M2 holes on 1.53 × 1 in. It replaces the D42V110F6 (11 A), which all 12 fingers blocked (14.4 A) would overload. Pololu marks the D24V150F6 "rationed" and points to the D42V110F6 as the newer family. With the stall rule below the fingers stay well under 15 A; without it, all blocked is 1.04x | Pololu product page, read 23 Dec |
 | Computer | Always on. **Proposed 23 Dec:** Mean Well RSDW40G-12, 18-75 V in, 12 V 3.33 A (40 W), 2 × 1 inch board mount, in the eighth-brick space kept for it. Its datasheet is not read yet (figures from distributor pages). The kit's DC jack J16 takes 9-20 V (NVIDIA SP-11324-001 v1.3, p27; a 19 V supply comes with it): 12 V sits in the middle. The kit draws 7 to 25 W plus its USB loads, so 40 W leaves about 1.4x. It must ride the same sags as the relay coil supply (18 V minimum in; S3a's lowest bus at the 42 V floor is 21.9 V cold) | NVIDIA carrier spec, read 23 Dec |
 
 **Board:** two-layer FR4, 4 oz copper, 176 × 90 mm. The 48 V input and the feed side carry up to 50 A, so they need wide pours, or a
 copper bar along the fuse rows.
 
-**Mass:** 0.22 kg allowance (0.25 until the leg board took nine fuses), set by us, not weighed or taken from datasheets: the board 0.07 kg, the rest its parts. The estimate
+**Mass:** 0.26 kg allowance (0.25 at first, 0.22 once the leg board took nine fuses, 0.26 with the 12 V quarter brick, whose mass is not read yet), set by us, not weighed or taken from datasheets: the board 0.07 kg, the rest its parts. The estimate
 went from 44.9 to 45.2 kg with it.
+
+## Servo stall rule (requirement for theseus; owner's decision, 23 Dec)
+
+From the electrical round 2 (`tools/electrical/results/`): each finger servo (Feetech STS3032, 6 V) draws about 1.2 A blocked, all 12
+14.4 A; each wrist or neck servo (STS3250, 12 V) about 4.2 A blocked, all 8 33.6 A. Everything blocked at once is 41.6 A on the 12 V line
+(the fingers through the 6 V module count about 8.0 A there).
+
+The rule, in theseus's servo loop, per servo:
+- **Fingers:** if a finger's current stays over **0.8 A for 0.3 s**, set its torque limit to **30 %** (it then holds, at about 0.36 A).
+  Full torque again on the next open command, or after 2 s with the current under 0.4 A.
+- **Wrist and neck:** the same, over **3.0 A for 0.3 s**, torque limit **40 %** (about 1.7 A blocked).
+- Report every easing to the log, with the servo and the time.
+
+What it covers:
+- Fingers: all 12 eased is about 4.3 A at 6 V against the D24V150F6's 15 A (3.5x). Before they ease (0.3 s), 14.4 A, 1.04x.
+- 12 V line, everything blocked: once eased, 8 × 1.7 A + 2.4 A = 15.8 A against 20 A (1.27x). **In the first 0.3 s it is 41.6 A, and
+  neither the rule nor the 20 A brick covers that:** the brick would go into its current limit and the 12 V servos and fingers drop out
+  until it recovers. The options are with the owner (put to the coordinator, 23 Dec).
 
 ## Leg power board (owner's decision, 23 Dec, revised)
 
@@ -114,14 +132,14 @@ Parts:
 - **Charge to 48.0 V at most (4.0 V a cell).** Set the charger to this. Then the knee motors stay within the MyActuator X10-200 sheet's
   note 2: above 48 V their speed must stay under the rated 74 rpm (7.75 rad/s), and S3a's knees reach 8.3 to 8.6 rad/s.
 - **Until the cells' resistance is measured, don't walk below about 42 V when the battery is cold or aged.**
-- The 12 V brick keeps running down to about 33 V, so it is not the limit.
+- The 12 V brick (18-75 V in, proposed) keeps running down to about 18 V, so it is not the limit.
 
 ## Heat (to check)
 
-In the closed torso, about 18 W in use:
-- the 12 V brick, about 11 W at 15 A;
+In the closed torso, about 20 W in use:
+- the 12 V brick, about 12 W at 15 A (92.5 %; the SQE was about 11 W);
 - the 6 V module, about 3 W;
-- the computer converter, about 3 W.
+- the computer converter (RSDW40G-12, proposed), about 4 W at 30 W out.
 
 Check this on the bench in a closed torso before the first walk. A thin aluminium plate on the bricks, touching the back panel,
 is the first fix.

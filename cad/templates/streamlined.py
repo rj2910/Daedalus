@@ -675,7 +675,7 @@ SPACER_H = 3.0                      # nylon spacers under the boards: the straps
 PB_X0, PB_T = -66.0, 1.6            # back face of the board (5 mm off the panel's inner face, x -71), board thickness (FR4, 4 oz copper)
 PB_Y, PB_Z = 88.0, (1012.0, 1102.0)  # half width; bottom (clear of the battery, top z 1001.8) and top (under the panel's screw strip, 1105)
 PB_HOLES = [(y, z) for y in (-83.0, 83.0) for z in (1017.0, 1097.0)] + [(0.0, 1017.0)]
-PB_KG = 0.22                        # allowance: board 0.07, 12 V brick, computer converter, 6 V module, fuses and holders, capacitor, studs
+PB_KG = 0.26                        # allowance: board 0.07, 12 V quarter brick (was an eighth, 0.22), computer converter, 6 V module, fuses and holders, capacitor, studs
 # Brake resistor (owner's decision 23 Dec, from the electrical model): 1.0 ohm (was 1.2), 50 W aluminium-housed, switched on at 52 V by a
 # MOSFET on the power board, run from the motor side of the relay. Outside the back panel, behind the power board, on 4 mm aluminium
 # spacers so that air passes behind it; a printed vented guard goes over it (not drawn yet). Envelope from RS's listing of the
@@ -688,9 +688,9 @@ BR_KG = 0.04
 LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFETs, resistors) behind the boards
 # Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
 PB_PARTS = [
-    ("12 V converter: eighth brick 36-75 V in, 12 V 20 A (Bel SQE48T20120)", (55.0, 77.8, 1043.5, 1101.9), 12.0),
-    ("computer converter, always on: space for an eighth brick (model after NVIDIA's carrier spec)", (-77.8, -55.0, 1043.5, 1101.9), 12.0),
-    ("6 V finger converter: Pololu D42V110F6 on 3 mm standoffs", (7.0, 50.2, 1044.0, 1075.8), 12.0),
+    ("12 V converter: quarter brick 18-75 V in, 12 V 20 A (Bel UIQ48T20120, proposed; height to confirm)", (51.0, 87.8, 1043.5, 1101.9), 12.7),
+    ("computer converter, always on: 2 x 1 in, 18-75 V in, 12 V 40 W (Mean Well RSDW40G-12, proposed)", (-80.4, -55.0, 1049.0, 1099.8), 12.0),
+    ("6 V finger converter: Pololu D24V150F6 on 3 mm standoffs", (7.0, 50.2, 1044.0, 1075.8), 14.0),
     ("main fuse: MIDI 50 A in a bolt-down holder", (-52.0, -14.0, 1064.0, 1076.5), 20.0),
     ("pre-charge relay", (-12.0, 2.0, 1065.0, 1076.5), 16.0),
     ("1000 uF 100 V capacitor, lying (18 x 36 mm)", (-51.0, -15.0, 1043.5, 1061.5), 18.0),

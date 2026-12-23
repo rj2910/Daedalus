@@ -63,7 +63,7 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
    **Decided 23 Dec (owner):** the torso's lower corners and the waist frame are trimmed where they came down onto the drum in a combined
    lean (up to 18.7 mm at the torso's worst corner), so every pose stays with at least 2 mm; strength rechecked (`CAD_OPEN_ITEMS.md` §5).
    Brake resistor, pre-charge sequencer, bus adapter and hub holes: 23 Dec. Estimate 45.4 kg with the leg board and drum, knee 1.534x. The computer: NVIDIA's holes (92 × 58 mm, M2.5), size and mass are drawn (owner's downloads, 23 Dec); its converter is proposed (Mean Well RSDW40G-12, 12 V); its plugs' and fan's room is open (`CAD_OPEN_ITEMS.md` §5).
-5. Converters chosen 23 Dec, on the power board: 12 V Bel SQE48T20120, 6 V Pololu D42V110F6. The computer's waits for NVIDIA's carrier spec. The sizing check has no fingertip load case.
+5. Converters, on the power board (changed 23 Dec, owner, from the electrical round 2; proposals, datasheets asked for): 12 V Bel UIQ48T20120 (18-75 V in, 20 A), 6 V Pololu D24V150F6 (15 A), computer Mean Well RSDW40G-12 (12 V, 40 W). **Servo stall rule for theseus:** a finger over 0.8 A for 0.3 s eases to 30 % torque, a wrist or neck servo over 3.0 A for 0.3 s to 40 % (`POWER_BOARD.md`). The sizing check has no fingertip load case.
 6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model
    peaks far higher in two points where the servo stand-in is bonded on; not resolved. Printed palm: 10x or better with 2 kg at 2 g.
 7. Walking: see below.

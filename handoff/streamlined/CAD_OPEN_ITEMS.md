@@ -298,9 +298,9 @@ Branch `claude/build-round-2`, the second build round. Everything here is a prop
 
 **Power board** (`cad/templates/streamlined.py` `PB_*`, `power_board()`; circuit in `POWER_BOARD.md`):
 - A custom board, defined by us: main fuse, pre-charge, the 16 fused feeds of the #40 feed table, brake switch, TVS, and the converters
-  (12 V Bel SQE48T20120, 6 V Pololu D42V110F6, and a space for the computer converter).
+  (12 V Bel UIQ48T20120 and 6 V Pololu D24V150F6 since 23 Dec, were SQE48T20120 and D42V110F6; computer converter Mean Well RSDW40G-12).
 - 176 × 90 mm. It stands upright inside the back panel on five M3 × 6 screws into heat-set inserts in printed bosses, and comes off
-  with the panel. 0.25 kg allowed (0.22 kg since the leg board took nine of its fuses).
+  with the panel. 0.25 kg allowed (0.22 kg once the leg board took nine of its fuses, 0.26 kg with the 12 V quarter brick).
 - No clashes at 25 poses. Closest parts: the computer 1.2 mm, the shoulder motors 2.4 mm.
 - Assembly: a new bench step, "Screw the power board into the back panel"; `check.py` 121 moves, 0 blocked; `access.py` 0 blocked
   screws.

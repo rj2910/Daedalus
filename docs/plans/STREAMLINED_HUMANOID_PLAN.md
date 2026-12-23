@@ -140,7 +140,7 @@ Hand estimates from the current sizing report and G1 proportions, at 36-38 kg. T
 
 ## Phase 1 result (18 Dec 2026)
 
-Built in `cad/templates/streamlined.py`; concept covers (pictures only) in `cad/templates/streamlined_concept.py`.
+Built in `cad/templates/streamlined.py`; the finished look (the same robot coloured by material, for the website's pictures) in `cad/templates/streamlined_concept.py`. The styled covers it drew until 23 Dec 2026 are gone: the robot carries only its shin covers.
 
 | Item | Target | Result |
 |---|---|---|

@@ -112,7 +112,7 @@ function ArmKit({ tabs }: { tabs: ReactNode }) {
                 <li key={h.item} className="flex items-center gap-3 py-2.5">
                   <span className="flex-1">{h.item}</span>
                   <span className="font-mono text-xs text-muted-foreground">×{h.qty}</span>
-                  <span className="w-16 text-right font-mono">{usd(h.qty * h.unitUsd)}<CostNote robot="arm" /></span>
+                  <span className="w-20 whitespace-nowrap text-right font-mono">{usd(h.qty * h.unitUsd)}<CostNote robot="arm" /></span>
                 </li>
               ))}
             </ul>

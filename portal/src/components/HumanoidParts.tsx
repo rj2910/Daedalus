@@ -27,7 +27,7 @@ const how = (p: Price, qty: number) => {
 function Row({ p }: { p: Part }) {
   const sum = basket(p.qty, p.price)?.sum ?? null
   return (
-    <li className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3.5 text-sm md:grid-cols-[1.35fr_1.25fr_3rem_9.5rem_6rem] md:items-start">
+    <li className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3.5 text-sm md:grid-cols-[1.35fr_1.25fr_3rem_9.5rem_7.5rem] md:items-start">
       <div className="min-w-0">
         <p className="font-medium">{p.name}</p>
         {p.where && <p className="text-xs text-muted-foreground">{p.where}</p>}
@@ -39,7 +39,7 @@ function Row({ p }: { p: Part }) {
       </div>
       <span className="col-start-2 row-start-1 text-right font-mono md:col-start-auto md:row-start-auto">×{p.qty}</span>
       <span className="col-start-1 text-xs text-muted-foreground md:col-start-auto md:pt-0.5 md:text-right">{p.price ? how(p.price, p.qty) : ''}</span>
-      <span className="col-start-2 text-right font-mono md:col-start-auto">{sum === null ? <span className="font-sans text-xs text-warn">Ask for a quote</span> : <>{money(sum)}<CostNote robot={ROBOT} /></>}</span>
+      <span className="col-start-2 whitespace-nowrap text-right font-mono md:col-start-auto">{sum === null ? <span className="font-sans text-xs text-warn">Ask for a quote</span> : <>{money(sum)}<CostNote robot={ROBOT} /></>}</span>
     </li>
   )
 }

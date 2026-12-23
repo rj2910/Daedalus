@@ -1,6 +1,10 @@
 import { ExternalLink, TriangleAlert } from 'lucide-react'
 import { GlowPill, Panel, PanelTitle } from '@/components/kit'
+import { CostNote } from '@/components/CostNote'
 import { GROUPS, KNOWN_TOTAL, NOT_CHOSEN, SEEN, basket, groupTotal, money, type Link, type Part, type Price } from '@/data/humanoidParts'
+
+/** Its prices, totals and disclaimer come from data/costs.ts under this id. */
+const ROBOT = 'humanoid_streamlined'
 
 const Links = ({ links, of }: { links: Link[]; of: string }) => (
   <span className="flex flex-wrap gap-x-4 gap-y-1">
@@ -23,7 +27,7 @@ const how = (p: Price, qty: number) => {
 function Row({ p }: { p: Part }) {
   const sum = basket(p.qty, p.price)?.sum ?? null
   return (
-    <li className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3.5 text-sm md:grid-cols-[1.35fr_1.25fr_3rem_9.5rem_6rem] md:items-start">
+    <li className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3.5 text-sm md:grid-cols-[1.35fr_1.25fr_3rem_9.5rem_7.5rem] md:items-start">
       <div className="min-w-0">
         <p className="font-medium">{p.name}</p>
         {p.where && <p className="text-xs text-muted-foreground">{p.where}</p>}
@@ -35,7 +39,7 @@ function Row({ p }: { p: Part }) {
       </div>
       <span className="col-start-2 row-start-1 text-right font-mono md:col-start-auto md:row-start-auto">×{p.qty}</span>
       <span className="col-start-1 text-xs text-muted-foreground md:col-start-auto md:pt-0.5 md:text-right">{p.price ? how(p.price, p.qty) : ''}</span>
-      <span className="col-start-2 text-right font-mono md:col-start-auto">{sum === null ? <span className="font-sans text-xs text-warn">Ask for a quote</span> : money(sum)}</span>
+      <span className="col-start-2 whitespace-nowrap text-right font-mono md:col-start-auto">{sum === null ? <span className="font-sans text-xs text-warn">Ask for a quote</span> : <>{money(sum)}<CostNote robot={ROBOT} /></>}</span>
     </li>
   )
 }
@@ -54,7 +58,7 @@ export default function HumanoidParts() {
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-sm text-muted-foreground">Known prices so far</p>
-            <p className="text-gradient font-display text-5xl font-semibold tabular-nums">{money(KNOWN_TOTAL)}</p>
+            <p><span className="text-gradient font-display text-5xl font-semibold tabular-nums">{money(KNOWN_TOTAL)}</span><CostNote robot={ROBOT} className="text-3xl" /></p>
           </div>
           <div className="max-w-xl space-y-2 text-sm">
             <GlowPill tone="warn">Not the full cost</GlowPill>
@@ -66,7 +70,7 @@ export default function HumanoidParts() {
 
       {GROUPS.map(g => (
         <Panel key={g.name} className="p-5 sm:p-6">
-          <PanelTitle hint={groupTotal(g) > 0 ? <span className="font-mono">{money(groupTotal(g))}</span> : 'No published price'}>{g.name}</PanelTitle>
+          <PanelTitle hint={groupTotal(g) > 0 ? <span className="font-mono">{money(groupTotal(g))}<CostNote robot={ROBOT} /></span> : 'No published price'}>{g.name}</PanelTitle>
           {g.intro && <p className="mb-2 max-w-3xl text-sm text-muted-foreground">{g.intro}</p>}
           <ul className="divide-y divide-line">{g.parts.map(p => <Row key={p.name} p={p} />)}</ul>
         </Panel>
@@ -81,7 +85,7 @@ export default function HumanoidParts() {
               <p className="font-medium">{o.name}</p>
               <p className="text-muted-foreground">{o.need}</p>
               <div className="text-muted-foreground">
-                {o.example && <p>Example: {o.example}, <span className="font-mono text-foreground">{o.price}</span></p>}
+                {o.example && <p>Example: {o.example}, <span className="font-mono text-foreground">{o.price}</span>{o.price && <CostNote robot={ROBOT} example />}</p>}
                 {o.links && <div className="text-xs"><Links links={o.links} of={o.example ?? o.name} /></div>}
               </div>
             </li>

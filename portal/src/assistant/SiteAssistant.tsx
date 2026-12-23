@@ -17,7 +17,7 @@ function scrollToSection(id: string, tries = 40) {
   if (el) {
     el.scrollIntoView({ block: 'start' })
     // Pictures above it may still be loading and push it down: look again once they have.
-    setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top) > 120) el.scrollIntoView({ block: 'start' }) }, 900)
+    setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop || '0')) > 40) el.scrollIntoView({ block: 'start' }) }, 900)
     return
   }
   if (tries > 0) setTimeout(() => scrollToSection(id, tries - 1), 100)
@@ -38,7 +38,7 @@ export function SiteAssistant() {
     onOpenChange(false)
     if (about && about !== robot) setRobot(about)
     const [path, hash] = href.split('#')
-    navigate(path)
+    navigate(hash ? `${path}#${hash}` : path)
     if (hash) scrollToSection(hash)
     else window.scrollTo({ top: 0 })
   }

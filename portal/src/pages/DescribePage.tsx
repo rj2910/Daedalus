@@ -6,28 +6,54 @@ import { ArrowUp, Bot, FileJson, Film, Upload, User } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { ASSISTANT_FOLLOWUPS } from '@/data/project'
+import { ASSISTANT_FOLLOWUPS, INITIAL_CHAT, type ChatMessage } from '@/data/project'
 import { useProject } from '@/data/ProjectContext'
 import { Checkpoint, PageHeader, Panel, PanelTitle } from '@/components/kit'
 import { Page, Stagger, StaggerItem } from '@/components/motion'
 import { ImportFlow } from '@/components/ImportFlow'
 import { useSearchParams } from 'react-router-dom'
 import { CostNote } from '@/components/CostNote'
-import { usd } from '@/data/costs'
-// The demo interview is the bench arm's; its budget is the arm spec's own target.
-import { requirements as armRequirements } from '../../../spec/examples/arm.robot.json'
+import { budgetFor, usd } from '@/data/costs'
+import { massBudgetText, summaryOf } from '@/data/specText'
+import { requirements as streamlinedReq } from '../../../spec/examples/humanoid_streamlined.robot.json'
 
-function Chat() {
-  const { chat, setChat } = useProject()
+/** A scripted interview: canned replies, not a live assistant. Every figure in it comes from the robot's spec or budget. */
+interface Interview { messages: ChatMessage[]; followups: string[] }
+
+const streamlinedBudget = budgetFor('humanoid_streamlined')!.usd
+const INTERVIEWS: Record<string, Interview> = {
+  arm: { messages: INITIAL_CHAT, followups: ASSISTANT_FOLLOWUPS },
+  humanoid_streamlined: {
+    messages: [
+      { from: 'assistant', text: 'Hi! What should your robot do? Describe the task in your own words.' },
+      { from: 'user', text: 'A humanoid that can stand, walk and squat, and pick up light things with two hands that have five fingers each.' },
+      { from: 'assistant', text: 'Got it: a small walking humanoid. How tall should it be, and how heavy is the heaviest thing it picks up?' },
+      { from: 'user', text: `About ${streamlinedReq.height_mm / 1000} m tall. Nothing it lifts weighs more than ${streamlinedReq.payload_kg} kg.` },
+      { from: 'assistant', text: 'How heavy may the robot itself be, and what can one build cost?' },
+      { from: 'user', text: `Under ${streamlinedReq.mass_budget_kg} kg if it can be done, and about ${usd(streamlinedBudget)} for the parts.` },
+      { from: 'assistant', text: 'Thanks. I have filled in the spec on the right. Upload a short phone video of you doing the task, and I will extract the motion.' },
+    ],
+    followups: [
+      'Noted. I updated the spec. Anything else about speed, battery time or budget?',
+      'Understood. Once the video is in, confirm the spec to move on to design.',
+      'Good detail. I will keep that in mind when sizing the motors.',
+    ],
+  },
+}
+
+function Chat({ interview }: { interview: Interview }) {
+  const [chat, setChat] = useState(interview.messages)
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
-  const end = useRef<HTMLDivElement>(null)
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [chat, typing])
+  // Keep the newest message in view by scrolling the message list only: scrollIntoView would also scroll the page,
+  // which on first load pushed the page title up under the header.
+  const list = useRef<HTMLDivElement>(null)
+  useEffect(() => { const el = list.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }) }, [chat, typing])
 
   const send = () => {
     const text = draft.trim()
     if (!text || typing) return
-    const reply = ASSISTANT_FOLLOWUPS[chat.filter(m => m.from === 'user').length % ASSISTANT_FOLLOWUPS.length]
+    const reply = interview.followups[chat.filter(m => m.from === 'user').length % interview.followups.length]
     const next = [...chat, { from: 'user' as const, text }]
     setChat(next)
     setDraft('')
@@ -44,7 +70,7 @@ function Chat() {
           <p className="text-xs text-muted-foreground">Plain words in, a structured spec out · scripted demo</p>
         </div>
       </div>
-      <div className="flex-1 space-y-4 overflow-y-auto p-5">
+      <div ref={list} className="flex-1 space-y-4 overflow-y-auto p-5">
         <AnimatePresence initial={false}>
           {chat.map((m, i) => {
             const mine = m.from === 'user'
@@ -69,7 +95,6 @@ function Chat() {
             </motion.div>
           )}
         </AnimatePresence>
-        <div ref={end} />
       </div>
       <form className="flex gap-2 border-t border-line p-3" onSubmit={e => { e.preventDefault(); send() }}>
         <Input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Describe what the robot should do…" className="h-11 rounded-xl border-line bg-white/[0.03]" />
@@ -90,7 +115,7 @@ function SpecSheet() {
             {f.key === 'budget' ? (
               <>
                 <span className="text-sm text-muted-foreground">Budget (target)</span>
-                <span className="text-right text-sm font-medium">{usd(armRequirements.budget_usd)}<CostNote robot="arm" budget /></span>
+                <span className="text-right text-sm font-medium">{usd(budgetFor('arm')!.usd)}<CostNote robot="arm" budget /></span>
               </>
             ) : (
               <>
@@ -110,30 +135,32 @@ const SPEC_FILES = import.meta.glob<RobotSpec>('../../../spec/examples/*.robot.j
 const loadSpec = (id: string) => SPEC_FILES[`../../../spec/examples/${id}.robot.json`]?.() ?? Promise.resolve(null)
 
 /** The picked robot's own spec (spec/examples/<id>.robot.json): what Design and Build show for it. */
-function PickedRobotSpec({ robot }: { robot: string }) {
+function PickedRobotSpec({ robot, interview }: { robot: string; interview?: boolean }) {
   const [spec, setSpec] = useState<RobotSpec | null | undefined>(undefined)
   const id = specIdFor(robot)
   useEffect(() => { let on = true; setSpec(undefined); loadSpec(id).then(s => { if (on) setSpec(s) }); return () => { on = false } }, [id])
   const r = spec?.requirements
+  // The budget target in data/costs.ts wins over the spec's own, so every page shows the same figure.
+  const budget = budgetFor(spec?.id)?.usd ?? r?.budget_usd
   const rows: [string, React.ReactNode][] = r ? ([
     ['Task', r.task],
     ['Standing height', r.height_mm !== undefined ? `${r.height_mm} mm` : undefined],
     ['Reach', r.reach_mm !== undefined ? `${r.reach_mm} mm` : undefined],
     ['Payload', r.payload_kg !== undefined ? `${r.payload_kg} kg` : undefined],
     ['Precision', r.precision_mm !== undefined ? `± ${r.precision_mm} mm` : undefined],
-    ['Mass budget', r.mass_budget_kg !== undefined ? `${r.mass_budget_kg} kg` : undefined],
+    ['Mass budget', spec ? massBudgetText(spec) : undefined],
     ['Estimated mass', spec?.estimates?.total_mass_kg !== undefined ? `${spec.estimates.total_mass_kg} kg` : undefined],
     ['Torque margin target', r.torque_margin_target !== undefined ? `${r.torque_margin_target}×` : undefined],
-    ['Budget (target)', r.budget_usd !== undefined ? <>{usd(r.budget_usd)}<CostNote robot={spec?.id} budget /></> : undefined],
+    ['Budget (target)', budget !== undefined ? <>{usd(budget)}<CostNote robot={spec?.id} budget /></> : undefined],
   ] as [string, React.ReactNode][]).filter(([, v]) => v !== undefined) : []
   return (
     <Panel className="p-6">
-      <PanelTitle hint={<span className="inline-flex items-center gap-1.5 break-all font-mono"><FileJson className="size-3.5 shrink-0" />{id}.robot.json</span>}>{entryFor(robot).label}: its spec</PanelTitle>
+      <PanelTitle hint={<span className="inline-flex items-center gap-1.5 break-all font-mono"><FileJson className="size-3.5 shrink-0" />{id}.robot.json</span>}>{interview ? `Robot spec · ${entryFor(robot).label}` : `${entryFor(robot).label}: its spec`}</PanelTitle>
       {spec === undefined ? <p className="text-sm text-muted-foreground">Loading the spec…</p>
         : spec === null ? <p className="text-sm text-muted-foreground">{entryFor(robot).blurb}. Its spec is not written yet ({entryFor(robot).pending}).</p>
         : (
           <>
-            {spec.summary && <p className="mb-3 text-sm text-muted-foreground">{spec.summary}</p>}
+            {spec.summary && <p className="mb-3 text-sm text-muted-foreground">{summaryOf(spec)}</p>}
             <dl className="divide-y divide-line">
               {rows.map(([k, v]) => (
                 <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
@@ -185,6 +212,7 @@ export default function DescribePage() {
   const [params, setParams] = useSearchParams()
   const { robot } = useProject()
   const arm = robot === 'arm'
+  const script = INTERVIEWS[robot]
   const mode = params.get('mode') === 'import' ? 'import' : 'new'
   const setMode = (m: 'new' | 'import') => setParams(m === 'import' ? { mode: 'import' } : {}, { replace: true })
   return (
@@ -208,15 +236,27 @@ export default function DescribePage() {
         <ImportFlow key="import" initialSource={params.get('source') ?? ''} />
       ) : (
         <>
-          {!arm && <PickedRobotSpec robot={robot} />}
-          {!arm && <p className="-mb-2 text-sm text-muted-foreground">Below: how the interview works, shown as a scripted demo for the bench arm. The replies are canned, not a live assistant.</p>}
-          <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] [&>*]:min-w-0">
-            <Chat />
-            <div className="flex flex-col gap-6">
-              <SpecSheet />
-              <VideoDrop />
+          {script ? (
+            <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] [&>*]:min-w-0">
+              <Chat key={robot} interview={script} />
+              <div className="flex flex-col gap-6">
+                {arm ? <SpecSheet /> : <PickedRobotSpec robot={robot} interview />}
+                <VideoDrop />
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <PickedRobotSpec robot={robot} />
+              <p className="-mb-2 text-sm text-muted-foreground">Below: how the interview works, shown as a scripted demo for the bench arm. The replies are canned, not a live assistant.</p>
+              <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] [&>*]:min-w-0">
+                <Chat interview={INTERVIEWS.arm} />
+                <div className="flex flex-col gap-6">
+                  <SpecSheet />
+                  <VideoDrop />
+                </div>
+              </div>
+            </>
+          )}
           <Checkpoint group="understand" detail={arm ? 'Check the spec and the video, then confirm to start the design.' : `Check the ${entryFor(robot).label} spec, then confirm to start the design.`} />
         </>
       )}

@@ -3,6 +3,7 @@
 // The figures themselves stay where their parts lists are: data/project.ts (arm) and data/humanoidParts.ts (streamlined).
 import { HARDWARE_TOTAL } from '@/data/project'
 import { KNOWN_TOTAL, SEEN, money } from '@/data/humanoidParts'
+import { requirements as armRequirements } from '../../../spec/examples/arm.robot.json'
 
 export type CostKind =
   /** Prices read on each shop's own page on a stated date. */
@@ -44,7 +45,27 @@ const COSTS: RobotCost[] = [
 /** A robot's cost, or null when it has no priced parts list yet. */
 export const costFor = (robotId?: string | null): RobotCost | null => COSTS.find(c => c.robot === robotId) ?? null
 
-// A robot's budget is not a cost: it is the target in its spec (`requirements.budget_usd`), shown with <CostNote budget />.
+// ---- budgets ---------------------------------------------------------------------------------------------------
+// A budget is not a cost: it is the target one build should stay within. Every page that shows a robot's budget
+// reads it here, with <CostNote robot=… budget />, so they all agree.
+
+export interface RobotBudget {
+  robot: string
+  /** US dollars, for one build. */
+  usd: number
+  /** Who set it and where it is written. */
+  source: string
+  /** A round figure for a demo rather than a target someone set for a real build. */
+  illustrative?: boolean
+}
+
+const BUDGETS: RobotBudget[] = [
+  { robot: 'humanoid_streamlined', usd: 25_000, source: 'The owner’s target for one hobbyist build of the streamlined humanoid, set on 23 December 2026.' },
+  { robot: 'arm', usd: armRequirements.budget_usd, source: 'The bench arm demo’s own target, from its spec (spec/examples/arm.robot.json).', illustrative: true },
+]
+
+/** A robot's budget target, or null when none is set. */
+export const budgetFor = (robotId?: string | null): RobotBudget | null => BUDGETS.find(b => b.robot === robotId) ?? null
 
 /** A cost as text: `$16,880.06`, or `$221` for whole dollars. */
 export const usd = (v: number) => (Number.isInteger(v) ? `$${v.toLocaleString('en-US')}` : money(v))

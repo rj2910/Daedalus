@@ -6,7 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Slider } from '@/components/ui/slider'
 import { cn } from '@/lib/utils'
 import { MARGIN_TARGET, marginColor } from '@/data/project'
-import { checkpointCost } from '@/data/costs'
+import { checkpointCost, budgetFor } from '@/data/costs'
+import { summaryOf } from '@/data/specText'
 import { CostNote } from '@/components/CostNote'
 import { sizingFor, sizingMethodLine } from '@/data/sizing'
 import { actuatorRows, glbUrl, humanize, partName, ROBOTS, rowMargin, type Morphology, type RobotEntry, type RobotSpec } from '@/data/robots'
@@ -257,7 +258,7 @@ export default function DesignPage() {
   return (
     <Page>
       <PageHeader eyebrow="02 · Design & simulate" title={spec ? spec.name : `${entry.label}, ${entry.pending}`}
-        subtitle={spec?.summary ?? spec?.description ?? `${entry.blurb}. The 3D view appears here as soon as its spec and model land.`}
+        subtitle={(spec ? summaryOf(spec) : undefined) ?? spec?.description ?? `${entry.blurb}. The 3D view appears here as soon as its spec and model land.`}
         right={<RobotPicker value={morph} onChange={pick} />} />
 
       {/* The VR app has two builds only: the streamlined humanoid and the tabletop arm. */}
@@ -545,7 +546,7 @@ function statsFor(spec: RobotSpec, ctx: { worst: number | null; target: number; 
   if (r.payload_kg !== undefined) out.push({ value: r.payload_kg, decimals: 2, unit: 'kg', label: 'Payload' })
   const mass = spec.estimates?.total_mass_kg ?? ctx.sizedMassKg
   if (mass !== null && mass !== undefined) {
-    out.push({ value: mass, decimals: mass < 10 ? 2 : 1, unit: 'kg', label: r.mass_budget_kg !== undefined ? `Estimated mass · budget ${r.mass_budget_kg} kg` : 'Estimated mass' })
+    out.push({ value: mass, decimals: mass < 10 ? 2 : 1, unit: 'kg', label: r.mass_budget_kg !== undefined ? `Estimated mass · target ${r.mass_budget_kg} kg${mass > r.mass_budget_kg ? ' (not met)' : ''}` : 'Estimated mass' })
   } else if (r.mass_budget_kg !== undefined) out.push({ value: r.mass_budget_kg, unit: 'kg', label: 'Mass budget' })
   const dof = spec.joints.filter(j => j.type !== 'fixed').length
   const rev = spec.joints.filter(j => j.type === 'revolute').length
@@ -554,7 +555,8 @@ function statsFor(spec: RobotSpec, ctx: { worst: number | null; target: number; 
   if (ctx.worst !== null) out.push({ value: ctx.worst, decimals: 2, unit: '×', label: `Lowest torque margin · target ${ctx.target}×`, tone: marginColor(ctx.worst) })
   else if (ctx.rows) out.push({ value: ctx.rows, unit: 'joints', label: 'Actuated · torque not sized yet' })
   out.push({ value: spec.parts.length, unit: 'parts', label: `${spec.parts.filter(p => p.printed).length} printed · ${spec.parts.filter(p => p.layer === 'actuators').length} actuators` })
-  if (r.budget_usd !== undefined) out.push({ value: r.budget_usd, prefix: '$', label: 'Budget (target, not a cost)', note: <CostNote robot={spec.id} budget /> })
+  const budget = budgetFor(spec.id)?.usd ?? r.budget_usd
+  if (budget !== undefined) out.push({ value: budget, prefix: '$', label: 'Budget (target, not a cost)', note: <CostNote robot={spec.id} budget /> })
   return out.slice(0, 5)
 }
 

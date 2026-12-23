@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Bot } from 'lucide-react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
@@ -59,34 +59,57 @@ function StepNav() {
 
 function TopBar() {
   const { progress, robot } = useProject()
+  // The header's height, for anything that must sit or scroll clear of it (see --header-h in index.css).
+  const ref = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const set = () => document.documentElement.style.setProperty('--header-h', `${Math.ceil(el.getBoundingClientRect().height)}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   return (
-    <header className="sticky top-3 z-30 mx-auto w-full max-w-[1440px] px-4 md:px-6">
-      <div className="glass flex items-center gap-4 rounded-2xl px-4 py-2.5">
-        <div className="flex items-center gap-2.5 pr-2">
-          <span className="grid size-9 place-items-center rounded-xl border border-teal/50 bg-teal/10 shadow-[0_0_22px_rgb(63_180_198/0.3)]">
-            <Bot className="size-[18px] text-teal" />
-          </span>
-          <div className="leading-tight">
-            <p className="font-display text-[17px] font-semibold tracking-tight">Daedalus</p>
-            <p className="text-[11px] text-muted-foreground">{entryFor(robot).label}</p>
-          </div>
-        </div>
-        <div className="mx-auto hidden lg:block"><StepNav /></div>
-        <div className="ml-auto flex items-center gap-4 lg:ml-0">
-          <GlowPill tone="warn">Demo data</GlowPill>
-          <div className="hidden w-36 md:block">
-            <div className="mb-1 flex justify-between text-[11px] text-muted-foreground">
-              <span>Pipeline</span><span className="font-mono">{Math.round(progress * 100)}%</span>
-            </div>
-            <div className="h-1 overflow-hidden rounded-full bg-white/10">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-teal-deep to-teal-pale" animate={{ width: `${progress * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+    // Sticky from the very top, on an opaque band with a short fade below it: the page scrolls under the band, never
+    // shows through the bar, and nothing sits in a gap above it. The step nav shares the bar's row only from xl (1280 px),
+    // where the row has room for it; below that it has a row of its own.
+    <header ref={ref} className="sticky top-0 z-40 bg-background pb-2 pt-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-gradient-to-b after:from-background after:to-transparent">
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-6">
+        <div className="glass flex items-center gap-4 rounded-2xl px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-2.5 pr-2">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-teal/50 bg-teal/10 shadow-[0_0_22px_rgb(63_180_198/0.3)]">
+              <Bot className="size-[18px] text-teal" />
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="font-display text-[17px] font-semibold tracking-tight">Daedalus</p>
+              <p className="truncate text-[11px] text-muted-foreground">{entryFor(robot).label}</p>
             </div>
           </div>
+          <div className="mx-auto hidden xl:block"><StepNav /></div>
+          <div className="ml-auto flex shrink-0 items-center gap-4 xl:ml-0">
+            <GlowPill tone="warn"><span className="whitespace-nowrap">Demo data</span></GlowPill>
+            <div className="hidden w-36 md:block">
+              <div className="mb-1 flex justify-between text-[11px] text-muted-foreground">
+                <span>Pipeline</span><span className="font-mono">{Math.round(progress * 100)}%</span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div className="h-full rounded-full bg-gradient-to-r from-teal-deep to-teal-pale" animate={{ width: `${progress * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+              </div>
+            </div>
+          </div>
         </div>
+        <div className="mt-2 flex justify-center xl:hidden"><div className="glass max-w-full overflow-x-auto rounded-2xl p-1"><StepNav /></div></div>
       </div>
-      <div className="mt-2 flex justify-center lg:hidden"><div className="glass max-w-full overflow-x-auto rounded-2xl p-1"><StepNav /></div></div>
     </header>
   )
+}
+
+/** A new page opens at its top (or at its #section), not at the scroll position of the page before it. */
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => { if (!hash) window.scrollTo(0, 0) }, [pathname, hash])
+  return null
 }
 
 export default function App() {
@@ -94,6 +117,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen pb-16">
+      <ScrollToTop />
       <TopBar />
       <main className="mx-auto w-full max-w-[1440px] px-4 pt-10 md:px-6">
         <AnimatePresence mode="wait">

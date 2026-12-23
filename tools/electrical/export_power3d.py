@@ -122,6 +122,8 @@ def bin_motors(tr, net, case, s0, s1):
         vu = net["v_used"]
         volts = case["ocv"] if vu is None else np.nan_to_num(vu[n], nan=0.5 * case["ocv"])
         Tc, cap, _ = R.driver_torque(m, tr["torque"][:, k], tr["speed"][:, k], volts)
+        # what the driver allows: the torque-speed line when pushing, the peak when braking (as driver_torque clips)
+        cap = np.where(Tc * tr["speed"][:, k] > 0, np.broadcast_to(cap, Tc.shape), m.peak_nm)
         iph = M.phase_current(m, Tc)
         rec = dict(i=[], isup=[], w=[], tq=[], ta=[], v=[])
         for j in starts:
@@ -136,7 +138,7 @@ def bin_motors(tr, net, case, s0, s1):
             rec["isup"].append(rd(net["i_motor"][n][s], 2))
             rec["w"].append(rd(tr["speed"][s, k], 2))
             rec["tq"].append(rd(Tc[s], 1))
-            rec["ta"].append(rd(np.broadcast_to(cap, Tc.shape)[s], 1))
+            rec["ta"].append(rd(cap[s], 1))
             rec["v"].append(rd(net["v_motor"][n][s], 1))
         motors[n] = rec
     for f in net["feeds"]:
@@ -282,10 +284,10 @@ def scen_fall(refusing: bool):
     return dict(id="fall_refusing" if refusing else "fall_accepting",
                 label="Fall, pack refusing charge" if refusing else "Fall, pack accepting charge", kind="fall",
                 source=tr["source"] + " (Daedalus's own ZMP walker, a stress case: S3a has no fall trace)", case=case_info(cn), t0_s=0.0,
-                note=note + f" The walker falls at {tr['fell']:.2f} s.",
+                note=note + f" The trace ends where the walker falls (sim/walk_zmp.py stops there and reports fell = {tr['fell']:.2f}).",
                 pack=bin_pack(tr["t"], net, s0, s1, R.CASES[cn]["ocv"], refusing=iso), **bin_motors(tr, net, R.CASES[cn], s0, s1),
                 relay=[dict(t=0.0, state="closed")],
-                events=[dict(t=rd(tr["fell"], 3), label="Walker falls", detail="sim/walk_zmp.py 0.90 m/s run falls here")],
+                events=[dict(t=rd(tr["t"][-1] - tr["t"][s0], 3), label="Walker falls (trace ends)", detail="sim/walk_zmp.py's 0.90 m/s run stops at the fall")],
                 peak=dict(v_max=rd(iso["v_max"] if refusing else np.nanmax(net["v_board"])),
                           brake_j=rd(iso["e_res_j"] if refusing else float(np.sum(net["v_board"] * net["i_brake"]) * dt), 1)))
 

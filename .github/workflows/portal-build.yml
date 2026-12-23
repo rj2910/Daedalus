@@ -27,3 +27,6 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Power in 3D shows the export's numbers (portal/src/data/power3d)
+        working-directory: portal
+        run: node scripts/test_power3d_numbers.mjs

@@ -14,11 +14,12 @@ import { Page, Stagger } from '@/components/motion'
 import AssemblyGuide from '@/components/AssemblyGuide'
 import HumanoidParts from '@/components/HumanoidParts'
 import HumanoidWiring from '@/components/HumanoidWiring'
+import PowerSection from '@/components/power3d/PowerSection'
 import { CostNote } from '@/components/CostNote'
 import { DEFAULT_ROBOT, entryFor } from '@/data/robotEntries'
 import { costFor, usd } from '@/data/costs'
 
-const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'budget', label: 'Rough budget' }, { id: 'wiring', label: 'Connection plan' }]
+const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'budget', label: 'Rough budget' }, { id: 'wiring', label: 'Connection plan' }, { id: 'power', label: 'Power in 3D' }]
 const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', label: 'Tabletop arm' }]
 
 export default function BuildPage() {
@@ -52,6 +53,7 @@ export default function BuildPage() {
       <div id="parts" className="scroll-mt-24 pt-6"><HumanoidParts /></div>
       <div id="budget" className="scroll-mt-24 pt-6"><BudgetBreakdown robot="humanoid_streamlined" /></div>
       <div id="wiring" className="scroll-mt-24 pt-6"><HumanoidWiring /></div>
+      <div id="power" className="scroll-mt-24 pt-6"><PowerSection /></div>
     </Page>
   )
 }

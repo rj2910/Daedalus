@@ -17,7 +17,12 @@ Power-part sheets (owner's approval, 23 Dec 2026), git-ignored in vendor/datashe
                        897,886 bytes, sha256 2cec004a2a614d4240dae81a735cb33225e8a598ef399a1343705c5f1b453a83 (Rev N 08/2025)
   meanwell-ddr-15.pdf  https://www.meanwell.com/Upload/PDF/DDR-15/DDR-15-SPEC.PDF
                        690,943 bytes, sha256 1ad4946787ecaf9962f1e067e89a967f96dbe9dae86a70f4806053707edc2e19 (2026-03-31)
-Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403); not read, their figures stay unknown.
+Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403). With the owner's yes (23 Dec), distributor copies:
+  te-lev100.pdf        https://www.farnell.com/datasheets/1728703.pdf
+                       162,501 bytes, sha256 10c64755be8a470f3097ebd9cbbead7f0bb21231df8a01384c35927382d6edab
+                       Tyco Electronics (TE) KILOVAC LEV100 Series, doc 6-1773450-9 (04-08), 6 pages: TE's own sheet on Farnell
+  littelfuse-997.pdf   Arrow copy: the server did not answer (HTTP/2 stream error, then a 30 s timeout on the HEAD request).
+                       Stopped there as asked; not read, the 997 figures stay unknown.
 
 Build round 2 (Daedalus PR #51, branch claude/build-round-2, commit 472990a, not merged when read on 23 Dec 2026):
 handoff/streamlined/POWER_BOARD.md (brake resistor, pre-charge sequencer, converters) and HANDOFF.md "Battery and power rules".
@@ -222,7 +227,7 @@ MAIN_FUSE_OPEN_S = P({1.1: (14400.0, None), 1.5: (90.0, 3600.0), 2.0: (1.0, 100.
                      "OptiFuse MIDA Rev N p.2: opening time vs % of rated current, 110 % 4 hr min; 150 % 90-3600 s; 200 % 1-100 s; "
                      "300 % 300 ms-3 s; 500 % 100 ms-1 s. 'Graphical data is for reference only'; derating curve applies above 25 C")
 BRANCH_FUSE = P("Littelfuse 997 MINI 58V", "-", "repo", "humanoidParts.ts: 2-30 A, breaks 1 kA at 58 V DC, fast-acting")
-FUSE_CURVES = P(None, "-", "unknown", "Littelfuse 997 time-current curve and I2t: the maker's site refused the download (403). "
+FUSE_CURVES = P(None, "-", "unknown", "Littelfuse 997 time-current curve and I2t: the maker's site refused the download (403) and the Arrow copy's server did not answer. "
                 "Branch-fuse trip and coordination verdicts stay 'unknown' until it is read")
 
 # --------------------------------------------------------------------------------------------------------------------------
@@ -230,11 +235,20 @@ FUSE_CURVES = P(None, "-", "unknown", "Littelfuse 997 time-current curve and I2t
 # --------------------------------------------------------------------------------------------------------------------------
 RELAY = dict(
     model=P("TE Kilovac LEV100A4ANG", "-", "repo", "humanoidParts.ts, Motor relay"),
-    rated_a=P(100.0, "A", "repo", "humanoidParts.ts: 100 A (TE sheet via Farnell)"),
-    coil=P((12.0, 8.0, 0.461, 5.5), "V nominal, V pick-up, A, W", "repo", "humanoidParts.ts: 12 V coil, pick-up 8 V, 461 mA, 5.5 W"),
-    dropout_v=P(None, "V", "unknown", "LEV100 coil drop-out voltage: not in the repo"),
-    dropout_ms=P(None, "ms", "unknown", "LEV100 release time (with and without a coil diode): not in the repo"),
-    make_break=P(None, "-", "unknown", "LEV100 make/break rating at 48 V DC, contact resistance and capacitive inrush limit: not in the repo"),
+    rated_a=P(100.0, "A", "sheet", "TE LEV100 sheet p.5: continuous 100 A with an 8.4 mm2 (8 AWG) conductor (note 1); 200 A for 3 minutes at 40 C (note 2)"),
+    short_term=P((200.0, 180.0), "A, s", "sheet", "TE LEV100 sheet p.5: short term 200 A for 3 minutes"),
+    coil=P((12.0, 8.0, 0.461, 5.5), "V nominal, V pick-up, A, W", "sheet", "TE LEV100 sheet p.5, 12 V coil: pick-up 8 V (20 C), 461 mA, 5.5 W, 26 Ohm"),
+    coil_max_v=P(16.0, "V", "sheet", "TE LEV100 sheet p.5: maximum coil voltage 16 V (12 V coil)"),
+    pickup_hot_v=P(9.6, "V", "sheet", "TE LEV100 sheet p.5: pick-up (close) voltage max 9.6 V at 85 C"),
+    dropout_v=P(1.2, "V", "sheet", "TE LEV100 sheet p.5: drop-out voltage 1.2 V (20 C), 12 V coil"),
+    operate_ms=P((25.0, 5.0), "ms operate max, ms bounce max", "sheet", "TE LEV100 sheet p.5: operate time max 25 ms, operate bounce max 5 ms"),
+    dropout_ms=P(10.0, "ms", "sheet", "TE LEV100 sheet p.5: release time 10 ms (coil suppression not stated: a plain diode across the coil lengthens it)",
+                 calibrate="relay_dropout_ms"),
+    make_break=P({"make_break_50a_400v_cycles": 50000, "make_break_100a_400v_cycles": 6000, "make_break_200a_400v_cycles": 500,
+                  "break_only_1000a_400v_cycles": 25, "make_only_600a_cycles": 25, "short_circuit_half_cycle_a": 1250.0}, "-", "sheet",
+                 "TE LEV100 sheet p.5, hot switching (polarity sensitive): 50 A make/break at +400 V 50,000 cycles; 100 A 6,000; 200 A 500; "
+                 "1,000 A break only 25 cycles; 600 A make only 25 cycles; 1,250 A short-circuit current through closed contacts for 1/2 cycle at 60 Hz. "
+                 "No 48 V figures: the 400 V ratings are the harder case. Contact resistance is not printed"),
 )
 BUS_CAP_UF = P(1000.0, "uF", "repo", "humanoidWiring.ts RULES/POWER: 1000 uF, 100 V after the relay (maker's manual 5.1 example)")
 MOTOR_INPUT_CAP_UF = P(None, "uF", "unknown", "MyActuator gives no input capacitance per motor; 20 motors may add far more than "

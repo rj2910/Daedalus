@@ -1,6 +1,6 @@
-import { ExternalLink, TriangleAlert } from 'lucide-react'
+import { CircleCheck, ExternalLink, PencilRuler, TriangleAlert } from 'lucide-react'
 import { GlowPill, Panel, PanelTitle } from '@/components/kit'
-import { CONNECTIONS, PROPOSALS, RULES, SOURCES, type Source } from '@/data/humanoidWiring'
+import { BUS, CONNECTIONS, FEEDS, LINES, POWER, PROPOSALS, ROUTE_FACTS, ROUTES, RULES, SOURCES, STOP, type Fact, type Source, type Status } from '@/data/humanoidWiring'
 
 type Box = { x: number; y: number; w: number; h: number; lines: string[]; open?: boolean }
 type Wire = { d: string; data?: boolean; label?: [number, number, string, ('start' | 'middle' | 'end')?] }
@@ -9,8 +9,8 @@ type Wire = { d: string; data?: boolean; label?: [number, number, string, ('star
 const WIDE: { size: [number, number]; boxes: Box[]; wires: Wire[] } = {
   size: [1000, 470],
   boxes: [
-    { x: 10, y: 60, w: 130, h: 64, lines: ['Battery', 'about 48 V'], open: true },
-    { x: 200, y: 60, w: 140, h: 64, lines: ['Emergency stop', 'and main fuse'], open: true },
+    { x: 10, y: 60, w: 130, h: 64, lines: ['Battery', '12S, 43 to 50 V'], open: true },
+    { x: 200, y: 60, w: 140, h: 64, lines: ['Main fuse,', 'stop relay'], open: true },
     { x: 400, y: 60, w: 140, h: 64, lines: ['Power board', 'shares the power'], open: true },
     { x: 760, y: 50, w: 230, h: 84, lines: ['23 motors', 'legs, waist, shoulders,', 'elbows'] },
     { x: 560, y: 190, w: 130, h: 56, lines: ['Converter', 'to 12 V'], open: true },
@@ -27,10 +27,10 @@ const WIDE: { size: [number, number]; boxes: Box[]; wires: Wire[] } = {
     { d: 'M540,82 H752', label: [646, 72, '48 V'] },
     { d: 'M540,106 H536 M540,106 H550 V318 H552 M550,218 H552' },
     { d: 'M690,218 H752', label: [720, 208, '12 V'] }, { d: 'M690,318 H752', label: [720, 308, '6 V'] },
-    { d: 'M430,124 V156 H270 V242', label: [350, 148, 'supply open'] },
+    { d: 'M430,124 V156 H270 V242', label: [350, 148, '19 V, before the relay'] },
     { d: 'M140,282 H192', data: true },
     { d: 'M340,270 H370 V218 H392', data: true }, { d: 'M340,296 H370 V418 H392', data: true },
-    { d: 'M455,190 V166 H725 V116 H752', data: true, label: [640, 158, 'CAN, 1 Mbit/s'] },
+    { d: 'M455,190 V166 H725 V116 H752', data: true, label: [640, 158, '5 CAN lines, 1 Mbit/s, 500 Hz'] },
     { d: 'M510,404 H734 V236 H752', data: true, label: [622, 395, 'servo bus, 12 V servos'] },
     { d: 'M510,430 H875 V360', data: true, label: [642, 449, 'servo bus, finger servos'] },
   ],
@@ -38,8 +38,8 @@ const WIDE: { size: [number, number]; boxes: Box[]; wires: Wire[] } = {
 const TALL: typeof WIDE = {
   size: [340, 760],
   boxes: [
-    { x: 80, y: 8, w: 180, h: 54, lines: ['Battery', 'about 48 V'], open: true },
-    { x: 80, y: 94, w: 180, h: 54, lines: ['Emergency stop', 'and main fuse'], open: true },
+    { x: 80, y: 8, w: 180, h: 54, lines: ['Battery', '12S, 43 to 50 V'], open: true },
+    { x: 80, y: 94, w: 180, h: 54, lines: ['Main fuse,', 'stop relay'], open: true },
     { x: 80, y: 180, w: 180, h: 54, lines: ['Power board', 'shares the power'], open: true },
     { x: 40, y: 286, w: 124, h: 54, lines: ['Converter', 'to 12 V'], open: true },
     { x: 40, y: 366, w: 124, h: 54, lines: ['Converter', 'to 6 V'], open: true },
@@ -68,7 +68,7 @@ function Plan({ plan, className, id }: { plan: typeof WIDE; className: string; i
   const tip = (k: string, fill: string) => <marker id={`${id}-${k}`} viewBox="0 0 8 8" refX="1" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill={fill} /></marker>
   return (
     <svg viewBox={`0 0 ${plan.size[0]} ${plan.size[1]}`} role="img" className={className}
-      aria-label="Connection plan. Power goes from the battery through the emergency stop to the power board, then at 48 volts to the 23 motors, and through converters at 12 volts to 8 servos and at 6 volts to 12 servos. The computer reads the motion sensor and talks to the motors over the motor bus board and to the servos over the servo bus board.">
+      aria-label="Connection plan. Power goes from the battery through the main fuse and the stop relay to the power board, then at 48 volts to the 23 motors, and through converters at 12 volts to 8 servos and at 6 volts to 12 servos. The computer reads the motion sensor and talks to the motors over the motor bus board and to the servos over the servo bus board.">
       <defs>{tip('p', '#f5b454')}{tip('d', '#3fb4c6')}</defs>
       {plan.wires.map(w => {
         const subs = w.d.split(/ (?=M)/)
@@ -89,15 +89,45 @@ const Ref = ({ s }: { s: Source }) => (
   <a href={SOURCES[s].url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 py-1 text-xs text-teal hover:underline">{SOURCES[s].label}<ExternalLink className="size-3" /></a>
 )
 
+// Every item says whether it was checked (and against what) or is our proposal.
+const Mark = ({ status, by }: { status: Status; by: string }) => (
+  <span className={`mt-1 flex gap-1.5 text-xs ${status === 'checked' ? 'text-teal' : 'text-warn'}`}>
+    {status === 'checked' ? <CircleCheck className="mt-0.5 size-3.5 shrink-0" /> : <PencilRuler className="mt-0.5 size-3.5 shrink-0" />}
+    <span><span className="font-display uppercase tracking-[0.1em]">{status === 'checked' ? 'Checked' : 'Proposal'}</span><span className="text-muted-foreground"> · {by}</span></span>
+  </span>
+)
+
+const Facts = ({ items }: { items: Fact[] }) => (
+  <ul className="grid gap-x-8 gap-y-4 text-sm lg:grid-cols-2">
+    {items.map(f => <li key={f.text}>{f.text}<Mark status={f.status} by={f.by} />{f.source && <Ref s={f.source} />}</li>)}
+  </ul>
+)
+
+const Grid = ({ label, head, rows, cols }: { label: string; head: string[]; rows: (string | number)[][]; cols: string }) => (
+  <div role="table" aria-label={label} className="overflow-x-auto text-sm">
+    <div role="row" className="grid min-w-[36rem] gap-3 border-b border-line pb-2 font-display text-[11px] uppercase tracking-[0.12em] text-muted-foreground" style={{ gridTemplateColumns: cols }}>
+      {head.map(h => <span role="columnheader" key={h}>{h}</span>)}
+    </div>
+    {rows.map(r => (
+      <div role="row" key={r.join('|')} className="grid min-w-[36rem] gap-3 border-b border-line py-2 last:border-0" style={{ gridTemplateColumns: cols }}>
+        {r.map((v, i) => <span role="cell" key={i} className={i === 0 ? 'font-medium' : 'text-muted-foreground'}>{v}</span>)}
+      </div>
+    ))}
+  </div>
+)
+
+const words = (j: string) => j.replace(/_left$/, '').replace(/_/g, ' ')
+const KIND: Record<string, string> = { bend: 'loop', wrap: 'coil round the motor', twist: 'twist along the axis' }
+
 export default function HumanoidWiring() {
   return (
     <section aria-label="Connection plan" className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-display text-2xl font-semibold">Connection plan</h2>
-          <GlowPill tone="warn">Not a wiring guide yet</GlowPill>
+          <GlowPill tone="warn">Checked plan, not built</GlowPill>
         </div>
-        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">This shows which part connects to which. It uses only our design and the makers’ own papers. Do not wire a robot from it. Our proposed answers to the open items are further down; none of them is checked yet.</p>
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Which part connects to which, on which motor line, from which fuse, along which route. Every item is marked: <span className="text-teal">checked</span> against the maker’s sheet or our own tested code, or <span className="text-warn">our proposal</span>. Nothing is built: the power board, the converters and the cable itself are still to choose, and the first robot is wired on the bench, one motor at a time.</p>
       </div>
 
       <Panel className="p-4 sm:p-6">
@@ -124,6 +154,7 @@ export default function HumanoidWiring() {
                   <span className="text-xs leading-5 text-muted-foreground lg:hidden">{k}</span>
                   <div>
                     <span className={v.startsWith('Open') ? 'text-warn' : i === 1 ? 'font-medium' : undefined}>{v}</span>
+                    {i === 4 && <Mark status={c.status} by={c.by} />}
                     {i === 4 && c.sources.map(s => <div key={s}><Ref s={s} /></div>)}
                   </div>
                 </div>
@@ -135,17 +166,42 @@ export default function HumanoidWiring() {
 
       <Panel className="p-6">
         <PanelTitle>What the makers ask for</PanelTitle>
-        <ul className="grid gap-x-8 gap-y-3 text-sm lg:grid-cols-2">
-          {RULES.map(r => <li key={r.text}>{r.text}{r.source && <div><Ref s={r.source} /></div>}</li>)}
-        </ul>
+        <Facts items={RULES} />
+      </Panel>
+
+      <Panel className="space-y-5 p-6">
+        <PanelTitle>Motor bus lines</PanelTitle>
+        <Facts items={BUS} />
+        <Grid label="Motor bus lines" head={['Line', 'What', 'Motors, by number on the line']} cols="5rem 1fr 3fr"
+          rows={LINES.map(l => [l.line, l.note, l.motors.map((m, i) => `${i + 1} ${words(m).replace(/ right$| left$/, '')}`).join(' · ')])} />
+      </Panel>
+
+      <Panel className="space-y-5 p-6">
+        <PanelTitle>Power from the battery</PanelTitle>
+        <Facts items={POWER} />
+        <Grid label="Motor power feeds" head={['Feed', 'Motors', 'Wire', 'Fuse', 'Length to order']} cols="1fr 2fr 1fr 4rem 7rem"
+          rows={FEEDS.filter(f => !f.feed?.endsWith('_right')).map(f => [words(f.feed ?? ''), f.to.split(' + ').map(words).join(' + ') + (f.feed?.endsWith('_left') ? ' (each side)' : ''), f.wire, `${f.fuse_a} A`, `${((f.order_mm + (f.branch_mm ?? 0)) / 1000).toFixed(2)} m`])} />
+        <Mark status="proposal" by="feeds, wire sizes and fuses are ours; lengths from the CAD routes" />
+      </Panel>
+
+      <Panel className="p-6">
+        <PanelTitle>The stop path</PanelTitle>
+        <Facts items={STOP} />
+      </Panel>
+
+      <Panel className="space-y-5 p-6">
+        <PanelTitle>Cable routes through the joints</PanelTitle>
+        <Facts items={ROUTE_FACTS} />
+        <Grid label="Slack at each joint" head={['Joint', 'Range', 'How it crosses', 'Radius', 'Slack per cable', 'Cables']} cols="1.4fr 4rem 1.6fr 4.5rem 6rem 4rem"
+          rows={ROUTES.joints.map(j => [words(j.joint), `${j.range_deg}°`, KIND[j.kind] + (j.set_by === 'bend radius' ? ', wider for the bend' : ''), j.kind === 'twist' ? '–' : `${j.r_mm} mm`, j.kind === 'twist' ? `${j.free_mm} mm free of ${j.room_mm}` : `${j.slack_mm} mm`, j.cables])} />
       </Panel>
 
       <div id="wiring-proposal" className="scroll-mt-24">
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="font-display text-xl font-semibold">Proposed answers to the open items</h3>
+          <h3 className="font-display text-xl font-semibold">Still open in the wiring</h3>
           <GlowPill tone="warn">Proposal, not checked</GlowPill>
         </div>
-        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Our first answer to each item still open in the wiring. It builds on the makers’ facts above, but nothing here is bought, built or tested. Check every number against the maker’s sheet before you order.</p>
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">What is not settled yet, with our first answer to each. Nothing here is bought, built or tested. Check every number against the maker’s sheet before you order.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

@@ -38,6 +38,7 @@ the inrush and clamp transients once the parts are chosen.
 | Battery, fuses, relay, coil supply, computer (the rest) | `portal/src/data/humanoidParts.ts`, `humanoidWiring.ts`. The Littelfuse 997 and TE LEV100 sheets were refused by the makers' sites (HTTP 403) and are not read |
 | Stop chain timings | `humanoidWiring.ts` STOP (theseus a839184, kokalos 24f9b75) |
 | CAN lines, chains, lengths | `humanoidCables.json` lines and bus segments; `humanoidWiring.ts` BUS |
+| Brake resistor, pre-charge, 12 V and 6 V converters, charge limit, walking floor | Build round 2, Daedalus PR #51 (472990a): `handoff/streamlined/POWER_BOARD.md`, `HANDOFF.md` (cited "R2") |
 | Demand | see below |
 
 ### Demand: what the motors are asked for
@@ -111,11 +112,62 @@ needs **2.0**. Margin of 1 or more but under the target is **marginal**. Under 1
 **unknown**.
 
 Battery and temperature cases:
-- `full_fresh_cool`: 50.4 V, fresh cells, copper at 20 C. The regen worst case.
+- `full_fresh_cool`: 48.0 V, build round 2's charge limit, fresh cells, copper at 20 C. The regen worst case. (It was 50.4 V
+  before round 2.)
 - `low_fresh_hot`: 40 V, fresh, wires and windings at 100 C. Copper resistance +31 % by IEC 60028's 0.00393/K. The "+40 %"
   in the brief corresponds to about 120 C.
 - `low_aged_hot`: 40 V, aged cells at 1.5x resistance, copper at 100 C.
 - `low_cold`: 40 V, cold cells at 2.5x resistance, copper at 20 C.
+- `floor_aged_hot`, `floor_cold`: 42 V, round 2's walking floor for cold or aged cells, with the same cells and copper as above.
+  The S3a 40 V traces stand in for 42 V. They were made at 40 V, which is slightly harder.
+- `misset_50v4`: 50.4 V with the charger misset to the cells' full charge. It is used only for the fall.
+
+## Build round 2 (Daedalus PR #51, 472990a): what changed
+
+Round 2's values are read from `handoff/streamlined/POWER_BOARD.md` and `HANDOFF.md` on `claude/build-round-2`, cited "R2" in
+`params.py`. They are:
+- **Brake resistor:** 1.2 Ohm with a 3 mOhm switch, on the motor side of the relay. It switches on at 52 V and off at 51 V.
+  Its limits are 500 J per event, 15 W continuous and a 100 C housing.
+- **Pre-charge:** 47 Ohm with a 5 A relay. The main relay closes at 95 % and after at least 150 ms; the 2 s timeout opens
+  everything. A 10 kOhm bleed.
+- **12 V converter:** Bel SQE48T20120. It stops below about 33 V and starts at about 35 V; 80 V maximum; 94.2 %.
+- **Fingers:** Pololu 6 V module.
+- **Limits:** charge to 48.0 V; no walking below 42 V with cold or aged cells.
+- **Main fuse:** still the MIDA 50 A.
+
+The model now has:
+- the brake as a clamp in the network solve;
+- a time-stepped bus (5 us steps during regen) for the case where the pack takes no charge;
+- a first-order heat model for the resistor housing;
+- the Bel's 33 V stop on every sag case.
+
+`EXTRA_FEEDS` in `params.py` is where round 2's pelvis leg board goes when it comes: two 12 AWG pairs over a cable drum.
+
+Totals: before round 2, fail 25, marginal 22, unknown 48, pass 156. Now fail 48, marginal 30, unknown 46, pass 182. Most of
+the new fails come from two new things: the 42 V floor cases and the Bel's 33 V stop. Neither was checked before.
+
+| Check | Before round 2 | Now |
+|---|---|---|
+| Walker fall, pack taking charge | 56.4 V, **fail** | 52.0 V (brake clamps). **Marginal** at 1.75 on the rise rule: 52 V is 4 V over the 48 V charge and 3 V under 55 V |
+| Fall, charger misset to 50.4 V | (was the full case) | 52.0 V, **marginal** (1.06 on voltage) |
+| Fall, pack refusing charge | 171 V, **fail** | **56.0 V, fail** (0.87). The 1.2 Ohm takes 2.25 kW at 52 V against a 2.63 kW peak. At 1.0 Ohm the bus stays at 52.2 V |
+| Regen current into the pack in the fall | 36 A against 25 A, **fail** | 24.2 A, **marginal** (1.03): the clamp allows at most (52 - 48) / 0.166 Ohm |
+| Stop with the relay open, damping 436-475 W | 55 V in 0.6 ms, **fail** | Brake takes 9 A of its 43 A, bus held at 51-52 V: **pass** (4.7x walker, 5.2x S3a) |
+| S3a walking, pack refusing charge | 53.2 V, **marginal** | 49.4-51.0 V, **pass** |
+| Knee over rated speed above 48 V | **fail** | **pass**: the pack is never above 48 V (but this depends on the charger's setting) |
+| Inrush when the relay closes | up to 290 A, unknown | 14.5 A at most, **pass** (6.9x against 100 A; the LEV100's make rating is still unread) |
+| Pre-charge sequencing | nothing delays the close, unknown | R2's sequencer, both coils in the stop loop: **pass** (design; firmware and bench open) |
+| Pre-charge relay | - | 1.02 A against 5 A, **pass** |
+| Brake energy, walker fall (pack refusing) | - | 43 J against 500 J, **pass**. The housing rises about 1.7 C |
+| Brake energy after a stop | - | 475 J (bound: 475 W for 1 s) against 500 J, **marginal** |
+| Brake housing after five stops 30 s apart | - | 96.7 C against 100 C, **marginal** |
+| Bel (12 V) input, worst braking | - | 56.1 V against 80 V, **marginal** (1.43) |
+| Bel rides through the sag | - | **fail** at 40 V even with fresh cells (S3a 6-10 ms under 33 V; walker 78 ms), and at the 42 V floor (S3a aged 8-12 ms, cold 28-38 ms). **Marginal** at 48 V fresh (lowest 40.5 V) |
+| S3a at the 42 V floor | - | Aged: collapse 0.02 % (1.0 m/s), none at 1.5 m/s. Cold: 0.4-0.7 %. **Fail** |
+| Lowest pack voltage with no collapse and no Bel cut-out (S3a) | - | **48 V for aged cells; not reached at 50 V for cold cells**, against the 42 V floor: **fail** |
+| Relay coil supply (DDR-15) at the 42 V floor | - | Aged: dips of 4 ms or none, **pass**. Cold: 8-10 ms against the 16 ms hold-up, **marginal** |
+| 6 V fingers, all 12 blocked | unknown | 14.4 A against the Pololu's 11 A, **fail** (worst case) |
+| Bel, everything blocked at once | - | 41.6 A against 20 A, **fail** (worst case). Walking: 6.5 A, **pass** |
 
 ## Results in short
 
@@ -127,81 +179,93 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 - Every leg motor's RMS phase current: 2.3x or more under rated. The tightest is hip pitch at 5.5 A against 12.7 A.
 - Pack RMS 9-15 A; worst 1 s RMS 11.7-20.6 A against the 60 A continuous cell rating, 2.9x or more. Pack RMS against the
   50 A main fuse: 3.3x or more.
-- The main fuse rides through every S3a and walker peak: by the MIDA sheet's minimum opening times (90 s at 150 %, 1 s at
+- The main fuse rides through every S3a and walker peak. By the MIDA sheet's minimum opening times (90 s at 150 %, 1 s at
   200 %), the millisecond peaks are hundreds of times too short to open it.
-- Regen current into a full pack while walking: 1 A at most, against the P50B's 25 A maximum charge.
-- Relay coil supply with fresh cells: the bus never goes under its 17 V switch-off.
+- Regen while walking at 48.0 V: about 1 A into the pack. With the pack refusing charge the bus reaches 51 V at most: pass.
+- After a stop, with the relay open: the brake resistor holds the bus at 51-52 V against S3a's 436 W of damping, 5.2x.
+- The relay coil supply with fresh cells: the bus never goes under its 17 V switch-off.
 - Every feed's heating and drop, with large margins. The highest feed RMS is 2.7 A, on the ankle.
-- Bus rise while walking on a full pack that takes the charge: under 0.2 V.
 
 **Fail: design changes or decisions needed**
-1. **Braking power has nowhere safe to go.**
-   - In the walker's fall at full charge, the motors push about 2 kW back. Even with the pack taking it, the bus reaches
-     **56.4 V**, over the motors' 55 V, and 36 A goes into the cells: over the P50B's 25 A maximum charge (sheet).
-   - If the pack cannot take it (BMS stops charging, or the relay is open), the fall's 12.7 J into 1000 uF would mean about
-     **171 V**.
-   - Even S3a's normal walking would take a 1000 uF bus with no pack to 53.2 V (marginal).
-   - A brake resistor is required. At 52 V it must be at most about 1.4 Ohm and switched; it is not chosen.
-   - S3a has no fall trace: the fall is the walker's.
-2. **Stop with the relay open.**
-   - kokalos damps every motor (kd 3) 2-4 ms after the button. Once the relay has opened, the legs' damping sends about
-     **436 W** (S3a's fastest leg moment; walker 475 W) into a bus with no battery.
-   - 1000 uF reaches 55 V in **0.56 ms**. The brake resistor must sit after the relay and run from the bus itself.
-   - Alternatively, the stop order must make sure damping and an open relay never overlap without it.
-3. **Knee above its rated speed when the pack is over 48 V.** S3a's knees peak at 8.3-8.6 rad/s. Sheet note 2 says that above
-   the rated 48 V the speed must stay under the rated 74 rpm (7.75 rad/s). A pack charged to 49.2 or 50.4 V breaks that rule.
-   Options for the owner:
-   - charge to 4.0 V a cell (48.0 V) at most;
-   - cap knee speed while the bus is over 48 V;
-   - ask MyActuator what the note protects.
-4. **Low, aged or cold pack (S3a at 40 V).**
-   - Fresh cells use the P50B sheet's typical DC resistance, 12.8 mOhm. Aged and cold are still our 1.5x and 2.5x of it,
-     since the sheet gives no figure for either.
-   - With fresh cells the bus holds: 30-31 V lowest, never under the coil supply's 17 V switch-off.
-   - Aged cells: the bus has no stable voltage on 0.04-0.05 % of 2 ms steps. The dips last 4-6 ms, inside the coil supply's
-     16 ms hold-up, so the relay holds.
-   - Cold cells: 0.6-1.3 % of steps. The longest dip is 24 ms at 1.5 m/s, past the hold-up. The 12 V stops, the relay drops
-     mid-step, and restarting takes 120 + 85 ms (DDR-15L sheet): **fail**. At 1.0 m/s the dip is 10 ms: marginal.
-   - The 40 V walking limit build round 2 is taking (no walking below about 42 V cold or aged) covers this. Bench B3
-     measures the real aged and cold resistance.
-   - The converters, when chosen, must ride through a dip to 20 V.
-5. **Walker only (stress case, not S3a):**
-   - pack peaks 69-98 A and wide collapse at 40 V;
-   - hip pitch RMS 1.5x rated.
-   S3a's own traces above clear both.
+1. **The 12 V converter's 33 V stop is crossed in the sags.**
+   - The Bel SQE48T20120 stops below about 33 V. Its hold-up is not quoted, so it is taken as zero.
+   - With S3a at 40 V and fresh cells, the bus is under 33 V for 6-10 ms. At the 42 V floor it is under 33 V for 8-12 ms
+     with aged cells and 28-38 ms with cold cells.
+   - Each dip stops the 12 V line: the wrist and neck servos and the 6 V fingers go limp until the brick restarts. Its
+     restart time is not quoted either.
+   - S3a needs 48 V with aged cells to stay clear of both the cut-out and the collapse. With cold cells, even 50 V is not
+     enough. So the 42 V floor does not cover the 12 V line. The motors' 20 V is not what limits here.
+   - Options for round 2 (decision through the coordinator):
+     - **(a) A wide-input 12 V converter (18-75 V class, like the DDR-15's input).** It would then ride the same sags as
+       the relay supply. Pros: no new parts on the bus, and the margin to 17 V is large. Cons: a new part, its size and its
+       efficiency.
+     - **(b) A diode and a hold-up capacitor on the Bel's input.** About 3 mF carries the 12 V line's roughly 80 W for 10 ms from 40 V
+       down to the 33 V stop. Pros: keeps the chosen brick. Cons: the cold dips are 28-74 ms, so the capacitor would be large, and it
+       still fails when cold.
+     - **(c) Raise the floor, or derate walking when cold or aged.** Pros: no hardware change. Cons: the cold case is not
+       met at any voltage the pack has.
+   - My recommendation: (a), then bench B3 to replace our 1.5x and 2.5x aged and cold resistance figures. Those figures
+     drive every row here.
+2. **The fall with the pack refusing charge reaches 56.0 V.**
+   - Peak net regen in the walker's fall at 48.0 V is 2.63 kW. The 1.2 Ohm resistor takes 2.25 kW at 52 V and 2.52 kW at
+     55 V, so the bus passes 55 V for a few milliseconds.
+   - Sweep of resistor values: 1.1 Ohm gives 53.8 V; **1.0 Ohm gives 52.2 V**; 0.82 and 0.68 Ohm give 52.3 and 52.2 V.
+   - A bigger capacitor helps less: 4.7 mF still gives 54.1 V.
+   - With the pack taking charge the bus stays at 52.0 V.
+   - The fall is the walker's. S3a has no fall trace, so round 2's "rating pending an S3a fall trace" still stands.
+   - My recommendation: 1.0 Ohm (52 A at 52 V, 2.7 kW). Pros: holds 52 V in the fall. Cons: the switch must carry 52 A;
+     R2 sized it for 100 A or more, so it is fine.
+3. **The 42 V floor with cold or aged cells (S3a).** The bus still collapses on 0.02 % of steps with aged cells (1.0 m/s)
+   and 0.4-0.7 % with cold cells. The walker is worse: 8.6 % and 21 % at 0.67 m/s. Bench B3 decides.
+4. **Worst-case servo loads.**
+   - All 12 fingers blocked: 14.4 A against the Pololu's 11 A.
+   - Everything blocked at once: 41.6 A against the Bel's 20 A.
+   - Both are "everything stalled" cases. The software should limit the fingers' current, or the 6 V module needs to be
+     larger.
+5. **Walker only (stress case, not S3a):** pack peaks 69-98 A and wide collapse at 40 V; hip pitch RMS 1.5x rated. S3a's own
+   traces clear both.
 
 **Marginal**
-- Leg CAN lines: 67-81 % load at 500 Hz, known from kokalos. A margin of 1.5 would need under 67 %.
-- Knee and waist-turn RMS under the walker: 1.1-1.35x. Under S3a the knee is 2.7x. The waist turn has no S3a trace: its figure
-  is the walker's.
-- S3a crank speeds at 40 V and 1.5 m/s: no-load speed is only 1.17-1.33x their peak.
-- STS3250 peak current against its 3.8 A cut.
-- Coil supply 75 V maximum against braking.
-- Coil supply at 40 V with fresh cells: lowest bus 30-31 V against the 17 V switch-off, 1.7-1.8x.
+- The fall with the pack taking charge: 52.0 V. On the rise rule that is 1.75, against a target of 2. The 52 V on-point sits
+  4 V above the 48 V charge and 3 V under the motors' 55 V, so the 2x rule cannot be met with these set points.
+- Regen into the pack in the fall: 24.2 A against 25 A. The clamp itself sets that: (52 - 48) V across 166 mOhm.
+- Brake energy after a stop (475 J bound against 500 J), and the housing after five stops 30 s apart (96.7 C against 100 C).
+  Both rest on round 2's own "475 W for under 1 s". There is no stop trace.
+- The Bel at 48 V with fresh cells: lowest 40.5 V against its 33 V stop.
+- The Bel's input against its 80 V maximum, worst braking: 56.1 V.
+- Leg CAN lines: 67-81 % load at 500 Hz.
+- Knee and waist-turn RMS under the walker; S3a crank speeds at 40 V and 1.5 m/s; STS3250 peak current against its 3.8 A cut.
+- The relay coil supply (DDR-15) at 40 V with fresh cells, and at the 42 V floor with cold cells.
 
 **Pass with margin**
 - Every feed's wire heating: current margin 2.5x or more, even at 100 C in 40 C air with a 105 C cable.
 - Every feed's drop: 1.1 V or less at peak.
-- Relay continuous current: 2.7x.
-- Fault current against the branch fuses' 1 kA breaking capacity: 3.9x.
-- A short right after the main fuse: 304 A against the MIDA's 1 kA at 58 V DC, 3.3x. The MIDA sheet gives 1 kA at 58 V
-  (2 kA only at 32 V): `humanoidParts.ts` says 2 kA and should be corrected.
+- Relay continuous current: 3.1x.
+- Inrush when the relay closes after pre-charge: 14.5 A at most, 6.9x. Pre-charge relay: 4.9x.
+- Fault current against the branch fuses' 1 kA breaking capacity: 3.9x or more.
+- A short right after the main fuse: 304 A at 50.4 V against the MIDA's 1 kA at 58 V DC, 3.3x. Round 2 corrected
+  `humanoidParts.ts` to 1 kA.
 - CAN line lengths against the 1 Mbit/s timing limit: 11x or more.
-- Coil supply load: 2.7x.
+- Brake energy in the walker's fall: 43 J against 500 J.
 
 **Unknown, and why**
 - Branch fuse trips and coordination: the Littelfuse 997 sheet was refused by its site (403).
   - The weakest fault (cold pack, ankle feed) is 96 A: 3.8x its 25 A fuse and 1.9x the 50 A main.
   - The MIDA sheet says the main needs at least 1.9 s to open at that current. The branch fuse must clear well inside that,
     but whether it does needs the 997 curve.
-- Pre-charge sequencing: the stop button drives the coil directly. Nothing delays the close until the bus is charged.
-- The relay's make, break and drop-out figures (TE sheet refused, 403).
-- The motors' input capacitance.
+- The relay's break and drop-out figures (TE sheet refused, 403).
+- The pre-charge resistor's pulse rating (the part is not named):
+  - 1.15 J per charge.
+  - **98 J** if the motor side is shorted and the 2 s timeout runs out. If that is too much for the part, the sequencer can
+    give up sooner when the motor side is not rising.
+- The motors' input capacitance. The 2 s timeout allows up to 14.2 mF in all.
+- The Bel's hold-up and restart time.
+- The 19 V computer converter (not chosen).
 - P50B pulse rating and resistance when aged or cold: the sheet gives neither.
-- The 12 V, 6 V and 19 V converters (not chosen).
-- The 5264 servo plug's current: the whole 12 V chain, up to 33.6 A stalled, passes the first plug.
+- The 5264 servo plug's current.
 - CAN termination as built.
 - The 12 V servo bus: 6.4 m of single-ended 1 Mbit/s.
+- The bleed alone takes the motor side under 5 V in about 23 s per 1000 uF.
 
 ## What simulation cannot prove
 
@@ -212,7 +276,9 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 - Fuse curves, relay arcing on DC break, contact welding on inrush.
 - Cable inductance, ringing, surge-clamp behaviour, EMC on the CAN and servo lines.
 - Heat in the closed torso: wire temperatures use an assumed 8 W/m2K and 40 C air.
-- Anything about parts not yet chosen: the power board, converters, brake resistor and its switch, pre-charge, cable.
+- Anything about parts not yet chosen or only chosen as a class: the brake resistor's real pulse rating, the pre-charge
+  resistor, the computer converter, the cable. Round 2's values are a proposal, not a laid-out board.
+- The brake comparator's real speed. The model switches it instantly at 52/51 V. A slow comparator lets the bus overshoot.
 
 ## Assumptions (each is flagged in every finding that uses it)
 
@@ -222,7 +288,10 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 | Path resistance, cells to board | 12 mOhm | B3 |
 | Driver standby draw | 3 W each | B1 |
 | RH-25 gear efficiency | 0.70 | B2 (`gear_eff`) |
-| Converter efficiency | 0.90 | converter sheets |
+| Converter efficiency (computer converter, coil supply) | 0.90 | converter sheets (the Bel's 94.2 % is R2's) |
+| Brake resistor housing heat capacity | 25 J/K (about 28 g of aluminium) | Arcol sheet; bench housing temperature |
+| Torso air for the brake resistor housing | 40 C | bench |
+| Bel hold-up | 0 ms | Bel sheet; bench |
 | USB load | 10 W | bench |
 | Wire outside diameter, still-air convection, torso air, cable rating | silicone ODs, 8 W/m2K, 40 C, 105 C | cable sheet; B6 thermocouple |
 | Hot winding | 100 C | B2 |
@@ -252,11 +321,17 @@ place of the cited or assumed value.
    - Confirm the BMS never blocks charge current: drive 5 A back into a full pack.
 3. **B4** loop resistance of every feed.
 4. **B5** total bus capacitance.
-   - Then choose the pre-charge resistor so 3RC is at most 200 ms, rated for C V^2/2 per charge.
-   - Design the delay that keeps the relay open until the bus is within 2 V of the pack.
+   - It must be under 14.2 mF in all, or round 2's 2 s pre-charge timeout trips on a healthy start.
+   - Check the 47 Ohm part's pulse rating against 1.15 J per charge and 98 J for 2 s into a short.
 5. **Brake resistor** on the bench.
    - Back-drive one X10 with another (or drop a weighted leg) with the pack disconnected and 1000 uF on the bus.
-   - Scope the bus: it must stay under 55 V. Then repeat at 50.4 V with the pack connected.
+   - Scope the bus: it must stay under 55 V, and the switch must turn on at 52 V and off at 51 V. Then repeat at 48.0 V with the
+     pack connected.
+   - Measure the housing temperature after five stops in a row from a fast walk (the model says 96.7 C with its assumed
+     heat capacity).
+   - Check the maker's pulse rating against 500 J in 1 s.
+   - **12 V brick:** sag its input slowly to 33 V and in 10-80 ms steps. Note when the 12 V drops out and how long it takes
+     to come back.
 6. **B6 heat**: thermocouple on the hip pitch and knee feeds and the board while walking on the gantry for 10 minutes.
 7. **B7 stop chain**: button, then coil, then contacts, timed with a scope.
    - Repeat while kokalos damps a leg that is swinging, the pack disconnected after the relay. Watch the bus voltage.

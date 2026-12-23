@@ -153,17 +153,22 @@ def _feed_currents(f, v_board, p_motor, wire_c):
     return i_tr, cur, vm, bad
 
 
-def solve_network(p_motor: dict, feeds: list, ocv: float, r_pack: float, wire_c: float, p_aux: np.ndarray):
+def solve_network(p_motor: dict, feeds: list, ocv: float, r_pack: float, wire_c: float, p_aux: np.ndarray, brake=None):
     """Battery (OCV behind r_pack) -> board -> feeds (trunk, branches) -> motors drawing p_motor[name] (W, signed, arrays over
     time) and the auxiliary loads p_aux (W, at the board). Solved at every time step for the board voltage by bisection
     between ocv/2 (about the pack's maximum-power point) and ocv + 30 V, keeping the upper (stable) solution. Steps with no
-    stable solution (demand above what the pack and wires can deliver) are flagged in 'collapse'."""
+    stable solution (demand above what the pack and wires can deliver) are flagged in 'collapse'.
+    brake = (v_on, r_ohm): a brake resistor switched across the board when it reaches v_on. Its hysteresis band (51-52 V) is
+    shorter than a 2 ms step, so it is taken as a clamp at v_on: the resistor's average current is whatever holds the board
+    there, up to v_on / r. Above that the board rises with the resistor fully on."""
     n = len(p_aux)
 
-    def total(vb):
+    def total(vb, with_brake=True):
         i = p_aux / np.maximum(vb, 1e-3)
         for f in feeds:
             i = i + _feed_currents(f, vb, p_motor, wire_c)[0]
+        if brake is not None and with_brake:
+            i = i + np.where(vb > brake[0], vb / brake[1], 0.0)
         return i
 
     lo, hi = np.full(n, 0.5 * ocv), np.full(n, ocv + 30.0)
@@ -183,5 +188,10 @@ def solve_network(p_motor: dict, feeds: list, ocv: float, r_pack: float, wire_c:
         out["i_motor"].update(cur)
         out["v_motor"].update(vm)
         i_pack = i_pack + i_tr
-    out.update(v_board=vb, i_pack=i_pack, collapse=collapse)
+    i_brake = np.zeros(n)
+    if brake is not None:
+        on = vb >= brake[0] - 1e-6
+        i_brake = np.where(on, np.clip((ocv - vb) / r_pack - i_pack, 0.0, vb / brake[1]), 0.0)
+        i_pack = i_pack + i_brake
+    out.update(v_board=vb, i_pack=i_pack, collapse=collapse, i_brake=i_brake)
     return out

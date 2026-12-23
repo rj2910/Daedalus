@@ -19,6 +19,10 @@ Power-part sheets (owner's approval, 23 Dec 2026), git-ignored in vendor/datashe
                        690,943 bytes, sha256 1ad4946787ecaf9962f1e067e89a967f96dbe9dae86a70f4806053707edc2e19 (2026-03-31)
 Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403); not read, their figures stay unknown.
 
+Build round 2 (Daedalus PR #51, branch claude/build-round-2, commit 472990a, not merged when read on 23 Dec 2026):
+handoff/streamlined/POWER_BOARD.md (brake resistor, pre-charge sequencer, converters) and HANDOFF.md "Battery and power rules".
+These are the design's chosen values (kind "repo", cited "R2"), not maker's sheets: R2 read the Bel SQE48T20120 sheet itself.
+
 Bench measurements replace the values marked `calibrate=` through calibration.json (see calibration.py).
 """
 from __future__ import annotations
@@ -173,6 +177,8 @@ CELL_MAX_A = P(60.0, "A", "sheet", "P50B sheet p.1: discharge current (80 C cut-
 V_FULL = P(50.4, "V", "repo", "humanoidWiring.ts: 50.4 V full (4.2 V a cell)")
 V_EVERYDAY_FULL = P(49.2, "V", "repo", "humanoidWiring.ts PROPOSALS: charge to 4.1 V a cell for everyday use")
 V_NOMINAL = P(43.2, "V", "repo", "humanoidWiring.ts: 43.2 V (3.6 V a cell)")
+V_CHARGE_LIMIT = P(48.0, "V", "repo", "R2 HANDOFF.md, Battery and power rules: charge to 48.0 V at most (4.0 V a cell); the charger is set to this")
+V_WALK_FLOOR = P(42.0, "V", "repo", "R2 HANDOFF.md: until the cells' resistance is measured, don't walk below about 42 V when the battery is cold or aged")
 V_LOW = P(40.0, "V", "repo", "task brief and knossos S3a deploy/demand_40v.json: about 40 V at low charge (3.33 V a cell)")
 CELL_R_MOHM = {   # DC resistance per cell
     "fresh": P(12.8, "mOhm", "sheet", "P50B sheet p.1: typical impedance, DC (50 % SOC) 12.8 mOhm (AC 6.5). Typical, not maximum; "
@@ -233,15 +239,39 @@ RELAY = dict(
 BUS_CAP_UF = P(1000.0, "uF", "repo", "humanoidWiring.ts RULES/POWER: 1000 uF, 100 V after the relay (maker's manual 5.1 example)")
 MOTOR_INPUT_CAP_UF = P(None, "uF", "unknown", "MyActuator gives no input capacitance per motor; 20 motors may add far more than "
                        "the 1000 uF. Bench item B5 measures the total", calibrate="motor_input_cap_uf_total")
-PRECHARGE_R = P(None, "Ohm", "unknown", "pre-charge resistor not chosen (humanoidParts.ts, Motor relay)")
+PRECHARGE = dict(   # R2 POWER_BOARD.md, Pre-charge sequencing
+    r_ohm=P(47.0, "Ohm", "repo", "R2 POWER_BOARD.md: 47 Ohm, TO-220 thick-film (20 W class) on a copper pad"),
+    relay_a=P(5.0, "A", "repo", "R2 POWER_BOARD.md: pre-charge relay, PCB, 12 V coil, 5 A, 60 V DC or more"),
+    close_frac=P(0.95, "-", "repo", "R2 POWER_BOARD.md: main coil on when the motor side reaches 95 % of the battery side"),
+    min_ms=P(150.0, "ms", "repo", "R2 POWER_BOARD.md: and no sooner than 150 ms"),
+    overlap_ms=P(50.0, "ms", "repo", "R2 POWER_BOARD.md: pre-charge relay opens 50 ms after the main relay closes"),
+    timeout_s=P(2.0, "s", "repo", "R2 POWER_BOARD.md: if the motor side has not reached 95 % after 2 s, everything opens"),
+    pulse_j=P(None, "J", "unknown", "pulse energy rating of the 47 Ohm TO-220 resistor: part not named, sheet not read"),
+    bleed_ohm=P(10_000.0, "Ohm", "repo", "R2 POWER_BOARD.md: 10 kOhm 1 W bleed on the motor bus"),
+)
+# Brake resistor and its switch on the motor side of the relay (R2 POWER_BOARD.md, Brake resistor and switch). Owner's decision.
+BRAKE = dict(
+    r_ohm=P(1.2, "Ohm", "repo", "R2 POWER_BOARD.md: 1.2 Ohm, 50 W aluminium-housed wirewound (Arcol HS50 class)"),
+    fet_mohm=P(3.0, "mOhm", "repo", "R2 POWER_BOARD.md: 100 V N-MOSFET, 3 mOhm or less, 100 A or more"),
+    on_v=P(52.0, "V", "repo", "R2 POWER_BOARD.md: comparator on at 52.0 V"),
+    off_v=P(51.0, "V", "repo", "R2 POWER_BOARD.md: off at 51.0 V; powered from the motor bus, so it works with the relay open"),
+    event_j=P(500.0, "J", "repo", "R2 POWER_BOARD.md: 500 J allowed per event, at most one event every 30 s (maker's pulse rating to be checked on the bench)"),
+    event_gap_s=P(30.0, "s", "repo", "R2 POWER_BOARD.md: at most one event every 30 s"),
+    cont_w=P(15.0, "W", "repo", "R2 POWER_BOARD.md: about 15 W continuous in free air under the guard (a third of its rating on a heatsink)"),
+    housing_max_c=P(100.0, "C", "repo", "R2 POWER_BOARD.md: housing 100 C at most (finger guard)"),
+    heat_cap_j_k=P(25.0, "J/K", "assumption", "ours: about 28 g of aluminium housing and core (900 J/kg K); R2 allows 0.04 kg for housing and spacers. "
+                   "The Arcol sheet is not read. Housing average only: the wire inside runs hotter during a pulse"),
+)
 COIL_SUPPLY = P(("Mean Well DDR-15L-12", 18.0, 75.0, 1.25), "model, V in min, V in max, A out", "sheet",
                 "Mean Well DDR-15 spec 2026-03-31 p.3, DDR-15L-12: input 18-75 V DC, 12 V 1.25 A")
 COIL_SUPPLY_UVLO = P((18.0, 17.0), "V on, V off", "sheet", "DDR-15 spec p.3, L-type: under-voltage lockout, power ON >= 18 V, OFF <= 17 V")
 COIL_SUPPLY_HOLDUP_MS = P(16.0, "ms", "sheet", "DDR-15 spec p.3: hold-up time (typ.), L-type 16 ms at 48 V DC input, rated load. "
                           "The relay coil is 5.5 W of the 15 W, so the real hold-up is longer: 16 ms is the conservative figure")
 COIL_SUPPLY_START_MS = P((120.0, 85.0), "ms setup, ms rise", "sheet", "DDR-15 spec p.3: setup, rise time 120 ms, 85 ms at full load")
-BRAKE_ON_V = P(52.0, "V", "repo", "humanoidWiring.ts POWER/PROPOSALS: brake resistor switches in above about 52 V, off below about 50")
 MOTOR_V_MAX = P(55.0, "V", "sheet", "every MyActuator parameter sheet, note 1: maximum operating voltage 55 V")
+# Feeds beyond humanoidCables.json. R2 adds a pelvis leg board later, fed by two 12 AWG pairs over a cable drum: put its rows here
+# (same keys as humanoidCables.json FEEDS: feed, to, wire, fuse_a, route_mm, slack_mm, branch_mm) and the leg feeds that move to it.
+EXTRA_FEEDS = P([], "-", "repo", "none yet: R2's pelvis leg board comes later in Daedalus PR #51")
 MOTOR_V_MIN = P(20.0, "V", "sheet", "MyActuator parameter sheets: voltage range 20-55 V")
 
 STOP = dict(  # humanoidWiring.ts STOP (theseus a839184, kokalos 24f9b75): measured with simulated motors
@@ -257,8 +287,18 @@ STOP = dict(  # humanoidWiring.ts STOP (theseus a839184, kokalos 24f9b75): measu
 # --------------------------------------------------------------------------------------------------------------------------
 COMPUTER_W = P((7.0, 25.0), "W", "repo", "humanoidParts.ts, Computer: Jetson Orin Nano Super 7 to 25 W, 19 V, 45 W supply with the kit")
 COMPUTER_CONVERTER = P(None, "-", "unknown", "19 V converter not chosen; NVIDIA carrier input spec not read (behind NVIDIA's login)")
-SERVO_CONVERTERS = P(None, "-", "unknown", "12 V and 6 V converters not chosen (humanoidParts.ts; build round 2 is choosing them)")
-CONVERTER_EFF = P(0.90, "-", "assumption", "ours: buck converter efficiency for the 12 V, 6 V and 19 V loads until they are chosen")
+SERVO_12V = dict(   # R2 POWER_BOARD.md, 12 V: on the power board, after the relay (motor side)
+    model=P("Bel Power SQE48T20120", "-", "repo", "R2 POWER_BOARD.md and humanoidParts.ts (R2): eighth brick, 12 V 20 A, 240 W; R2 read Bel's sheet"),
+    v_in=P((36.0, 75.0), "V", "repo", "R2 POWER_BOARD.md: 36 to 75 V in"),
+    uvlo=P((35.0, 33.0), "V on, V off", "repo", "R2 POWER_BOARD.md: starts at about 35 V and stops below about 33 V"),
+    v_abs=P((80.0, 100.0, 0.1), "V continuous, V transient, s", "repo", "R2 POWER_BOARD.md: 80 V continuous, 100 V for 100 ms at most"),
+    i_out=P(20.0, "A", "repo", "R2 POWER_BOARD.md: 12 V 20 A"),
+    eff=P(0.942, "-", "repo", "R2 POWER_BOARD.md: 94.2 % at 48 V"),
+    holdup_ms=P(None, "ms", "unknown", "hold-up after the input falls under 33 V: depends on the brick's input capacitance, not quoted by R2. Taken as 0"),
+    restart_ms=P(None, "ms", "unknown", "turn-on delay after the input returns over 35 V: not quoted by R2"),
+)
+FINGER_6V = P("Pololu D42V110F6", "-", "repo", "R2 POWER_BOARD.md: 6 V 11 A (at 42 V in), fed from the 12 V line, 6-60 V in")
+CONVERTER_EFF = P(0.90, "-", "assumption", "ours: efficiency of the 19 V computer converter (not chosen) and the relay coil supply")
 USB_W = P(10.0, "W", "assumption", "ours: six USB-CAN adapters and two hubs, from the computer's USB (inside its 25 W? not known): "
           "counted separately to be safe")
 

@@ -1,0 +1,2367 @@
+{
+ "validation": [
+  {
+   "case": "efficiency X10-200 (RMD-X10-P20-200-E)",
+   "model": 0.828,
+   "reference": 0.8,
+   "error": 0.028,
+   "ok": true,
+   "note": "fitted gear/drive efficiency 0.960 closes the gap in the run"
+  },
+  {
+   "case": "efficiency X8-120 (RMD-X8-P20-120-E)",
+   "model": 0.797,
+   "reference": 0.79,
+   "error": 0.007,
+   "ok": true,
+   "note": "fitted gear/drive efficiency 0.989 closes the gap in the run"
+  },
+  {
+   "case": "efficiency X6-60 (RMD-X6-P20-60-E)",
+   "model": 0.775,
+   "reference": 0.727,
+   "error": 0.048,
+   "ok": true,
+   "note": "fitted gear/drive efficiency 0.922 closes the gap in the run"
+  },
+  {
+   "case": "efficiency X4-36-L (RMD-X4-P36-36-E-L)",
+   "model": 0.703,
+   "reference": 0.647,
+   "error": 0.056,
+   "ok": true,
+   "note": "fitted gear/drive efficiency 0.890 closes the gap in the run"
+  },
+  {
+   "case": "efficiency RH-25 (EPS-RH-25-100-E-N-D)",
+   "model": null,
+   "reference": null,
+   "ok": true,
+   "note": "sheet prints no efficiency: nothing to compare"
+  },
+  {
+   "case": "no-load speed X10-200 (RMD-X10-P20-200-E) at 48 V",
+   "model": 8.38,
+   "reference": 8.38,
+   "error": -0.002,
+   "ok": true,
+   "note": "knossos S3a deploy/demand_40v.json no_load"
+  },
+  {
+   "case": "no-load speed X10-200 (RMD-X10-P20-200-E) at 40 V",
+   "model": 6.98,
+   "reference": 6.98,
+   "error": 0.001,
+   "ok": true,
+   "note": "knossos S3a deploy/demand_40v.json no_load"
+  },
+  {
+   "case": "no-load speed X8-120 (RMD-X8-P20-120-E) at 48 V",
+   "model": 16.55,
+   "reference": 16.55,
+   "error": -0.004,
+   "ok": true,
+   "note": "knossos S3a deploy/demand_40v.json no_load"
+  },
+  {
+   "case": "no-load speed X8-120 (RMD-X8-P20-120-E) at 40 V",
+   "model": 13.79,
+   "reference": 13.79,
+   "error": -0.002,
+   "ok": true,
+   "note": "knossos S3a deploy/demand_40v.json no_load"
+  },
+  {
+   "case": "CAN command+reply at 1 Mbit/s (us)",
+   "model": [
+    222,
+    270
+   ],
+   "reference": [
+    222,
+    270
+   ],
+   "ok": true,
+   "note": "8-byte standard frames with interframe space; worst case adds 24 stuff bits each"
+  },
+  {
+   "case": "RC pre-charge at 3 tau",
+   "model": 0.9502,
+   "reference": 0.9502,
+   "ok": true,
+   "note": "explicit Euler, 1 us steps"
+  },
+  {
+   "case": "feed solver, 50 mOhm, 1500 W at 40 V (A)",
+   "model": 39.4449,
+   "reference": 39.4449,
+   "ok": true,
+   "note": "V I - R I^2 = P"
+  }
+ ],
+ "battery": {
+  "0.50/full_fresh_cool": {
+   "i_pack_peak": 44.675812809434504,
+   "i_pack_rms_1s": 19.775477341649864,
+   "i_pack_rms": 14.869658733577038,
+   "i_pack_mean": 11.60273570226295,
+   "i_pack_min": 1.0383681753099199,
+   "v_board_min": 41.82224394058866,
+   "v_board_max": 50.200633310340535,
+   "sag_peak": 8.577756059411424,
+   "r_pack": 0.192,
+   "collapse_pct": 0.0,
+   "line_cut_pct_max": 4.471153846153846
+  },
+  "0.50/low_fresh_hot": {
+   "i_pack_peak": 65.44022789515093,
+   "i_pack_rms_1s": 26.947644866605152,
+   "i_pack_rms": 20.128730677308855,
+   "i_pack_mean": 16.16808013644575,
+   "i_pack_min": 2.959836010059412,
+   "v_board_min": 27.43547624413103,
+   "v_board_max": 39.431711486067925,
+   "sag_peak": 12.564523755868978,
+   "r_pack": 0.192,
+   "collapse_pct": 0.0,
+   "line_cut_pct_max": 6.899038461538462
+  },
+  "0.50/low_aged_hot": {
+   "i_pack_peak": 68.49693666142487,
+   "i_pack_rms_1s": 25.733002476632407,
+   "i_pack_rms": 19.853699933625062,
+   "i_pack_mean": 16.06325003584892,
+   "i_pack_min": 2.980410752607214,
+   "v_board_min": 20.683863861478315,
+   "v_board_max": 39.15952416776536,
+   "sag_peak": 19.316136138521816,
+   "r_pack": 0.28200000000000003,
+   "collapse_pct": 3.125,
+   "line_cut_pct_max": 7.187499999999999
+  },
+  "0.50/low_cold": {
+   "i_pack_peak": 42.36325249991891,
+   "i_pack_rms_1s": 19.486878771009476,
+   "i_pack_rms": 15.310963903579518,
+   "i_pack_mean": 12.917042925717583,
+   "i_pack_min": 1.325596757922463,
+   "v_board_min": 20.428177345037525,
+   "v_board_max": 39.38757429784099,
+   "sag_peak": 19.571822654962535,
+   "r_pack": 0.462,
+   "collapse_pct": 11.802884615384615,
+   "line_cut_pct_max": 7.6923076923076925
+  },
+  "0.67/full_fresh_cool": {
+   "i_pack_peak": 69.04692528689142,
+   "i_pack_rms_1s": 26.876102625296173,
+   "i_pack_rms": 20.440284023657043,
+   "i_pack_mean": 16.27536142066366,
+   "i_pack_min": -0.3531513407035046,
+   "v_board_min": 37.14299034491681,
+   "v_board_max": 50.46780505741472,
+   "sag_peak": 13.257009655083154,
+   "r_pack": 0.192,
+   "collapse_pct": 0.0,
+   "line_cut_pct_max": 11.197916666666668
+  },
+  "0.67/low_fresh_hot": {
+   "i_pack_peak": 97.95038796487427,
+   "i_pack_rms_1s": 41.45172575896248,
+   "i_pack_rms": 31.514249362348384,
+   "i_pack_mean": 24.21125404719225,
+   "i_pack_min": 1.5846553453848227,
+   "v_board_min": 21.193525510744273,
+   "v_board_max": 39.69574617368617,
+   "sag_peak": 18.80647448925586,
+   "r_pack": 0.192,
+   "collapse_pct": 3.8281250000000004,
+   "line_cut_pct_max": 13.541666666666666
+  },
+  "0.67/low_aged_hot": {
+   "i_pack_peak": 65.94728751610712,
+   "i_pack_rms_1s": 32.41298889348028,
+   "i_pack_rms": 24.08265723478051,
+   "i_pack_mean": 18.897325349393522,
+   "i_pack_min": 1.5904849070061555,
+   "v_board_min": 21.40286492045776,
+   "v_board_max": 39.55148325622435,
+   "sag_peak": 18.597135079542213,
+   "r_pack": 0.28200000000000003,
+   "collapse_pct": 19.817708333333332,
+   "line_cut_pct_max": 14.557291666666666
+  },
+  "0.67/low_cold": {
+   "i_pack_peak": 42.631732459593316,
+   "i_pack_rms_1s": 22.536100162702205,
+   "i_pack_rms": 15.951781157491546,
+   "i_pack_mean": 12.808154392340317,
+   "i_pack_min": -0.4415032483199859,
+   "v_board_min": 20.304139603668062,
+   "v_board_max": 40.20397450072389,
+   "sag_peak": 19.69586039633211,
+   "r_pack": 0.462,
+   "collapse_pct": 35.052083333333336,
+   "line_cut_pct_max": 15.0
+  }
+ },
+ "motors_walker_0.67_low_fresh_hot": {
+  "ankle_a_left": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 21.9689499455814,
+   "t_peak": 120.0,
+   "i_rms": 8.489071527950655,
+   "i_peak": 43.8,
+   "v_motor_min": 20.964817694482754,
+   "over_line_pct": 0.16246953696181965,
+   "demanded_over_peak_pct": 0.390625,
+   "line_cut_pct": 0.8333333333333334
+  },
+  "ankle_a_right": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 22.129553071484057,
+   "t_peak": 120.0,
+   "i_rms": 8.469435896944658,
+   "i_peak": 43.8,
+   "v_motor_min": 20.31796924470244,
+   "over_line_pct": 0.13539128080151638,
+   "demanded_over_peak_pct": 0.234375,
+   "line_cut_pct": 0.6770833333333334
+  },
+  "ankle_b_left": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 11.953290525485638,
+   "t_peak": 62.4585997692586,
+   "i_rms": 4.822643379516938,
+   "i_peak": 22.758791566733677,
+   "v_motor_min": 20.96375165195778,
+   "over_line_pct": 0.027078256160303276,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.3385416666666667
+  },
+  "ankle_b_right": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 15.383071139800874,
+   "t_peak": 101.07336915643148,
+   "i_rms": 6.138928878259286,
+   "i_peak": 36.56847811256584,
+   "v_motor_min": 20.360477118963686,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.052083333333333336,
+   "line_cut_pct": 0.46875
+  },
+  "elbow_left": {
+   "actuator": "myactuator-x4-36-l",
+   "t_rms": 3.063559271242372,
+   "t_peak": 7.844305619043695,
+   "i_rms": 1.7797820528169968,
+   "i_peak": 4.557168026301574,
+   "v_motor_min": 21.172035335435737,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "elbow_right": {
+   "actuator": "myactuator-x4-36-l",
+   "t_rms": 3.0816762361960572,
+   "t_peak": 7.8123581409552685,
+   "i_rms": 1.7903071467424712,
+   "i_peak": 4.538608062840679,
+   "v_motor_min": 21.17629148883845,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "hip_pitch_left": {
+   "actuator": "myactuator-x10-200",
+   "t_rms": 72.31106828368219,
+   "t_peak": 170.0,
+   "i_rms": 18.845003488448373,
+   "i_peak": 47.19285714285715,
+   "v_motor_min": 21.152929017942327,
+   "over_line_pct": 12.374763065258596,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 13.541666666666666
+  },
+  "hip_pitch_right": {
+   "actuator": "myactuator-x10-200",
+   "t_rms": 72.81656133537545,
+   "t_peak": 170.0,
+   "i_rms": 19.022034804807788,
+   "i_peak": 47.19285714285715,
+   "v_motor_min": 20.78881586229556,
+   "over_line_pct": 11.589493636609802,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 12.890625
+  },
+  "hip_roll_left": {
+   "actuator": "myactuator-rh-25",
+   "t_rms": 47.20099093476627,
+   "t_peak": 157.0,
+   "i_rms": 4.565921835638331,
+   "i_peak": 14.1,
+   "v_motor_min": 21.179688151309428,
+   "over_line_pct": 0.027078256160303276,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.026041666666666668
+  },
+  "hip_roll_right": {
+   "actuator": "myactuator-rh-25",
+   "t_rms": 46.93744573397686,
+   "t_peak": 157.0,
+   "i_rms": 4.5252370213257915,
+   "i_peak": 14.1,
+   "v_motor_min": 21.193835966510957,
+   "over_line_pct": 0.29786081776333606,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.46875
+  },
+  "hip_yaw_left": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 19.648449457894355,
+   "t_peak": 95.7077837047152,
+   "i_rms": 7.631611541720658,
+   "i_peak": 34.621893623105976,
+   "v_motor_min": 21.18237821318901,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "hip_yaw_right": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 18.71330951205855,
+   "t_peak": 83.44711063502929,
+   "i_rms": 7.325907910416051,
+   "i_peak": 30.173835486196673,
+   "v_motor_min": 20.928521568391112,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "knee_left": {
+   "actuator": "myactuator-x10-200",
+   "t_rms": 48.431714905150834,
+   "t_peak": 155.9459998198679,
+   "i_rms": 11.565848168711437,
+   "i_peak": 42.785924229230005,
+   "v_motor_min": 20.930486207846343,
+   "over_line_pct": 4.765773084213377,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 4.895833333333333
+  },
+  "knee_right": {
+   "actuator": "myactuator-x10-200",
+   "t_rms": 47.27637794212717,
+   "t_peak": 154.22408367895878,
+   "i_rms": 11.304891254444932,
+   "i_peak": 42.245980525044935,
+   "v_motor_min": 20.717089238654307,
+   "over_line_pct": 4.901164365014893,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 4.973958333333333
+  },
+  "shoulder_pitch_left": {
+   "actuator": "myactuator-x6-60",
+   "t_rms": 7.471389084178641,
+   "t_peak": 21.394083637787894,
+   "i_rms": 3.5481275594899118,
+   "i_peak": 9.946106764092127,
+   "v_motor_min": 21.15571827118585,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "shoulder_pitch_right": {
+   "actuator": "myactuator-x6-60",
+   "t_rms": 7.437612780727945,
+   "t_peak": 20.240089621155413,
+   "i_rms": 3.532808345557421,
+   "i_peak": 9.576828678769733,
+   "v_motor_min": 21.186822788805912,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "shoulder_roll_left": {
+   "actuator": "myactuator-x6-60",
+   "t_rms": 2.023710065973533,
+   "t_peak": 8.800937118789824,
+   "i_rms": 0.9612622813374281,
+   "i_peak": 4.180445131425166,
+   "v_motor_min": 21.18289415940602,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "shoulder_roll_right": {
+   "actuator": "myactuator-x6-60",
+   "t_rms": 2.036701341630301,
+   "t_peak": 9.38076679826353,
+   "i_rms": 0.9674331372743928,
+   "i_peak": 4.455864229175177,
+   "v_motor_min": 21.190348222946913,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "shoulder_yaw_left": {
+   "actuator": "myactuator-x4-36-l",
+   "t_rms": 0.5514891552313694,
+   "t_peak": 2.1333261323089685,
+   "i_rms": 0.32038893780108124,
+   "i_peak": 1.2393608959128293,
+   "v_motor_min": 21.17532515006522,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "shoulder_yaw_right": {
+   "actuator": "myactuator-x4-36-l",
+   "t_rms": 0.5526223344658372,
+   "t_peak": 2.095847912544239,
+   "i_rms": 0.32104726097539105,
+   "i_peak": 1.217587834906653,
+   "v_motor_min": 21.17812007048254,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "waist_a": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 13.422393734727615,
+   "t_peak": 52.22169082250511,
+   "i_rms": 5.486835415018304,
+   "i_peak": 20.04482035759438,
+   "v_motor_min": 21.1847533175336,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "waist_b": {
+   "actuator": "myactuator-x8-120",
+   "t_rms": 13.083362524394756,
+   "t_peak": 49.00797516680419,
+   "i_rms": 5.349810937288532,
+   "i_peak": 19.19281202096669,
+   "v_motor_min": 21.18731813008749,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  },
+  "waist_yaw": {
+   "actuator": "myactuator-x6-60",
+   "t_rms": 15.714359374565518,
+   "t_peak": 44.08442419823898,
+   "i_rms": 7.049388004093994,
+   "i_peak": 19.7013678571371,
+   "v_motor_min": 21.16349355330481,
+   "over_line_pct": 0.0,
+   "demanded_over_peak_pct": 0.0,
+   "line_cut_pct": 0.0
+  }
+ },
+ "s3a_v_motor_used": 39.05764926568935,
+ "feeds_walker_0.67_low_fresh_hot": {
+  "hip_pitch_left": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 0.824,
+   "branch_m": 0.0,
+   "i_rms": 8.344240568239874,
+   "i_peak": 36.46914335135532,
+   "drop_peak_v": 0.5115689041337212,
+   "dT_steady": 4.993428093321606,
+   "time_over_rating_s": 0.07,
+   "i2t_100ms": 53.5312946045504,
+   "r_loop_100c": 0.0140274450432
+  },
+  "hip_roll_left": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 15.0,
+   "trunk_m": 1.171,
+   "branch_m": 0.0,
+   "i_rms": 0.8327865379168354,
+   "i_peak": 4.618385673283625,
+   "drop_peak_v": 0.07408421980366953,
+   "dT_steady": 0.04973848577323968,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 0.555574045883055,
+   "r_loop_100c": 0.016041150532800003
+  },
+  "hip_yaw_left": {
+   "wire": "2 x 14 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 1.311,
+   "branch_m": 0.0,
+   "i_rms": 1.6023160776452385,
+   "i_peak": 12.461773945523316,
+   "drop_peak_v": 0.3558648027596192,
+   "dT_steady": 0.3476794502162906,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 6.65532908956521,
+   "r_loop_100c": 0.0285565124448
+  },
+  "knee_left": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 1.538,
+   "branch_m": 0.0,
+   "i_rms": 6.560482567678289,
+   "i_peak": 36.289586450836815,
+   "drop_peak_v": 0.863993371200479,
+   "dT_steady": 3.086716467995004,
+   "time_over_rating_s": 0.028,
+   "i2t_100ms": 26.96698484423343,
+   "r_loop_100c": 0.023808300278400002
+  },
+  "hip_pitch_right": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 0.824,
+   "branch_m": 0.0,
+   "i_rms": 8.669035121408642,
+   "i_peak": 41.35975150207988,
+   "drop_peak_v": 0.5801716411958324,
+   "dT_steady": 5.389726060217235,
+   "time_over_rating_s": 0.066,
+   "i2t_100ms": 51.55797129627706,
+   "r_loop_100c": 0.0140274450432
+  },
+  "hip_roll_right": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 15.0,
+   "trunk_m": 1.171,
+   "branch_m": 0.0,
+   "i_rms": 0.9426859602375597,
+   "i_peak": 8.717195269075974,
+   "drop_peak_v": 0.13983384153505796,
+   "dT_steady": 0.0637322491607269,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 0.7276282391150383,
+   "r_loop_100c": 0.016041150532800003
+  },
+  "hip_yaw_right": {
+   "wire": "2 x 14 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 1.311,
+   "branch_m": 0.0,
+   "i_rms": 1.4390799382586443,
+   "i_peak": 10.888330292682,
+   "drop_peak_v": 0.3109327395060646,
+   "dT_steady": 0.28044808518575365,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 2.735911449289806,
+   "r_loop_100c": 0.0285565124448
+  },
+  "knee_right": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 1.538,
+   "branch_m": 0.0,
+   "i_rms": 6.611643545387848,
+   "i_peak": 39.58076482954975,
+   "drop_peak_v": 0.9423507343106543,
+   "dT_steady": 3.135046811607797,
+   "time_over_rating_s": 0.028,
+   "i2t_100ms": 29.921243094911958,
+   "r_loop_100c": 0.023808300278400002
+  },
+  "ankle_left": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 25.0,
+   "trunk_m": 1.873,
+   "branch_m": 0.11,
+   "i_rms": 3.374437351055518,
+   "i_peak": 32.783904261575046,
+   "drop_peak_v": 0.8866607618068407,
+   "dT_steady": 0.8166348440525919,
+   "time_over_rating_s": 0.004,
+   "i2t_100ms": 12.011225685754454,
+   "r_loop_100c": 0.0271644760944
+  },
+  "ankle_right": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 25.0,
+   "trunk_m": 1.873,
+   "branch_m": 0.11,
+   "i_rms": 3.462719082003051,
+   "i_peak": 32.34639915415188,
+   "drop_peak_v": 0.8755562660418335,
+   "dT_steady": 0.8599232430299086,
+   "time_over_rating_s": 0.006,
+   "i2t_100ms": 10.022171566483555,
+   "r_loop_100c": 0.0271644760944
+  },
+  "waist_yaw": {
+   "wire": "2 x 16 AWG",
+   "fuse_a": 15.0,
+   "trunk_m": 0.715,
+   "branch_m": 0.0,
+   "i_rms": 2.1528700327255645,
+   "i_peak": 10.927338690194714,
+   "drop_peak_v": 0.2704978185091207,
+   "dT_steady": 1.140121300368749,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 2.0558815669868724,
+   "r_loop_100c": 0.024754226639999998
+  },
+  "waist_ab": {
+   "wire": "2 x 12 AWG",
+   "fuse_a": 25.0,
+   "trunk_m": 0.117,
+   "branch_m": 0.09,
+   "i_rms": 1.3264283339906164,
+   "i_peak": 9.31496791462337,
+   "drop_peak_v": 0.020770228818467018,
+   "dT_steady": 0.1261806464134248,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 1.481488390148907,
+   "r_loop_100c": 0.0028356260976
+  },
+  "shoulder_left": {
+   "wire": "2 x 14 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 0.12,
+   "branch_m": 0.41,
+   "i_rms": 0.8796635946098693,
+   "i_peak": 4.3373126773032045,
+   "drop_peak_v": 0.04914224013770152,
+   "dT_steady": 0.10478904417888008,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 0.6076261836409749,
+   "r_loop_100c": 0.011544585504
+  },
+  "shoulder_right": {
+   "wire": "2 x 14 AWG",
+   "fuse_a": 20.0,
+   "trunk_m": 0.12,
+   "branch_m": 0.41,
+   "i_rms": 0.8622962897392369,
+   "i_peak": 4.048554638263216,
+   "drop_peak_v": 0.04576305254784785,
+   "dT_steady": 0.10069216441028273,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 0.5715960579317837,
+   "r_loop_100c": 0.011544585504
+  },
+  "arm_left": {
+   "wire": "2 x 18 AWG",
+   "fuse_a": 10.0,
+   "trunk_m": 0.576,
+   "branch_m": 0.29,
+   "i_rms": 0.28443143091605305,
+   "i_peak": 0.9103922358338377,
+   "drop_peak_v": 0.048630378611925096,
+   "dT_steady": 0.03693309036483117,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 0.025989176612507492,
+   "r_loop_100c": 0.058708201759999995
+  },
+  "arm_right": {
+   "wire": "2 x 18 AWG",
+   "fuse_a": 10.0,
+   "trunk_m": 0.576,
+   "branch_m": 0.29,
+   "i_rms": 0.2846853995613549,
+   "i_peak": 0.8670806906893544,
+   "drop_peak_v": 0.046620768663700574,
+   "dT_steady": 0.03699907487664301,
+   "time_over_rating_s": 0.0,
+   "i2t_100ms": 0.0244345967636749,
+   "r_loop_100c": 0.058708201759999995
+  }
+ },
+ "fault_currents": {
+  "full_fresh_cool/hip_pitch_left": {
+   "i_fault": 248.67750932185405,
+   "x_branch": 12.433875466092703,
+   "x_main": 4.973550186437081
+  },
+  "full_fresh_cool/hip_roll_left": {
+   "i_fault": 246.81181571607732,
+   "x_branch": 16.45412104773849,
+   "x_main": 4.936236314321547
+  },
+  "full_fresh_cool/hip_yaw_left": {
+   "i_fault": 235.81607042725548,
+   "x_branch": 11.790803521362774,
+   "x_main": 4.7163214085451095
+  },
+  "full_fresh_cool/knee_left": {
+   "i_fault": 239.87042884777728,
+   "x_branch": 11.993521442388865,
+   "x_main": 4.7974085769555455
+  },
+  "full_fresh_cool/hip_pitch_right": {
+   "i_fault": 248.67750932185405,
+   "x_branch": 12.433875466092703,
+   "x_main": 4.973550186437081
+  },
+  "full_fresh_cool/hip_roll_right": {
+   "i_fault": 246.81181571607732,
+   "x_branch": 16.45412104773849,
+   "x_main": 4.936236314321547
+  },
+  "full_fresh_cool/hip_yaw_right": {
+   "i_fault": 235.81607042725548,
+   "x_branch": 11.790803521362774,
+   "x_main": 4.7163214085451095
+  },
+  "full_fresh_cool/knee_right": {
+   "i_fault": 239.87042884777728,
+   "x_branch": 11.993521442388865,
+   "x_main": 4.7974085769555455
+  },
+  "full_fresh_cool/ankle_left": {
+   "i_fault": 236.9904180542009,
+   "x_branch": 9.479616722168036,
+   "x_main": 4.739808361084018
+  },
+  "full_fresh_cool/ankle_right": {
+   "i_fault": 236.9904180542009,
+   "x_branch": 9.479616722168036,
+   "x_main": 4.739808361084018
+  },
+  "full_fresh_cool/waist_yaw": {
+   "i_fault": 239.05164796229815,
+   "x_branch": 15.936776530819877,
+   "x_main": 4.781032959245963
+  },
+  "full_fresh_cool/waist_ab": {
+   "i_fault": 259.5832656433915,
+   "x_branch": 10.38333062573566,
+   "x_main": 5.19166531286783
+  },
+  "full_fresh_cool/shoulder_left": {
+   "i_fault": 251.01706736760195,
+   "x_branch": 12.550853368380098,
+   "x_main": 5.020341347352039
+  },
+  "full_fresh_cool/shoulder_right": {
+   "i_fault": 251.01706736760195,
+   "x_branch": 12.550853368380098,
+   "x_main": 5.020341347352039
+  },
+  "full_fresh_cool/arm_left": {
+   "i_fault": 212.95888625882785,
+   "x_branch": 21.295888625882785,
+   "x_main": 4.259177725176557
+  },
+  "full_fresh_cool/arm_right": {
+   "i_fault": 212.95888625882785,
+   "x_branch": 21.295888625882785,
+   "x_main": 4.259177725176557
+  },
+  "low_cold/hip_pitch_left": {
+   "i_fault": 84.62525634682652,
+   "x_branch": 4.231262817341326,
+   "x_main": 1.6925051269365303
+  },
+  "low_cold/hip_roll_left": {
+   "i_fault": 84.35185349554143,
+   "x_branch": 5.623456899702762,
+   "x_main": 1.6870370699108286
+  },
+  "low_cold/hip_yaw_left": {
+   "i_fault": 82.69145948466202,
+   "x_branch": 4.134572974233101,
+   "x_main": 1.6538291896932404
+  },
+  "low_cold/knee_left": {
+   "i_fault": 83.31364423635918,
+   "x_branch": 4.165682211817959,
+   "x_main": 1.6662728847271837
+  },
+  "low_cold/hip_pitch_right": {
+   "i_fault": 84.62525634682652,
+   "x_branch": 4.231262817341326,
+   "x_main": 1.6925051269365303
+  },
+  "low_cold/hip_roll_right": {
+   "i_fault": 84.35185349554143,
+   "x_branch": 5.623456899702762,
+   "x_main": 1.6870370699108286
+  },
+  "low_cold/hip_yaw_right": {
+   "i_fault": 82.69145948466202,
+   "x_branch": 4.134572974233101,
+   "x_main": 1.6538291896932404
+  },
+  "low_cold/knee_right": {
+   "i_fault": 83.31364423635918,
+   "x_branch": 4.165682211817959,
+   "x_main": 1.6662728847271837
+  },
+  "low_cold/ankle_left": {
+   "i_fault": 82.87290081958109,
+   "x_branch": 3.3149160327832434,
+   "x_main": 1.6574580163916217
+  },
+  "low_cold/ankle_right": {
+   "i_fault": 82.87290081958109,
+   "x_branch": 3.3149160327832434,
+   "x_main": 1.6574580163916217
+  },
+  "low_cold/waist_yaw": {
+   "i_fault": 83.18894851456774,
+   "x_branch": 5.545929900971183,
+   "x_main": 1.6637789702913548
+  },
+  "low_cold/waist_ab": {
+   "i_fault": 86.17767154886013,
+   "x_branch": 3.4471068619544054,
+   "x_main": 1.7235534309772027
+  },
+  "low_cold/shoulder_left": {
+   "i_fault": 84.9648063027573,
+   "x_branch": 4.248240315137865,
+   "x_main": 1.699296126055146
+  },
+  "low_cold/shoulder_right": {
+   "i_fault": 84.9648063027573,
+   "x_branch": 4.248240315137865,
+   "x_main": 1.699296126055146
+  },
+  "low_cold/arm_left": {
+   "i_fault": 78.9475657899671,
+   "x_branch": 7.89475657899671,
+   "x_main": 1.578951315799342
+  },
+  "low_cold/arm_right": {
+   "i_fault": 78.9475657899671,
+   "x_branch": 7.89475657899671,
+   "x_main": 1.578951315799342
+  }
+ },
+ "precharge_per_1000uF": {
+  "22 Ohm": {
+   "t95_ms": 66.0,
+   "t99_ms": 101.19999999999999,
+   "p_peak_w": 115.46181818181817,
+   "energy_j": 1.2700799999999999
+  },
+  "47 Ohm": {
+   "t95_ms": 141.0,
+   "t99_ms": 216.2,
+   "p_peak_w": 54.04595744680851,
+   "energy_j": 1.2700799999999999
+  },
+  "100 Ohm": {
+   "t95_ms": 300.00000000000006,
+   "t99_ms": 459.99999999999994,
+   "p_peak_w": 25.4016,
+   "energy_j": 1.2700799999999999
+  }
+ },
+ "regen": {
+  "0.50": {
+   "regen_peak_w": 0.0,
+   "regen_peak_a": 0.0,
+   "v_board_max": 50.200633310340535,
+   "worst_event_j": 0.0,
+   "v_if_isolated": 50.4,
+   "fell": -1.0
+  },
+  "0.67": {
+   "regen_peak_w": 17.94904410945321,
+   "regen_peak_a": 0.3531513407035046,
+   "v_board_max": 50.46780505741472,
+   "worst_event_j": 0.03589808821890642,
+   "v_if_isolated": 51.107300617796405,
+   "fell": -1.0
+  },
+  "0.90": {
+   "regen_peak_w": 1996.1642189044267,
+   "regen_peak_a": 34.537239839221115,
+   "v_board_max": 57.031150049129685,
+   "worst_event_j": 12.711111150110236,
+   "v_if_isolated": 167.21956315042948,
+   "fell": 3.15
+  }
+ },
+ "brake_resistor": {
+  "peak_regen_w": 1996.1642189044267,
+  "r_max_ohm": 1.354597970643949,
+  "at_v": 52.0,
+  "note": "R at most V_on^2 / P_peak so the resistor alone holds the bus at V_on with the pack off; the average power is far lower (see regen events)"
+ },
+ "stop_damping": {
+  "t_s": 6.0760000000000005,
+  "net_power_w": -475.22140709718803,
+  "ms_to_55v": 0.5101201174433257
+ },
+ "servo_12v": {
+  "walk_mean_a": 2.6121730157435423,
+  "walk_peak_a": 6.454467379580644,
+  "all_stalled_a": 33.6,
+  "per_servo_peak_a": {
+   "neck_pitch": 1.7158914314162146,
+   "neck_yaw": 0.14058429628962987,
+   "wrist_pitch_left": 2.420238088112921,
+   "wrist_pitch_right": 2.3342854468797585,
+   "wrist_roll_left": 0.09531370259362484,
+   "wrist_roll_right": 0.08114503816617405,
+   "wrist_yaw_left": 0.8921998870547596,
+   "wrist_yaw_right": 0.9350853698863947
+  }
+ },
+ "can": {
+  "pair_us": [
+   222.0,
+   270.0
+  ],
+  "lines": {
+   "can0": {
+    "note": "left leg",
+    "motors": 6,
+    "length_m": 2.064,
+    "load_lo": 0.666,
+    "load_hi": 0.81
+   },
+   "can1": {
+    "note": "right leg",
+    "motors": 6,
+    "length_m": 2.064,
+    "load_lo": 0.666,
+    "load_hi": 0.81
+   },
+   "can2": {
+    "note": "waist",
+    "motors": 3,
+    "length_m": 0.878,
+    "load_lo": 0.333,
+    "load_hi": 0.405
+   },
+   "can3": {
+    "note": "left arm",
+    "motors": 4,
+    "length_m": 0.983,
+    "load_lo": 0.444,
+    "load_hi": 0.54
+   },
+   "can4": {
+    "note": "right arm",
+    "motors": 4,
+    "length_m": 0.983,
+    "load_lo": 0.444,
+    "load_hi": 0.54
+   }
+  }
+ },
+ "s3a": {
+  "48v_1.0/full_fresh_cool": {
+   "i_pack_peak": 44.28247711399641,
+   "i_pack_rms": 8.865719323595544,
+   "i_pack_rms_1s": 11.785460022266106,
+   "i_pack_mean": 7.7302255116703575,
+   "v_board_min": 41.897764394113096,
+   "v_board_max": 50.45347539637592,
+   "collapse_pct": 0.0,
+   "regen_peak_a": 0.2785176894630591,
+   "regen_peak_w": 14.189336346220145,
+   "worst_regen_j": 0.06805144801705719,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.0,
+    "knee_left": 0.0,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 1.4823529411764707,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 3.920952906401087,
+    "hip_roll_left": 2.1956614139946025,
+    "hip_pitch_left": 3.2747652549756485,
+    "knee_left": 4.028865520268299,
+    "hip_yaw_right": 3.894495882228306,
+    "hip_roll_right": 2.3339147781925624,
+    "hip_pitch_right": 3.1378969312856677,
+    "knee_right": 4.715060934495916,
+    "ankle_a_left": 5.417740184725083,
+    "ankle_b_left": 6.252183121241131,
+    "ankle_a_right": 5.234943983756262,
+    "ankle_b_right": 6.633916787709146,
+    "waist_a": 2.0713995789050332,
+    "waist_b": 2.184933042391731
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 0.7505132760156225,
+     "i_peak": 2.6098882552127756,
+     "drop": 0.027853061525327405,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.34338754353127304,
+     "i_peak": 1.059902407716104,
+     "drop": 0.012935220687957383,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.3235133322905145,
+     "i_peak": 1.5617054913002313,
+     "drop": 0.033929444839799316,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.1189824731390157,
+     "i_peak": 7.897243085863814,
+     "drop": 0.1430462072122367,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 0.6807681754523035,
+     "i_peak": 2.497945056210424,
+     "drop": 0.02665838937684839,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.35979517060161775,
+     "i_peak": 1.7332117994197183,
+     "drop": 0.02115239758042975,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.29633230105785613,
+     "i_peak": 1.6701536791793454,
+     "drop": 0.03628557845725311,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.6867508498846706,
+     "i_peak": 17.258414113034704,
+     "drop": 0.3126091794979544,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_left": {
+     "i_rms": 1.2169443833783584,
+     "i_peak": 6.980626705154888,
+     "drop": 0.14401146911977492,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 1.216919687583898,
+     "i_peak": 9.875309844068948,
+     "drop": 0.202781743777102,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 1.1132446869251542,
+     "i_peak": 4.753183363820466,
+     "drop": 0.08951717760916722,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.22632044252177314,
+     "i_peak": 0.623982726007345,
+     "drop": 0.0012354498411184522,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.47868775150873527,
+     "i_peak": 2.5831368678323874,
+     "drop": 0.022192603682839263,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.4672684035826746,
+     "i_peak": 2.2379758130346903,
+     "drop": 0.019207429461225445,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.17632979799937107,
+     "i_peak": 0.397066853563751,
+     "drop": 0.016052182501830714,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.1765974108677395,
+     "i_peak": 0.40160684481673825,
+     "drop": 0.01631958419352486,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.05,
+   "fell": false
+  },
+  "48v_1.5/full_fresh_cool": {
+   "i_pack_peak": 42.501753814497256,
+   "i_pack_rms": 10.152153661925524,
+   "i_pack_rms_1s": 13.516670207755377,
+   "i_pack_mean": 8.835873107067064,
+   "v_board_min": 42.23966326761662,
+   "v_board_max": 50.589428905078734,
+   "collapse_pct": 0.0,
+   "regen_peak_a": 0.9866088806198244,
+   "regen_peak_w": 50.2248515369883,
+   "worst_regen_j": 0.1455748864842703,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.0,
+    "knee_left": 0.0588235294117647,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 0.5176470588235295,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 4.684652316077483,
+    "hip_roll_left": 2.630976606344623,
+    "hip_pitch_left": 5.465000424359427,
+    "knee_left": 3.9057319891258526,
+    "hip_yaw_right": 4.796392924660299,
+    "hip_roll_right": 2.947909641765422,
+    "hip_pitch_right": 5.0668849463341585,
+    "knee_right": 4.532510724902215,
+    "ankle_a_left": 5.687442042646978,
+    "ankle_b_left": 6.9257072973899945,
+    "ankle_a_right": 5.391722772636901,
+    "ankle_b_right": 7.095224169260319,
+    "waist_a": 2.667713983686242,
+    "waist_b": 2.5453888888066896
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 1.3442923473475115,
+     "i_peak": 4.722037528892389,
+     "drop": 0.050394188929139716,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.37265606824772246,
+     "i_peak": 1.2064091354656872,
+     "drop": 0.01472321252749964,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.4855252159696612,
+     "i_peak": 4.060326260058923,
+     "drop": 0.08821420981080053,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.0743941302837456,
+     "i_peak": 12.279021662429184,
+     "drop": 0.22241527302502817,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 1.1876298959728528,
+     "i_peak": 3.8524792938591492,
+     "drop": 0.041114152141418,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.6798976178128289,
+     "i_peak": 3.0527058713609803,
+     "drop": 0.03725571699244057,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.42059184972188957,
+     "i_peak": 2.164599139282222,
+     "drop": 0.04702784712333852,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.414716424461359,
+     "i_peak": 16.98299717319163,
+     "drop": 0.30762043238478753,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_left": {
+     "i_rms": 1.8375061461385704,
+     "i_peak": 12.248391335743484,
+     "drop": 0.2520999787892819,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 1.6150258212029525,
+     "i_peak": 11.740798146136108,
+     "drop": 0.2412883864007611,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 1.1187142124835232,
+     "i_peak": 4.851904700864499,
+     "drop": 0.09137640642185119,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.27145605458712263,
+     "i_peak": 1.0226817286548977,
+     "drop": 0.002036459850316419,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.4807875645164306,
+     "i_peak": 2.4081875983150702,
+     "drop": 0.020700232980388478,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.4696163450356226,
+     "i_peak": 2.259063315614875,
+     "drop": 0.01938841547681136,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.1771600321556539,
+     "i_peak": 0.3845978688148539,
+     "drop": 0.015537109087965462,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.17739096512687447,
+     "i_peak": 0.39041862828124824,
+     "drop": 0.015864934626094396,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.48,
+   "fell": false
+  },
+  "40v_1.0/low_fresh_hot": {
+   "i_pack_peak": 72.66393325689181,
+   "i_pack_rms": 12.504185955265948,
+   "i_pack_rms_1s": 16.859868963205965,
+   "i_pack_mean": 10.919220952117527,
+   "v_board_min": 26.04852481467664,
+   "v_board_max": 39.839465318474204,
+   "collapse_pct": 0.0,
+   "regen_peak_a": 0.0,
+   "regen_peak_w": 0.0,
+   "worst_regen_j": 0.0,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.0,
+    "knee_left": 0.25882352941176473,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 3.2,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 3.9957569646663544,
+    "hip_roll_left": 2.2228244270542517,
+    "hip_pitch_left": 3.439209714972783,
+    "knee_left": 3.864133661693442,
+    "hip_yaw_right": 3.87500123609315,
+    "hip_roll_right": 2.34787279804679,
+    "hip_pitch_right": 3.214927891294469,
+    "knee_right": 4.505624754485123,
+    "ankle_a_left": 5.369817922040926,
+    "ankle_b_left": 6.2010009040292875,
+    "ankle_a_right": 5.250556202021155,
+    "ankle_b_right": 6.639440815961389,
+    "waist_a": 2.0386290022323457,
+    "waist_b": 2.208855770762629
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 1.0493556039746752,
+     "i_peak": 3.9378841905288793,
+     "drop": 0.05523845406912642,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.4536729367210191,
+     "i_peak": 1.2629713922301018,
+     "drop": 0.020259514221383057,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.480252201244559,
+     "i_peak": 2.4819426153202673,
+     "drop": 0.0708756251816709,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.521603722284224,
+     "i_peak": 11.911398982583961,
+     "drop": 0.28359016371318546,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 0.9411019698391387,
+     "i_peak": 3.62874329834163,
+     "drop": 0.05090199719336397,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.4963381571332245,
+     "i_peak": 2.880574730813438,
+     "drop": 0.046207732877959984,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.46332002187559507,
+     "i_peak": 2.979919195645939,
+     "drop": 0.08509609959496345,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.7486646242466004,
+     "i_peak": 24.4301631535306,
+     "drop": 0.5816406602095618,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 2.0000000000001714
+    },
+    "ankle_left": {
+     "i_rms": 1.8159159411586248,
+     "i_peak": 10.315344290717501,
+     "drop": 0.2797569051898279,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 1.8069063925795814,
+     "i_peak": 13.260031305042887,
+     "drop": 0.3579816401210181,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 1.9380733491455304,
+     "i_peak": 8.532676778241383,
+     "drop": 0.21121981481445573,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.3115095466160048,
+     "i_peak": 0.8167153817003202,
+     "drop": 0.0021273661888159268,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.7272620310379762,
+     "i_peak": 4.379526294720282,
+     "drop": 0.049570777139820166,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.7074116731025832,
+     "i_peak": 3.5719826569940056,
+     "drop": 0.038823602550444036,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.25190803473591283,
+     "i_peak": 0.6928625267838674,
+     "drop": 0.03734897285406902,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.25205988944695856,
+     "i_peak": 0.7535037082871527,
+     "drop": 0.04085708773748564,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.05,
+   "fell": false
+  },
+  "40v_1.0/low_aged_hot": {
+   "i_pack_peak": 65.57593536073156,
+   "i_pack_rms": 13.10290314880963,
+   "i_pack_rms_1s": 17.29852903491411,
+   "i_pack_mean": 11.332811369004482,
+   "v_board_min": 21.507586228273603,
+   "v_board_max": 39.763760540639616,
+   "collapse_pct": 0.08235294117647059,
+   "regen_peak_a": 0.0,
+   "regen_peak_w": 0.0,
+   "worst_regen_j": 0.0,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.0,
+    "knee_left": 0.45882352941176474,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 3.317647058823529,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.023529411764705882,
+    "ankle_b_right": 0.0,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 3.9957569646663544,
+    "hip_roll_left": 2.2228244270542517,
+    "hip_pitch_left": 3.439209714972783,
+    "knee_left": 3.864133661693442,
+    "hip_yaw_right": 3.87500123609315,
+    "hip_roll_right": 2.34787279804679,
+    "hip_pitch_right": 3.214927891294469,
+    "knee_right": 4.505624754485123,
+    "ankle_a_left": 5.369817922040926,
+    "ankle_b_left": 6.2010009040292875,
+    "ankle_a_right": 5.250556202021155,
+    "ankle_b_right": 6.639440815961389,
+    "waist_a": 2.0386290022323457,
+    "waist_b": 2.208855770762629
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 1.0912326841749016,
+     "i_peak": 4.252319574171079,
+     "drop": 0.059649179132804875,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.4741790269083259,
+     "i_peak": 1.6810770060902749,
+     "drop": 0.026966409311924622,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.49898182727071766,
+     "i_peak": 2.860085178323836,
+     "drop": 0.08167405798799265,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.6279679289107951,
+     "i_peak": 14.612170133024547,
+     "drop": 0.3478909342461165,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 0.9785127715878447,
+     "i_peak": 4.058352123995998,
+     "drop": 0.05692831138530963,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.521273688809745,
+     "i_peak": 3.054884973542059,
+     "drop": 0.04900386972097692,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.4817435455367303,
+     "i_peak": 2.974260609324595,
+     "drop": 0.08493451010425446,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.770897554734494,
+     "i_peak": 26.580482815383007,
+     "drop": 0.6328361164134897,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 2.0000000000001714
+    },
+    "ankle_left": {
+     "i_rms": 1.9205716819182364,
+     "i_peak": 12.785783771021807,
+     "drop": 0.34605629144090244,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 1.9336709516211883,
+     "i_peak": 14.387950549417356,
+     "drop": 0.3884322931827171,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 2.046091604501575,
+     "i_peak": 9.691066614987339,
+     "drop": 0.23989485937073596,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.32160090134843883,
+     "i_peak": 0.8354600080433368,
+     "drop": 0.0021755643663752267,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.7642407716614515,
+     "i_peak": 5.383074717314877,
+     "drop": 0.060974465330442484,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.7411425140591058,
+     "i_peak": 3.958250330427072,
+     "drop": 0.042129042742985234,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.2625889380639253,
+     "i_peak": 0.8144209739931676,
+     "drop": 0.043598077102309674,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.2625541716822041,
+     "i_peak": 0.8497166159816096,
+     "drop": 0.04607445663785725,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.05,
+   "fell": false
+  },
+  "40v_1.0/low_cold": {
+   "i_pack_peak": 42.29761889307833,
+   "i_pack_rms": 12.130705710380449,
+   "i_pack_rms_1s": 15.934685064926759,
+   "i_pack_mean": 10.651772557321534,
+   "v_board_min": 20.458500071397985,
+   "v_board_max": 39.96445139916852,
+   "collapse_pct": 1.6823529411764706,
+   "regen_peak_a": 0.0,
+   "regen_peak_w": 0.0,
+   "worst_regen_j": 0.0,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.0,
+    "knee_left": 1.3764705882352941,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 3.635294117647059,
+    "ankle_a_left": 0.07058823529411765,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.047058823529411764,
+    "ankle_b_right": 0.0,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 3.9957569646663544,
+    "hip_roll_left": 2.2228244270542517,
+    "hip_pitch_left": 3.439209714972783,
+    "knee_left": 3.864133661693442,
+    "hip_yaw_right": 3.87500123609315,
+    "hip_roll_right": 2.34787279804679,
+    "hip_pitch_right": 3.214927891294469,
+    "knee_right": 4.505624754485123,
+    "ankle_a_left": 5.369817922040926,
+    "ankle_b_left": 6.2010009040292875,
+    "ankle_a_right": 5.250556202021155,
+    "ankle_b_right": 6.639440815961389,
+    "waist_a": 2.0386290022323457,
+    "waist_b": 2.208855770762629
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 1.1355274081683644,
+     "i_peak": 4.891597154314217,
+     "drop": 0.052203750955275297,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.4925698593813575,
+     "i_peak": 1.8645394442744136,
+     "drop": 0.022755141433314918,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.4718154625725767,
+     "i_peak": 2.196534894689846,
+     "drop": 0.04772167989626297,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.4262335074717376,
+     "i_peak": 14.422402553657408,
+     "drop": 0.26123926562191,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 1.0132065754577184,
+     "i_peak": 4.361219751717462,
+     "drop": 0.046543495426455195,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.5288046745301943,
+     "i_peak": 2.840994270390857,
+     "drop": 0.03467195431692005,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.4470183883452372,
+     "i_peak": 2.2061636841056136,
+     "drop": 0.04793087393520068,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.1604711779345327,
+     "i_peak": 19.383627787751596,
+     "drop": 0.35110410138126014,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_left": {
+     "i_rms": 1.7955457264784305,
+     "i_peak": 12.229933246496842,
+     "drop": 0.25193495939024046,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 1.7245887494671617,
+     "i_peak": 16.98681966061493,
+     "drop": 0.34887919717501603,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 1.6633253500196026,
+     "i_peak": 9.842156868041092,
+     "drop": 0.1853583245115047,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.31992829271464707,
+     "i_peak": 0.8241821125650479,
+     "drop": 0.0016147513901714206,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.7045181104965471,
+     "i_peak": 4.699145829795631,
+     "drop": 0.04030660719708834,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.6864645836177414,
+     "i_peak": 3.8020457596257513,
+     "drop": 0.032630381047717094,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.2530164773688748,
+     "i_peak": 0.7331030440123555,
+     "drop": 0.029616792846013595,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.25346067218127355,
+     "i_peak": 0.6691998558873116,
+     "drop": 0.026917331679538137,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.05,
+   "fell": false
+  },
+  "40v_1.5/low_fresh_hot": {
+   "i_pack_peak": 59.82375501308092,
+   "i_pack_rms": 14.498265310768062,
+   "i_pack_rms_1s": 19.448677266286563,
+   "i_pack_mean": 12.618150556307896,
+   "v_board_min": 28.513839037488346,
+   "v_board_max": 39.97598347853795,
+   "collapse_pct": 0.0,
+   "regen_peak_a": 0.0,
+   "regen_peak_w": 0.0,
+   "worst_regen_j": 0.0,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.0,
+    "knee_left": 1.2705882352941176,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 1.7176470588235293,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 4.662347275071524,
+    "hip_roll_left": 2.6518837762904437,
+    "hip_pitch_left": 5.491669014095504,
+    "knee_left": 3.78191730477522,
+    "hip_yaw_right": 4.795379971409194,
+    "hip_roll_right": 2.9580832244873236,
+    "hip_pitch_right": 5.082947507074517,
+    "knee_right": 4.412385473826719,
+    "ankle_a_left": 5.629110104171371,
+    "ankle_b_left": 6.924833878460139,
+    "ankle_a_right": 5.391594707221016,
+    "ankle_b_right": 7.09299634393186,
+    "waist_a": 2.6498480759835727,
+    "waist_b": 2.565617476919226
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 1.8592516167656004,
+     "i_peak": 6.773880303182679,
+     "drop": 0.09502023368211354,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.5036709341081618,
+     "i_peak": 1.777423706069803,
+     "drop": 0.028511921229629422,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.7170999758472797,
+     "i_peak": 6.563095979502624,
+     "drop": 0.18741913201508353,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.3457347526679635,
+     "i_peak": 18.130662769897032,
+     "drop": 0.43166026347211783,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 1.641491590859773,
+     "i_peak": 5.442582104212927,
+     "drop": 0.0763455213599471,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.9243911222714468,
+     "i_peak": 4.6203140444916055,
+     "drop": 0.07411515309649985,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.6576415785718437,
+     "i_peak": 3.4791247004325783,
+     "drop": 0.09935166780491755,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.5276344923324794,
+     "i_peak": 24.995705125432874,
+     "drop": 0.5951052532966479,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 2.0000000000001714
+    },
+    "ankle_left": {
+     "i_rms": 2.6806658670591,
+     "i_peak": 17.55127854492952,
+     "drop": 0.4751263111442654,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 2.4073227185314146,
+     "i_peak": 15.607762365077718,
+     "drop": 0.416287932698026,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 1.9594322117676795,
+     "i_peak": 8.902430027224778,
+     "drop": 0.2203727705406635,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.38087924572587556,
+     "i_peak": 1.4525266229801832,
+     "drop": 0.0038113429638926277,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.7339731571429042,
+     "i_peak": 3.8217666369649397,
+     "drop": 0.04325736899435384,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.7148201608827333,
+     "i_peak": 3.6669191958388017,
+     "drop": 0.04143770838647498,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.2543905037997463,
+     "i_peak": 0.684226190375979,
+     "drop": 0.036584502970029575,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.25439199477957175,
+     "i_peak": 0.6860882425860648,
+     "drop": 0.03720141092544438,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.48,
+   "fell": false
+  },
+  "40v_1.5/low_aged_hot": {
+   "i_pack_peak": 63.67850995427723,
+   "i_pack_rms": 15.253565072576544,
+   "i_pack_rms_1s": 20.20812331601024,
+   "i_pack_mean": 13.160359618195079,
+   "v_board_min": 22.042660192893983,
+   "v_board_max": 39.96471485680156,
+   "collapse_pct": 0.2117647058823529,
+   "regen_peak_a": 0.0,
+   "regen_peak_w": 0.0,
+   "worst_regen_j": 0.0,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.0,
+    "knee_left": 1.8235294117647058,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 2.011764705882353,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.03529411764705882,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 4.662347275071524,
+    "hip_roll_left": 2.6518837762904437,
+    "hip_pitch_left": 5.491669014095504,
+    "knee_left": 3.78191730477522,
+    "hip_yaw_right": 4.795379971409194,
+    "hip_roll_right": 2.9580832244873236,
+    "hip_pitch_right": 5.082947507074517,
+    "knee_right": 4.412385473826719,
+    "ankle_a_left": 5.629110104171371,
+    "ankle_b_left": 6.924833878460139,
+    "ankle_a_right": 5.391594707221016,
+    "ankle_b_right": 7.09299634393186,
+    "waist_a": 2.6498480759835727,
+    "waist_b": 2.565617476919226
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 1.9634008394498028,
+     "i_peak": 7.7005552986863135,
+     "drop": 0.10801911625444305,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.5293872434089949,
+     "i_peak": 2.0865259756939007,
+     "drop": 0.03347027726670149,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.7581704087221156,
+     "i_peak": 8.9112394965885,
+     "drop": 0.25447392158292104,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.3599215892870258,
+     "i_peak": 17.066668915898376,
+     "drop": 0.40632837830174395,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 1.733526779212983,
+     "i_peak": 5.792816793804738,
+     "drop": 0.08125841922042554,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.9738406642318183,
+     "i_peak": 5.518889626308113,
+     "drop": 0.08852933926951678,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.6942832038078752,
+     "i_peak": 3.6677457544391947,
+     "drop": 0.10473802728100878,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.4438440471352902,
+     "i_peak": 24.657317996392866,
+     "drop": 0.5870488309181177,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 4.000000000000343
+    },
+    "ankle_left": {
+     "i_rms": 2.892483883535424,
+     "i_peak": 20.138868154658162,
+     "drop": 0.5451746970040112,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 2.5653801308414343,
+     "i_peak": 18.171734707233192,
+     "drop": 0.4922701305131909,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 2.0902405683291603,
+     "i_peak": 10.916468121167917,
+     "drop": 0.27022872597972736,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.39631523501051913,
+     "i_peak": 1.4905751251626829,
+     "drop": 0.0039060530982624186,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.7767387745417689,
+     "i_peak": 4.7742807403228,
+     "drop": 0.054039165911966336,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.75273005491254,
+     "i_peak": 4.1804112842388115,
+     "drop": 0.047240679490446524,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.2671420215629508,
+     "i_peak": 0.8032536923283013,
+     "drop": 0.043210532595264084,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.2665693253319415,
+     "i_peak": 0.8338547630893035,
+     "drop": 0.044694934532046204,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.48,
+   "fell": false
+  },
+  "40v_1.5/low_cold": {
+   "i_pack_peak": 42.129926459022705,
+   "i_pack_rms": 14.362084654291301,
+   "i_pack_rms_1s": 19.62754017612917,
+   "i_pack_mean": 12.458834986084044,
+   "v_board_min": 20.53597397593135,
+   "v_board_max": 40.30448361683124,
+   "collapse_pct": 2.623529411764706,
+   "regen_peak_a": 0.6590554476888373,
+   "regen_peak_w": 26.773635825756287,
+   "worst_regen_j": 0.05354727165151716,
+   "line_cut_pct": {
+    "hip_yaw_left": 0.0,
+    "hip_roll_left": 0.0,
+    "hip_pitch_left": 0.011764705882352941,
+    "knee_left": 2.705882352941176,
+    "hip_yaw_right": 0.0,
+    "hip_roll_right": 0.0,
+    "hip_pitch_right": 0.0,
+    "knee_right": 2.4823529411764707,
+    "ankle_a_left": 0.2352941176470588,
+    "ankle_b_left": 0.1176470588235294,
+    "ankle_a_right": 0.011764705882352941,
+    "ankle_b_right": 0.047058823529411764,
+    "waist_a": 0.0,
+    "waist_b": 0.0
+   },
+   "leg_phase_rms_a": {
+    "hip_yaw_left": 4.662347275071524,
+    "hip_roll_left": 2.6518837762904437,
+    "hip_pitch_left": 5.491669014095504,
+    "knee_left": 3.78191730477522,
+    "hip_yaw_right": 4.795379971409194,
+    "hip_roll_right": 2.9580832244873236,
+    "hip_pitch_right": 5.082947507074517,
+    "knee_right": 4.412385473826719,
+    "ankle_a_left": 5.629110104171371,
+    "ankle_b_left": 6.924833878460139,
+    "ankle_a_right": 5.391594707221016,
+    "ankle_b_right": 7.09299634393186,
+    "waist_a": 2.6498480759835727,
+    "waist_b": 2.565617476919226
+   },
+   "feeds": {
+    "hip_pitch_left": {
+     "i_rms": 2.0960590266807486,
+     "i_peak": 9.987003038488808,
+     "drop": 0.10658257476314148,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_left": {
+     "i_rms": 0.5525276525400099,
+     "i_peak": 2.357258456812486,
+     "drop": 0.028768364082807807,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_left": {
+     "i_rms": 0.7079644987891075,
+     "i_peak": 6.862116837443898,
+     "drop": 0.1490856093016859,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_left": {
+     "i_rms": 1.1378064912012156,
+     "i_peak": 12.045406135752623,
+     "drop": 0.21818369313396246,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_pitch_right": {
+     "i_rms": 1.8407700458349876,
+     "i_peak": 7.127428584878057,
+     "drop": 0.07606483016867571,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_roll_right": {
+     "i_rms": 0.9866859550096169,
+     "i_peak": 5.719143766105298,
+     "drop": 0.06979735702283918,
+     "fuse_a": 15.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "hip_yaw_right": {
+     "i_rms": 0.6492232592123386,
+     "i_peak": 3.6944206214810764,
+     "drop": 0.08026458342487075,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "knee_right": {
+     "i_rms": 1.0092041944498762,
+     "i_peak": 14.183212209001525,
+     "drop": 0.25690670662216775,
+     "fuse_a": 20.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_left": {
+     "i_rms": 2.69613324825924,
+     "i_peak": 24.089950167507546,
+     "drop": 0.4970375101010198,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "ankle_right": {
+     "i_rms": 2.349660763244198,
+     "i_peak": 21.46939906149659,
+     "drop": 0.4357795478700268,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "waist_yaw": {
+     "i_rms": 1.720322724082061,
+     "i_peak": 9.263488553307578,
+     "drop": 0.17446020627329517,
+     "fuse_a": 15.0,
+     "wire": "2 x 16 AWG",
+     "over_ms": 0.0
+    },
+    "waist_ab": {
+     "i_rms": 0.40068961913555173,
+     "i_peak": 1.471675660691591,
+     "drop": 0.002932161447020576,
+     "fuse_a": 25.0,
+     "wire": "2 x 12 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_left": {
+     "i_rms": 0.7232014133873731,
+     "i_peak": 4.314983718427003,
+     "drop": 0.0370153634102941,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "shoulder_right": {
+     "i_rms": 0.6951285043326499,
+     "i_peak": 4.428574674226775,
+     "drop": 0.0380077266018759,
+     "fuse_a": 20.0,
+     "wire": "2 x 14 AWG",
+     "over_ms": 0.0
+    },
+    "arm_left": {
+     "i_rms": 0.2615840345599099,
+     "i_peak": 0.8114365102443357,
+     "drop": 0.03263801874475547,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    },
+    "arm_right": {
+     "i_rms": 0.2613208364229148,
+     "i_peak": 0.6916214156545446,
+     "drop": 0.02786158082004775,
+     "fuse_a": 10.0,
+     "wire": "2 x 18 AWG",
+     "over_ms": 0.0
+    }
+   },
+   "speed_m_s": 1.48,
+   "fell": false
+  },
+  "stop_damping": {
+   "tag": "48v_1.0",
+   "t_s": 5.349999999999633,
+   "net_power_w": -435.98250705993814,
+   "ms_to_55v": 0.5560314830857941
+  }
+ }
+}

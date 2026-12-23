@@ -1,0 +1,44 @@
+{
+ "_about": "Bench measurements that replace model parameters. Leave measured null until measured; put the value in the stated unit, with who measured it, when, and how, in note. Then rerun run_all.py: every finding that used the assumption is recomputed, and its input kind becomes 'bench'. README.md 'Calibration' says which bench test fills which key.",
+ "values": {
+  "driver_standby_w": {"measured": null, "unit": "W per MyActuator driver at standstill, powered, enabled, no torque", "test": "B1", "note": ""},
+  "cell_r_mohm_fresh": {"measured": null, "unit": "mOhm per cell, DC, 10 s pulse at 20-25 C, new pack (pack value / 12)", "test": "B3", "note": ""},
+  "cell_r_mohm_aged": {"measured": null, "unit": "mOhm per cell, same test after about 300 cycles or at 80 % capacity", "test": "B3", "note": ""},
+  "cell_r_mohm_cold": {"measured": null, "unit": "mOhm per cell, same test with the pack soaked at 0-5 C", "test": "B3", "note": ""},
+  "path_r_mohm": {"measured": null, "unit": "mOhm from the cell stack's terminals to the power board's input, through BMS, XT90, main fuse and relay", "test": "B3", "note": ""},
+  "motor_input_cap_uf_total": {"measured": null, "unit": "uF, all motor inputs together plus the board's 1000 uF, seen from the relay's load side", "test": "B5", "note": ""},
+  "relay_dropout_ms": {"measured": null, "unit": "ms from the stop contact opening to the relay's main contacts opening, with the coil circuit as built", "test": "B7", "note": ""}
+ },
+ "motors": {
+  "myactuator-x10-200": {
+   "current_scale": {"measured": null, "unit": "measured phase current / model phase current at the same torque (mean over the B2 torque steps)", "test": "B2", "note": ""},
+   "r_line_ohm": {"measured": null, "unit": "Ohm line to line at 20-25 C, 4-wire measurement", "test": "B2", "note": ""},
+   "no_load_w": {"measured": null, "unit": "W input at no-load speed and 48 V", "test": "B2", "note": ""}
+  },
+  "myactuator-x8-120": {
+   "current_scale": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "r_line_ohm": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "no_load_w": {"measured": null, "unit": "as above", "test": "B2", "note": ""}
+  },
+  "myactuator-x6-60": {
+   "current_scale": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "r_line_ohm": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "no_load_w": {"measured": null, "unit": "as above", "test": "B2", "note": ""}
+  },
+  "myactuator-x4-36-l": {
+   "current_scale": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "r_line_ohm": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "no_load_w": {"measured": null, "unit": "as above", "test": "B2", "note": ""}
+  },
+  "myactuator-rh-25": {
+   "current_scale": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "r_line_ohm": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "no_load_w": {"measured": null, "unit": "as above", "test": "B2", "note": ""},
+   "gear_eff": {"measured": null, "unit": "output power / (input power - copper - no-load), at about 100 N m and 20 rpm", "test": "B2", "note": "replaces the 0.70 assumption"}
+  }
+ },
+ "feeds": {
+  "_about": "loop resistance in Ohm, board terminal to motor plug and back, 4-wire, per feed name (humanoidCables.json). Replaces the wire-table value.",
+  "loop_r_ohm": {}
+ }
+}

@@ -1,0 +1,224 @@
+{
+ "_source": "rj2910/knossos 77a3404 training/locomotion/results/2026-12-22-humanoid-streamlined-rtx4090-s3a: gait_stats.json, ankle_cranks.json, deploy/demand_40v.json (snapshot_s3a.py)",
+ "_limits": "S3a summaries only: peaks and p99s are not simultaneous across motors, and only the ankle cranks have RMS. Waist and arm motors are not logged by S3a's tools.",
+ "course_motors": {
+  "hip_pitch_left": {
+   "actuator": "myactuator-x10-200",
+   "peak_nm": 49.3,
+   "p99_nm": 32.3,
+   "rms_nm": null,
+   "peak_speed_rad_s": 3.7,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "hip_roll_left": {
+   "actuator": "myactuator-rh-25",
+   "peak_nm": 64.4,
+   "p99_nm": 51.8,
+   "rms_nm": null,
+   "peak_speed_rad_s": 1.4,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "hip_yaw_left": {
+   "actuator": "myactuator-x8-120",
+   "peak_nm": 37.2,
+   "p99_nm": 24.0,
+   "rms_nm": null,
+   "peak_speed_rad_s": 3.3,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "knee_left": {
+   "actuator": "myactuator-x10-200",
+   "peak_nm": 100.3,
+   "p99_nm": 62.9,
+   "rms_nm": null,
+   "peak_speed_rad_s": 8.5,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "hip_pitch_right": {
+   "actuator": "myactuator-x10-200",
+   "peak_nm": 44.2,
+   "p99_nm": 30.6,
+   "rms_nm": null,
+   "peak_speed_rad_s": 4.0,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "hip_roll_right": {
+   "actuator": "myactuator-rh-25",
+   "peak_nm": 69.1,
+   "p99_nm": 54.9,
+   "rms_nm": null,
+   "peak_speed_rad_s": 1.3,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "hip_yaw_right": {
+   "actuator": "myactuator-x8-120",
+   "peak_nm": 27.6,
+   "p99_nm": 24.0,
+   "rms_nm": null,
+   "peak_speed_rad_s": 3.5,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "knee_right": {
+   "actuator": "myactuator-x10-200",
+   "peak_nm": 125.8,
+   "p99_nm": 62.9,
+   "rms_nm": null,
+   "peak_speed_rad_s": 9.9,
+   "from": "gait_stats.json (share x MJCF forcerange)"
+  },
+  "ankle_a_left": {
+   "actuator": "myactuator-x8-120",
+   "peak_nm": 53.0,
+   "p99_nm": 41.9,
+   "rms_nm": 14.3,
+   "peak_speed_rad_s": 12.55,
+   "from": "ankle_cranks.json"
+  },
+  "ankle_b_left": {
+   "actuator": "myactuator-x8-120",
+   "peak_nm": 73.4,
+   "p99_nm": 42.9,
+   "rms_nm": 14.0,
+   "peak_speed_rad_s": 7.09,
+   "from": "ankle_cranks.json"
+  },
+  "ankle_a_right": {
+   "actuator": "myactuator-x8-120",
+   "peak_nm": 55.8,
+   "p99_nm": 40.6,
+   "rms_nm": 13.4,
+   "peak_speed_rad_s": 12.24,
+   "from": "ankle_cranks.json"
+  },
+  "ankle_b_right": {
+   "actuator": "myactuator-x8-120",
+   "peak_nm": 75.3,
+   "p99_nm": 47.9,
+   "rms_nm": 14.4,
+   "peak_speed_rad_s": 7.46,
+   "from": "ankle_cranks.json"
+  }
+ },
+ "walk_speed_cases": {
+  "48V_1.0": {
+   "speed_m_s": 1.05,
+   "fell": false,
+   "peak_speed_rad_s": {
+    "knee_left": 6.94,
+    "knee_right": 8.62,
+    "ankle_a_left": 10.92,
+    "ankle_b_left": 7.09,
+    "ankle_a_right": 12.03,
+    "ankle_b_right": 5.82
+   },
+   "over_no_load_pct": {
+    "knee_left": 0.0,
+    "knee_right": 0.15,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0
+   }
+  },
+  "48V_1.2": {
+   "speed_m_s": 1.23,
+   "fell": false,
+   "peak_speed_rad_s": {
+    "knee_left": 8.19,
+    "knee_right": 8.52,
+    "ankle_a_left": 10.36,
+    "ankle_b_left": 7.52,
+    "ankle_a_right": 11.8,
+    "ankle_b_right": 7.41
+   },
+   "over_no_load_pct": {
+    "knee_left": 0.0,
+    "knee_right": 0.18,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0
+   }
+  },
+  "48V_1.5": {
+   "speed_m_s": 1.48,
+   "fell": false,
+   "peak_speed_rad_s": {
+    "knee_left": 8.34,
+    "knee_right": 8.52,
+    "ankle_a_left": 10.97,
+    "ankle_b_left": 10.18,
+    "ankle_a_right": 11.39,
+    "ankle_b_right": 9.13
+   },
+   "over_no_load_pct": {
+    "knee_left": 0.0,
+    "knee_right": 0.13,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0
+   }
+  },
+  "40V_1.0": {
+   "speed_m_s": 1.05,
+   "fell": false,
+   "peak_speed_rad_s": {
+    "knee_left": 6.94,
+    "knee_right": 7.29,
+    "ankle_a_left": 10.82,
+    "ankle_b_left": 7.09,
+    "ankle_a_right": 12.26,
+    "ankle_b_right": 5.72
+   },
+   "over_no_load_pct": {
+    "knee_left": 0.0,
+    "knee_right": 0.56,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0
+   }
+  },
+  "40V_1.2": {
+   "speed_m_s": 1.23,
+   "fell": false,
+   "peak_speed_rad_s": {
+    "knee_left": 7.16,
+    "knee_right": 7.29,
+    "ankle_a_left": 10.55,
+    "ankle_b_left": 8.04,
+    "ankle_a_right": 11.91,
+    "ankle_b_right": 8.12
+   },
+   "over_no_load_pct": {
+    "knee_left": 0.02,
+    "knee_right": 0.86,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0
+   }
+  },
+  "40V_1.5": {
+   "speed_m_s": 1.48,
+   "fell": false,
+   "peak_speed_rad_s": {
+    "knee_left": 7.28,
+    "knee_right": 7.52,
+    "ankle_a_left": 10.91,
+    "ankle_b_left": 10.07,
+    "ankle_a_right": 11.49,
+    "ankle_b_right": 8.92
+   },
+   "over_no_load_pct": {
+    "knee_left": 0.45,
+    "knee_right": 1.58,
+    "ankle_a_left": 0.0,
+    "ankle_b_left": 0.0,
+    "ankle_a_right": 0.0,
+    "ankle_b_right": 0.0
+   }
+  }
+ }
+}

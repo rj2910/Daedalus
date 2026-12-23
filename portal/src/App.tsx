@@ -8,6 +8,7 @@ import { GROUPS, STAGES } from '@/data/project'
 import { useProject } from '@/data/ProjectContext'
 import { GlowPill, GROUP_ICONS } from '@/components/kit'
 import { DEFAULT_ROBOT, entryFor } from '@/data/robotEntries'
+import { SiteAssistant } from '@/assistant/SiteAssistant'
 
 // Each page is its own chunk; the Design page's 3D stage is split further (see DesignPage).
 const DescribePage = lazy(() => import('@/pages/DescribePage'))
@@ -111,6 +112,7 @@ export default function App() {
       <footer className="mx-auto mt-16 max-w-[1440px] px-6 text-xs text-muted-foreground">
         The streamlined humanoid's figures come from its CAD model, the sizing engine and simulation; it is not built yet. The interview and the arm's prices are sample data.
       </footer>
+      <SiteAssistant />
     </div>
     </MotionConfig>
   )

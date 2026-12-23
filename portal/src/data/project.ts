@@ -111,18 +111,4 @@ export const WIRING_STEPS = [
   'Route cables through the turntable hole, leaving slack for ±170° of base yaw',
 ]
 
-// Simulated training curve: success rate (%) in randomized simulation vs. training steps (thousands).
-export const TRAINING_CURVE: { step: number; success: number }[] = [
-  { step: 0, success: 0 }, { step: 20, success: 6 }, { step: 40, success: 19 }, { step: 60, success: 38 },
-  { step: 80, success: 55 }, { step: 100, success: 68 }, { step: 120, success: 77 }, { step: 140, success: 84 },
-  { step: 160, success: 88 }, { step: 180, success: 91 }, { step: 200, success: 92 },
-]
-
-export const CALIBRATION_STEPS = [
-  { name: 'Joint zero offsets', detail: 'Move each joint to its mark; the script records the offsets' },
-  { name: 'Friction and backlash sweep', detail: 'Slow back-and-forth sweeps per joint (≈ 3 min)' },
-  { name: 'Payload check', detail: 'Lift the 250 g test weight; compare torque with simulation' },
-  { name: 'Camera calibration', detail: 'Show the printed checkerboard to the camera from 10 angles' },
-]
-
 export const HARDWARE_TOTAL = HARDWARE.reduce((s, h) => s + h.qty * h.unitUsd, 0)

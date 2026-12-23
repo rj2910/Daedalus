@@ -4,7 +4,7 @@ name: Portal build
 # fails here instead of on main's deploy (pages.yml).
 on:
   pull_request:
-    paths: ['portal/**', 'spec/**', 'actuators/**', 'engine/sizing/out/**', '.github/workflows/portal-build.yml']
+    paths: ['portal/**', 'spec/**', 'actuators/**', 'engine/sizing/out/**', 'handoff/streamlined/**', '.github/workflows/portal-build.yml']
   workflow_dispatch:
 
 permissions:

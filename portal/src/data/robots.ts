@@ -2,6 +2,7 @@
 // Any spec added to spec/examples/ shows up here without a portal change.
 
 import { sizingFor } from './sizing'
+import { ROBOT_ENTRIES } from './robotEntries'
 
 export type ModelLayerId = 'structure' | 'links' | 'actuators' | 'gripper' | 'electronics' | 'sensors' | 'fasteners' | 'skin'
 export type Vec3 = [number, number, number]
@@ -112,16 +113,7 @@ export interface RobotEntry {
   fixture?: boolean
 }
 
-const ENTRIES: Omit<RobotEntry, 'spec'>[] = [
-  { morphology: 'humanoid', id: 'humanoid_streamlined', label: 'Humanoid · streamlined', blurb: 'Newest: slim, 1.32 m, 46 kg. Shown finished; take the covers off to see frame and motors', pending: 'prototype' },
-  { morphology: 'arm', label: 'Arm', blurb: '4-joint tabletop arm', pending: 'in progress' },
-  { morphology: 'bimanual', label: 'Two arms', blurb: 'Mirrored arms on a torso mount', pending: 'being built' },
-  { morphology: 'biped', label: 'Legs', blurb: 'Pelvis and two 6-joint legs', pending: 'being built' },
-  { morphology: 'humanoid', label: 'Humanoid', blurb: 'Legs, torso, two arms and a head', pending: 'coming next' },
-  { morphology: 'humanoid', id: 'humanoid_expressive', label: 'Humanoid · expressive face', blurb: 'The humanoid with a lifelike face instead of a screen', pending: 'coming next' },
-  { morphology: 'humanoid', id: 'humanoid_expressive_parallel_ankle', label: 'Humanoid · expressive, parallel ankle', blurb: 'Wave 4 prototype: RSU parallel ankles, two motors per foot in the shank', pending: 'prototype' },
-  { morphology: 'head', label: 'Head', blurb: 'Expressive head module', pending: 'coming next' },
-]
+const ENTRIES = ROBOT_ENTRIES
 
 const FIXTURES: RobotSpec[] = Object.values(fixtureModules)
 

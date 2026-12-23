@@ -14,6 +14,7 @@ import AssemblyGuide from '@/components/AssemblyGuide'
 import HumanoidParts from '@/components/HumanoidParts'
 import HumanoidWiring from '@/components/HumanoidWiring'
 import { CostNote } from '@/components/CostNote'
+import { DEFAULT_ROBOT, entryFor } from '@/data/robotEntries'
 import { costFor, usd } from '@/data/costs'
 
 const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'wiring', label: 'Connection plan' }]
@@ -21,16 +22,20 @@ const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', la
 
 export default function BuildPage() {
   const [params, setParams] = useSearchParams()
-  const kit = params.get('kit') === 'arm' ? 'arm' : 'humanoid'
+  const { robot } = useProject()
+  // ?kit= wins; otherwise the robot picked on Design. Only these two robots have a build kit so far.
+  const kit = params.get('kit') ? (params.get('kit') === 'arm' ? 'arm' : 'humanoid') : robot === 'arm' ? 'arm' : 'humanoid'
+  const noKit = !params.get('kit') && robot !== 'arm' && robot !== DEFAULT_ROBOT
   const tabs = (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div role="group" aria-label="Robot to build" className="flex flex-wrap gap-2">
         {KITS.map(k => (
-          <button key={k.id} type="button" aria-pressed={kit === k.id} onClick={() => setParams(k.id === 'arm' ? { kit: 'arm' } : {}, { replace: true })}
+          <button key={k.id} type="button" aria-pressed={kit === k.id} onClick={() => setParams({ kit: k.id }, { replace: true })}
             className={cn('rounded-full border px-4 py-2 text-sm transition', kit === k.id ? 'border-teal bg-teal/15 text-teal' : 'border-line text-muted-foreground hover:text-foreground')}>{k.label}</button>
         ))}
       </div>
       <VrLink kit={kit} />
+      {noKit && <p className="basis-full text-sm text-warn">The {entryFor(robot).label} has no build kit yet, so this shows the streamlined humanoid’s.</p>}
     </div>
   )
   if (kit === 'arm') return <ArmKit tabs={tabs} />
@@ -71,7 +76,7 @@ function ArmKit({ tabs }: { tabs: ReactNode }) {
         <Stat value={costFor('arm')!.total} prefix="$" label="Parts to buy (illustrative estimate)" note={<CostNote robot="arm" />} />
       </Stagger>
 
-      <div className={cn('grid gap-6 lg:grid-cols-[1.25fr_1fr]', locked && 'opacity-60')}>
+      <div className={cn('grid gap-6 lg:grid-cols-[1.25fr_1fr] [&>*]:min-w-0', locked && 'opacity-60')}>
         <Panel className="p-6">
           <PanelTitle hint={<a href={`${import.meta.env.BASE_URL}models/arm.glb`} download className="inline-flex items-center gap-1.5 text-teal hover:underline"><Box className="size-3.5" />arm.glb</a>}>Print kit</PanelTitle>
           <Table>

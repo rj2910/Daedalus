@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { GROUPS, STAGES } from '@/data/project'
 import { useProject } from '@/data/ProjectContext'
 import { GlowPill, GROUP_ICONS } from '@/components/kit'
+import { DEFAULT_ROBOT, entryFor } from '@/data/robotEntries'
 
 // Each page is its own chunk; the Design page's 3D stage is split further (see DesignPage).
 const DescribePage = lazy(() => import('@/pages/DescribePage'))
@@ -18,28 +19,31 @@ const page = (el: ReactNode) => <Suspense fallback={null}>{el}</Suspense>
 const dotClass = { done: 'bg-done', active: 'bg-teal shadow-[0_0_8px_var(--color-teal)]', pending: 'bg-white/15' } as const
 
 function StepNav() {
-  const { groupStatus, stageStatus } = useProject()
+  const { groupStatus, stageStatus, robot } = useProject()
   const { pathname } = useLocation()
+  // Every page follows the robot picked on Design; the default robot needs no parameter.
+  const query = robot === DEFAULT_ROBOT ? '' : `?robot=${encodeURIComponent(robot)}`
   return (
-    <nav className="flex items-center gap-1 rounded-xl bg-white/[0.03] p-1">
+    <nav aria-label="Pipeline steps" className="flex items-center gap-1 rounded-xl bg-white/[0.03] p-1">
       {GROUPS.map((g, i) => {
         const Icon = GROUP_ICONS[g.id]
         const active = pathname.startsWith(g.path)
         const st = groupStatus(g.id)
         return (
-          <NavLink key={g.id} to={g.path} className="relative rounded-lg px-3.5 py-2 outline-none">
+          <NavLink key={g.id} to={g.path + (g.id === 'build' ? '' : query)} aria-label={`Step ${i + 1}: ${g.name}`} className="relative rounded-lg px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-teal sm:px-3.5">
             {active && (
               <motion.span layoutId="step-pill" className="absolute inset-0 rounded-lg border border-teal/40 bg-teal/[0.12]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
             )}
             <span className="relative flex items-center gap-2.5">
               <Icon className={cn('size-4', st === 'done' ? 'text-done' : st === 'active' ? 'text-teal' : 'text-muted-foreground')} />
-              <span className={cn('font-display text-sm', active ? 'text-foreground' : 'text-muted-foreground')}>
+              {/* On a phone only the open step shows its name, so the four steps fit in 375 px. */}
+              <span className={cn('font-display text-sm', active ? 'text-foreground' : 'hidden text-muted-foreground sm:inline')}>
                 <span className="mr-1.5 font-mono text-[11px] opacity-60">0{i + 1}</span>{g.name}
               </span>
-              <span className="ml-0.5 flex gap-1">
+              <span className="ml-0.5 hidden gap-1 sm:flex">
                 {STAGES.filter(s => s.group === g.id).map(s => (
                   <Tooltip key={s.id}>
-                    <TooltipTrigger asChild><span className={cn('size-1.5 rounded-full', dotClass[stageStatus(s.id)])} /></TooltipTrigger>
+                    <TooltipTrigger asChild><span role="img" aria-label={`${s.name}: ${stageStatus(s.id)}`} className={cn('size-1.5 rounded-full', dotClass[stageStatus(s.id)])} /></TooltipTrigger>
                     <TooltipContent>{s.name}</TooltipContent>
                   </Tooltip>
                 ))}
@@ -53,7 +57,7 @@ function StepNav() {
 }
 
 function TopBar() {
-  const { progress } = useProject()
+  const { progress, robot } = useProject()
   return (
     <header className="sticky top-3 z-30 mx-auto w-full max-w-[1440px] px-4 md:px-6">
       <div className="glass flex items-center gap-4 rounded-2xl px-4 py-2.5">
@@ -63,7 +67,7 @@ function TopBar() {
           </span>
           <div className="leading-tight">
             <p className="font-display text-[17px] font-semibold tracking-tight">Daedalus</p>
-            <p className="text-[11px] text-muted-foreground">Bench sorting arm</p>
+            <p className="text-[11px] text-muted-foreground">{entryFor(robot).label}</p>
           </div>
         </div>
         <div className="mx-auto hidden lg:block"><StepNav /></div>
@@ -79,7 +83,7 @@ function TopBar() {
           </div>
         </div>
       </div>
-      <div className="mt-2 flex justify-center lg:hidden"><div className="glass rounded-2xl p-1"><StepNav /></div></div>
+      <div className="mt-2 flex justify-center lg:hidden"><div className="glass max-w-full overflow-x-auto rounded-2xl p-1"><StepNav /></div></div>
     </header>
   )
 }
@@ -98,12 +102,14 @@ export default function App() {
             <Route path="/design" element={page(<DesignPage />)} />
             <Route path="/build" element={page(<BuildPage />)} />
             <Route path="/train" element={page(<TrainPage />)} />
+            {/* Deploying is the last part of "Train & deploy". */}
+            <Route path="/deploy" element={<Navigate to="/train" replace />} />
             <Route path="*" element={<Navigate to="/design" replace />} />
           </Routes>
         </AnimatePresence>
       </main>
       <footer className="mx-auto mt-16 max-w-[1440px] px-6 text-xs text-muted-foreground">
-        Demo build on sample data · the 3D arm is the project's CAD model (cad/arm.py)
+        The streamlined humanoid's figures come from its CAD model, the sizing engine and simulation; it is not built yet. The interview, the arm's prices and the training curve are sample data.
       </footer>
     </div>
     </MotionConfig>

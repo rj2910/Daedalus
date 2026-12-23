@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { DEFAULT_ROBOT } from './robotEntries'
 import { GROUPS, STAGES, INITIAL_SPEC, INITIAL_CHAT, type GroupId, type StageStatus, type SpecField, type ChatMessage } from './project'
 
 interface ProjectState {
@@ -13,6 +14,9 @@ interface ProjectState {
   setChat: (c: ChatMessage[]) => void
   video: { name: string; url: string } | null
   setVideo: (v: { name: string; url: string } | null) => void
+  /** The robot picked on Design (a picker key from data/robotEntries.ts), so every page talks about the same robot. */
+  robot: string
+  setRobot: (r: string) => void
 }
 
 const Ctx = createContext<ProjectState | null>(null)
@@ -25,6 +29,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   const [spec, setSpec] = useState(INITIAL_SPEC)
   const [chat, setChat] = useState(INITIAL_CHAT)
   const [video, setVideo] = useState<{ name: string; url: string } | null>(null)
+  const [robot, setRobot] = useState(() => new URLSearchParams(window.location.search).get('robot') ?? DEFAULT_ROBOT)
 
   const value = useMemo<ProjectState>(() => {
     const firstOpen = ORDER.find(g => !approved[g])
@@ -38,9 +43,9 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       stageStatus,
       groupStatus,
       progress: done / STAGES.length,
-      spec, setSpec, chat, setChat, video, setVideo,
+      spec, setSpec, chat, setChat, video, setVideo, robot, setRobot,
     }
-  }, [approved, spec, chat, video])
+  }, [approved, spec, chat, video, robot])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

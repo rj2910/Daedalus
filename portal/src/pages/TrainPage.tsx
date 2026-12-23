@@ -6,6 +6,7 @@ import { CALIBRATION_STEPS, TRAINING_CURVE } from '@/data/project'
 import { useProject } from '@/data/ProjectContext'
 import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat } from '@/components/kit'
 import { Page, Stagger } from '@/components/motion'
+import { entryFor } from '@/data/robotEntries'
 
 /** Success rate in randomized simulation vs. training steps, drawn in on load. */
 function TrainingChart() {
@@ -42,8 +43,35 @@ function TrainingChart() {
   )
 }
 
+// Where training stands for the streamlined humanoid. Each line names its source; nothing here is a sample.
+const KNOSSOS = 'https://github.com/rj2910/knossos', THESEUS = 'https://github.com/rj2910/theseus'
+const STREAMLINED_STATUS: { what: string; detail: string; src: { label: string; url: string } }[] = [
+  { what: 'Walking in the clips today', detail: 'A planned-step (ZMP) walker with balance feedback; nothing learned. Stays up at 0.5 m/s, falls at 0.8 m/s.', src: { label: 'knossos', url: KNOSSOS } },
+  { what: 'Learned walking, in simulation', detail: 'Policies trained with PPO in MuJoCo MJX on randomised models, then checked sim-to-sim in plain MuJoCo. S1 walks 1.0 m/s and passes 9 of 9 sim-to-sim variants. S3a is the walking policy chosen to go forward.', src: { label: 'knossos', url: KNOSSOS } },
+  { what: 'On the robot', detail: 'The runtime runs the policy at 50 Hz and sends motor commands at 1 kHz, with failsafes for stale sensors, joint limits, tilt and lost heartbeat. Not run on hardware yet: the robot is not built.', src: { label: 'theseus', url: THESEUS } },
+  { what: 'Computer', detail: 'Not chosen yet. The Build page’s example is an NVIDIA Jetson Orin Nano Super Developer Kit; the policy is exported as ONNX.', src: { label: 'Build: Not chosen yet', url: `${import.meta.env.BASE_URL}build#parts` } },
+]
+
+function StreamlinedStatus() {
+  return (
+    <Panel className="p-6">
+      <PanelTitle hint="From the training and runtime repos">Streamlined humanoid: where training stands</PanelTitle>
+      <ul className="divide-y divide-line">
+        {STREAMLINED_STATUS.map(s => (
+          <li key={s.what} className="grid gap-1 py-3 text-sm md:grid-cols-[14rem_1fr_auto] md:gap-6">
+            <p className="font-medium">{s.what}</p>
+            <p className="text-muted-foreground">{s.detail}</p>
+            <a href={s.src.url} target={s.src.url.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="text-teal hover:underline">{s.src.label}</a>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
 export default function TrainPage() {
-  const { groupStatus } = useProject()
+  const { groupStatus, robot } = useProject()
+  const streamlined = robot === 'humanoid_streamlined'
   const locked = groupStatus('train') === 'pending'
   const last = TRAINING_CURVE[TRAINING_CURVE.length - 1]
   return (
@@ -51,6 +79,13 @@ export default function TrainPage() {
       <PageHeader eyebrow="04 · Train & deploy" title="Learn in sim, prove it for real"
         subtitle="The policy learns from your video, then practises in thousands of randomized simulations. A short calibration on your robot closes the gap to reality."
         right={locked ? <GlowPill tone="warn">Unlocks after the build checkpoint</GlowPill> : <GlowPill>Ready to train</GlowPill>} />
+
+      {streamlined && <StreamlinedStatus />}
+      <p className="text-sm text-muted-foreground">
+        <span className="font-medium text-warn">Sample: </span>
+        {robot === 'arm' ? 'the numbers below show how training will be reported for the bench arm. They are illustrative, not a training result.'
+          : `the numbers below are an illustrative sample for the bench arm, not a result for the ${entryFor(robot).label}.`}
+      </p>
 
       <Stagger className="grid grid-cols-2 gap-6 md:grid-cols-4" delay={0.1}>
         <Stat value={last.success} unit="%" label="Success in randomized simulation" />
@@ -85,7 +120,7 @@ export default function TrainPage() {
             <span className="grid size-11 place-items-center rounded-xl border border-teal/40 bg-teal/10"><Cpu className="size-5 text-teal" /></span>
             <div>
               <p className="font-display text-sm font-semibold">Deploy target</p>
-              <p className="text-sm text-muted-foreground">Raspberry Pi 5 · policy exported as ONNX</p>
+              <p className="text-sm text-muted-foreground">Bench arm sample: Raspberry Pi 5 · policy exported as ONNX</p>
             </div>
           </Panel>
         </div>

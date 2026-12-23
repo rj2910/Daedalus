@@ -14,6 +14,8 @@ import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat, VrLink } fro
 import { Page, Stagger } from '@/components/motion'
 import type { MotionData, ReplayClock, StageCommand } from '@/components/viewer/RobotStage'
 import { useGlbStatus } from '@/components/viewer/useGlbStatus'
+import { DEFAULT_ROBOT } from '@/data/robotEntries'
+import { useProject } from '@/data/ProjectContext'
 
 // three.js, R3F, drei and postprocessing load in their own chunk, only when the 3D stage mounts.
 const RobotStage = lazy(() => import('@/components/viewer/RobotStage'))
@@ -86,7 +88,7 @@ function VrBanner({ arm }: { arm: boolean }) {
 
 function RobotPicker({ value, onChange }: { value: string | null; onChange: (m: string) => void }) {
   return (
-    <div role="radiogroup" aria-label="Robot" className="glass flex items-center gap-1 rounded-full p-1">
+    <div role="radiogroup" aria-label="Robot" className="glass flex flex-wrap items-center gap-1 rounded-2xl p-1">
       {ROBOTS.map(r => {
         const active = (r.id ?? r.morphology) === value
         const disabled = !r.spec && r.morphology === 'humanoid'
@@ -134,11 +136,13 @@ export default function DesignPage() {
   const [showGhost, setShowGhost] = useState(() => params.get('ghost') === '1')
   useEffect(() => { setCorrStatus({}); setHighlightedCorr(null) }, [imp?.id])
   const corrected = useMemo(() => (imp ? applyCorrections(imp.imported, imp.corrections?.corrections ?? [], corrStatus) : null), [imp, corrStatus])
-  const morph = imp ? null : (ROBOTS.find(r => (r.id ?? r.morphology) === params.get('robot')) ? params.get('robot')! : 'humanoid_streamlined')
+  const morph = imp ? null : (ROBOTS.find(r => (r.id ?? r.morphology) === params.get('robot')) ? params.get('robot')! : DEFAULT_ROBOT)
   const entry: RobotEntry = imp
     ? { morphology: imp.imported.morphology, label: 'Imported design', blurb: imp.imported.summary ?? 'An imported design', spec: corrected, pending: '', fixture: imp.fixture }
     : ROBOTS.find(r => (r.id ?? r.morphology) === morph)!
   const spec = entry.spec
+  const { setRobot } = useProject()
+  useEffect(() => { if (morph) setRobot(morph) }, [morph, setRobot])
   // Finished look: covers on (the default where a robot has them), or off to see the frame. ?look=frame&pose=squat
   const finish = imp ? null : finishFor(spec?.id)
   const [covers, setCovers] = useState(() => params.get('look') !== 'frame' && !params.get('part'))
@@ -187,7 +191,8 @@ export default function DesignPage() {
     setPoseId(null)
     setCovers(true)
     setLayers(initialLayerStates())
-    setParams(m === 'arm' ? {} : { robot: m }, { replace: true })
+    // The default robot needs no parameter; every other robot, the arm included, is named in the URL.
+    setParams(m === DEFAULT_ROBOT ? {} : { robot: m }, { replace: true })
   }
   const select = useCallback((p: string | null) => { setSelected(p); if (p) setAutoRotate(false) }, [])
 
@@ -255,7 +260,8 @@ export default function DesignPage() {
         subtitle={spec?.summary ?? spec?.description ?? `${entry.blurb}. The 3D view appears here as soon as its spec and model land.`}
         right={<RobotPicker value={morph} onChange={pick} />} />
 
-      <VrBanner arm={entry.morphology === 'arm'} />
+      {/* The VR app has two builds only: the streamlined humanoid and the tabletop arm. */}
+      {!imp && (morph === DEFAULT_ROBOT || morph === 'arm') && <VrBanner arm={morph === 'arm'} />}
 
       {imp && <ProvenanceBar entry={imp} />}
 
@@ -507,7 +513,7 @@ export default function DesignPage() {
         </Panel>
       )}
 
-      <Checkpoint group="design" detail={<DesignCheckpointText name={spec?.name ?? 'robot'} id={spec?.id} />} />
+      <Checkpoint group="design" detail={<DesignCheckpointText name={spec?.name ?? 'robot'} id={spec?.id} failing={failing.map(a => a.jointLabel)} />} />
     </Page>
   )
 }
@@ -520,10 +526,13 @@ const PLACEHOLDER_SPEC: RobotSpec = {
 type StatProps = { value: number; decimals?: number; prefix?: string; unit?: string; label: string; tone?: string; note?: React.ReactNode }
 
 /** The Design checkpoint sentence: the robot's own cost from data/costs.ts, with its `*` disclaimer. */
-function DesignCheckpointText({ name, id }: { name: string; id?: string }) {
+function DesignCheckpointText({ name, id, failing }: { name: string; id?: string; failing: string[] }) {
   const { text, cost } = checkpointCost(id)
-  if (!cost) return <>Review the {name} and its motors, then approve to generate the print kit. {text}</>
-  return <>Review the {name}, the motors and {text}<CostNote cost={cost} />, then approve to generate the print kit.</>
+  const warn = failing.length > 0 && (
+    <span className="text-warn"> The motors are not strong enough yet at {failing.length === 1 ? 'one joint' : `${failing.length} joints`} ({failing.join(', ')}): see Actuators before approving.</span>
+  )
+  if (!cost) return <>Review the {name} and its motors, then approve to generate the print kit. {text}{warn}</>
+  return <>Review the {name}, the motors and {text}<CostNote cost={cost} />, then approve to generate the print kit.{warn}</>
 }
 const STAT_COLS: Record<number, string> = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-5' }
 

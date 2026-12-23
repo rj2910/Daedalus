@@ -5,7 +5,7 @@
 import { copyFileSync, writeFileSync, existsSync } from 'node:fs'
 
 // Keep in step with the <Route>s in src/App.tsx.
-const ROUTES = ['describe', 'design', 'build', 'train']
+const ROUTES = ['describe', 'design', 'build', 'train', 'deploy']
 
 if (existsSync('dist/index.html')) {
   copyFileSync('dist/index.html', 'dist/404.html')

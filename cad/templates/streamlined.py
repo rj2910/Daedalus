@@ -177,12 +177,19 @@ ELEC = {
     "battery": ((130.0, 168.0, 33.0), 1.40, (0.0, 0.0), 968.8), "driver_board": ((110.0, 80.0, 25.0), 0.25, (0.0, 47.0), 1007.3),
     "compute": ((103.0, 90.9, 34.8), 0.175, (0.0, -41.55), 1007.3), "imu": ((30.0, 30.0, 10.0), 0.02, (0.0, 15.0), 1042.8),
 }
+# Layout C (owner, 23 Dec): the computer turned so its I/O edge faces +y (the robot's left), into the room the bus adapters leave, with its
+# fan between the shoulder motors; the IMU stands on a printed bracket at the tray's front right corner, off the fan. It waits for the bus
+# adapters' new place (the owner is choosing it), so it is off unless LAYOUT_C=1; with the adapters still drawn the two clash.
+LAYOUT_C = os.environ.get("LAYOUT_C") == "1"
+if LAYOUT_C:
+    ELEC["compute"] = ((103.0, 90.9, 34.8), 0.175, (-2.5, 0.0), 1007.3)      # 2.5 mm back: clear of the relay coil converter's bracket
+    ELEC["imu"] = ((10.0, 30.0, 30.0), 0.02, (61.0, -67.0), 1010.0)          # upright, its face toward -x on the bracket's upright
 AL_G_CM3 = 2.70                     # 6061 / 7075
 CF_G_CM3 = 1.60                     # carbon-fibre laminate, about 60 % fibre
 C_CARBON, C_STEEL = "#2A2D31", "#B9BEC4"
 STEEL_G_CM3, BUSH_G_CM3 = 7.85, 1.46   # hardened pins; iglidur G bushings
 PRINT_G_CM3 = H.PRINT_G_PER_CM3
-PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount", "cable_drum", "drum_hub")
+PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount", "cable_drum", "drum_hub", "imu_bracket")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
 # Allowance for covers that are not drawn (kg per part, left and right alike). None is left: the owner left the covers above the knee off on
@@ -654,8 +661,11 @@ SLOT_Y = (84.4, 86.4)               # their slots in the tray: beside the batter
 # 103.0 x 90.9 x 34.8 mm (spec 103.00 x 90.50 x 34.77), 4.9 mm of it under the board, 0.175 kg. Corner holes 2.75 mm (M2.5) on
 # 92 x 58 mm, 4 mm in from the side edges, 17 mm from the I/O edge (jack, USB, Ethernet) and 4 mm from the far one; a second pair at
 # 86 mm makes the older 86 x 58 pattern. Drawn with its I/O edge toward -y. The box is the envelope; the board sits 4.9 mm up in it.
-COMPUTE_IO = -1                     # its I/O edge faces -y (the torso's right side wall): see CAD_OPEN_ITEMS.md section 5, cable room
-COMPUTE_HOLES = [(sx * 46.0, -41.55 + dy) for sx in (-1, 1) for dy in (-26.56, 31.44)]
+COMPUTE_IO = 1 if LAYOUT_C else -1  # its I/O edge faces -y (the right side wall: no plug room) or, layout C, +y (42 mm of plug room)
+_CX, _CY = ELEC["compute"][2]
+COMPUTE_HOLES = [(_CX + sx * 46.0, _CY - COMPUTE_IO * dy) for sx in (-1, 1) for dy in (-26.56, 31.44)]   # kit y 0 and 58 from its envelope centre
+IMU_HOLES = [(-77.0, 1015.0), (-57.0, 1035.0)]                            # layout C: M2.5 through the IMU into the bracket's upright (y, z)
+IMU_BRACKET_SCREWS = [(50.0, -77.0), (50.0, -57.0)]                      # layout C: M3 up through the tray into its base, outside the tray window
 COMPUTE_SPACER = 7.95               # under the computer (8 mm nominal): its underside parts (4.9 mm) plus the 3 mm the straps need; meets the board at 1012.2
 # Bus adapters (ODrive USB-CAN, 36.14 x 40.16 mm cased, M2.5 holes on 25 x 32 mm: ODrive's datasheet page) lie 3 x 2 on a 1.5 mm
 # carbon carrier plate over the tray windows, long side along y, centres x 0, +-36.14 and y 47 +- 20.08 (the six fill 108.4 x 80.3 mm).
@@ -764,8 +774,17 @@ def tray_part():
         for sy in (1, -1):
             p -= _box(x - STRAP_W / 2 - 1, x + STRAP_W / 2 + 1, *sorted((sy * SLOT_Y[0], sy * SLOT_Y[1])), TRAY_Z - 1, TRAY_Z + 5)
     for x in (-27, 27):
-        p -= _round_z(_box(x - 19, x + 19, -70, -12, TRAY_Z - 1, TRAY_Z + 5), 6) + _round_z(_box(x - 19, x + 19, 18, 76, TRAY_Z - 1, TRAY_Z + 5), 6)
+        x1 = x + 19 - (7 if LAYOUT_C and x > 0 else 0)          # layout C: the front windows stop short of the computer's front holes (x 43.5)
+        p -= _round_z(_box(x - 19, x1, -70, -12, TRAY_Z - 1, TRAY_Z + 5), 6) + _round_z(_box(x - 19, x1, 18, 76, TRAY_Z - 1, TRAY_Z + 5), 6)
     return _tag(p, "electronics_tray", C_CARBON)
+
+
+def imu_bracket():
+    """Layout C: printed L-bracket for the IMU at the tray's front right corner. Its base (4 mm, M3 heat-set inserts) lies on the tray
+    beside the front strap; its upright (4 mm, M2.5 inserts) stands just past the tray's front edge, where the IMU's back rests."""
+    zt = TRAY_Z + TRAY_T
+    b = _box(38.0, 56.0, -82.0, -52.0, zt, zt + 4.0) + _box(52.0, 56.0, -82.0, -52.0, zt, 1040.0)
+    return _tag(b, "imu_bracket", H.C_LINK)
 
 
 def battery_straps():
@@ -1382,7 +1401,10 @@ def attachments():
         out.append(("cover_shank_left", "shank_plate_left", 3, [(74.0, y0 + sy * COVER_HW, z) for z in COVER_SCREW_Z], (0, -sy, 0), COVER_T + 1.5, 4.5, False))
     out.append(("power_board", "torso_back", 3, [(PB_X0 + PB_T, y, z) for y, z in PB_HOLES], (-1, 0, 0), PB_T, 5.0, False))    # into heat-set inserts
     out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in COMPUTE_HOLES], (0, 0, 1), TRAY_T, 11.7, True))   # M2.5 x 14 from under the tray; nut on the board
-    out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in BUS_HOLES], (0, 0, 1), TRAY_T, 20.0, True))     # M2.5 x 22: spacer 3, plate 1.5, adapter 13.65, then a thin nut
+    out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in BUS_HOLES], (0, 0, 1), TRAY_T, 20.0, True))
+    if LAYOUT_C:
+        out.append(("electronics_tray", "imu_bracket", 3, [(x, y, TRAY_Z) for x, y in IMU_BRACKET_SCREWS], (0, 0, 1), TRAY_T, 3.5, True))   # M3 x 6 into inserts
+        out.append(("imu", "imu_bracket", 2.5, [(66.0, y, z) for y, z in IMU_HOLES], (-1, 0, 0), 10.0, 3.0, False))                         # M2.5 x 14 into inserts     # M2.5 x 22: spacer 3, plate 1.5, adapter 13.65, then a thin nut
     out.append(("cable_drum", "waist_yaw_cup", 3, [(x, y, DRUM_FLOOR[1]) for x, y in DRUM_SCREWS], (0, 0, -1), DRUM_FLOOR[1] - DRUM_FLOOR[0], 4.0, True))
     out.append(("waist_bracket", "drum_hub", 3, [(x, y, Z_YAW + GAP + 6.0) for x, y in HUB_SCREWS], (0, 0, -1), Z_YAW + GAP + 6.0 - HUB_Z[1] - 1.0, 5.0, False))   # into heat-set inserts
     out.append(("leg_board", "pelvis", 3, [(LB_X0, y, z) for y, z in LB_HOLES], (1, 0, 0), -44.0 - LB_X0, 7.0, False))   # M3 x 55 through the spacer tubes, 6 mm into the wall
@@ -1419,11 +1441,17 @@ def build():
     rig.fasten("board_spacers_fix", tray, rig.add(board_spacers()))
     for st in battery_straps():
         rig.fasten(f"{st.label}_fix", tray, rig.add(st))
+    if LAYOUT_C:
+        ib = rig.add(imu_bracket())
+        rig.fasten("imu_bracket_fix", tray, ib)
     for name, (size, _, (x, y), z) in ELEC.items():
         box = _box(x - size[0] / 2, x + size[0] / 2, y - size[1] / 2, y + size[1] / 2, z, z + size[2])
         if name == "compute":                             # nothing under its board at the corner holes (NVIDIA's STEP): room for the spacers
             for hx, hy in COMPUTE_HOLES:
                 box -= _cyl(2.7, 4.9, (hx, hy, z + 2.45), "z")
+        if name == "imu" and LAYOUT_C:
+            rig.fasten("imu_mount", ib, rig.add(_tag(box, name, H.C_ELEC)))
+            continue
         rig.fasten(f"{name}_mount", tray, rig.add(_tag(box, name, H.C_ELEC)))
     import converter_bracket as CB, relay_mount as RM
     br = rig.add(CB.bracket())                            # inside the front of the chest; screwed to the front wall

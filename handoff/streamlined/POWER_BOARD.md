@@ -64,7 +64,9 @@ What it covers:
 **Everything blocked at once is a fault (owner's decision, 23 Dec, option 1).** It means a crash or a jam, not use. Three things cover it:
 1. the stall rule above, which eases every servo within 0.3 s;
 2. the 12 V brick's own current limit, which holds the line until the load drops. **Conditional:** the Bel UIQ48T20120 datasheet must
-   show automatic recovery (hiccup or auto-restart), not a latch-off. Not read yet; if it latches, this decision goes back to the owner;
+   show automatic recovery (hiccup or auto-restart), not a latch-off: **to confirm from the datasheet** once the owner saves it. If it
+   latches, the fallback is the Delta Q36SR12020 (if it recovers by itself) or a standing torque limit on the wrist and neck servos
+   (option 2), for the owner to choose;
 3. **theseus re-homes the 12 V servos after a dropout** (requirement): when the servo bus loses the wrist, neck or finger servos, or
    their voltage reading falls under 9 V, theseus marks them unpowered, waits until all 20 answer again with 11 V or more for 0.5 s,
    rereads their positions, sets torque limits back to the eased values, and moves them back to their commanded pose at low speed. It

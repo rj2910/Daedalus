@@ -406,6 +406,26 @@ plug fits either way. Its fan draws air from above, and the right shoulder pitch
 23 Dec): power through the carrier's back-power header and a side-wall window for right-angle USB plugs; a compact carrier for the module;
 or moving the bus adapters and hubs upright onto the back panel.
 
+**Decided 23 Dec (owner): layout C.** Drawn behind `LAYOUT_C=1` in `streamlined.py`, off until the bus adapters' new place is chosen
+(with them still drawn on the tray the two clash). Checked against every part, built pose:
+- The kit turns 180° so its I/O edge faces +y, centred at y 0 and 2.5 mm back (x -54..49), clear of the relay coil converter's bracket
+  (1.4 mm). Its holes move with it (x -48.5 and 43.5, y -31.44 and 26.56); the tray's front windows stop 7 mm shorter so the front holes
+  are in solid plate.
+- **Plug room:** 42 mm from the I/O edge (y 45.5) to the rails (y 87.4), z 1012-1042.6, clear once the adapters leave. Right-angle plugs
+  fit with about 20 mm for the cable's bend; straight USB-A (about 38 mm body plus the bend) does not, so right-angle plugs are required
+  (parts and wiring lists).
+- **Fan:** its intake area (78 × 45 mm, x -43.6..34.3, y -35..10) is now wholly between the shoulder motors (their inner faces at y ±37.5),
+  so the 2.7 mm gap under the right one is gone. Above it the nearest part is the relay mount, 12.4 mm up over x 11..34; elsewhere open
+  to the neck motor. Open area round the intake at 12.4 mm: about 3,050 mm² (its 246 mm edge × 12.4), against its own 3,500 mm².
+- **Exhaust (the heatsink's sides):** front 21 mm to the front wall (1.4 mm only under the bracket, y 4..44 above z 1039); back 4.4 mm
+  to the power board's low parts; the +y side is the plug edge; the -y side faces the space the adapters may take (option 1 of the
+  coordinator's note). Which sides NVIDIA's heatsink blows out of is not in the spec: check on the bench.
+- **IMU:** off the fan, upright on a printed L-bracket (`imu_bracket`, 4 mm walls, heat-set inserts) at the tray's front right corner
+  (x 56..66, y -82..-52, z 1010-1040), 2 × M3 × 6 up through the tray and 2 × M2.5 × 14 through the IMU. Both clear of every part.
+- The bus adapters: they do not fit upright on the back panel beside the power board (it covers the panel; one row of three fits below
+  it). Options are with the owner. ODrive's datasheet page gives 36.14 × 40.16 × 13.65 mm, 11.8 g, holes 25 × 32 mm M2.5, USB-C and
+  CAN (JST-GH 4-pin and a 4-way screw terminal), but not which ends they sit on; its CAD is an OnShape publication, no STEP named.
+
 Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before ordering the plate.
 
 **Cables and clips** (`streamlined_cables.py` `bill()`, on the Build page's connection plan). The rule (ours): a nylon P-clip on M3 each

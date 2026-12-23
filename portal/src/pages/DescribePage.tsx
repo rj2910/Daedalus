@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { entryFor, specIdFor } from '@/data/robotEntries'
+import type { RobotSpec } from '@/data/robots'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUp, Bot, FileJson, Film, Upload, User } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -39,7 +41,7 @@ function Chat() {
         <span className="grid size-8 place-items-center rounded-lg border border-teal/40 bg-teal/10"><Bot className="size-4 text-teal" /></span>
         <div>
           <p className="font-display text-sm font-semibold">Robot interview</p>
-          <p className="text-xs text-muted-foreground">Plain words in, a structured spec out</p>
+          <p className="text-xs text-muted-foreground">Plain words in, a structured spec out · scripted demo</p>
         </div>
       </div>
       <div className="flex-1 space-y-4 overflow-y-auto p-5">
@@ -81,7 +83,7 @@ function SpecSheet() {
   const { spec } = useProject()
   return (
     <Panel className="p-6">
-      <PanelTitle hint={<span className="inline-flex items-center gap-1.5 font-mono"><FileJson className="size-3.5" />robot-spec.json</span>}>Robot spec</PanelTitle>
+      <PanelTitle hint={<span className="inline-flex items-center gap-1.5 font-mono"><FileJson className="size-3.5" />robot-spec.json</span>}>Robot spec · bench arm</PanelTitle>
       <Stagger className="divide-y divide-line" step={0.04} delay={0.2}>
         {spec.map(f => (
           <StaggerItem key={f.key} className="flex items-baseline justify-between gap-4 py-2.5">
@@ -99,6 +101,49 @@ function SpecSheet() {
           </StaggerItem>
         ))}
       </Stagger>
+    </Panel>
+  )
+}
+
+// Each spec loads on its own, only when its robot is picked.
+const SPEC_FILES = import.meta.glob<RobotSpec>('../../../spec/examples/*.robot.json', { import: 'default' })
+const loadSpec = (id: string) => SPEC_FILES[`../../../spec/examples/${id}.robot.json`]?.() ?? Promise.resolve(null)
+
+/** The picked robot's own spec (spec/examples/<id>.robot.json): what Design and Build show for it. */
+function PickedRobotSpec({ robot }: { robot: string }) {
+  const [spec, setSpec] = useState<RobotSpec | null | undefined>(undefined)
+  const id = specIdFor(robot)
+  useEffect(() => { let on = true; setSpec(undefined); loadSpec(id).then(s => { if (on) setSpec(s) }); return () => { on = false } }, [id])
+  const r = spec?.requirements
+  const rows: [string, React.ReactNode][] = r ? ([
+    ['Task', r.task],
+    ['Standing height', r.height_mm !== undefined ? `${r.height_mm} mm` : undefined],
+    ['Reach', r.reach_mm !== undefined ? `${r.reach_mm} mm` : undefined],
+    ['Payload', r.payload_kg !== undefined ? `${r.payload_kg} kg` : undefined],
+    ['Precision', r.precision_mm !== undefined ? `± ${r.precision_mm} mm` : undefined],
+    ['Mass budget', r.mass_budget_kg !== undefined ? `${r.mass_budget_kg} kg` : undefined],
+    ['Estimated mass', spec?.estimates?.total_mass_kg !== undefined ? `${spec.estimates.total_mass_kg} kg` : undefined],
+    ['Torque margin target', r.torque_margin_target !== undefined ? `${r.torque_margin_target}×` : undefined],
+    ['Budget (target)', r.budget_usd !== undefined ? <>{usd(r.budget_usd)}<CostNote robot={spec?.id} budget /></> : undefined],
+  ] as [string, React.ReactNode][]).filter(([, v]) => v !== undefined) : []
+  return (
+    <Panel className="p-6">
+      <PanelTitle hint={<span className="inline-flex items-center gap-1.5 break-all font-mono"><FileJson className="size-3.5 shrink-0" />{id}.robot.json</span>}>{entryFor(robot).label}: its spec</PanelTitle>
+      {spec === undefined ? <p className="text-sm text-muted-foreground">Loading the spec…</p>
+        : spec === null ? <p className="text-sm text-muted-foreground">{entryFor(robot).blurb}. Its spec is not written yet ({entryFor(robot).pending}).</p>
+        : (
+          <>
+            {spec.summary && <p className="mb-3 text-sm text-muted-foreground">{spec.summary}</p>}
+            <dl className="divide-y divide-line">
+              {rows.map(([k, v]) => (
+                <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="text-sm text-muted-foreground">{k}</dt>
+                  <dd className="text-right text-sm font-medium">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
     </Panel>
   )
 }
@@ -138,6 +183,8 @@ function VideoDrop() {
 export default function DescribePage() {
   // ?mode=import&source=<url> opens "Start from an existing design" (and reads that source).
   const [params, setParams] = useSearchParams()
+  const { robot } = useProject()
+  const arm = robot === 'arm'
   const mode = params.get('mode') === 'import' ? 'import' : 'new'
   const setMode = (m: 'new' | 'import') => setParams(m === 'import' ? { mode: 'import' } : {}, { replace: true })
   return (
@@ -147,10 +194,10 @@ export default function DescribePage() {
           ? 'Bring an open-source robot or your own files. Daedalus reads them, checks them with the same tools it uses for its own robots, and shows every correction next to the original.'
           : 'Describe the job in your own words and show it once on video. Daedalus turns that into a precise spec, with no engineering terms needed.'}
         right={
-          <div role="radiogroup" aria-label="How to start" className="glass flex items-center gap-1 rounded-full p-1">
+          <div role="radiogroup" aria-label="How to start" className="glass grid grid-cols-2 items-center gap-1 self-start rounded-2xl p-1 sm:flex">
             {([['new', 'Describe a new robot'], ['import', 'Start from an existing design']] as const).map(([id, label]) => (
               <button key={id} role="radio" aria-checked={mode === id} onClick={() => setMode(id)}
-                className={cn('relative rounded-full px-3.5 py-1.5 text-xs font-medium transition', mode === id ? 'text-ink' : 'text-muted-foreground hover:text-foreground')}>
+                className={cn('relative rounded-full px-3.5 py-1.5 text-center text-xs font-medium transition', mode === id ? 'text-ink' : 'text-muted-foreground hover:text-foreground')}>
                 {mode === id && <motion.span layoutId="describe-mode" className="absolute inset-0 rounded-full bg-gradient-to-r from-teal-deep to-teal shadow-[0_0_18px_rgba(63,180,198,0.45)]" transition={{ type: 'spring', bounce: 0.18, duration: 0.5 }} />}
                 <span className="relative">{label}</span>
               </button>
@@ -161,14 +208,16 @@ export default function DescribePage() {
         <ImportFlow key="import" initialSource={params.get('source') ?? ''} />
       ) : (
         <>
-          <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+          {!arm && <PickedRobotSpec robot={robot} />}
+          {!arm && <p className="-mb-2 text-sm text-muted-foreground">Below: how the interview works, shown as a scripted demo for the bench arm. The replies are canned, not a live assistant.</p>}
+          <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] [&>*]:min-w-0">
             <Chat />
             <div className="flex flex-col gap-6">
               <SpecSheet />
               <VideoDrop />
             </div>
           </div>
-          <Checkpoint group="understand" detail="Check the spec and the video, then confirm to start the design." />
+          <Checkpoint group="understand" detail={arm ? 'Check the spec and the video, then confirm to start the design.' : `Check the ${entryFor(robot).label} spec, then confirm to start the design.`} />
         </>
       )}
     </Page>

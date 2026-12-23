@@ -1,0 +1,29 @@
+name: Portal build
+
+# Build the portal on every pull request, with the same base path as GitHub Pages, so a PR that breaks the site
+# fails here instead of on main's deploy (pages.yml).
+on:
+  pull_request:
+    paths: ['portal/**', 'spec/**', 'actuators/**', 'engine/sizing/out/**', '.github/workflows/portal-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - name: Install and build
+        working-directory: portal
+        env:
+          PORTAL_BASE: /Daedalus/
+        run: |
+          npm ci
+          npm run build

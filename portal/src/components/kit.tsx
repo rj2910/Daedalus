@@ -55,7 +55,7 @@ export function PageHeader({ eyebrow, title, subtitle, right }: { eyebrow: strin
 }
 
 /** Big figure + unit + caption under a thin rule. */
-export function Stat({ value, decimals, prefix, unit, label, tone }: { value: number; decimals?: number; prefix?: string; unit?: string; label: string; tone?: string }) {
+export function Stat({ value, decimals, prefix, unit, label, tone, note }: { value: number; decimals?: number; prefix?: string; unit?: string; label: string; tone?: string; note?: ReactNode }) {
   return (
     <StaggerItem className="border-t border-teal/30 pt-3">
       <div className="flex items-baseline gap-1.5">
@@ -63,6 +63,7 @@ export function Stat({ value, decimals, prefix, unit, label, tone }: { value: nu
           <CountUp value={value} decimals={decimals} prefix={prefix} />
         </span>
         {unit && <span className="font-display text-lg font-semibold" style={{ color: tone ?? 'var(--color-teal)' }}>{unit}</span>}
+        {note && <span className="self-start text-2xl">{note}</span>}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">{label}</p>
     </StaggerItem>
@@ -95,7 +96,7 @@ export function PanelTitle({ children, hint }: { children: ReactNode; hint?: Rea
 }
 
 /** The human checkpoint at the end of a stage group. */
-export function Checkpoint({ group, detail }: { group: GroupId; detail: string }) {
+export function Checkpoint({ group, detail }: { group: GroupId; detail: ReactNode }) {
   const { approved, approve, groupStatus } = useProject()
   const g = GROUPS.find(x => x.id === group)!
   const done = approved[group]

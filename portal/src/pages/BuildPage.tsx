@@ -6,13 +6,15 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { HARDWARE, HARDWARE_TOTAL, PRINT_PARTS, WIRING_STEPS } from '@/data/project'
+import { HARDWARE, PRINT_PARTS, WIRING_STEPS } from '@/data/project'
 import { useProject } from '@/data/ProjectContext'
 import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat, VrLink } from '@/components/kit'
 import { Page, Stagger } from '@/components/motion'
 import AssemblyGuide from '@/components/AssemblyGuide'
 import HumanoidParts from '@/components/HumanoidParts'
 import HumanoidWiring from '@/components/HumanoidWiring'
+import { CostNote } from '@/components/CostNote'
+import { costFor, usd } from '@/data/costs'
 
 const SECTIONS = [{ id: 'steps', label: 'Steps and screws' }, { id: 'parts', label: 'Parts to buy' }, { id: 'wiring', label: 'Connection plan' }]
 const KITS = [{ id: 'humanoid', label: 'Streamlined humanoid' }, { id: 'arm', label: 'Tabletop arm' }]
@@ -66,7 +68,7 @@ function ArmKit({ tabs }: { tabs: ReactNode }) {
         <Stat value={PRINT_PARTS.reduce((s, p) => s + p.qty, 0)} label="Printed parts" />
         <Stat value={grams} unit="g" label="PLA filament" />
         <Stat value={hours} decimals={1} unit="h" label="Total print time" />
-        <Stat value={HARDWARE_TOTAL} prefix="$" label="Parts to buy" />
+        <Stat value={costFor('arm')!.total} prefix="$" label="Parts to buy (illustrative estimate)" note={<CostNote robot="arm" />} />
       </Stagger>
 
       <div className={cn('grid gap-6 lg:grid-cols-[1.25fr_1fr]', locked && 'opacity-60')}>
@@ -104,19 +106,19 @@ function ArmKit({ tabs }: { tabs: ReactNode }) {
 
         <div className="flex flex-col gap-6">
           <Panel className="p-6">
-            <PanelTitle hint="Estimated, USD">Parts to buy</PanelTitle>
+            <PanelTitle hint={<>Illustrative, USD<CostNote robot="arm" /></>}>Parts to buy</PanelTitle>
             <ul className="divide-y divide-line text-sm">
               {HARDWARE.map(h => (
                 <li key={h.item} className="flex items-center gap-3 py-2.5">
                   <span className="flex-1">{h.item}</span>
                   <span className="font-mono text-xs text-muted-foreground">×{h.qty}</span>
-                  <span className="w-12 text-right font-mono">${h.qty * h.unitUsd}</span>
+                  <span className="w-16 text-right font-mono">{usd(h.qty * h.unitUsd)}<CostNote robot="arm" /></span>
                 </li>
               ))}
             </ul>
             <div className="mt-3 flex items-baseline justify-between border-t border-teal/30 pt-3">
               <span className="font-display font-semibold">Total</span>
-              <span className="text-gradient font-display text-3xl font-semibold">${HARDWARE_TOTAL}</span>
+              <span><span className="text-gradient font-display text-3xl font-semibold">{usd(costFor('arm')!.total)}</span><CostNote robot="arm" /></span>
             </div>
           </Panel>
 

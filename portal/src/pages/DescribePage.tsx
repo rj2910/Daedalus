@@ -10,6 +10,10 @@ import { Checkpoint, PageHeader, Panel, PanelTitle } from '@/components/kit'
 import { Page, Stagger, StaggerItem } from '@/components/motion'
 import { ImportFlow } from '@/components/ImportFlow'
 import { useSearchParams } from 'react-router-dom'
+import { CostNote } from '@/components/CostNote'
+import { usd } from '@/data/costs'
+// The demo interview is the bench arm's; its budget is the arm spec's own target.
+import { requirements as armRequirements } from '../../../spec/examples/arm.robot.json'
 
 function Chat() {
   const { chat, setChat } = useProject()
@@ -81,8 +85,17 @@ function SpecSheet() {
       <Stagger className="divide-y divide-line" step={0.04} delay={0.2}>
         {spec.map(f => (
           <StaggerItem key={f.key} className="flex items-baseline justify-between gap-4 py-2.5">
-            <span className="text-sm text-muted-foreground">{f.label}</span>
-            <span className="text-right text-sm font-medium">{f.value}</span>
+            {f.key === 'budget' ? (
+              <>
+                <span className="text-sm text-muted-foreground">Budget (target)</span>
+                <span className="text-right text-sm font-medium">{usd(armRequirements.budget_usd)}<CostNote robot="arm" budget /></span>
+              </>
+            ) : (
+              <>
+                <span className="text-sm text-muted-foreground">{f.label}</span>
+                <span className="text-right text-sm font-medium">{f.value}</span>
+              </>
+            )}
           </StaggerItem>
         ))}
       </Stagger>

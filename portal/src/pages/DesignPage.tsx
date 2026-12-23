@@ -6,7 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Slider } from '@/components/ui/slider'
 import { cn } from '@/lib/utils'
 import { MARGIN_TARGET, marginColor } from '@/data/project'
-import { designCheckpoint } from '@/data/cost'
+import { checkpointCost } from '@/data/costs'
+import { CostNote } from '@/components/CostNote'
 import { sizingFor, sizingMethodLine } from '@/data/sizing'
 import { actuatorRows, glbUrl, humanize, partName, ROBOTS, rowMargin, type Morphology, type RobotEntry, type RobotSpec } from '@/data/robots'
 import { Checkpoint, GlowPill, PageHeader, Panel, PanelTitle, Stat, VrLink } from '@/components/kit'
@@ -506,7 +507,7 @@ export default function DesignPage() {
         </Panel>
       )}
 
-      <Checkpoint group="design" detail={designCheckpoint(spec?.name.toLowerCase() ?? 'robot', spec?.id)} />
+      <Checkpoint group="design" detail={<DesignCheckpointText name={spec?.name ?? 'robot'} id={spec?.id} />} />
     </Page>
   )
 }
@@ -516,7 +517,14 @@ const PLACEHOLDER_SPEC: RobotSpec = {
   spec_version: '0.1', id: 'placeholder', name: 'Placeholder', morphology: 'humanoid', requirements: {}, parts: [], joints: [], assets: { cad_module: '' },
 }
 
-type StatProps = { value: number; decimals?: number; prefix?: string; unit?: string; label: string; tone?: string }
+type StatProps = { value: number; decimals?: number; prefix?: string; unit?: string; label: string; tone?: string; note?: React.ReactNode }
+
+/** The Design checkpoint sentence: the robot's own cost from data/costs.ts, with its `*` disclaimer. */
+function DesignCheckpointText({ name, id }: { name: string; id?: string }) {
+  const { text, cost } = checkpointCost(id)
+  if (!cost) return <>Review the {name} and its motors, then approve to generate the print kit. {text}</>
+  return <>Review the {name}, the motors and {text}<CostNote cost={cost} />, then approve to generate the print kit.</>
+}
 const STAT_COLS: Record<number, string> = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-5' }
 
 /** Up to five stat cards, only for values the spec (or its sizing report) actually has, in priority order. */
@@ -537,7 +545,7 @@ function statsFor(spec: RobotSpec, ctx: { worst: number | null; target: number; 
   if (ctx.worst !== null) out.push({ value: ctx.worst, decimals: 2, unit: '×', label: `Lowest torque margin · target ${ctx.target}×`, tone: marginColor(ctx.worst) })
   else if (ctx.rows) out.push({ value: ctx.rows, unit: 'joints', label: 'Actuated · torque not sized yet' })
   out.push({ value: spec.parts.length, unit: 'parts', label: `${spec.parts.filter(p => p.printed).length} printed · ${spec.parts.filter(p => p.layer === 'actuators').length} actuators` })
-  if (r.budget_usd !== undefined) out.push({ value: r.budget_usd, prefix: '$', label: 'Budget' })
+  if (r.budget_usd !== undefined) out.push({ value: r.budget_usd, prefix: '$', label: 'Budget (target, not a cost)', note: <CostNote robot={spec.id} budget /> })
   return out.slice(0, 5)
 }
 

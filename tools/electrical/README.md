@@ -201,8 +201,10 @@ How the brake rows changed:
 - New: average power for a stop every 30 s without end (15.8 W against the plate's 26.5 W, marginal), and the plate's 26.5 W at
   a 100 C housing against the owner's 40 W requirement (fail, as POWER_BOARD.md says; which rule governs is the owner's call).
 
-Totals: main before this, fail 48, marginal 33, unknown 45, pass 184 (310 rows). Now fail 58, marginal 43, unknown 52, pass 191
-(344 rows: new leg-supply, computer-converter, stall-rule and brake rows). Status changes on rows that kept their name:
+Totals: before #51, fail 48, marginal 33, unknown 45, pass 184 (310 rows). #59 reran the old code on #51's sim: 44, 38, 45, 182
+(309 rows). Now fail 58, marginal 43, unknown 52, pass 191 (344 rows: new leg-supply, computer-converter, stall-rule and brake
+rows). Status changes on rows that kept their name, against before #51 (against #59 only the brake power, relay break and
+walker coil-supply rows differ):
 
 | Row | Main before | Now |
 |---|---|---|

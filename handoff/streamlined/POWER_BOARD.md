@@ -108,27 +108,37 @@ requirement: 1.0 Ω, **at least 40 W continuous with the housing at 100 °C, at 
 | Part | Choice | Why |
 |---|---|---|
 | Resistor | **1.0 Ω, Arcol HS100 1R J** (100 W on Arcol's heatsink, aluminium-housed wirewound, made for bolting to a heatsink with thermal compound). Housing 65.2 × 47.5 × 24.1 mm (RS's listing); drawn with its terminals at 88 mm overall | At 52 V it takes 52 A, 2.70 kW (3.0 kW at 55 V): over the walker fall's 2.63 kW peak. With the battery refusing charge the fall then holds the bus at about 52.2 V |
-| Heat-sinking plate | 3 mm black-anodised aluminium, 190 × 196 mm, 6 mm off the back panel's outer face on four aluminium spacers (M3 × 12 into heat-set inserts in the panel), air on both faces. The resistor is bolted to its outer face with thermal compound (four M3 × 8 into tapped holes; Arcol's hole spacing not yet confirmed from its drawing). Drawn: `brake_plate`, `brake_resistor` | See the estimate below |
+| Heat-sinking plate | 3 mm black-anodised aluminium, **170 × 120 mm** (coordinator, 23 Dec: the smallest that passes the 2× rule below), 6 mm off the back panel's outer face on four aluminium spacers (M3 × 12 into heat-set inserts in the panel), air on both faces. The resistor is bolted to its outer face with thermal compound (four M3 × 8 into tapped holes; Arcol's hole spacing not yet confirmed from its drawing). Drawn: `brake_plate`, `brake_resistor` | See the estimate below |
 | Where | On the motor side of the relay, so it works after a stop; its two wires pass in through a 7 mm hole in the plate and panel to the board's brake pads. A printed vented guard goes over it (not drawn) | |
-| Wires | 2 × 14 AWG silicone, about 0.3 m: 52 A for under 1 s at a time, about 9 A on average through a stop. Not sized before this; proposed here | |
+| Wires | 2 × 14 AWG silicone (coordinator, 23 Dec), in the cables list: 60 mm each by the route, pads to terminals through the panel hole. 52 A for under 1 s at a time, about 9 A on average through a stop | |
 | Switch | A 100 V N-MOSFET, 3 mΩ or less, 100 A or more, on the power board, with a flyback diode across the resistor (for example Infineon IPP030N10N3 G, TO-220: to check against its sheet). **Unchanged and still fits:** 52 A (55 A at 55 V) × 3 mΩ is 8.1 to 9.1 W, only while braking | |
 | Control | A comparator with its own reference: on at 52.0 V, off at 51.0 V, powered from the motor bus itself | |
 
-**Heat estimate (ours, to check on the bench).** Housing to plate with compound about 0.1 K/W; spreading through the 3 mm plate about
-0.4 K/W; plate to air 18.8 W/m²K over its area (12.8 on the outer face, black, by natural convection and radiation; half that on the face
-6 mm from the panel), plus the housing's own surface: about 1.2 K/W. In all **about 1.7 K/W, so 40 W holds the housing at about 100 °C in
-33 °C air** (about 92 °C in 25 °C air). The five-stops case (19.5 W average) gives about 33 K over the air.
-- Heat capacity: the plate 0.30 kg, 270 J/K, plus the housing; the requirement's 50 J/K is met by the plate alone.
-- Pulse: 1,170 J in 1 s warms plate and housing by about 3 K on average; whether the winding takes it is Arcol's 1 s overload
-  rating, which is **in Arcol's HS series datasheet only, not read**. Source: arcolresistors.com, HS series page (the site did not load
-  on 23 Dec); a Farnell copy for the leaded HSF range is at www.farnell.com/datasheets/2832093.pdf (size not shown). The resistor's mass
-  (0.10 kg drawn) is our estimate until then.
+**Heat estimate (ours, a two-node model of housing and plate, to check on the bench).** Housing 90 J/K (0.10 kg, our mass estimate),
+0.1 K/W to the plate with compound; the plate to air at 19.2 W/m²K over its area (12.8 on the outer, black face by natural convection
+and radiation, half that on the face 6 mm from the panel) plus spreading. The 2× rule (the electrical session's): the rise for five
+585 J stops 30 s apart, doubled, must stay within 30 K (70 °C peak in 40 °C air).
 
-Mass: 0.40 kg (plate 0.30 with spacers, resistor 0.10), was 0.04. The estimate went from 45.3 to 45.5 kg; knee 1.521x.
+| Plate, 3 mm | Mass | Heat capacity with housing | Housing to air | Five stops: rise, doubled | 15 W continuous | 40 W continuous |
+|---|---|---|---|---|---|---|
+| 190 × 196 mm (first drawn) | 0.31 kg | 370 J/K | 1.7 K/W | 11.8 K, 23.5 K | 22 K | 58 K |
+| **170 × 120 mm (drawn)** | **0.17 kg** | **250 J/K** | **2.8 K/W** | **14.5 K, 29.1 K: passes** | **34 K** | **90 K** |
+| 160 × 116 mm | 0.16 kg | 233 J/K | 3.0 K/W | 15.0 K, 30.1 K: just fails | 36 K | 96 K |
+| 120 × 100 mm | 0.11 kg | 185 J/K | 4.5 K/W | 17.4 K, 34.8 K: fails | 49 K | 131 K |
+
+- With the 170 × 120 mm plate, 15 W continuous holds the housing at about 74 °C in 40 °C air. **40 W continuous would take it to about
+  130 °C, over the owner's 40 W at 100 °C requirement.** It meets the electrical session's trade instead (about 100 J/K needs about
+  15 W); the 40 W figure needs the 190 × 196 mm plate. Which rule governs is for the owner.
+- Heat capacity: 250 J/K, over the 50 J/K asked.
+- Pulse: 1,170 J in 1 s warms plate and housing by about 5 K on average; whether the winding takes it is Arcol's 1 s overload
+  rating, which is **in Arcol's datasheet only, not read** (the RS-hosted sheet A700000015436906.pdf, 221,207 bytes, is with the
+  owner). The resistor's mass (0.10 kg drawn) is our estimate until then.
+
+Mass: 0.27 kg (plate with spacers 0.17, resistor 0.10), was 0.04. The estimate is 45.3 kg; knee 1.532x.
 
 Check on the bench before the first walk:
 - the switching point and hysteresis;
-- the housing temperature after five stops in a row from a fast walk, and at 40 W held for 10 minutes;
+- the housing temperature after five stops in a row from a fast walk, and at 15 W held for 10 minutes;
 - Arcol's 1 s overload rating against 1,170 J, and its mass and hole spacing.
 
 ## Pre-charge sequencing (owner's decision, 23 Dec)
@@ -173,6 +183,6 @@ is the first fix.
 - **Computer:** its holes and size are now NVIDIA's (spec SP-11324-001 v1.3 and NVIDIA's STEP, fetched by the owner 23 Dec; see
   `CAD_OPEN_ITEMS.md` §5). Its converter is proposed (below); its plugs' and fan's room in the torso is open (`CAD_OPEN_ITEMS.md` §5).
 - The brake resistor (Arcol HS100 1R J, owner 23 Dec): its 1 s overload rating, mass and hole spacing are in Arcol's datasheet only
-  (not read); its guard is not drawn; its 40 W rating on the plate is our estimate, to measure on the bench.
+  (not read); its guard is not drawn; its rating on the 170 × 120 mm plate (15 W continuous, the five-stop rise) is our estimate, to measure on the bench; whether 40 W is still required is for the owner.
 - The pre-charge sequencer's firmware, and a check on the bench (bench B5 measures the motors' input capacitance).
 - PCB holders for the MINI fuses: not chosen. The envelope, 11 × 8 × 22 mm each, is our estimate.

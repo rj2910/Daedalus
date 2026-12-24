@@ -148,7 +148,7 @@ export const PROPOSALS: Proposal[] = [
     points: [
       'The electrical model found that in a fall the motors send back about 2 kW, which lifts the line over the motors’ 55 V even with the battery taking it; with the relay open after a stop, the legs’ damping sends 436 to 475 W into a line with no battery.',
       'Never fill the battery completely: charge to 48.0 V at most.',
-      'A 1.0 Ω brake resistor (1.2 Ω until the electrical round 2, 23 Dec), Arcol HS100 class, bolted to a 190 × 196 mm aluminium plate outside the back panel under a vented guard (40 W continuous by our estimate; owner, 23 Dec), on the motor side of the relay. A MOSFET switches it on at 52 V and off at 51 V, run from the motor line itself, so it works after a stop. At 52 V it takes 52 A, 2.7 kW, over a fall’s 2.6 kW peak. Allowed: 500 J per event, about 15 W continuous.',
+      'A 1.0 Ω brake resistor (1.2 Ω until the electrical round 2, 23 Dec), Arcol HS100 class, bolted to a 170 × 120 mm aluminium plate outside the back panel under a vented guard (owner, 23 Dec; plate sized to the five-stop rule), wired with 2 × 14 AWG, on the motor side of the relay. A MOSFET switches it on at 52 V and off at 51 V, run from the motor line itself, so it works after a stop. At 52 V it takes 52 A, 2.7 kW, over a fall’s 2.6 kW peak. Allowed: 500 J per event, about 15 W continuous.',
       'A battery board that never cuts charging on its own. If it does, the braking power has nowhere to go and the voltage jumps.',
       'A surge clamp (TVS diode) on the line as the last safety. In the software, limit how hard the motors brake and how fast the X4 motors turn.',
     ],

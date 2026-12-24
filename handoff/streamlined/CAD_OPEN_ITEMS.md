@@ -448,7 +448,7 @@ side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(
 
 | Item | Count |
 |---|---|
-| Wire to order (with 10 % spare) | 12 AWG 19.6 m, 14 AWG 4.6 m, 16 AWG 0.2 m, 18 AWG 3.6 m |
+| Wire to order (with 10 % spare) | 12 AWG 19.6 m, 14 AWG 4.7 m (with the brake resistor's pair), 16 AWG 0.2 m, 18 AWG 3.6 m |
 | Bus cable | CAN pair 11.1 m (each of the three pairs across the waist carries the drum's 1.40 m loop) |
 | Servo cable | 3-core 7.0 m |
 | P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 14, 19.1 mm 4 |

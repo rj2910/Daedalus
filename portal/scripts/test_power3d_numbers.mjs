@@ -1,6 +1,6 @@
 // Every number the Power in 3D section shows matches the export (portal/src/data/power3d).
 //
-// Renders the section's own components (DetailCard for every motor, feed and pack part, and
+// Renders the section's own components (DetailCard for every motor, feed, leg-board supply and pack part, and
 // BusGauge) with react-dom/server through Vite's SSR loader, at many times in every scenario,
 // and compares each value tagged data-p3d with the value read straight from the JSON.
 // Also checks every findings.json row's status, value, limit and margin on its part's card.
@@ -84,6 +84,12 @@ try {
         expect(where(fd.name + ' i'), v['f-i'], f(pick(s?.i, km), 2, 'A'))
         expect(where(fd.name + ' ip'), v['f-ip'], f(pick(s?.ip, km), 2, 'A'))
       }
+      if (!stopped) for (const sp of index.supplies ?? []) {
+        const v = card(`supply:${sp.name}`), s = sc.supplies?.[sp.name]
+        expect(where(sp.name + ' i'), v['sp-i'], f(pick(s?.i, km), 2, 'A'))
+        expect(where(sp.name + ' ip'), v['sp-ip'], f(pick(s?.ip, km), 2, 'A'))
+        expect(where(sp.name + ' v'), v['sp-v'], f(pick(s?.v, km), 2, 'V'))
+      }
       const b = card('battery')
       expect(where('pack imax'), b['p-imax'], stopped ? '0 A (relay open)' : f(pick(sc.pack.i_max, kp), 2, 'A'))
       expect(where('pack imean'), b['p-imean'], stopped ? '0 A (relay open)' : f(pick(sc.pack.i_mean, kp), 2, 'A'))
@@ -108,6 +114,9 @@ try {
       expect(`finding ${r.id}`, v[`finding#${r.id}`], `${label} · value ${r.value ?? '—'} · limit ${r.limit ?? '—'} · margin ${r.margin ?? '—'} (needs ${r.target})`)
     }
   }
+  // Each leg-board supply pair lists exactly the feeds that name it.
+  for (const sp of index.supplies ?? [])
+    expect(`supply ${sp.name} feeds`, [...sp.feeds].sort().join(','), index.feeds.filter(fd => fd.supply === sp.name).map(fd => fd.name).sort().join(','))
   const counted = { pass: 0, marginal: 0, fail: 0, unknown: 0 }
   for (const r of findings.rows ?? findings) counted[r.status]++
   for (const s of Object.keys(counted)) expect(`count ${s}`, String(index.counts[s]), String(counted[s]))

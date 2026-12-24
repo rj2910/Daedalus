@@ -13,6 +13,7 @@ export function Dot({ status, className }: { status: Status | null; className?: 
 export const partLabel = (key: string, index: Index) => {
   if (key.startsWith('motor:')) { const m = key.slice(6); return `${m.replace(/_/g, ' ')} motor (${index.motors[m]?.model.split(' ')[0] ?? ''})` }
   if (key.startsWith('feed:')) return `Feed ${key.slice(5).replace(/_/g, ' ')}`
+  if (key.startsWith('supply:')) return `Leg-board supply ${key.slice(7).replace(/^leg_board_/, '').toUpperCase()}`
   return PARTS.find(p => p.key === key)?.label ?? key
 }
 
@@ -21,7 +22,7 @@ export function PartList({ index, byPart, selected, onSelect, layout }: { index:
   const groups: { title: string; keys: string[] }[] = [
     { title: 'Battery, boards and converters', keys: PARTS.filter(p => !p.optional || layout?.placed[p.key]?.node).map(p => p.key) },
     { title: 'Motors', keys: Object.keys(index.motors).map(m => `motor:${m}`) },
-    { title: 'Fused feeds', keys: index.feeds.map(f => `feed:${f.name}`) },
+    { title: 'Fused feeds', keys: [...(index.supplies ?? []).map(s => `supply:${s.name}`), ...index.feeds.map(f => `feed:${f.name}`)] },
   ]
   return (
     <details className="group rounded-xl border border-line bg-white/[0.02]">
@@ -90,6 +91,15 @@ export function DetailCard({ k, index, scen, byPart, t, onClose, layout }: { k: 
     rows.push(['Current now (20 ms mean)', stopped ? 'not modelled after the stop' : fmt(at(s?.i, km), 2, 'A'), 'f-i'])
     rows.push(['Peak in this 20 ms', stopped ? 'not modelled after the stop' : fmt(at(s?.ip, km), 2, 'A'), 'f-ip'])
     if (f) { rows.push(['Fuse', `${f.fuse_a} A`]); rows.push(['Wire', f.wire]); rows.push(['Motors', f.motors.join(', ')]) }
+    if (f?.supply) rows.push(['Fed from', `${partLabel(`supply:${f.supply}`, index).toLowerCase()}`])
+  } else if (k.startsWith('supply:') && scen) {
+    const sp = index.supplies?.find(x => x.name === k.slice(7))
+    const s = scen.supplies?.[k.slice(7)]
+    const no = stopped ? 'not modelled after the stop' : null
+    rows.push(['Current now (20 ms mean, all its feeds)', no ?? fmt(at(s?.i, km), 2, 'A'), 'sp-i'])
+    rows.push(['Peak in this 20 ms', no ?? fmt(at(s?.ip, km), 2, 'A'), 'sp-ip'])
+    rows.push(['Voltage at the leg board, lowest in this 20 ms', no ?? fmt(at(s?.v, km), 2, 'V'), 'sp-v'])
+    if (sp) { rows.push(['Fuse', `${sp.fuse_a} A`]); rows.push(['Wire', `${sp.wire}, ${sp.length_m} m with the drum loop`]); rows.push(['Feeds behind it', sp.feeds.join(', ')]) }
   } else if (scen) {
     if (k === 'battery' || k === 'main_fuse' || k === 'contactor' || k === 'power_board') {
       rows.push(['Pack current, highest in this 10 ms', stopped ? '0 A (relay open)' : fmt(at(scen.pack.i_max, kp), 2, 'A'), 'p-imax'])

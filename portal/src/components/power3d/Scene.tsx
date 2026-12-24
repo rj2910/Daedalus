@@ -29,15 +29,15 @@ interface SceneProps {
   onLayout: (l: Layout) => void
 }
 
-type Kind = 'pack' | 'feed' | 'branch' | 'brake' | 'bus12' | 'static'
+type Kind = 'pack' | 'supply' | 'feed' | 'branch' | 'brake' | 'bus12' | 'static'
 interface PathDef {
   id: string; kind: Kind; part: string; points: THREE.Vector3[]; approx: boolean
   /** Current (A) at this moment, signed (negative: back towards the battery); null: not modelled. */
   current: (s: Scenario, kp: number, km: number, t: number) => number | null
 }
 
-const DOMAIN: Record<Kind, string> = { pack: palette.tealPale, feed: palette.teal, branch: palette.teal, brake: palette.bad, bus12: palette.warn, static: '#5c6b73' }
-const RADIUS: Record<Kind, number> = { pack: 6, feed: 3.4, branch: 2.8, brake: 4, bus12: 2.6, static: 2 }
+const DOMAIN: Record<Kind, string> = { pack: palette.tealPale, supply: palette.teal, feed: palette.teal, branch: palette.teal, brake: palette.bad, bus12: palette.warn, static: '#5c6b73' }
+const RADIUS: Record<Kind, number> = { pack: 6, supply: 4.8, feed: 3.4, branch: 2.8, brake: 4, bus12: 2.6, static: 2 }
 
 /* ------------------------------------------------------------------ model */
 
@@ -130,14 +130,25 @@ function buildPaths(L: Loaded, placed: Record<string, Placement>, index: Index):
     add({ id: `bus6:${tgt}`, kind: 'static', part: 'converter_6v', approx: true, points: chain(board, c6, L.centre(tgt)), current: () => null })
 
   const legBoard = pos('leg_board')
+  const ROUTES = FEEDS as { feed: string; crossings?: { joint: string }[] }[]
+  const stopped = (s: Scenario, t: number) => s.kind === 'stop' && off(s, t)
+  // Leg-board supply pairs (the model's network): power board -> the waist joints their CAD route crosses -> the leg board.
+  const supplied = new Set<string>()
+  if (legBoard) (index.supplies ?? []).forEach((sp, n) => {
+    const route = ROUTES.find(r => r.feed === sp.name)
+    const spread = new THREE.Vector3((n - ((index.supplies?.length ?? 1) - 1) / 2) * 9, 0, 0)
+    const via = (route?.crossings ?? []).map(c => L.centre(jointNode(c.joint))).filter((p): p is THREE.Vector3 => !!p).map(p => p.add(spread))
+    add({ id: `supply:${sp.name}`, kind: 'supply', part: `supply:${sp.name}`, approx: !route, points: chain(board, ...via, legBoard.clone().add(spread)),
+      current: (s, _kp, km, t) => (stopped(s, t) ? null : at(s.supplies?.[sp.name]?.i, km)) })
+    sp.feeds.forEach(f => supplied.add(f))
+  })
   index.feeds.forEach((f, n) => {
-    const route = (FEEDS as { feed: string; crossings?: { joint: string }[] }[]).find(r => r.feed === f.name)
+    const route = ROUTES.find(r => r.feed === f.name)
     const spread = new THREE.Vector3(((n % 4) - 1.5) * 5, 0, (Math.floor(n / 4) - 1.5) * 5)   // keeps a bundle's feeds apart
     const via = (route?.crossings ?? []).map(c => L.centre(jointNode(c.joint))).filter((p): p is THREE.Vector3 => !!p).map(p => p.add(spread))
-    const leg = /hip|knee|ankle/.test(f.name)
-    const start = chain(board, leg && legBoard ? legBoard : null)
+    // A feed behind a supply pair starts at the leg board; the others at the power board.
+    const start = chain(supplied.has(f.name) && legBoard ? legBoard : board)
     const motors = f.motors.map(m => L.centre(motorNode(m)))
-    const stopped = (s: Scenario, t: number) => s.kind === 'stop' && off(s, t)
     if (f.motors.length === 1) {
       add({ id: `feed:${f.name}`, kind: 'feed', part: `feed:${f.name}`, approx: !route, points: chain(...start, ...via, motors[0]),
         current: (s, _kp, km, t) => (stopped(s, t) ? null : at(s.feeds[f.name]?.i, km)) })
@@ -328,7 +339,7 @@ function World(props: SceneProps) {
     const lift = new THREE.Vector3(0, L.radius * 0.035, 0)
     for (const def of PARTS) { const p = placed[def.key]; const c = p?.node ? L.centre(p.node) : null; if (c) out.push({ key: def.key, at: c.add(lift).add(new THREE.Vector3(p.on ? L.radius * 0.04 : 0, 0, 0)) }) }
     for (const m of Object.keys(index.motors)) { const c = L.centre(motorNode(m)); if (c) out.push({ key: `motor:${m}`, at: c.add(lift).add(lift) }) }
-    for (const p of paths) if (p.kind === 'feed') { const c = new THREE.CatmullRomCurve3(p.points, false, 'centripetal'); out.push({ key: p.part, at: c.getPointAt(0.72) }) }
+    for (const p of paths) if (p.kind === 'feed' || p.kind === 'supply') { const c = new THREE.CatmullRomCurve3(p.points, false, 'centripetal'); out.push({ key: p.part, at: c.getPointAt(p.kind === 'supply' ? 0.5 : 0.72) }) }
     return out
   }, [L, placed, paths, index])
   const click = (e: ThreeEvent<MouseEvent>) => {

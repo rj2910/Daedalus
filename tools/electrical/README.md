@@ -179,6 +179,68 @@ the new fails come from two new things: the 42 V floor cases and the Bel's 33 V 
 | 6 V fingers, all 12 blocked | unknown | 14.4 A against the Pololu's 11 A, **fail** (worst case) |
 | Bel, everything blocked at once | - | 41.6 A against 20 A, **fail** (worst case). Walking: 6.5 A, **pass** |
 
+## Build round 2 as merged (Daedalus #51, main 1ba3c66): what changed
+
+Read from `handoff/streamlined/POWER_BOARD.md` and `portal/src/data/humanoidCables.json` on main, cited "R2 final" in `params.py`:
+- **Brake resistor:** 1.0 Ohm Arcol HS100 1R J on a 170 x 120 x 3 mm aluminium plate, plus the 2 x 14 AWG pair (58 mm). Heat:
+  the build's estimate, 2.27 K/W housing to air (15 W gives 34 K), and 264 J/K (the build's 250 J/K with the housing at the
+  sheet's 115 g). The Ohmite/Arcol sheet's 100 W is on a 995 cm2 heatsink; our plate is about 204 cm2, so it is not used. The
+  sheet gives no 1 s pulse rating.
+- **12 V:** Bel UIQ48T20120, read from the vendored sheet: 18-75 V, turn-off at most 16.1 V, turn-on at most 17.8 V, 80 V
+  continuous, 20 A, current limit 22-28 A then hiccup every 500 ms, turn-on 100-130 ms, 92.5 %. **Every page of the sheet is
+  stamped "END OF LIFE".** Hold-up is not on the sheet (taken as 0).
+- **6 V:** Pololu D24V150F6, 15 A typical, with the owner's servo stall rule (fingers to 30 % after 0.3 s over 0.8 A; wrist and
+  neck to 40 % after 0.3 s over 3.0 A).
+- **Computer:** Mean Well RSDW40G-12, 18-75 V in, 40 W. Sheet not read: its 18 V minimum stands in for its UVLO; hold-up 0.
+- **Leg board:** eleven leg and waist-turn feeds start on a pelvis board. It is fed by two 2 x 12 AWG pairs (A: left leg and
+  waist turn; B: right leg), 1.92 m each with the drum loop, fused 30 A on the central board. The network solve now puts each
+  pair in front of its feeds (`model.Supply`): every leg motor's voltage includes the pair's drop.
+
+How the brake rows changed:
+- The pulse-energy rows stay **unknown**: the Ohmite/Arcol sheet gives no 1 s pulse rating. The owner's requirement is 1,170 J.
+- The housing row's margin is now on the rise over the 40 C air (limit 60 K to the 100 C housing), as the owner's option A was
+  decided. Five stops give 8.2 K: pass.
+- New: average power for a stop every 30 s without end (15.8 W against the plate's 26.5 W, marginal), and the plate's 26.5 W at
+  a 100 C housing against the owner's 40 W requirement (fail, as POWER_BOARD.md says; which rule governs is the owner's call).
+
+Totals: before #51, fail 48, marginal 33, unknown 45, pass 184 (310 rows). #59 reran the old code on #51's sim: 44, 38, 45, 182
+(309 rows). Now fail 58, marginal 43, unknown 52, pass 191 (344 rows: new leg-supply, computer-converter, stall-rule and brake
+rows). Status changes on rows that kept their name, against before #51 (against #59 only the brake power, relay break and
+walker coil-supply rows differ):
+
+| Row | Main before | Now |
+|---|---|---|
+| Fall with the pack refusing charge | 56.0 V, **fail** | 52.1 V, **marginal** (rise rule 1.70): the 1.0 Ohm holds the on-point |
+| Brake power at 52 V against the peak regen | 2.25 kW against 2.63 kW, **fail** | 2.69 kW against 1.24 kW (the rebuilt walker's fall is gentler), **pass** |
+| Relay breaking at the walker's peak | 114 A, **marginal** | 99 A against 200 A, **pass** |
+| Relay coil supply, walker 0.67 m/s at 40 V fresh | **marginal** | 42 ms under 17 V against 16 ms hold-up, **fail** (walker collapse steps; S3a stays clear) |
+| Relay coil supply, S3a 1.5 m/s at 40 V cold | **fail** | **marginal** |
+| Hip roll RMS, walker | **pass** | 5.6-5.7 A against 10.6 A, **marginal** (rebuilt walker) |
+
+Rows replaced by new ones (old part, new part):
+- **12 V brick ride-through:** the SQE's 33 V stop failed every 40 V and 42 V case. The UIQ's 16.1 V turn-off is never
+  crossed by a solved bus (S3a's lowest is 21.1 V cold at 40 V). What still fails is the model's **collapse steps** (S3a aged
+  and cold, 2-12 ms; the walker at 40 V, 42-86 ms): there the pack cannot deliver what the motors ask, so the bus would fall
+  through any converter's threshold. Fresh cells at 40 V: lowest 29.8 V, **marginal** (1.85x of 16.1 V); 48 V: **pass**.
+- **Computer converter:** the same picture against its 18 V minimum.
+- **Fingers:** all 12 blocked, 14.4 A against 15 A, **marginal** (for 0.3 s at most); eased 4.3 A, **pass** (3.5x).
+- **12 V line, everything blocked:** 41.6 A before easing, **fail** (the owner's fault case: the brick limits at 22-28 A,
+  hiccups and recovers; theseus re-homes); after easing 16.0 A against 20 A, **marginal**.
+- **Computer converter load:** 25 W kit + 10 W USB (ours) against 40 W, **marginal**.
+- **S3a floor sweep:** aged cells now need 44 V (was 48 V with the SQE); cold cells still not reached at 50 V. Both set by
+  collapse steps.
+
+New rows on the leg board:
+- Supply pairs, walker at 40 V hot: RMS 15.5-16.1 A against the 30 A fuse (unknown: the 997 curve), peak 65-69 A, over 30 A for
+  60-72 ms at a time. Heating marginal (current margin 1.9x) and peak drop 1.7-1.8 V against our 2 V: **marginal**.
+- S3a: RMS 3.4-6.6 A, worst 1 s 4.7-9.9 A, peaks to 48 A: heating **pass**; fuse **unknown**.
+- A fault on a leg feed must clear on its 15-25 A fuse before the 30 A supply fuse: the same fuse family at a 1.2 rating
+  ratio, **unknown** without the 997 I2t.
+- The Power in 3D export now carries the pairs: `index.json` `supplies` (name, feeds, fuse, wire, length) and each feed's
+  `supply`; every scenario's `supplies.<name>` has the pair's mean and peak current and the lowest leg-board voltage per 20 ms bin.
+- The knee speed rows now take 2.3 V of drop instead of 0.9 V (the supply pair is in front of the knee feeds). They were
+  already fails.
+
 ## Results in short
 
 Totals: see the top of [results/findings.md](results/findings.md). The ones that matter:
@@ -197,42 +259,19 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 - Every feed's heating and drop, with large margins. The highest feed RMS is 2.7 A, on the ankle.
 
 **Fail: design changes or decisions needed**
-1. **The 12 V converter's 33 V stop is crossed in the sags.**
-   - The Bel SQE48T20120 stops below about 33 V. Its hold-up is not quoted, so it is taken as zero.
-   - With S3a at 40 V and fresh cells, the bus is under 33 V for 6-10 ms. At the 42 V floor it is under 33 V for 8-12 ms
-     with aged cells and 28-38 ms with cold cells.
-   - Each dip stops the 12 V line: the wrist and neck servos and the 6 V fingers go limp until the brick restarts. Its
-     restart time is not quoted either.
-   - S3a needs 48 V with aged cells to stay clear of both the cut-out and the collapse. With cold cells, even 50 V is not
-     enough. So the 42 V floor does not cover the 12 V line. The motors' 20 V is not what limits here.
-   - Options for round 2 (decision through the coordinator):
-     - **(a) A wide-input 12 V converter (18-75 V class, like the DDR-15's input).** It would then ride the same sags as
-       the relay supply. Pros: no new parts on the bus, and the margin to 17 V is large. Cons: a new part, its size and its
-       efficiency.
-     - **(b) A diode and a hold-up capacitor on the Bel's input.** About 3 mF carries the 12 V line's roughly 80 W for 10 ms from 40 V
-       down to the 33 V stop. Pros: keeps the chosen brick. Cons: the cold dips are 28-74 ms, so the capacitor would be large, and it
-       still fails when cold.
-     - **(c) Raise the floor, or derate walking when cold or aged.** Pros: no hardware change. Cons: the cold case is not
-       met at any voltage the pack has.
-   - My recommendation: (a), then bench B3 to replace our 1.5x and 2.5x aged and cold resistance figures. Those figures
-     drive every row here.
-2. **The fall with the pack refusing charge reaches 56.0 V.**
-   - Peak net regen in the walker's fall at 48.0 V is 2.63 kW. The 1.2 Ohm resistor takes 2.25 kW at 52 V and 2.52 kW at
-     55 V, so the bus passes 55 V for a few milliseconds.
-   - Sweep of resistor values: 1.1 Ohm gives 53.8 V; **1.0 Ohm gives 52.2 V**; 0.82 and 0.68 Ohm give 52.3 and 52.2 V.
-   - A bigger capacitor helps less: 4.7 mF still gives 54.1 V.
-   - With the pack taking charge the bus stays at 52.0 V.
-   - The fall is the walker's. S3a has no fall trace, so round 2's "rating pending an S3a fall trace" still stands.
-   - My recommendation: 1.0 Ohm (52 A at 52 V, 2.7 kW). Pros: holds 52 V in the fall. Cons: the switch must carry 52 A;
-     R2 sized it for 100 A or more, so it is fine.
-3. **The 42 V floor with cold or aged cells (S3a).** The bus still collapses on 0.02 % of steps with aged cells (1.0 m/s)
-   and 0.4-0.7 % with cold cells. The walker is worse: 8.6 % and 21 % at 0.67 m/s. Bench B3 decides.
-4. **Worst-case servo loads.**
-   - All 12 fingers blocked: 14.4 A against the Pololu's 11 A.
-   - Everything blocked at once: 41.6 A against the Bel's 20 A.
-   - Both are "everything stalled" cases. The software should limit the fingers' current, or the 6 V module needs to be
-     larger.
-5. **Walker only (stress case, not S3a):** pack peaks 69-98 A and wide collapse at 40 V; hip pitch RMS 1.5x rated. S3a's own
+1. **12 V converter (fixed in #51, merged):** the Bel UIQ48T20120's 16.1 V turn-off is never crossed by a solved bus. Its
+   remaining fails, and the computer converter's, are the model's collapse steps (item 3). **Its sheet is stamped "END OF
+   LIFE"**: a sourcing question for the coordinator.
+2. **Fall with the pack refusing charge (fixed in #51):** 1.0 Ohm holds the bus at 52.1 V, marginal on the rise rule.
+3. **The 42 V floor with cold or aged cells (S3a).** The bus still collapses on 0.01-0.02 % of steps with aged cells and
+   0.4-0.8 % with cold cells (1.0-1.5 m/s). These collapse steps are also what fails the 12 V and computer converter rows. S3a
+   needs 44 V with aged cells; cold is not reached at 50 V. Bench B3 decides (our 1.5x and 2.5x resistance figures).
+4. **Everything blocked at once on the 12 V line:** 41.6 A for up to 0.3 s before the stall rule eases it. The owner calls it a
+   fault (option 1): the brick limits at 22-28 A and hiccups. Eased, 16.0 A against 20 A (marginal). Fingers blocked 14.4 A
+   against the D24V150F6's 15 A (marginal), eased 4.3 A (pass).
+5. **Brake plate against the owner's 40 W continuous requirement:** 26.5 W at a 100 C housing (build's estimate). The five-stop
+   rule passes (8.2 K rise). Which rule governs is the owner's call.
+6. **Walker only (stress case, not S3a):** pack peaks 69-98 A and wide collapse at 40 V; hip pitch RMS 1.5x rated. S3a's own
    traces clear both.
 
 **Marginal**
@@ -272,8 +311,9 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
   - **98 J** if the motor side is shorted and the 2 s timeout runs out. If that is too much for the part, the sequencer can
     give up sooner when the motor side is not rising.
 - The motors' input capacitance. The 2 s timeout allows up to 14.2 mF in all.
-- The Bel's hold-up and restart time.
-- The 19 V computer converter (not chosen).
+- The Bel UIQ's hold-up (not on its sheet), and the RSDW40G-12's sheet (not read).
+- The HS100's 1 s pulse rating: not on the Ohmite/Arcol sheet (ask the maker, or test it on the bench).
+- Leg-board supply fuses (30 A) and their selectivity against the leg feed fuses: the 997 curve.
 - P50B pulse rating and resistance when aged or cold: the sheet gives neither.
 - The 5264 servo plug's current.
 - CAN termination as built.
@@ -301,10 +341,10 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 | Path resistance, cells to board | 12 mOhm | B3 |
 | Driver standby draw | 3 W each | B1 |
 | RH-25 gear efficiency | 0.70 | B2 (`gear_eff`) |
-| Converter efficiency (computer converter, coil supply) | 0.90 | converter sheets (the Bel's 94.2 % is R2's) |
-| Brake resistor housing heat capacity | 25 J/K (about 28 g of aluminium) | Arcol sheet; bench housing temperature |
+| Converter efficiency (computer converter, coil supply) | 0.90 | converter sheets (the Bel's 92.5 % is from its sheet) |
+| Brake resistor and plate heat capacity, housing to air | 264 J/K, 2.27 K/W (build's estimate for the 170 x 120 mm plate; housing 115 g from the sheet) | bench housing temperature (B5) |
 | Torso air for the brake resistor housing | 40 C | bench |
-| Bel hold-up | 0 ms | Bel sheet; bench |
+| Bel UIQ hold-up, RSDW40G-12 hold-up and UVLO | 0 ms; 18 V | bench (not on the Bel sheet; Mean Well sheet not read) |
 | USB load | 10 W | bench |
 | Wire outside diameter, still-air convection, torso air, cable rating | silicone ODs, 8 W/m2K, 40 C, 105 C | cable sheet; B6 thermocouple |
 | Hot winding | 100 C | B2 |
@@ -386,6 +426,12 @@ Both makers' own sites refused the other two (HTTP 403). With the owner's yes, t
 - **Littelfuse 997 MINI 58V**, from Arrow: the server did not answer (an HTTP/2 stream error, then a 30 s timeout on the HEAD
   request). Stopped there, as asked. The branch-fuse curves, I2t, and the order between the branch and main fuses at 96 A
   stay unknown.
+- **Bel UIQ48T20120** (the owner's copy, 2,098,470 bytes; `vendor/datasheets/bel-uiq48t20120.pdf`): BCD.00351_AC. Every page
+  is stamped "END OF LIFE".
+- **Ohmite/Arcol HS(M) series**, RS-hosted copy (221,207 bytes; `vendor/datasheets/arcol-hs-series-rs-A700000015436906.pdf`),
+  rev 4/24-1. HS100: 100 W on a 995 cm2 standard heatsink, 30 W with none, about 115 g, 1.0 C/W surface rise on the standard
+  heatsink, derating to zero at 200 C. **No 1 s pulse or overload rating** ("wound to maximise high pulse capability" only): a
+  question for Ohmite/Arcol or a bench pulse test.
 
 The jax/brax packages for S3a's traces were approved and used (23 Dec).
 

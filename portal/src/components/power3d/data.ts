@@ -13,7 +13,9 @@ export interface Finding {
 }
 export interface Limit { v: number; label: string; source: string }
 export interface MotorInfo { model: string; rated_a: number; peak_a: number | null; rated_nm: number; peak_nm: number; no_load_rad_s_48v: number; sheet: string }
-export interface FeedInfo { name: string; motors: string[]; fuse_a: number; wire: string }
+export interface FeedInfo { name: string; motors: string[]; fuse_a: number; wire: string; supply?: string | null }
+/** A leg-board supply pair: one fused pair from the power board to the pelvis leg board, feeding `feeds` from there. */
+export interface SupplyInfo { name: string; feeds: string[]; fuse_a: number; wire: string; length_m: number }
 export interface Index {
   generated_by: string; label: string; b3_note: string; pack_dt: number; motor_dt: number
   counts: Record<Status, number>
@@ -21,6 +23,7 @@ export interface Index {
   loads: Record<string, { v: number; source: string }>
   motors: Record<string, MotorInfo>
   feeds: FeedInfo[]
+  supplies?: SupplyInfo[]
   scenarios: { id: string; file: string }[]
 }
 type Num = number | null
@@ -31,6 +34,8 @@ export interface Scenario {
   id: string; label: string; kind: 'walk' | 'switch_on' | 'fall' | 'stop' | 'low'; source: string; note: string; t0_s: number; pack_dt?: number
   case: { name: string; ocv: number; cell: string; about: string; r_pack_mohm: number }
   pack: Pack; motor_t: number[]; motors: Record<string, MotorSeries>; feeds: Record<string, { i: Num[]; ip: Num[] }>
+  /** Leg-board supply pairs: summed current of the feeds behind them, and the lowest voltage at the leg board. */
+  supplies?: Record<string, { i: Num[]; ip: Num[]; v: Num[] }>
   relay: { t: number; state: 'closed' | 'open' | 'precharge' }[]; events: ScenEvent[]
   after?: { damping_w?: number; brake_a?: number; bus_v?: [number, number]; brake_capacity_a?: number; note?: string; inrush_a?: number; i_start_a?: number; energy_j?: number; tau_ms?: number; t_close_ms?: number }
   peak?: { v_max: number; brake_j: number }

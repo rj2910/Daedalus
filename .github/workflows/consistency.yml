@@ -19,3 +19,17 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Check spec, URDF, MJCF and training configs agree
         run: uv run --python 3.12 tools/check_consistency.py
+
+  sim-checks:
+    # sim/<id>/checks.json must match its model: for robots whose sim/<id>/ files changed (all of them if sim/checks.py
+    # or the checker changed), rerun sim/checks.py and compare the mass (0.01 kg) and every pass/fail flag.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: Comparison self-test (a stale file is caught)
+        run: uv run --python 3.12 tools/check_sim_checks.py --self-test
+      - name: checks.json matches the model for changed robots
+        run: uv run --python 3.12 tools/check_sim_checks.py --changed-since origin/${{ github.base_ref || 'main' }}

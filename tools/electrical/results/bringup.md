@@ -38,18 +38,18 @@ These are from Daedalus's ZMP walker, which crouches and works the hips harder t
 
 | Run | Pack case | Mean A | RMS A | Peak A | Lowest board V | Highest board V | Collapse % | Hottest feed RMS A |
 |---|---|---|---|---|---|---|---|---|
-| 48v_1.0 (1.05 m/s) | 48.0 V charge limit, fresh cells, copper 20 C (regen worst) | 8.0 | 9.1 | 44.0 | 40.7 | 48.0 | 0.00 | knee_right 1.6 |
-| 48v_1.5 (1.48 m/s) | 48.0 V charge limit, fresh cells, copper 20 C (regen worst) | 9.1 | 10.5 | 43.7 | 40.8 | 48.2 | 0.00 | ankle_left 1.9 |
-| 40v_1.0 (1.05 m/s) | 40 V low, fresh cells, copper 100 C | 10.7 | 12.2 | 61.3 | 29.8 | 39.9 | 0.00 | waist_yaw 1.8 |
-| 40v_1.0 (1.05 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 11.0 | 12.6 | 69.9 | 23.0 | 39.8 | 0.04 | waist_yaw 1.9 |
-| 40v_1.0 (1.05 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 10.4 | 12.0 | 47.0 | 21.4 | 40.0 | 0.59 | ankle_left 1.8 |
-| 40v_1.0 (1.05 m/s) | 42 V walking floor, aged cells (1.5x R), copper 100 C | 10.4 | 12.0 | 66.9 | 25.8 | 41.8 | 0.02 | waist_yaw 1.8 |
-| 40v_1.0 (1.05 m/s) | 42 V walking floor, cold cells (2.5x R), copper 20 C | 9.8 | 11.3 | 49.6 | 22.4 | 42.0 | 0.39 | ankle_left 1.7 |
-| 40v_1.5 (1.48 m/s) | 40 V low, fresh cells, copper 100 C | 12.3 | 14.1 | 56.4 | 30.7 | 40.0 | 0.00 | ankle_left 2.7 |
-| 40v_1.5 (1.48 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 12.8 | 14.8 | 71.3 | 22.7 | 40.0 | 0.07 | ankle_left 2.8 |
-| 40v_1.5 (1.48 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 12.1 | 14.0 | 48.4 | 20.9 | 40.3 | 1.16 | ankle_left 2.7 |
-| 40v_1.5 (1.48 m/s) | 42 V walking floor, aged cells (1.5x R), copper 100 C | 12.1 | 14.0 | 69.1 | 25.3 | 42.0 | 0.01 | ankle_left 2.6 |
-| 40v_1.5 (1.48 m/s) | 42 V walking floor, cold cells (2.5x R), copper 20 C | 11.4 | 13.2 | 46.7 | 23.5 | 42.3 | 0.74 | ankle_left 2.6 |
+| 48v_1.0 (1.05 m/s) | 48.0 V charge limit, fresh cells, copper 20 C (regen worst) | 8.0 | 9.1 | 44.3 | 40.7 | 48.0 | 0.00 | knee_right 1.6 |
+| 48v_1.5 (1.48 m/s) | 48.0 V charge limit, fresh cells, copper 20 C (regen worst) | 9.2 | 10.5 | 43.7 | 40.8 | 48.2 | 0.00 | ankle_left 1.9 |
+| 40v_1.0 (1.05 m/s) | 40 V low, fresh cells, copper 100 C | 10.7 | 12.2 | 62.3 | 29.7 | 39.9 | 0.00 | waist_yaw 1.9 |
+| 40v_1.0 (1.05 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 11.0 | 12.7 | 70.0 | 23.0 | 39.8 | 0.04 | waist_yaw 1.9 |
+| 40v_1.0 (1.05 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 10.5 | 12.0 | 48.1 | 21.0 | 40.0 | 0.64 | ankle_left 1.8 |
+| 40v_1.0 (1.05 m/s) | 42 V walking floor, aged cells (1.5x R), copper 100 C | 10.4 | 12.0 | 67.3 | 25.7 | 41.8 | 0.02 | waist_yaw 1.8 |
+| 40v_1.0 (1.05 m/s) | 42 V walking floor, cold cells (2.5x R), copper 20 C | 9.9 | 11.3 | 47.6 | 23.1 | 42.0 | 0.40 | ankle_left 1.7 |
+| 40v_1.5 (1.48 m/s) | 40 V low, fresh cells, copper 100 C | 12.4 | 14.2 | 56.3 | 30.7 | 40.0 | 0.00 | ankle_left 2.7 |
+| 40v_1.5 (1.48 m/s) | 40 V low, aged cells (1.5x R), copper 100 C | 12.8 | 14.8 | 72.4 | 22.5 | 40.0 | 0.09 | ankle_left 2.8 |
+| 40v_1.5 (1.48 m/s) | 40 V low, cold cells (2.5x R), copper 20 C | 12.2 | 14.0 | 48.0 | 21.0 | 40.3 | 1.19 | ankle_left 2.7 |
+| 40v_1.5 (1.48 m/s) | 42 V walking floor, aged cells (1.5x R), copper 100 C | 12.1 | 14.1 | 68.9 | 25.3 | 42.0 | 0.01 | ankle_left 2.6 |
+| 40v_1.5 (1.48 m/s) | 42 V walking floor, cold cells (2.5x R), copper 20 C | 11.4 | 13.2 | 49.4 | 22.5 | 42.2 | 0.79 | ankle_left 2.6 |
 
 Use the S3a rows as the prediction for stage 4 when S3a walks; the walker rows when the walker does.
 

@@ -35,7 +35,7 @@ the inrush and clamp transients once the parts are chosen.
 | Servo currents, protections | Feetech STS3250 specification A/0, section 5 |
 | Feeds: wire size, fuse, route, slack, branch | `portal/src/data/humanoidCables.json` (16 feeds) |
 | Cell resistance and charge current; main fuse opening times and interrupting rating; coil supply switch-off, hold-up and start-up | Maker sheets downloaded 23 Dec with the owner's yes, git-ignored in `vendor/datasheets/` (URL, size and sha256 in `params.py`): Molicel P50B v1.1, OptiFuse MIDA Rev N, Mean Well DDR-15 (2026-03-31) |
-| Battery, fuses, relay, coil supply, computer (the rest) | `portal/src/data/humanoidParts.ts`, `humanoidWiring.ts`. The TE LEV100 figures come from TE's own sheet (Farnell's copy). The Littelfuse 997 sheet is not read |
+| Battery, fuses, relay, coil supply, computer (the rest) | `portal/src/data/humanoidParts.ts`, `humanoidWiring.ts`. The TE LEV100 figures come from TE's own sheet (Farnell's copy). The Littelfuse 997 MINI 58V sheet (11/18/2025) and the Sxx20x/Sxx25x SCR sheet are read (24 Dec) |
 | Stop chain timings | `humanoidWiring.ts` STOP (theseus a839184, kokalos 24f9b75) |
 | CAN lines, chains, lengths | `humanoidCables.json` lines and bus segments; `humanoidWiring.ts` BUS |
 | Brake resistor, pre-charge, 12 V and 6 V converters, charge limit, walking floor | Build round 2, Daedalus PR #51 (472990a): `handoff/streamlined/POWER_BOARD.md`, `HANDOFF.md` (cited "R2") |
@@ -284,6 +284,52 @@ the differences are:
 - unknown +4: the crowbar (two rows), the output fuse and the SCR's surge;
 - pass +3: the 12 A walking row and the two S3a fresh rows.
 
+## Fuses from the Littelfuse 997 sheet, and the 12 V crowbar as merged (#68, main 9314438)
+
+The 997 MINI 58V sheet (revised 11/18/2025) and Littelfuse's Sxx20x/Sxx25x SCR sheet (BO.12/10/20; the S6025LTP is its 600 V,
+25 A, TO-220 isolated part) are read. Every fuse row that waited on the 997 curve now has a status.
+
+How the fuse rows are judged:
+- **Carrying a walk** (every feed, both supply pairs, walker and S3a):
+  - The RMS goes against the sheet's maximum allowed load at our 40 C torso air. That table already includes a 20 % margin.
+  - The peaks go against its minimum opening times. Each peak is taken as a multiple of the rating, scaled hot with the
+    derating table. The longest stretch over the nominal rating stands for the stretch at the peak, which is conservative.
+  - Whichever check is tighter sets the row.
+  - Walker at 40 V hot: hip pitch left on RMS (8.5 A against 16 A, 1.88x), and hip pitch right and both supply pairs on their
+    peaks (64-72 ms over the rating against 0.08 s, 1.14-1.25x) are **marginal**. Every other walker row, and every S3a row,
+    **passes**.
+- **Branch fuse before the 50 A main:** the weakest fault (96 A, cold pack) is 3.2x a 25 A fuse. The 997 opens within 0.72 s at
+  most (log-log between its 200 % and 350 % points); the MIDA needs 1.8 s at least. 2.57x, **pass**.
+- **Leg feed fuse before its 30 A supply fuse:** the melting I2t of 30 A against 25 A is 1100 / 625 = 1.76x. Our rule asks for
+  2x, which is also the usual rule within one family, because the clearing I2t is not on the sheet. **Marginal**: a fault on an
+  ankle feed may also open its leg's supply fuse (the robot stops anyway).
+- **Breaking capacity:** 1000 A at 58 V DC against the largest fault, **pass**.
+
+The 12 V output protection drawn in #68 (Littelfuse 0997020.WXN; S6025LTP crowbar fired by a TL431B at 13.34-13.67 V; 110 Ohm
+1 % to the TL431's cathode, 1 kOhm gate to cathode):
+
+| Row | Value | Status |
+|---|---|---|
+| Highest trip against the STS3250s' 14 V | 13.67 V, 1.02x | marginal |
+| Lowest trip against the highest normal output (12.22 V) | 13.34 V, 1.09x | marginal |
+| 12 A cap against the fuse's 16 A allowed at 40 C | 1.33x (17 A at 20 C, 14 A at 80 C, 12 A at 100 C; the 20 % margin is inside) | marginal |
+| 16 A for 2 s against its no-open line (110 % of the hot rating, 20.7 A at 40 C) | 1.29x; under 135 % (0.75 s minimum) up to 100 C | marginal |
+| 52.1 V bus it may have to break against its 58 V rating | 1.11x (no MINI fuse is rated higher) | marginal |
+| 304 A prospective short against 1000 A interrupting | 3.29x | pass |
+| SCR I2t until the fuse clears | 510 A2s at 8.3 ms is 1.34x the fuse's 380 A2s melting, but scaled to the fuse's 4 ms by sqrt(t) it is about 360 A2s, and the clearing I2t is not given | **unknown, leaning fail**: a larger TO-220 SCR is to follow (owner, 24 Dec) |
+| Gate drive at -40 C (lowest trip, 2x the 35 mA IGT, VGT 1.4x) | 76.6 mA against 70 mA, 1.09x | marginal |
+| TL431 cathode current hot (highest trip) | 96 mA against 100 mA, 1.04x, for the microseconds until the SCR latches | marginal |
+
+The 997 fixes one thing in #68's wording: at the brick's 20.6 A hiccup the fuse does **not** open (that's about 103 % of its
+rating, under 110 %). It opens only when the brick's switch fails short.
+
+Totals: fail 56, marginal 56, unknown 14, pass 231, and 1 superseded (358 rows). Before (main 9314438): fail 56, marginal 43,
+unknown 56, pass 197 (353 rows).
+- Unknown -42: 36 feed and supply rows, branch before main, the two leg selectivity rows, the two crowbar trip rows and the 12 V
+  fuse row are settled.
+- Marginal +13, pass +34. Five rows are new: the 12 V fuse burst, its breaking voltage, its interrupting rating, and the two
+  gate-drive rows.
+
 ## Results in short
 
 Totals: see the top of [results/findings.md](results/findings.md). The ones that matter:
@@ -342,11 +388,6 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 - Brake energy in the walker's fall: 43 J against 500 J.
 
 **Unknown, and why**
-- Branch fuse trips and coordination: the Littelfuse 997 sheet was refused by Littelfuse's site (403), and Arrow's copy did not
-  answer (the server did not respond to the HEAD request).
-  - The weakest fault (cold pack, ankle feed) is 96 A: 3.8x its 25 A fuse and 1.9x the 50 A main.
-  - The MIDA sheet says the main needs at least 1.9 s to open at that current. The branch fuse must clear well inside that,
-    but whether it does needs the 997 curve.
 - The relay carrying a 304 A short for up to 1 s until the main fuse opens: no point on the TE sheet covers it. The sheet
   gives no contact resistance and no 48 V switching figures (only 400 V).
 - The pre-charge resistor's pulse rating (the part is not named):
@@ -355,10 +396,9 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
     give up sooner when the motor side is not rising.
 - The motors' input capacitance. The 2 s timeout allows up to 14.2 mF in all.
 - The RECOM's hold-up and UVLO spread (typical figures only on its sheet), and the RSDW40G-12's sheet (not read).
-- The RECOM's output protection (build round 4 follow-up: 20 A fuse, Littelfuse S6025LTP crowbar at 13.5 V): the crowbar trigger's
-  tolerance, the fuse's type and curve, and the SCR's surge rating are not read.
+- The crowbar SCR's I2t against the 20 A fuse's clearing I2t: the S6025LTP's 510 A2s at 8.3 ms is only 1.34x the fuse's melting
+  I2t, less at the fuse's 4 ms clearing time; a larger SCR is to follow.
 - The HS100's 1 s pulse rating: not on the Ohmite/Arcol sheet (ask the maker, or test it on the bench).
-- Leg-board supply fuses (30 A) and their selectivity against the leg feed fuses: the 997 curve.
 - P50B pulse rating and resistance when aged or cold: the sheet gives neither.
 - The 5264 servo plug's current.
 - CAN termination as built.
@@ -441,10 +481,10 @@ place of the cited or assumed value.
 8. **B8 CAN**:
    - 60 Ohm across CAN_H to CAN_L on each line, power off.
    - At 500 Hz, measure the real time per motor on can0 and can1 (kokalos timer). Over 75 %: move hip yaw to can5.
-9. **Fuses**: read the Littelfuse 997 curve (the MIDA's is in).
-   - Check each feed's peak profile (`details.json`, `feeds_*`: peak, longest time over rating, worst 100 ms I2t) against
-     it.
-   - Check that a 25 A branch fuse clears 96 A well inside the MIDA-50A's 1.9 s minimum.
+9. **Fuses** (997 and MIDA curves both read):
+   - The leg supply pairs' peaks sit 1.2x inside the 997's minimum opening time (walker at 40 V hot): log the pair current
+     while walking on the gantry.
+   - The crowbar: fire it on a current-limited 12 V supply (not into the 48 V bus) to check the trip voltage and gate drive cold.
 10. **12 V servo chain**:
     - The 5264 plug's rating.
     - 1 Mbit/s errors over the full 6.4 m chain while the motors run.
@@ -471,9 +511,12 @@ Both makers' own sites refused the other two (HTTP 403). With the owner's yes, t
 - **TE LEV100**, from Farnell (162,501 bytes; `vendor/datasheets/te-lev100.pdf`): Tyco Electronics (TE) KILOVAC LEV100 Series,
   document 6-1773450-9, TE's own sheet. Read: coil pick-up 8 V (9.6 V max at 85 C), drop-out 1.2 V, 16 V maximum; operate
   25 ms; release 10 ms; 100 A continuous and 200 A for 3 minutes; make/break ratings at 400 V; 1,250 A short circuit for half a cycle.
-- **Littelfuse 997 MINI 58V**, from Arrow: the server did not answer (an HTTP/2 stream error, then a 30 s timeout on the HEAD
-  request). Stopped there, as asked. The branch-fuse curves, I2t, and the order between the branch and main fuses at 96 A
-  stay unknown.
+- **Littelfuse 997 MINI 58V** (the owner's copy from Littelfuse, 24 Dec, 620,797 bytes; `vendor/datasheets/littelfuse-997.pdf`),
+  revised 11/18/2025: 58 V DC, 1000 A interrupting; per rating, typical voltage drop, cold resistance and melting I2t (20 A:
+  96 mV, 3.21 mOhm, 380 A2s); opening times 110 % 360,000 s min to 600 % 0.03-0.1 s; derating table with a 20 % margin inside.
+  (Arrow's copy did not answer on 23 Dec.)
+- **Littelfuse Sxx20x/Sxx25x SCRs** (the owner's copy, 915,291 bytes; `vendor/datasheets/littelfuse-s6025ltp.pdf`), BO.12/10/20:
+  25 A device ITSM 350 A (60 Hz), I2t 510 A2s at 8.3 ms, IGT 35 mA and VGT 1.5 V max at 25 C, holding current 50 mA max.
 - **Bel UIQ48T20120** (the owner's copy, 2,098,470 bytes; `vendor/datasheets/bel-uiq48t20120.pdf`): BCD.00351_AC. Every page
   is stamped "END OF LIFE".
 - **RECOM RPMGQ-20 series** (the owner's copy, 316,933 bytes; `vendor/datasheets/recom-rpmgq-20-simpex.pdf`), REV 0/2022:

@@ -323,27 +323,64 @@ def recom_rows(walk12, eased12):
                 source="walker traces, STS3250 spec currents",
                 note=f"peak {pk:.2f} A, mean {float(np.mean(i)):.2f} A (worst of {', '.join(walk12)} m/s); {over:.2f} % of steps over {cap:.0f} A. "
                      + ("theseus's merged cap" if cap == cont_a else "the lower cap discussed on 24 Dec, for comparison") + "; arms and neck in the walker move little, so real tasks may ask more")
-    O = PR.SERVO_12V_OUT
+    O, F, Q = PR.SERVO_12V_OUT, PR.FUSE_997, PR.SCR_CROWBAR
     cb, fuse = PR.v(O["crowbar_v"]), PR.v(O["fuse_a"])
+    lo_t, hi_t = PR.v(PR.CROWBAR_TRIP_V)
     tol, step = PR.v(O["v_out_tol"])
     v_hi = 12.0 * (1 + tol) + step
     v_servo = PR.v(PR.STS3250["v_window"])[1]
-    src_o = "build round 4 RECOM follow-up (20 A fuse, crowbar at 13.5 V, Littelfuse S6025LTP); RECOM RPMGQ-20 sheet; STS3250 spec"
-    verdict(cb, v_servo, ["repo", "sheet", "unknown"], item=f"12 V output crowbar ({PR.v(O['scr'])}) trips at {cb:.1f} V vs the STS3250's {v_servo:.0f} V protection point",
+    src_o = "Daedalus #68 POWER_BOARD.md (0997020.WXN 20 A, S6025LTP crowbar at 13.5 V, TL431B, 110 Ohm / 1 kOhm); RECOM RPMGQ-20 sheet; STS3250 spec"
+    verdict(hi_t, v_servo, ["repo", "sheet"], item=f"12 V output crowbar ({PR.v(O['scr'])}): highest trip ({hi_t:.2f} V) vs the STS3250's {v_servo:.0f} V protection point",
             group=g, source=src_o,
-            note=f"guards the non-isolated {N12} against a shorted switch putting the bus on the 12 V line (the sheet lists no output over-voltage protection). "
-                 f"{v_servo - cb:.1f} V of room; the trigger's tolerance is not known here, so unknown. The D24V150F6 on this line takes 40 V at most")
-    verdict(cb, v_hi, ["repo", "sheet", "unknown"], kind="min", item=f"12 V output crowbar at {cb:.1f} V vs the highest normal 12 V output (no nuisance trip)",
-            group=g, source=src_o,
-            note=f"12 V +1 % plus a 95 mV load step (sheet typical) is {v_hi:.2f} V: {cb - v_hi:.2f} V of room before the trigger's own tolerance (not known)")
-    verdict(cont_a, fuse, ["repo", "unknown"], item=f"12 V output fuse ({fuse:.0f} A) vs theseus's {cont_a:.0f} A continuous cap",
-            group=g, source=src_o,
-            note=f"the {burst_a:.0f} A for {burst_s:.0f} s burst and the {PR.v(S['i_limit'])[0]:.1f} A hiccup pulses must not blow it; the fuse type and its curve are not "
-                 "named here, so unknown. When the crowbar fires the fuse must clear before the SCR's surge rating runs out")
-    verdict(None, None, ["unknown"], item=f"12 V output crowbar SCR ({PR.v(O['scr'])}): surge current until the {fuse:.0f} A fuse clears",
-            group=g, source=src_o,
-            note="with the RECOM's switch shorted the pack drives the SCR through the brick and the fuse; the SCR's surge (ITSM, I2t) and the fuse's clearing I2t are "
-                 "both on sheets not read here")
+            note=f"trip {lo_t:.2f}-{hi_t:.2f} V (#68: TL431B 0.5 % with drift, 0.1 % divider), {v_servo - hi_t:.2f} V of room at worst. Guards the non-isolated {N12} "
+                 "against a shorted switch putting the bus on the 12 V line (its sheet lists no output over-voltage protection). The D24V150F6 on this line takes 40 V at most")
+    verdict(lo_t, v_hi, ["repo", "sheet"], kind="min", item=f"12 V output crowbar: lowest trip ({lo_t:.2f} V) vs the highest normal 12 V output (no nuisance trip)",
+            group=g, source=src_o, note=f"12 V +1 % plus a 95 mV load step (sheet typical) is {v_hi:.2f} V: {lo_t - v_hi:.2f} V of room at worst")
+    amb = PR.v(PR.AMBIENT_C)
+    load = f997_load_a(fuse, amb)
+    eff = fuse * load / f997_load_a(fuse, 20.0)
+    verdict(cont_a, load, ["sheet", "repo", "assumption"], item=f"12 V output fuse (0997020.WXN): theseus's {cont_a:.0f} A continuous cap vs its {load:.0f} A allowed at {amb:.0f} C",
+            group=g, source=src_o + "; Littelfuse 997 sheet p.3",
+            note=f"the sheet's max allowed load already holds a 20 % temperature margin, so {cont_a:.0f} A is about {fuse * load / f997_load_a(fuse, 20.0) / cont_a:.1f}x the "
+                 f"fuse's typical carrying limit at {amb:.0f} C. Allowed: {f997_load_a(fuse, 20):.0f} A at 20 C, {f997_load_a(fuse, 60):.0f} A at 60 C, "
+                 f"{f997_load_a(fuse, 80):.0f} A at 80 C, {f997_load_a(fuse, 100):.0f} A at 100 C: marginal at every ambient, a fail only near 100 C. Owner, 24 Dec: keep 20 A")
+    verdict(burst_a, 1.1 * eff, ["sheet", "repo", "assumption", "approximate"],
+            item=f"12 V output fuse: theseus's {burst_a:.0f} A burst ({burst_s:.0f} s) vs its no-open line (110 % of the rating, scaled to {amb:.0f} C)", group=g,
+            source=src_o + "; Littelfuse 997 sheet p.3",
+            note=f"the derating table is for continuous load, so the burst goes against the opening-time table: at 110 % the fuse needs 360,000 s at least. Hot rating "
+                 f"{eff:.1f} A at {amb:.0f} C (scaled with the derating table), 110 % = {1.1 * eff:.1f} A. It stays under 135 % (0.75 s minimum) up to 100 C. "
+                 f"The {PR.v(S['i_limit'])[0]:.1f} A hiccup pulses are about 110 % at {amb:.0f} C, lasting milliseconds: they do not open it. The sheet's I2t "
+                 f"({PR.v(F['i2t'])[fuse]:.0f} A2s) is a melting figure from breaking tests, not for a 2 s pulse")
+    verdict(DETAILS["regen_v_iso_max"], PR.v(F["v_rating"]), ["sheet", "repo"],
+            item="12 V output fuse: highest motor-side bus it may have to break (the RECOM's switch shorted) vs its 58 V DC rating", group=g, source=src_o + "; Littelfuse 997 sheet p.1",
+            note="its rating covers the fault, with little room. No MINI fuse is rated above 58 V (Littelfuse's 997 is the 58 V series). Owner, 24 Dec: 58 V and 997")
+    verdict(PR.v(PR.V_FULL) / M.pack_r("fresh"), PR.v(F["interrupt_a"]), ["sheet", "assumption"], item="12 V output fuse: prospective short through a failed brick vs its 1000 A interrupting rating at 58 V DC",
+            group=g, source=src_o + "; Littelfuse 997 sheet p.1", note="the pack's own short-circuit current at the board taken as the upper bound (the brick and the SCR only lower it)")
+    i2t_f = PR.v(F["i2t"])[fuse]
+    i_pk = PR.v(PR.V_FULL) / M.pack_r("fresh")
+    t_melt = i2t_f / i_pk ** 2
+    i2t_scr = PR.v(Q["i2t"]) * math.sqrt(min(t_melt, 0.0083) / 0.0083)
+    verdict(None, None, ["sheet", "repo", "unknown"], item=f"12 V output crowbar SCR ({PR.v(O['scr'])}): I2t until the {fuse:.0f} A fuse clears (shorted brick switch)",
+            group=g, source=src_o + "; Littelfuse Sxx25x sheet p.2; 997 sheet p.2",
+            note=f"about {i_pk:.0f} A prospective: the fuse melts in about {t_melt*1000:.1f} ms ({i2t_f:.0f} A2s typical melting). The SCR's {PR.v(Q['i2t']):.0f} A2s at 8.3 ms is "
+                 f"{PR.v(Q['i2t']) / i2t_f:.2f}x the melting figure, but the clearing I2t at 52 V (arc included) is not on the 997 sheet, and scaled to {t_melt*1000:.1f} ms with the "
+                 f"usual sqrt(t) rule (not on the sheet) the SCR takes about {i2t_scr:.0f} A2s: under the fuse's melt. Peak {i_pk:.0f} A is under its {PR.v(Q['itsm_a'])[1]:.0f} A ITSM. "
+                 "Unknown, leaning fail: a larger TO-220 SCR is to be proposed in a follow-up PR (owner, 24 Dec)")
+    R_, rtol, r_gk, vref, i_max = PR.v(PR.CROWBAR_DRIVE)
+    igt, vgt = PR.v(Q["igt_ma"]), PR.v(Q["vgt_v"])
+    kx_i, kx_v = PR.v(Q["cold_x"])
+    i_cold = ((lo_t - vref - kx_v * vgt) / (R_ * (1 + rtol)) - kx_v * vgt / r_gk) * 1000
+    verdict(i_cold, kx_i * igt, ["sheet", "repo", "approximate"], kind="min",
+            item=f"12 V crowbar gate drive at -40 C: TL431B through {R_:.0f} Ohm at the lowest trip (mA) vs 2x the SCR's {igt:.0f} mA IGT max", group=g,
+            source=src_o + "; Littelfuse Sxx25x sheet p.2-3 (Fig. 1, 2)",
+            note=f"({lo_t:.2f} V - {vref:.3f} V TL431 - {kx_v * vgt:.1f} V VGT cold) / {R_ * (1 + rtol):.1f} Ohm, less {kx_v * vgt / r_gk * 1000:.1f} mA into the 1 kOhm: "
+                 f"{i_cold:.0f} mA against {kx_i * igt:.0f} mA (IGT 2x at -40 C, Fig. 1). At 0 C IGT is about 1.4x ({1.4 * igt:.0f} mA). A 40 mA-IGT SCR would need "
+                 f"{R_:.0f} Ohm or less at about the same margin")
+    i_hot = (hi_t - vref - 0.7) / (R_ * (1 - rtol)) * 1000
+    verdict(i_hot, i_max, ["sheet", "repo", "approximate"], item=f"12 V crowbar gate drive hot: TL431B cathode current at the highest trip (mA) vs its {i_max:.0f} mA continuous maximum",
+            group=g, source=src_o + "; TI TL431",
+            note=f"({hi_t:.2f} V - {vref:.3f} V - 0.7 V gate) / {R_ * (1 - rtol):.1f} Ohm = {i_hot:.0f} mA, and only for the microseconds until the SCR latches "
+                 "(gate-controlled turn-on 2 us typical): a pulse, not continuous. #68 puts the TL431BI in SOIC-8 or SOT-89 for its dissipation")
     _ = eased12
 
 
@@ -388,6 +425,50 @@ def mida_min_open_s(mult):
             f = math.log(mult / k0) / math.log(k1 / k0)
             return math.exp(math.log(t0) + f * (math.log(t1) - math.log(t0)))
     return tab[-1][1]
+
+
+def f997_load_a(rating, t_c):
+    """Littelfuse 997: max allowed continuous load (A) at ambient t_c, from the sheet's typical derating table (20 % margin inside)"""
+    temps, tab = PR.v(PR.FUSE_997["derate"])
+    return float(np.interp(t_c, temps, tab[rating]))
+
+
+def f997_open_s(mult, which=0):
+    """Littelfuse 997 opening time (s) at a multiple of its rating: which=0 minimum, 1 maximum; log-log between the sheet's points"""
+    tab = sorted((k, v[which]) for k, v in PR.v(PR.FUSE_997["open_s"]).items() if v[which] is not None)
+    if mult < tab[0][0]:
+        return math.inf
+    for (k0, t0), (k1, t1) in zip(tab, tab[1:]):
+        if mult <= k1:
+            f = math.log(mult / k0) / math.log(k1 / k0)
+            return math.exp(math.log(t0) + f * (math.log(t1) - math.log(t0)))
+    (k0, t0), (k1, t1) = tab[-2], tab[-1]                      # beyond the last point: the last segment, extended
+    return math.exp(math.log(t1) + math.log(mult / k1) / math.log(k1 / k0) * (math.log(t1) - math.log(t0)))
+
+
+def f997_carry_row(item, i_rms, i_peak, over_s, rating, group, source, extra=""):
+    """A 997 fuse carrying a walk: (a) RMS against the sheet's max allowed load at our in-torso air; (b) the peaks against its
+    minimum opening times. The peak multiple is taken on the rating scaled with the derating table (hot fuses open sooner); the
+    longest stretch over the nominal rating stands for the stretch at the peak (conservative). The binding check sets the row."""
+    amb = PR.v(PR.AMBIENT_C)
+    load = f997_load_a(rating, amb)
+    eff = rating * load / f997_load_a(rating, 20.0)
+    k_pk = i_peak / eff
+    m_rms = load / i_rms if i_rms > 0 else math.inf
+    if k_pk <= 1.1 or over_s <= 0:
+        t_min, m_peak = math.inf, math.inf
+    else:
+        t_min = f997_open_s(min((k for k in PR.v(PR.FUSE_997["open_s"]) if k >= k_pk), default=k_pk))
+        m_peak = t_min / over_s
+    peaks = (f"peak {i_peak:.1f} A = {k_pk:.2f}x its {eff:.1f} A rating hot (scaled with the derating table); "
+             + (f"over the rating for {over_s*1000:.0f} ms at most against a minimum opening of {t_min:.2f} s there ({m_peak:.1f}x). " if m_peak < math.inf
+                else "never over 110 %, where it needs 360,000 s at least. "))
+    inputs = ["sheet", "repo", "assumption", "approximate"]
+    if m_peak < m_rms:
+        return verdict(t_min, over_s, inputs, kind="min", item=item + " (value = min opening s at the peak, limit = longest stretch over the rating s)", group=group,
+                       source=source + "; Littelfuse 997 sheet p.3", note=peaks + f"RMS {i_rms:.1f} A against {load:.1f} A allowed at {amb:.0f} C ({m_rms:.1f}x). {extra}")
+    return verdict(i_rms, load, inputs, item=item + f" (RMS vs its {load:.1f} A allowed at {amb:.0f} C)", group=group, source=source + "; Littelfuse 997 sheet p.3",
+                   note=f"the sheet's max allowed load at {amb:.0f} C (typical derating, 20 % margin inside); {amb:.0f} C is our in-torso air. " + peaks + extra)
 
 
 def main_fuse_ride_through(i, dt):
@@ -582,9 +663,8 @@ def check_wires(runs):
                 f"Margin shown on current (sqrt of the heat ratio {allow / max(r['dT_steady'], 1e-9):.1f}x)")
         verdict(r["drop_peak_v"], PR.v(PR.V_LOW) - PR.v(PR.MOTOR_V_MIN), ["physics", "repo", "approximate"], item=f"Feed {name}: peak voltage drop board->motor",
                 group="3 Wires", source=src, note=f"{r['drop_peak_v']:.2f} V at {r['i_peak']:.1f} A peak, loop {r['r_loop_100c']*1000:.0f} mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum")
-        st = verdict(r["i_rms"], r["fuse_a"], ["repo", "unknown"], item=f"Feed {name}: RMS current vs {r['fuse_a']:.0f} A fuse", group="3 Fuses", source=src,
-                     note=f"peak {r['i_peak']:.1f} A; over the rating for at most {r['time_over_rating_s']*1000:.0f} ms at a time; worst 100 ms I2t {r['i2t_100ms']:.0f} A2s. "
-                     "Trip verdict needs the Littelfuse 997 curve (not in the repo)")
+        f997_carry_row(f"Feed {name}: {r['fuse_a']:.0f} A 997 fuse carries the walk", r["i_rms"], r["i_peak"], r["time_over_rating_s"], r["fuse_a"], "3 Fuses", src,
+                       extra=f"Worst 100 ms I2t {r['i2t_100ms']:.0f} A2s")
     # Leg-board supply pairs (R2 final): each carries its leg's feeds across the waist drum.
     sup_out = {}
     for sp in supplies(hot["feeds"]):
@@ -604,9 +684,8 @@ def check_wires(runs):
         verdict(r["drop_peak_v"], 2.0, ["physics", "repo", "approximate"], item=f"Leg-board supply {name}: peak voltage drop central board -> leg board (V) vs 2 V",
                 group="3 Wires", source=src, note=f"{r['drop_peak_v']:.2f} V at {r['i_peak']:.1f} A peak, loop {r['r_loop_100c']*1000:.0f} mOhm at 100 C. "
                 "Limit ours (2 V of the 20 V room to the motors' minimum); the feed rows above include it")
-        verdict(r["i_rms"], r["fuse_a"], ["repo", "unknown"], item=f"Leg-board supply {name}: RMS current vs {r['fuse_a']:.0f} A fuse", group="3 Fuses", source=src,
-                note=f"peak {r['i_peak']:.1f} A, worst 1 s RMS {r['i_rms_1s']:.1f} A; over the rating for at most {r['time_over_rating_s']*1000:.0f} ms at a time; worst 100 ms I2t "
-                     f"{r['i2t_100ms']:.0f} A2s. Trip verdict needs the Littelfuse 997 curve (not read)")
+        f997_carry_row(f"Leg-board supply {name}: {r['fuse_a']:.0f} A 997 fuse carries the walk", r["i_rms"], r["i_peak"], r["time_over_rating_s"], r["fuse_a"], "3 Fuses", src,
+                       extra=f"Worst 1 s RMS {r['i_rms_1s']:.1f} A; worst 100 ms I2t {r['i2t_100ms']:.0f} A2s")
     # Fault coordination: bolted fault at the motor end of each feed (behind its supply pair on the leg board), and at the leg board.
     rows = {}
     for cn in ("full_fresh_cool", "low_cold"):
@@ -624,20 +703,28 @@ def check_wires(runs):
     hi = max(rows.values(), key=lambda r: r["i_fault"])
     t_main = mida_min_open_s(lo["x_main"])
     lo["main_min_open_s"] = t_main
-    verdict(lo["x_branch"], None, ["repo", "assumption", "sheet", "unknown"], item="Fault on one feed: branch fuse clears before the 50 A main", group="3 Fuses",
-            source="bolted fault at the motor end; cold pack (our 2.5x of the sheet's cell resistance)",
-            note=f"weakest case: {lo['i_fault']:.0f} A = {lo['x_branch']:.1f}x the branch fuse and {lo['x_main']:.2f}x the main. The MIDA-50A (sheet) needs at least "
-                 f"{t_main:.1f} s to open there, so the branch fuse must clear {lo['i_fault']:.0f} A in well under that. Its curve is the Littelfuse 997 sheet, "
-                 "which the maker's site refused (403): still unknown")
+    t_branch = f997_open_s(lo["x_branch"], 1)
+    lo["branch_max_open_s"] = t_branch
+    verdict(t_main, t_branch, ["repo", "assumption", "sheet", "approximate"], kind="min",
+            item="Fault on one feed: branch fuse clears before the 50 A main (value = main's min opening s, limit = branch fuse's max opening s)", group="3 Fuses",
+            source="bolted fault at the motor end; cold pack (our 2.5x of the sheet's cell resistance); MIDA Rev N and Littelfuse 997 opening-time tables",
+            note=f"weakest case: {lo['i_fault']:.0f} A = {lo['x_branch']:.1f}x the branch fuse and {lo['x_main']:.2f}x the main. The MIDA-50A needs at least "
+                 f"{t_main:.1f} s there; the 997 opens within {t_branch:.2f} s at most (log-log between the sheet's 200 % and 350 % points)")
     for sp in supplies(hot["feeds"]):
         big = max(f.fuse_a for f in sp.feeds)
         w = min((rows[k] for k in rows if k.split("/")[1] in [f.name for f in sp.feeds]), key=lambda r: r["x_supply"])
-        verdict(sp.fuse_a / big, None, ["repo", "unknown"], item=f"Fault on a leg feed behind {sp.name}: its fuse clears before the {sp.fuse_a:.0f} A supply fuse (value = rating ratio)",
-                group="3 Fuses", source="R2 final POWER_BOARD.md (MINI 58 V fuses on both boards); bolted fault at the motor end",
-                note=f"largest feed fuse behind it {big:.0f} A against {sp.fuse_a:.0f} A, both Littelfuse 997. Weakest fault {w['i_fault']:.0f} A = {w['x_supply']:.1f}x the supply fuse. "
-                     "Whether the feed fuse always clears first needs both fuses' I2t (997 sheet not read); a 1.2 rating ratio in one family is close")
-    verdict(hi["i_fault"], 1000.0, ["repo", "sheet"], item="Largest fault current vs branch fuse breaking capacity (1 kA at 58 V DC)", group="3 Fuses",
-            source="full fresh pack, short at a feed", note="Littelfuse 997 MINI 58V breaks 1 kA (humanoidParts.ts; its own sheet refused, 403)")
+        i2t = PR.v(PR.FUSE_997["i2t"])
+        x_feed = w["i_fault"] / big
+        verdict(i2t[sp.fuse_a] / i2t[big], 1.0, ["sheet", "repo", "approximate"], kind="min",
+                item=f"Fault on a leg feed behind {sp.name}: its fuse clears before the {sp.fuse_a:.0f} A supply fuse (value = melting I2t ratio, supply over feed)",
+                group="3 Fuses", source="R2 final POWER_BOARD.md (MINI 58 V fuses on both boards); Littelfuse 997 sheet p.2-3; bolted fault at the motor end",
+                note=f"largest feed fuse behind it {big:.0f} A ({i2t[big]:.0f} A2s typical melting) against the {sp.fuse_a:.0f} A supply fuse ({i2t[sp.fuse_a]:.0f} A2s): "
+                     f"{i2t[sp.fuse_a] / i2t[big]:.2f}x, against the 2x our rule asks (the usual rule for one family too), since the feed fuse's clearing I2t "
+                     f"(arc included, not on the sheet) is above its melting figure. Weakest fault {w['i_fault']:.0f} A: the {big:.0f} A fuse at {x_feed:.1f}x opens within "
+                     f"{f997_open_s(x_feed, 1):.2f} s at most; the {sp.fuse_a:.0f} A at {w['x_supply']:.1f}x needs {f997_open_s(w['x_supply'], 0):.2f} s at least. "
+                     "If it is not met, a leg-feed fault may also open the supply fuse and drop that whole leg (the robot stops anyway)")
+    verdict(hi["i_fault"], PR.v(PR.FUSE_997["interrupt_a"]), ["sheet"], item="Largest fault current vs branch fuse breaking capacity (1 kA at 58 V DC)", group="3 Fuses",
+            source="full fresh pack, short at a feed", note="Littelfuse 997 sheet p.1: interrupting rating 1000 A at 58 V DC")
     r_short = M.pack_r("fresh")
     i_short = PR.v(PR.V_FULL) / r_short
     DETAILS["pack_short_a"] = i_short
@@ -911,6 +998,7 @@ def check_converters(runs):
     vmax = DETAILS["regen"]["0.67/full_fresh_cool"]["v_board_max"]
     verdict(vmax, cs[2], ["repo", "assumption"], item="Relay coil supply input vs 75 V maximum (pack side, braking into the pack at 48.0 V)", group="6 Converters", source="walker 0.67 m/s")
     v_iso = max(r["isolated"]["v_max"] for r in DETAILS["regen"].values())
+    DETAILS["regen_v_iso_max"] = v_iso
     verdict(v_iso, PR.v(PR.SERVO_12V["v_abs"])[0], ["sheet", "approximate"], item=f"12 V converter ({N12}, motor side) input vs its 80 V absolute maximum, worst braking with the brake resistor",
             group="6 Converters", source="time-stepped isolated bus, walker and fall traces", note=f"highest {v_iso:.1f} V. Without the brake the fall would have reached about 170 V on the motor side")
     tr = TRACES["0.67"]

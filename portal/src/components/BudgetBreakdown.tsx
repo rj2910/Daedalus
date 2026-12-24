@@ -34,6 +34,14 @@ export default function BudgetBreakdown({ robot }: { robot: string }) {
               <td className="hidden px-5 py-3 text-muted-foreground sm:table-cell">Every part with a shop price, read on {split.cost.asOf}. <a href="#parts" onClick={e => { e.preventDefault(); document.getElementById('parts')?.scrollIntoView() }} className="text-teal hover:underline">See the parts list</a></td>
               <td className="whitespace-nowrap px-5 py-3 text-right font-mono">{money(split.known)}<CostNote robot={robot} /></td>
             </tr>
+            {split.priced.length > 0 && <tr><td colSpan={3} className="px-5 pb-1 pt-4 text-xs font-medium uppercase tracking-wider text-muted-foreground">Proposed, with a list price (not chosen yet)</td></tr>}
+            {split.priced.map(r => (
+              <tr key={r.item}>
+                <td className="px-5 py-3 font-medium">{r.item}<p className="mt-1 text-xs font-normal text-muted-foreground sm:hidden">Read on <a href={r.url} target="_blank" rel="noreferrer" className="text-teal hover:underline">{r.shop}</a>, {r.asOf}, quantity 1.</p></td>
+                <td className="hidden px-5 py-3 text-muted-foreground sm:table-cell">List price on <a href={r.url} target="_blank" rel="noreferrer" className="text-teal hover:underline">{r.shop}</a>’s page, quantity 1, read on {r.asOf}. Not a quote.</td>
+                <td className="whitespace-nowrap px-5 py-3 text-right font-mono">{money(r.usd)}<CostNote robot={robot} example /></td>
+              </tr>
+            ))}
             <tr><td colSpan={3} className="px-5 pb-1 pt-4 text-xs font-medium uppercase tracking-wider text-muted-foreground">Not yet evaluated: rough estimates</td></tr>
             {split.rows.map(r => (
               <tr key={r.item}>
@@ -49,8 +57,8 @@ export default function BudgetBreakdown({ robot }: { robot: string }) {
             </tr>
             <tr className="border-t-2 border-line font-semibold">
               <td className="px-5 py-3">Total</td>
-              <td className="hidden px-5 py-3 text-muted-foreground sm:table-cell">Known {money(split.known)} + rough {money(split.rough)} + contingency {money(split.contingency)}</td>
-              <td className="whitespace-nowrap px-5 py-3 text-right font-mono">{money(split.known + split.rough + split.contingency)}<CostNote robot={robot} budget /></td>
+              <td className="hidden px-5 py-3 text-muted-foreground sm:table-cell">Known {money(split.known)}{split.pricedSum ? ` + list-priced ${money(split.pricedSum)}` : ''} + rough {money(split.rough)} + contingency {money(split.contingency)}</td>
+              <td className="whitespace-nowrap px-5 py-3 text-right font-mono">{money(split.known + split.pricedSum + split.rough + split.contingency)}<CostNote robot={robot} budget /></td>
             </tr>
           </tbody>
         </table>

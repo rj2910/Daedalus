@@ -89,14 +89,25 @@ export interface RoughRow {
 
 export const ROUGH_ROWS: Record<string, RoughRow[]> = {
   humanoid_streamlined: [
-    { item: 'Custom-made metal and carbon parts', usd: 3_000, basis: 'About 7.9 kg of aluminium parts, 0.6 kg of carbon fibre and the steel pins (from the spec’s mass estimate), cut by an online machining service. An allowance; no quote asked for.' },
+    { item: 'Custom-made metal and carbon parts', usd: 3_000, basis: 'About 8.1 kg of aluminium parts, 0.6 kg of carbon fibre and the steel pins (from the spec’s mass estimate), cut by an online machining service. An allowance; no quote asked for.' },
     { item: 'Parts not chosen yet', usd: 1_500, basis: 'The example parts under “Not chosen yet” on the parts list (battery cells, computer, motor bus adapters, motion sensor, rods, relay, fuses, stop button) add up to about $1,100 at prices read on 21 and 22 December 2026; the rest allows for building the battery pack and for different choices.' },
-    { item: 'Power board and converters, pelvis leg board, cable drum', usd: 600, basis: 'Two or three small custom circuit boards made and assembled by a board service, with their converters and connectors. An allowance; not designed to a parts list yet.' },
-    { item: 'Cables, clips, ties and connectors', usd: 400, basis: 'Motor, bus and power cables, plugs and clips for 31 joints: about $13 a joint. An allowance.' },
+    { item: 'Power board, leg power board, 12 V brick, brake resistor and its plate, cable drum', usd: 600, basis: 'The two custom boards made and assembled by a board service; the Bel UIQ48T20120 12 V quarter brick and the Arcol HS100 1R J brake resistor (no public price we could read: Digi-Key and Mouser refuse automated reads); the 170 × 120 × 3 mm aluminium plate, 4 spacers and thermal compound for the resistor; the printed cable drum. An allowance.' },
+    { item: 'Cables, clips, ties and connectors', usd: 400, basis: 'The wiring plan’s order list: about 34 m of wire and bus cable with 10 % spare (now about 0.1 m more 14 AWG), 48 P-clips, 75 cable ties (plus 2 more), 7 Y splices, and right-angle USB and power cables for the computer: about $13 a joint for 31 joints. The cable itself is not chosen. An allowance.' },
     { item: 'Heat-set inserts and extra fasteners', usd: 150, basis: 'The screws on the parts list are priced (in Known); this covers inserts for the printed parts and screws bought as spares.' },
     { item: '3D-printing material', usd: 100, basis: 'About 1 kg of printed parts (spec mass estimate), so about 3 kg of filament with failed prints, at about $25–35 a kilogram.' },
     { item: 'Tools', usd: 500, basis: 'Crimpers, hex and torque drivers, soldering iron and a meter, if you do not have them. An allowance.' },
     { item: 'Spares and breakages', usd: 1_000, basis: 'About 6% of the known parts, for a part broken in assembly or in the first falls. An allowance.' },
+  ],
+}
+
+/** Parts proposed but not chosen yet that have a public list price: read on the shop's own page, quantity 1, not in
+ *  the parts list's known total. When a part is chosen, it moves into the parts list and out of here. */
+export interface PricedRow { item: string; usd: number; shop: string; url: string; asOf: string }
+
+export const PRICED_ROWS: Record<string, PricedRow[]> = {
+  humanoid_streamlined: [
+    { item: '6 V converter: Pololu D24V150F6 (6 V 15 A)', usd: 89.95, shop: 'Pololu', url: 'https://www.pololu.com/product/2882', asOf: '23 December 2026' },
+    { item: 'Computer converter: Mean Well RSDW40G-12 (12 V 40 W)', usd: 43.01, shop: 'Bravo Electro', url: 'https://www.bravoelectro.com/rsdw40g-12.html', asOf: '23 December 2026' },
   ],
 }
 
@@ -105,8 +116,10 @@ export function budgetSplit(robotId: string) {
   const b = budgetFor(robotId), c = costFor(robotId), rows = ROUGH_ROWS[robotId]
   if (!b || !c || !rows) return null
   const known = c.total
+  const priced = PRICED_ROWS[robotId] ?? []
+  const pricedSum = Math.round(priced.reduce((s, r) => s + r.usd, 0) * 100) / 100
   const rough = rows.reduce((s, r) => s + r.usd, 0)
-  return { budget: b.usd, known, rows, rough, contingency: Math.round((b.usd - known - rough) * 100) / 100, cost: c }
+  return { budget: b.usd, known, priced, pricedSum, rows, rough, contingency: Math.round((b.usd - known - pricedSum - rough) * 100) / 100, cost: c }
 }
 
 /** The assumptions behind a rough budget, as plain sentences (shown on Describe and behind its `*`). */
@@ -116,6 +129,7 @@ export function budgetAssumptions(robotId: string): string[] {
   return [
     'For one hobbyist build, not the price of a product. Not a quote.',
     `Known parts priced so far: ${money(split.known)}, read on each shop’s page on ${split.cost.asOf}.`,
+    ...(split.pricedSum ? [`Proposed parts with a list price, not chosen yet: ${money(split.pricedSum)}.`] : []),
     `The rest is rough estimates for items not yet evaluated (${money(split.rough)}), plus ${money(split.contingency)} contingency. The Build page shows each one and its basis.`,
     'In US dollars (USD). ' + PRICE_EXCLUDES,
     'As items are priced, rough estimates are replaced with real prices; if the total comes in lower, the budget will be reduced.',

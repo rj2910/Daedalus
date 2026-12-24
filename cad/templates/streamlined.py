@@ -18,6 +18,7 @@ Units: millimetres, degrees.
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -173,15 +174,27 @@ C_COVER = "#D9DDE2"
 # (the 12S1P pack of 21700 cells is 22 mm of cells, plus wrap and its board): 1.2 mm under it for the straps, above the waist frame. The boards
 # stand on 3 mm spacers over the tray, so the straps pass under them.
 ELEC = {
-    "battery": ((130.0, 168.0, 33.0), 1.40, (0.0, 0.0), 968.8), "driver_board": ((110.0, 80.0, 25.0), 0.25, (0.0, 47.0), 1007.3),
-    "compute": ((110.0, 90.0, 35.0), 0.35, (0.0, -42.0), 1007.3), "imu": ((30.0, 30.0, 10.0), 0.02, (0.0, 15.0), 1042.8),
+    "battery": ((130.0, 168.0, 33.0), 1.40, (0.0, 0.0), 968.8),
+    # layout C (owner, 23 Dec): the computer turned so its I/O edge faces +y (the robot's left), 2.5 mm back to clear the relay coil
+    # converter's bracket, its fan between the shoulder motors; the IMU upright on a printed bracket at the tray's front right corner
+    "compute": ((103.0, 90.9, 34.8), 0.175, (-2.5, 0.0), 1007.3), "imu": ((10.0, 30.0, 30.0), 0.02, (61.0, -67.0), 1010.0),
 }
+# Bus adapters (ODrive USB-CAN, 36.14 x 40.16 x 13.65 mm cased, 11.8 g, M2.5 holes on 25 x 32 mm: ODrive's datasheet page; USB-C at one
+# short end, CAN (screw terminal, JST-GH beside it) at the other: ODrive's datasheet images) and the USB hubs (Adafruit 5997, 20.32 x
+# 31.59 mm, M2.5 holes on 15.24 x 25.4 mm: Adafruit's STEP). Layout C option 1 (owner, 23 Dec): three stand upright on a printed plate on
+# the lower back panel, plugs up and down (11 mm of cable room each way); three stand on edge, side by side, in a printed rack on the
+# tray where the computer was, plugs fore and aft (13.7 mm each way), with the two hubs flat on the rack in front of them.
+# name: (size x, y, z), kg, centre (x, y), bottom z. The hubs' height (4.5 mm) is ours; their mass is an estimate.
+BUS_PANEL = {f"bus_adapter_{i + 1}": ((13.65, 36.14, 40.16), 0.0118, (-56.175, y), 917.0) for i, y in enumerate((-36.4, 0.0, 36.4))}
+BUS_TRAY = {f"bus_adapter_{i + 4}": ((40.16, 13.65, 36.14), 0.0118, (-24.22, y), 1006.2) for i, y in enumerate((-80.05, -66.25, -52.45))}   # top 0.26 under the torso's rail cut
+HUBS = {f"usb_hub_{i + 1}": ((31.59, 20.32, 4.5), 0.004, (26.3, y), 1009.2) for i, y in enumerate((-76.6, -56.0))}
+ELEC.update(BUS_PANEL); ELEC.update(BUS_TRAY); ELEC.update(HUBS)
 AL_G_CM3 = 2.70                     # 6061 / 7075
 CF_G_CM3 = 1.60                     # carbon-fibre laminate, about 60 % fibre
 C_CARBON, C_STEEL = "#2A2D31", "#B9BEC4"
 STEEL_G_CM3, BUSH_G_CM3 = 7.85, 1.46   # hardened pins; iglidur G bushings
 PRINT_G_CM3 = H.PRINT_G_PER_CM3
-PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount")
+PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount", "cable_drum", "drum_hub", "imu_bracket", "bus_plate", "bus_rack")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
 # Allowance for covers that are not drawn (kg per part, left and right alike). None is left: the owner left the covers above the knee off on
@@ -648,8 +661,65 @@ PANEL_X, PANEL_Z = -58.0, (896.0, 1114.0)                # torso back panel: eve
 TRAY_Z, TRAY_T = 1001.9, 2.3
 STRAP_X, STRAP_W, STRAP_T = (-27.0, 27.0), 20.0, 1.2     # battery straps: hook-and-loop webbing, 20 mm wide
 SLOT_Y = (84.4, 86.4)               # their slots in the tray: beside the battery, inside the torso's rails (|y| > 87.5)
-BOARD_HOLES = [(x, y) for x in (-48.0, 48.0) for y in (11.0, 83.0, -83.0, -1.0)]     # 4 x M3 per board, 7 mm in from the ends of the drawn boxes
+# Computer: NVIDIA Jetson Orin Nano developer kit (carrier P3768 with module P3767 and its fan heatsink). From NVIDIA's STEP
+# (P3766-P3768SKU4-P3767ENVELOPE.stp) and its carrier board spec (SP-11324-001 v1.3, ch. 4 p29-30): carrier 100 x 79 x 1.57 mm, kit
+# 103.0 x 90.9 x 34.8 mm (spec 103.00 x 90.50 x 34.77), 4.9 mm of it under the board, 0.175 kg. Corner holes 2.75 mm (M2.5) on
+# 92 x 58 mm, 4 mm in from the side edges, 17 mm from the I/O edge (jack, USB, Ethernet) and 4 mm from the far one; a second pair at
+# 86 mm makes the older 86 x 58 pattern. The box is the envelope; the board sits 4.9 mm up in it.
+COMPUTE_IO = 1                      # its I/O edge faces +y: 42 mm of plug room to the rails, right-angle plugs (layout C)
+_CX, _CY = ELEC["compute"][2]
+COMPUTE_HOLES = [(_CX + sx * 46.0, _CY - COMPUTE_IO * dy) for sx in (-1, 1) for dy in (-26.56, 31.44)]   # kit y 0 and 58 from its envelope centre
+IMU_HOLES = [(-77.0, 1015.0), (-57.0, 1035.0)]                            # M2.5 through the IMU into the bracket's upright (y, z)
+IMU_BRACKET_SCREWS = [(50.0, -77.0), (50.0, -57.0)]                      # M3 up through the tray into its base, outside the tray window
+COMPUTE_SPACER = 7.95               # under the computer (8 mm nominal): its underside parts (4.9 mm) plus the 3 mm the straps need; meets the board at 1012.2
+BUS_PLATE = (-66.0, -63.0, -56.0, 56.0, 906.0, 968.0)    # printed plate on the panel: x, y, z; 5 mm off the panel's inner face, like the power board
+BUS_PLATE_HOLES = [(y, z) for y in (-50.0, 50.0) for z in (911.0, 963.0)]   # M3 into heat-set inserts in printed bosses on the panel
+BUS_RACK = (-52.0, 43.8, -87.0, -45.6, 1004.25, 1009.2)  # printed rack on the tray; grooves 2 mm deep hold the standing adapters
+BUS_RACK_SCREWS = [(-48.5, -83.0), (-48.5, -50.0), (0.5, -50.0), (40.5, -83.0)]   # M3 up through the tray, outside its windows
+def _adapter_holes(name):                                 # the 25 x 32 mm pattern on an adapter's broad face (its 13.65 mm axis)
+    (sx, sy, sz), _, (x, y), z = ELEC[name]
+    if name in BUS_PANEL: return [(x + sx / 2, y + a, z + sz / 2 + b) for a in (-12.5, 12.5) for b in (-16.0, 16.0)]
+    return [(x + a, y + sy / 2, z + sz / 2 + b) for a in (-16.0, 16.0) for b in (-12.5, 12.5)]
+BOARD_HOLES = COMPUTE_HOLES
 SPACER_H = 3.0                      # nylon spacers under the boards: the straps (1.2 mm) pass under them
+
+# Power board: a custom board, defined here (the circuit is in handoff/streamlined/POWER_BOARD.md). It stands upright inside the back
+# panel, parts facing forward, on five printed bosses with M3 heat-set inserts, and comes off with the panel. Behind the computer and
+# the bus board (x < -55) only low parts fit (LOW_D); above them (z > 1043) the parts may reach forward to the shoulder motors.
+PB_X0, PB_T = -66.0, 1.6            # back face of the board (5 mm off the panel's inner face, x -71), board thickness (FR4, 4 oz copper)
+PB_Y, PB_Z = 88.0, (1012.0, 1102.0)  # half width; bottom (clear of the battery, top z 1001.8) and top (under the panel's screw strip, 1105)
+PB_HOLES = [(y, z) for y in (-83.0, 83.0) for z in (1017.0, 1097.0)] + [(0.0, 1017.0)]
+PB_KG = 0.26                        # allowance: board 0.07, 12 V quarter brick (was an eighth, 0.22), computer converter, 6 V module, fuses and holders, capacitor, studs
+# Brake resistor (owner, 23 Dec, option A): 1.0 ohm aluminium-housed, Arcol HS100 1R J class (100 W on Arcol's heatsink; housing
+# 65.2 x 47.5 x 24.1 mm from RS's listing), bolted with thermal compound to a 3 mm black-anodised aluminium plate that stands 6 mm off
+# the back panel's outer face on four spacers, so air passes both faces. It must give 40 W continuous with the housing at 100 C, 50 J/K
+# and a 1,170 J 1 s pulse. The plate is the smallest that passes the electrical session's 2x rule on the rise (coordinator, 23 Dec):
+# five 585 J stops 30 s apart, our two-node estimate 14.5 K, doubled 29 K, under the 30 K from 40 C air to 70 C. 170 x 120 x 3 mm,
+# about 2.8 K/W housing to air: 15 W continuous gives about 34 K; 40 W would give about 90 K (handoff/streamlined/POWER_BOARD.md). The resistor's own pulse rating and
+# mass are in Arcol's datasheet only (not read). Its fixing holes are drawn at the flange's corners, not confirmed from Arcol's drawing. Switched on at
+# 52 V by a MOSFET on the power board; a printed vented guard goes over it (not drawn).
+BP_X = (-84.0, -81.0)               # the plate (x), 6 mm off the panel's outer face at x -75
+BP_Y, BP_Z = (-85.0, 85.0), (983.0, 1103.0)                # 170 x 120 mm, top clear of the panel's own screws at z 1109.5
+BP_HOLES = [(y, z) for y in (-72.0, 72.0) for z in (991.0, 1095.0)]   # M3 x 12 through the plate and its spacers into inserts in the panel
+BR_FLANGE, BR_BODY = 4.0, 20.1      # the housing: flange on the plate, then the finned body
+BR_Y, BR_Z = (-32.6, 32.6), (1026.25, 1073.75)
+BR_HOLES = [(y, z) for y in (-28.6, 28.6) for z in (1031.25, 1068.75)]   # M3 x 8 through the flange into the tapped plate
+BR_WIRE = (-36.0, 1040.0)           # 7 mm hole through the back panel and the plate for its two wires
+BR_KG = 0.10                        # our estimate for the HS100 (Arcol's mass not read)
+LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFETs, resistors) behind the boards
+# Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
+PB_PARTS = [
+    ("12 V converter: quarter brick 18-75 V in, 12 V 20 A (Bel UIQ48T20120, proposed; height to confirm)", (51.0, 87.8, 1043.5, 1101.9), 12.7),
+    ("computer converter, always on: 2 x 1 in, 18-75 V in, 12 V 40 W (Mean Well RSDW40G-12, proposed)", (-80.4, -55.0, 1049.0, 1099.8), 12.0),
+    ("6 V finger converter: Pololu D24V150F6 on 3 mm standoffs", (7.0, 50.2, 1044.0, 1075.8), 14.0),
+    ("main fuse: MIDI 50 A in a bolt-down holder", (-52.0, -14.0, 1064.0, 1076.5), 20.0),
+    ("pre-charge relay", (-12.0, 2.0, 1065.0, 1076.5), 16.0),
+    ("1000 uF 100 V capacitor, lying (18 x 36 mm)", (-51.0, -15.0, 1043.5, 1061.5), 18.0),
+    ("low parts: feed pads, TVS, brake MOSFET and its 52 V comparator, pre-charge resistor (47 ohm TO-220), pre-charge sequencer", (-86.0, 86.0, 1013.0, 1042.0), LOW_D),
+] + [(f"branch fuse {i + 1}: MINI 58 V in a PCB holder", (y - 5.5, y + 5.5, z - 4.0, z + 4.0), 22.0)
+     for i, (y, z) in enumerate((-45.5 + 13.0 * k, 1093.0) for k in range(7))]          # 7 feeds: waist pair, shoulders, arms, the two leg-board pairs
+PB_ROUND = [(f"stud {n} (M5)", (y, z), 5.0, 12.0) for n, (y, z) in zip(("battery +", "battery -", "to relay", "from relay"),
+                                                                        ((-9.0, 1049.0), (1.0, 1049.0), (-9.0, 1059.0), (1.0, 1059.0)))]
 
 
 def torso_part(window=True):
@@ -700,7 +770,13 @@ def torso_part(window=True):
             b -= _box(-95, -50, *sorted((s * (y - r), s * (y + 1))), z1 - gap - r, z1 + 1) - _cyl(r, 60, (-75, s * (y - r), z1 - gap - r), "x")
         return b
     win, panel = opening(0.0), (body(0) - body(WALL)) & opening(0.3)
+    for y, z in PB_HOLES * window:                        # bosses for the power board: M3 heat-set inserts, 5 deep (holes drilled by attach())
+        panel += _cyl(4.0, PB_X0 + 73.0, ((PB_X0 - 73.0) / 2, y, z), "x")
+    for y, z in BUS_PLATE_HOLES * window:                 # and for the bus adapters' plate, below it (layout C)
+        panel += _cyl(4.0, BUS_PLATE[0] + 73.0, ((BUS_PLATE[0] - 73.0) / 2, y, z), "x")
     if window: t -= win & (body(0) - body(WALL + 0.2))                                # strips and lip stay joined to the wall all round it
+    panel -= _cyl(3.5, 20, (-73.0, *BR_WIRE), "x")                # the brake resistor's wires
+    t, panel = drum_trim(t), drum_trim(panel)                     # trimmed where the lower edge comes down onto the cable drum in a lean
     return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
 
 
@@ -711,8 +787,39 @@ def tray_part():
         for sy in (1, -1):
             p -= _box(x - STRAP_W / 2 - 1, x + STRAP_W / 2 + 1, *sorted((sy * SLOT_Y[0], sy * SLOT_Y[1])), TRAY_Z - 1, TRAY_Z + 5)
     for x in (-27, 27):
-        p -= _round_z(_box(x - 19, x + 19, -70, -12, TRAY_Z - 1, TRAY_Z + 5), 6) + _round_z(_box(x - 19, x + 19, 18, 76, TRAY_Z - 1, TRAY_Z + 5), 6)
+        x1 = x + 19 - (7 if x > 0 else 0)                     # the front windows stop short of the computer's front holes (x 43.5)
+        p -= _round_z(_box(x - 19, x1, -70, -12, TRAY_Z - 1, TRAY_Z + 5), 6) + _round_z(_box(x - 19, x1, 18, 76, TRAY_Z - 1, TRAY_Z + 5), 6)
     return _tag(p, "electronics_tray", C_CARBON)
+
+
+def imu_bracket():
+    """Printed L-bracket for the IMU at the tray's front right corner. Its base (4 mm, M3 heat-set inserts) lies on the tray
+    beside the front strap; its upright (4 mm, M2.5 inserts) stands just past the tray's front edge, where the IMU's back rests."""
+    zt = TRAY_Z + TRAY_T
+    b = _box(44.0, 56.0, -82.0, -52.0, zt, zt + 4.0) + _box(52.0, 56.0, -82.0, -52.0, zt, 1040.0)
+    return _tag(b, "imu_bracket", H.C_LINK)
+
+
+def bus_plate():
+    """Printed plate (3 mm) for the three panel bus adapters, on four bosses of the back panel (M3 into heat-set inserts). Each adapter is
+    held by four M2.5 x 18 through its holes and the plate, nuts behind the plate in the 5 mm to the panel."""
+    x0, x1, y0, y1, z0, z1 = BUS_PLATE
+    return _tag(_box(x0, x1, y0, y1, z0, z1), "bus_plate", H.C_LINK)
+
+
+def bus_rack():
+    """Printed rack on the tray, where the computer was before layout C: a 5 mm base with grooves (2 mm) for the three standing bus
+    adapters and channels under it for the battery straps; the two USB hubs lie on it in front (M2.5 x 6 into heat-set inserts). The
+    adapters are held in the grooves by two cable ties round them and through slots in the base (ties not drawn). Where a groove crosses a
+    strap's channel it is open through: the adapter bridges the strap, 0.8 mm over it."""
+    x0, x1, y0, y1, z0, z1 = BUS_RACK
+    b = _box(x0, x1, y0, y1, z0, z1)
+    for n in BUS_TRAY:
+        (sx, sy, _), _, (x, y), zb = ELEC[n]
+        b -= _box(x - sx / 2 - 0.3, x + sx / 2 + 0.3, y - sy / 2 - 0.1, y + sy / 2 + 0.1, zb, z1 + 1)
+    for x in STRAP_X:
+        b -= _box(x - STRAP_W / 2 - 1, x + STRAP_W / 2 + 1, y0 - 1, y1 + 1, z0 - 1, z0 + STRAP_T + 0.4)
+    return _tag(b, "bus_rack", H.C_LINK)
 
 
 def battery_straps():
@@ -727,12 +834,128 @@ def battery_straps():
     return out
 
 
+def power_board():
+    """The power board as one part: the board (back face at PB_X0) and the envelopes of its parts, forward of it. attach() drills its holes."""
+    x1 = PB_X0 + PB_T
+    b = _box(PB_X0, x1, -PB_Y, PB_Y, *PB_Z)
+    for _, (y0, y1, z0, z1), d in PB_PARTS:
+        b += _box(x1, x1 + d, y0, y1, z0, z1)
+    for _, (y, z), r, d in PB_ROUND:
+        b += _cyl(r, d, (x1 + d / 2, y, z), "x")
+    for y, z in PB_HOLES:                                 # room round each screw head: no parts within 4.5 mm of a hole
+        b -= _cyl(4.5, 30, (x1 + 15.05, y, z), "x")
+    return _tag(b, "power_board", H.C_ELEC)
+
+
+def brake_plate():
+    """3 mm aluminium plate behind the back panel that the brake resistor is bolted to, with its four 6 mm aluminium spacers."""
+    b = _box(*BP_X, *BP_Y, *BP_Z) - _cyl(3.5, 10, (BP_X[0] + 1.5, *BR_WIRE), "x")
+    for y, z in BP_HOLES:
+        b += _cyl(4.0, -75.0 - BP_X[1], ((BP_X[1] - 75.0) / 2, y, z), "x")
+    return _tag(b, "brake_plate", "#B9BEC4")
+
+
+def brake_resistor():
+    """The brake resistor's housing as drawn: its flange on the plate and the body behind it, with its two terminals at the ends."""
+    x0 = BP_X[0]
+    b = _box(x0 - BR_FLANGE, x0, *BR_Y, *BR_Z) + _box(x0 - BR_FLANGE - BR_BODY, x0 - BR_FLANGE, -24.0, 24.0, BR_Z[0] + 5.0, BR_Z[1] - 5.0)
+    for s_ in (1, -1):
+        b += _box(x0 - 12.0, x0 - 6.0, *sorted((s_ * 32.6, s_ * 44.0)), 1045.0, 1055.0)
+    return _tag(b, "brake_resistor", H.C_ELEC)
+
+
+# Waist cables (owner's decision, 23 Dec, revised): the central board failed the coil check, so a leg power board in the pelvis feeds
+# the legs and the waist turn motor, and only two 12 AWG pairs and three bus pairs cross the waist turn: a flat band of 7 wires, 31.9 mm
+# wide, one layer, wound as a clock spring in a printed drum round the waist motor. The drum (fixed to the motor's cup) has its outer
+# wall's inside at DRUM_R[1]; the hub sleeve (screwed under the waist bracket, so it turns with it) is at DRUM_R[0]. With a loop of
+# DRUM_LOOP mm that gives about 324 deg of turn for the 300 needed (tools/streamlined_checks/waist_coil.py). Bend: 46.5 mm on the hub,
+# at least 10 x the 4.6 mm 12 AWG wire.
+DRUM_R, DRUM_LOOP = (46.5, 79.0), 1400.0
+DRUM_FLOOR, DRUM_TOP = (758.0, 760.5), 793.5             # floor on the cup's foot (its M5 screws countersunk); wall just over the 31.9 mm band
+HUB_Z = (761.0, 806.5)
+DRUM_SCREWS = [(40.0, 24.0), (-24.0, 40.0), (-40.0, -24.0), (24.0, -40.0)]    # M3 countersunk, through the floor into the cup's foot
+HUB_SCREWS = [(-20.0, sy * 46.75) for sy in (1, -1)]                           # M3 x 25 down through the bracket's plate and ribs into inserts in the sleeve's tabs
+# Leg power board: on the back of the pelvis, parts facing forward, held by four M3 x 55 through 46 mm spacer tubes into tapped holes in
+# the pelvis's rear wall. Two inputs (one 12 AWG pair each, fused 30 A on the central board): A feeds the left leg and the waist turn
+# motor, B the right leg. Eleven MINI 58 V fuses, the feed pads and a TVS.
+DRUM_CLEAR = 2.5     # trim (owner, 23 Dec): the torso, its back panel and the waist frame keep this far off the drum at every waist pitch and roll
+DRUM_CHECK = float(os.environ.get("DRUM_CHECK_MM", "0"))     # check only: grow the drum's wall out and up by this much, then cad model interference proves the gap
+DRUM_TRIM = [(-30, -30), (-30, -25), (-30, 25), (-30, 30), (-25, -30), (-25, 30), (25, -30), (25, 30), (30, -30), (30, -25), (30, 25),
+             (30, 30), (35, -30), (35, -25), (35, -20), (35, 20), (35, 25), (35, 30), (40, -30), (40, -25), (40, -20), (40, -15), (40, 15),
+             (40, 20), (40, 25), (40, 30)]   # (pitch, roll) poses whose drum room cuts the parts, from tools/streamlined_checks/drum_trim.py
+
+
+def drum_room(p, q, clear=DRUM_CLEAR):
+    """The drum's outside and top grown by `clear`, as the torso sees it at waist pitch p and roll q (degrees). The frame turns by roll,
+    then pitch, about the u-joint, so this undoes both. The drum is round about the yaw axis, so yaw does not change it."""
+    r, z1, z0 = DRUM_R[1] + 2.5 + clear, DRUM_TOP + clear, DRUM_FLOOR[0]
+    c = _cyl(r, z1 - z0, (0, 0, (z0 + z1) / 2), "z")
+    return c.moved(bd.Pos(0, 0, Z_UW) * bd.Rotation(0, -p, 0) * bd.Rotation(-q, 0, 0) * bd.Pos(0, 0, -Z_UW))
+
+
+def drum_trim(part):
+    """`part` less the drum's room at each DRUM_TRIM pose; each cut is checked to take off only what it overlaps. DRUM_TRIM=0 in the
+    environment leaves it whole (for drum_trim.py)."""
+    if os.environ.get("DRUM_TRIM") == "0" or not part.solids():
+        return part
+    z = part.bounding_box().min.Z
+    for p, q in DRUM_TRIM:
+        r = drum_room(p, q)
+        if r.bounding_box().max.Z <= z:
+            continue
+        k = part & r
+        v = sum(x.volume for x in k.solids())
+        if v <= 1e-3:
+            continue
+        out = part - r
+        assert abs(part.volume - out.volume - v) < 0.01 * v + 1.0, ("drum trim", p, q, part.volume, out.volume, v)
+        part = out
+    return part
+
+
+LB_X0, LB_T = -92.0, 1.6
+LB_Y, LB_Z = 60.0, (706.0, 752.0)
+LB_HOLES = [(y, z) for y in (-25.0, 25.0) for z in (738.0, 748.0)]
+LB_KG = 0.10                        # allowance: board 0.03, eleven fuses in holders, two M5 studs, TVS, four spacer tubes
+
+
+def cable_drum():
+    """The drum's fixed half: a floor ring and the outer wall, with four bosses down to the cup's foot and a slot where the band leaves."""
+    z0, z1 = DRUM_FLOOR
+    top = DRUM_TOP + DRUM_CHECK
+    d = _cyl(DRUM_R[1] + 2.5 + DRUM_CHECK, top - z0, (0, 0, (z0 + top) / 2), "z") - _cyl(DRUM_R[1], top - z1 + 1, (0, 0, (z1 + top + 1) / 2), "z")
+    d -= _cyl(43.5, 60, (0, 0, z0), "z")
+    d -= _box(-DRUM_R[1] - 4 - DRUM_CHECK, -DRUM_R[1] + 1, -3, 3, z1 + 1.5, top + 1)         # exit slot at the back, toward the leg board
+    return _tag(d, "cable_drum", H.C_LINK)
+
+
+def drum_hub():
+    """The drum's turning half: a 2 mm sleeve round the motor's cup, with two tabs screwed up into the waist bracket's ribs."""
+    h = _cyl(DRUM_R[0], HUB_Z[1] - HUB_Z[0], (0, 0, sum(HUB_Z) / 2), "z") - _cyl(DRUM_R[0] - 2.0, 60, (0, 0, sum(HUB_Z) / 2), "z")
+    for x, y in HUB_SCREWS:
+        sy = 1 if y > 0 else -1
+        h += _box(x - 5, x + 5, *sorted((sy * 38.0, sy * 49.0)), HUB_Z[1] - 6.0, HUB_Z[1] + 1.0) - _cyl(DRUM_R[0] - 2.0, 60, (0, 0, sum(HUB_Z) / 2), "z")
+    return _tag(h, "drum_hub", H.C_LINK)
+
+
+def leg_board():
+    """The leg power board as drawn: the board, the envelope of its parts on the front face, and its four spacer tubes."""
+    x1 = LB_X0 + LB_T
+    b = _box(LB_X0, x1, -LB_Y, LB_Y, *LB_Z) + _box(x1, x1 + 20.4, -56.0, 56.0, LB_Z[0] + 3, LB_Z[1] - 3)
+    for y, z in LB_HOLES:
+        b -= _cyl(4.5, 21, (x1 + 10.5, y, z), "x")
+        b += _cyl(3.0, -44.0 - x1, ((x1 - 44.0) / 2, y, z), "x")
+    return _tag(b, "leg_board", H.C_ELEC)
+
+
 def board_spacers():
-    """Eight nylon spacers, 6 mm across and SPACER_H high, between the tray and the two boards (countersunk M3 from under the tray, nut on the board)."""
+    """Four nylon spacers between the tray and the computer (countersunk M2.5 from under the tray, nut on the board): 5 mm across,
+    COMPUTE_SPACER high: its underside parts reach 4.9 mm below its board."""
     zt = TRAY_Z + TRAY_T
     p = None
     for x, y in BOARD_HOLES:
-        c = _cyl(3.0, SPACER_H, (x, y, zt + 0.05 + SPACER_H / 2), "z")
+        h = COMPUTE_SPACER if (x, y) in COMPUTE_HOLES else SPACER_H
+        c = _cyl(2.5, h, (x, y, zt + 0.05 + h / 2), "z")
         p = c if p is None else p + c
     return _tag(p, "board_spacers", "#E8E4D8")
 
@@ -797,6 +1020,7 @@ def waist(rig, pelvis):
         f += wing - bd.Pos(-21.5, (y0 + y1) / 2, zm - rm - 1.5) * bd.Rotation(0, 45, 0) * bd.Box(5, 60, 5)              # corner off: the bracket passes below in a side lean
     for x0, x1, z0 in ((40, 61, zm - rm - 3), (-7.9, 10, zm - rm - 3)):                       # beams that carry its three screws
         f += _box(x0, x1, -(lm + 1 if x0 > 0 else W_SPLIT + 8), -27, z0, zm - (28 if x0 > 0 else 38)) - _cyl(rm + BORE, 3 * lm, (xm, 0, zm), "y")
+    f = drum_trim(f)                                      # trimmed where the frame and ring b come down onto the cable drum in a lean
     ring_b, f = f & loose, f - loose
     for x, dz, sz in WAIST_RING_AT:                       # sunk heads: the crank passes in front of them
         ring_b -= _cyl(4.7 if sz == 5 else 3.8, 12, (x, -lm - 1 + (5 if sz == 5 else 4) - 6, zm + dz), "y")
@@ -1186,7 +1410,7 @@ def attachments():
         out.append(("torso", "waist_frame", 4, [(sx * (xw + 1), w, zm - 38) for w in ys], (-sx, 0, 0), 5.2, 5, False))
     for part, w in (("waist_frame", 53), ("waist_ring_b", -53)):
         out.append(("torso", part, 4, [(xw + 2, w, zm + 38)], (-1, 0, 0), 6.2, 5, False))
-    out.append(("waist_yaw_cup", "pelvis", 5, [(a, b, Z_WAIST + 5) for a in (37, -37) for b in (37, -37)], (0, 0, -1), 5, 6, False))
+    out.append(("waist_yaw_cup", "pelvis", 5, [(a, b, Z_WAIST + 5) for a in (37, -37) for b in (37, -37)], (0, 0, -1), 5, 6, True))     # countersunk: the cable drum's floor lies on the foot
     out.append(("torso_back", "torso", 3, [(-TORSO_AT(zz) - 0.0, w, zz) for zz in (PANEL_Z[0] + 4.5, PANEL_Z[1] - 4.5) for w in (54, 18, -18, -54)], (1, 0, 0), 4, 6, False))
     for x, dz, sz in WAIST_RING_AT:
         hd = 5.0 if sz == 5 else 4.0
@@ -1218,7 +1442,22 @@ def attachments():
         out.append(("hand_mount_front_left", half, 3, [lean((34.5, y + b, zf))], down, 4, 3.5, False))
     for sy in (1, -1):                                    # shin cover: M3 into rivet nuts in the carbon channel's flanges
         out.append(("cover_shank_left", "shank_plate_left", 3, [(74.0, y0 + sy * COVER_HW, z) for z in COVER_SCREW_Z], (0, -sy, 0), COVER_T + 1.5, 4.5, False))
-    out.append(("electronics_tray", "board_spacers", 3, [(x, y, TRAY_Z) for x, y in BOARD_HOLES], (0, 0, 1), TRAY_T, 7.8, True))      # from under the tray; nut on the board
+    out.append(("power_board", "torso_back", 3, [(PB_X0 + PB_T, y, z) for y, z in PB_HOLES], (-1, 0, 0), PB_T, 5.0, False))    # into heat-set inserts
+    out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in COMPUTE_HOLES], (0, 0, 1), TRAY_T, 11.7, True))   # M2.5 x 14 from under the tray; nut on the board
+    out.append(("brake_resistor", "brake_plate", 3, [(BP_X[0] - BR_FLANGE, y, z) for y, z in BR_HOLES], (1, 0, 0), BR_FLANGE, 3.0, False))  # M3 x 8 into the tapped plate
+    out.append(("electronics_tray", "imu_bracket", 3, [(x, y, TRAY_Z) for x, y in IMU_BRACKET_SCREWS], (0, 0, 1), TRAY_T, 3.5, True))   # M3 x 6 into inserts
+    out.append(("imu", "imu_bracket", 2.5, [(66.0, y, z) for y, z in IMU_HOLES], (-1, 0, 0), 10.0, 3.0, False))                         # M2.5 x 14 into inserts
+    out.append(("electronics_tray", "bus_rack", 3, [(x, y, TRAY_Z) for x, y in BUS_RACK_SCREWS], (0, 0, 1), TRAY_T, 3.5, True))         # M3 x 6 into inserts
+    out.append(("bus_plate", "torso_back", 3, [(BUS_PLATE[1], y, z) for y, z in BUS_PLATE_HOLES], (-1, 0, 0), 3.0, 5.0, False))        # M3 x 8 into inserts
+    for n in BUS_PANEL:                                                                                                                 # M2.5 x 18, nut behind the plate
+        out.append((n, "bus_plate", 2.5, _adapter_holes(n), (-1, 0, 0), 13.65, 3.0, False))
+    for n in HUBS:                                                                                                                      # M2.5 x 6 into inserts
+        (_, _, hz), _, (hx, hy), hb = ELEC[n]                                                                                         # own names: y and z are the arm's below
+        out.append((n, "bus_rack", 2.5, [(hx + a, hy + b, hb + hz) for a in (-12.7, 12.7) for b in (-7.62, 7.62)], (0, 0, -1), hz, 3.0, False))
+    out.append(("cable_drum", "waist_yaw_cup", 3, [(x, y, DRUM_FLOOR[1]) for x, y in DRUM_SCREWS], (0, 0, -1), DRUM_FLOOR[1] - DRUM_FLOOR[0], 4.0, True))
+    out.append(("waist_bracket", "drum_hub", 3, [(x, y, Z_YAW + GAP + 6.0) for x, y in HUB_SCREWS], (0, 0, -1), Z_YAW + GAP + 6.0 - HUB_Z[1] - 1.0, 5.0, False))   # into heat-set inserts
+    out.append(("leg_board", "pelvis", 3, [(LB_X0, y, z) for y, z in LB_HOLES], (1, 0, 0), -44.0 - LB_X0, 7.0, False))   # M3 x 55 through the spacer tubes, 6 mm into the wall
+    out.append(("brake_plate", "torso_back", 3, [(BP_X[0], y, z) for y, z in BP_HOLES], (1, 0, 0), BP_X[1] - BP_X[0] + 6.0, 4.0, False))   # into heat-set inserts
     out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
     return out
 
@@ -1235,18 +1474,37 @@ def build():
     for side in ("left", "right"):
         leg(rig, pelvis, side)
     frame = waist(rig, pelvis)
+    _p = {p.label: p for p in rig.parts}
+    rig.fasten("cable_drum_fix", _p["waist_yaw_cup"], rig.add(cable_drum()))
+    rig.fasten("drum_hub_fix", _p["waist_bracket"], rig.add(drum_hub()))
+    rig.fasten("leg_board_fix", pelvis, rig.add(leg_board()))
     torso, panel = torso_part()
     torso = rig.add(torso)
     rig.fasten("torso_mount", frame, torso)
-    rig.fasten("torso_back_fix", torso, rig.add(panel))
+    back = rig.add(panel)
+    rig.fasten("torso_back_fix", torso, back)
+    rig.fasten("power_board_fix", back, rig.add(power_board()))
+    bp = rig.add(brake_plate())
+    rig.fasten("brake_plate_fix", back, bp)
+    rig.fasten("brake_resistor_fix", bp, rig.add(brake_resistor()))
+    bpl = rig.add(bus_plate())
+    rig.fasten("bus_plate_fix", back, bpl)
     tray = rig.add(tray_part())
     rig.fasten("electronics_tray_fix", torso, tray)
     rig.fasten("board_spacers_fix", tray, rig.add(board_spacers()))
     for st in battery_straps():
         rig.fasten(f"{st.label}_fix", tray, rig.add(st))
+    ib = rig.add(imu_bracket())
+    rig.fasten("imu_bracket_fix", tray, ib)
+    rk = rig.add(bus_rack())
+    rig.fasten("bus_rack_fix", tray, rk)
     for name, (size, _, (x, y), z) in ELEC.items():
         box = _box(x - size[0] / 2, x + size[0] / 2, y - size[1] / 2, y + size[1] / 2, z, z + size[2])
-        rig.fasten(f"{name}_mount", tray, rig.add(_tag(box, name, H.C_ELEC)))
+        if name == "compute":                             # nothing under its board at the corner holes (NVIDIA's STEP): room for the spacers
+            for hx, hy in COMPUTE_HOLES:
+                box -= _cyl(2.7, 4.9, (hx, hy, z + 2.45), "z")
+        parent = ib if name == "imu" else bpl if name in BUS_PANEL else rk if name in BUS_TRAY or name in HUBS else tray
+        rig.fasten(f"{name}_mount", parent, rig.add(_tag(box, name, H.C_ELEC)))
     import converter_bracket as CB, relay_mount as RM
     br = rig.add(CB.bracket())                            # inside the front of the chest; screwed to the front wall
     rig.fasten("converter_bracket_fix", torso, br)
@@ -1390,7 +1648,10 @@ def part_entry(p):
     return e, kg, "aluminium"
 
 
-BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19)}
+BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19),
+          "power_board": ("Power board (custom: main fuse, pre-charge and its sequencer, 7 fused feeds (two to the leg board), brake switch, 12 V and 6 V converters, computer converter)", PB_KG),
+          "leg_board": ("Leg power board (custom: 2 inputs, 11 MINI 58 V fused feeds, TVS)", LB_KG),
+          "brake_resistor": ("Brake resistor, 1.0 ohm 100 W aluminium-housed (Arcol HS100 1R J class), on an aluminium plate", BR_KG)}
 
 
 def allowance(rig):

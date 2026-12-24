@@ -40,6 +40,17 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
   Scripts: `tools/streamlined_checks/` (`cad run mountparts.py` and `bearingparts.py`, then `CASES=out_mounts python3 fe.py` and
   `CASES=out_bearing python3 fe.py`).
 
+## Battery and power rules (owner, 23 Dec 2026)
+- **Battery charge limit: 48.0 V (4.0 V a cell).** Set the charger to this. The 12S P50B pack is 50.4 V when full, but above 48 V the
+  X10-200 sheet's note 2 limits the knee to its rated 74 rpm (7.75 rad/s), and S3a's knees reach 8.3 to 8.6 rad/s.
+- **Until the cells' resistance is measured, don't walk below about 42 V when the battery is cold or aged.**
+- A brake resistor (1.0 Ω since 23 Dec, was 1.2 Ω; switched on at 52 V, on the motor side of the relay) and a pre-charge sequencer are on the power board.
+  Their values are in `POWER_BOARD.md`. The brake resistor (owner, 23 Dec, option A) is an Arcol HS100 1R J class on a 170 × 120 mm
+  aluminium plate outside the back panel, 0.27 kg with the plate (the smallest plate passing the five-stop 2× rule); its 1 s overload rating is in Arcol's datasheet only (not read).
+- Layout C (owner, 23 Dec): the computer turned, plugs to +y with right-angle plugs; three bus adapters on the lower back panel and
+  three plus the hubs on a rack on the tray (`CAD_OPEN_ITEMS.md` §5). Estimate 45.3 kg, knee 1.532x.
+- Source: the electrical model, `tools/electrical/README.md`, "Results in short".
+
 ## Still open
 1. Ankle push-off torque needs a cap at 52.5 N.m per crank motor (kept from the earlier half-of-105 figure, about 44 % of the X8-120's 120 N.m peak): both ankle motors stalled together overload the shin (0.9x). The ring pin holes are done.
    Analysed 21 Dec in `CAD_OPEN_ITEMS.md` with the knee margin and the finger drive: software cap chosen, `train.py --real-motors --ankle-crank-cap-nm 52.5`.
@@ -49,7 +60,13 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
 4. Pulleys are plain cylinders (no teeth), no belt tensioners, sharp inner corners where a cutter needs a radius. **Cable paths:** drawn 22 Dec
    as routes with their slack at every joint (`cad/templates/streamlined_cables.py`, see `ASSEMBLY.md`); clips and clearance are fitted on the first robot.
    **Covers, battery straps, board screws:** drawn 22 Dec (`ASSEMBLY.md`, "Still open"). Estimate 44.9 kg (45.3 before), knee 1.563x.
-5. The STS3032 needs 6 V, the wrist servos 12 V. Neither converter is chosen or in the CAD (the wiring plan sizes them). The sizing check has no fingertip load case.
+   **Power board:** defined and drawn 23 Dec (`POWER_BOARD.md`, `CAD_OPEN_ITEMS.md` §5). Estimate 45.2 kg, knee 1.545x. The waist's 14 cables
+   do not fit a coil round the waist motor (`tools/streamlined_checks/waist_coil.py`). **Revised 23 Dec (owner):** a leg power board in
+   the pelvis, fed by two 12 AWG pairs through a printed cable drum round the waist motor (full ±150°); 5 cables cross the waist.
+   **Decided 23 Dec (owner):** the torso's lower corners and the waist frame are trimmed where they came down onto the drum in a combined
+   lean (up to 18.7 mm at the torso's worst corner), so every pose stays with at least 2 mm; strength rechecked (`CAD_OPEN_ITEMS.md` §5).
+   Brake resistor, pre-charge sequencer, bus adapter and hub holes: 23 Dec. Estimate 45.25 kg with the leg board, drum, trim and NVIDIA's computer; knee 1.542x. The computer: NVIDIA's holes (92 × 58 mm, M2.5), size and mass are drawn (owner's downloads, 23 Dec); its converter is proposed (Mean Well RSDW40G-12, 12 V); its plugs' and fan's room is open (`CAD_OPEN_ITEMS.md` §5).
+5. Converters, on the power board (changed 23 Dec, owner, from the electrical round 2; proposals; the Bel datasheet is read, the others asked for): 12 V Bel UIQ48T20120 (18-75 V in, 20 A; its datasheet, saved 23 Dec, confirms a non-latching hiccup current limit at 22-28 A, retry every 500 ms, UVLO on 17.2 V / off 15.5 V typical, turn-on 100-130 ms, so the stall-onset option 1 condition is met), 6 V Pololu D24V150F6 (15 A), computer Mean Well RSDW40G-12 (12 V, 40 W). **Servo stall rule for theseus:** a finger over 0.8 A for 0.3 s eases to 30 % torque, a wrist or neck servo over 3.0 A for 0.3 s to 40 % (`POWER_BOARD.md`). Everything blocked at once is a fault (owner, 23 Dec): the rule, the 12 V brick's own current limit (it must recover by itself, not latch: to confirm from the datasheet; fallback the Delta backup or a standing torque limit), and **theseus re-homing the 12 V servos after a dropout**. The legs, the stop circuit and the computer are on other supplies and keep running. The sizing check has no fingertip load case.
 6. Neck bracket: 3.0x at servo stall and 3.3x for a 100 N knock from the front. For a knock from the side the plate is at about 2x, but the model
    peaks far higher in two points where the servo stand-in is bonded on; not resolved. Printed palm: 10x or better with 2 kg at 2 g.
 7. Walking: see below.

@@ -275,7 +275,7 @@ Branch `claude/build-open-items`. All in `cad/templates/streamlined.py` unless n
 |---|---|---|
 | `cover_shank_*` | Shin cover: PA12 printed solid, 2 mm, over the open front of the carbon channel, 1.5 mm clear of it all round. 4 x M3 x 8 into rivet nuts in the channel's flanges | 0.04 kg each (allowance was 0.25) |
 | `battery_strap_rear/front` | 20 mm hook-and-loop webbing, 1.2 mm, round battery and tray at x = -27 / +27, through slots at \|y\| 84.4-86.4 (inside the torso's rails at \|y\| > 87.5) and over the tray under the boards | 0.01 kg each |
-| `board_spacers` | 8 nylon spacers, 6 x 3 mm, under the computer and the bus adapters' carrier plate. Countersunk M3 x 10 from under the tray, nut on the board | 0.007 kg |
+| `board_spacers` | 8 nylon spacers, 6 x 3 mm, under the computer and the bus adapters' carrier plate. Countersunk M3 x 10 from under the tray for the computer (nut on the board); countersunk M2.5 x 22 through the corner adapters for the bus board (23 Dec, §5) | 0.007 kg |
 
 Why the tray moved: the battery was 0.8 mm above the waist frame and 0.1 mm under the tray, and the computer is 2.7 mm under the
 shoulder motors, so a strap had no way round. The old slots (|y| 87-90) sat over the torso's lower rails. Now `TRAY_Z` is 1001.9
@@ -291,3 +291,187 @@ the robot). Lines from kokalos, feeds and wire sizes ours. Each crossing: radius
 diameter; slack = radius x range x 1.2; hip yaw twists along the thigh (100 mm free of 162). 47 cables, 33.6 m to order, 1.62 kg of
 wire, inside the 10 % allowance for fasteners, bearings and wiring. The waist's turning joint carries 14 cables with 0.29 m of coil each:
 room not checked. Decided 23 Dec (owner): keep the central board; check the coil room when the power board is placed, and switch to a leg power board in the pelvis (leaves 4) if it does not fit.
+
+## 5. Power board, waist cables, board holes, cables and clips, knee recount (23 Dec 2026)
+
+Branch `claude/build-round-2`, the second build round. Everything here is a proposal; nothing is bought or built.
+
+**Power board** (`cad/templates/streamlined.py` `PB_*`, `power_board()`; circuit in `POWER_BOARD.md`):
+- A custom board, defined by us: main fuse, pre-charge, the 16 fused feeds of the #40 feed table, brake switch, TVS, and the converters
+  (12 V Bel UIQ48T20120 and 6 V Pololu D24V150F6 since 23 Dec, were SQE48T20120 and D42V110F6; computer converter Mean Well RSDW40G-12).
+- 176 × 90 mm. It stands upright inside the back panel on five M3 × 6 screws into heat-set inserts in printed bosses, and comes off
+  with the panel. 0.25 kg allowed (0.22 kg once the leg board took nine of its fuses, 0.26 kg with the 12 V quarter brick).
+- No clashes at 25 poses. Closest parts: the computer 1.2 mm, the shoulder motors 2.4 mm.
+- Assembly: a new bench step, "Screw the power board into the back panel"; `check.py` 121 moves, 0 blocked; `access.py` 0 blocked
+  screws.
+- Mass: estimate 44.9 to 45.2 kg; drawn 41.29 to 41.54 kg. With the brake resistor: 45.3 kg, drawn 41.58 kg. With the leg board and the
+  cable drum: 45.4 kg, drawn 41.71 kg, 250 parts. With the torso trim, NVIDIA's computer (0.175 kg, was 0.35 allowed) and the 12 V
+  quarter brick (power board 0.26 kg): **45.25 kg**, 250 parts; knee 1.542x (1.495x with the screws above the knee counted twice).
+- Owner's decisions from the electrical model (23 Dec), in `POWER_BOARD.md`: a 1.0 Ω (was 1.2 Ω), 50 W brake resistor switched at 52 V, outside the
+  back panel (rating pending an S3a fall trace); a pre-charge sequencer; charge to 48.0 V at most; no walking below about 42 V when the
+  battery is cold or aged.
+- Checks after the sim rebuild (246 parts, 41.539 kg; the same 3 touching pairs as main), against main's model:
+
+  | Check | This branch | Main |
+  |---|---|---|
+  | Walker (knossos 194cff1, six weights 46.0-47.2 kg) | walk 6/6, pushes 19/24 (79 %) | 6/6, 18/24 |
+  | S2 sim2sim | 9/9 walk, 8.93-9.38 m | 9/9 |
+  | S3a sim2sim | 9/9 walk, 9.66-10.08 m | 9/9, about 10.07 m |
+  | Stand test | all pass, peak 16.1 / 170 N.m | |
+  | `pytest sim/tests` | 33 passed | |
+  | Consistency, default and `--local-models` | 0 new, 0 stale | |
+
+- Checks again with the leg board, drum and brake resistor (sim rebuilt: 250 parts, 41.708 kg, the same 3 touching pairs):
+  walker 6/6 and pushes 18/24 (75 %); S2 9/9, 8.91-9.36 m; S3a 9/9, 9.65-10.06 m; stand all pass (peak 16.2 / 170 N.m); 33 sim
+  tests pass; consistency 0 new, 0 stale (default and `--local-models`); validate OK; assembly 125 moves and 0 blocked screws.
+  The 25-pose clash check passes except `lean_corner` (the drum: see the waist below).
+- Training mass: keep 46.3 kg. The estimate is now 45.25 kg (45.4 with the leg board and drum before the computer's real mass), which leaves 1.05 kg of margin. Earlier, at an estimate of 45.2 kg, so 46.3 still leaves 1.1 kg of margin, and the walker passes at every weight
+  from 46.0 to 47.2 kg.
+
+**Waist coil room** (the owner's check, 23 Dec; `tools/streamlined_checks/waist_coil.py`). With the board placed, the room round the
+waist motor is a band 54.5 mm tall (z 753 to 807.5), from the motor's cup (r 46 with 2 mm clear) to the pelvis's sides (r 64.5).
+
+| Cables crossing the waist | Wires | Layers | Clock spring in the room | For ±150° |
+|---|---|---|---|---|
+| Central board (owner, 23 Dec): 14 cables | 25, 108 mm side by side | 3 (12.9 mm) | **43°** | outer wall at r 104 mm, 1.06 m loop: wider than the body |
+| Leg board in the pelvis, one 10 AWG pair | 5, 24.5 mm | 1 (5.5 mm) | 101° | r 80 mm, 1.25 m; 10 AWG bends too tight round the motor (46 < 55 mm) |
+| Leg board in the pelvis, two 12 AWG pairs | 7, 31.9 mm | 1 (4.6 mm) | 120° | r 78 mm, 1.34 m loop |
+
+A rolling loop needs 92 mm or more between hub and wall; the room has 18.5. **The 14 cables do not fit.** The board has not been
+switched. That needs the owner's go.
+
+**Decision: revised 23 Dec.** The central board (the owner's choice of 23 Dec) failed this check. The owner then chose option 1 of the
+three put to them: **a leg power board in the pelvis, fed by two 12 AWG pairs, plus a printed cable drum round the waist motor**, keeping
+the full ±150°. (The other two options were a pelvis board with waist yaw limited to about ±60°, and the central board with about ±20°.)
+
+Drawn (`streamlined.py` `LB_*`, `leg_board()`, `DRUM_*`, `cable_drum()`, `drum_hub()`; circuit in `POWER_BOARD.md`):
+- Leg board on the back of the pelvis: 11 fused feeds (both legs and the waist turning motor), two 12 AWG supply pairs from the central
+  board, fused 30 A each there. 0.10 kg. The central board keeps 7 feeds.
+- 5 cables cross the waist turn (two 12 AWG pairs and three CAN pairs: the two leg lines and the waist line's last cable): 7 wires,
+  31.9 mm side by side, one layer. (The owner's note said 4; it is 5, the same 7 wires as the check above.)
+- Drum: hub sleeve r 46.5 (turns with the waist bracket), wall inside r 79 (fixed to the motor's cup), floor z 758 to 760.5, wall top
+  z 793.5. Loop 1.40 m: 324° of turn for the 300° needed (`waist_coil.py`). Tightest bend 46.5 mm, at least 10 × 4.6 mm everywhere.
+- The routes now run the leg feeds from the leg board, and every cable across the waist turn carries the drum's 1.40 m loop
+  (`streamlined_cables.py` `DRUM_*`, `LEG_*`).
+
+Checked in the CAD (`cad model interference`, 25 poses and a grid of waist pitch -30 to 40, roll 0 to 30, yaw 0 / 90 / ±150):
+- The leg board: clear at every pose.
+- The drum: clear at every yaw, at full pitch alone (-30° and 40°) and at full roll alone (±30°).
+- **Before the trim it clashed at the combined forward-and-side lean:** the torso's lower edge (and at the very end the waist ring) came down into the
+  drum's wall. Pitch 30° with roll 30°: 47 mm³. 35° with 25°: 67 mm³. 38° with 20°: 40 mm³. 40° with 30° (the `lean_corner` pose):
+  594 mm³. Clear: roll up to 25° at 30° of pitch, 20° at 35°, 15° at 38 to 40°.
+- The wall cannot be lower: the band needs 31.9 mm and the floor already lies on the cup's foot.
+
+**Decided 23 Dec (owner): trim the torso and the waist frame where they come down onto the drum.** Every pose stays; no joint or
+combined-lean limit. (The other options were a combined-lean limit in software and thinner bus cable.) Drawn: `streamlined.py`
+`DRUM_CLEAR`, `DRUM_TRIM`, `drum_room()`, `drum_trim()`; the poses from `tools/streamlined_checks/drum_trim.py`.
+- How: at each waist pitch and roll of the limits, in 5° steps, the drum's outside and top grown by 2.5 mm (`DRUM_CLEAR`) are cut from the
+  torso and the waist frame (ring b is cut out of the frame afterwards, so it is trimmed too). 26 of the 195 poses cut: pitch 25° to 40°
+  with roll 15° to 30° each way, and pitch -25° to -30° with roll 25° to 30°. Yaw does not matter: the drum is round about its axis.
+- What it takes off: the torso 6.9 cm³ at its four lower corners, **up to 18.7 mm high at the worst corner** (more than the "about 10 mm"
+  expected). The waist frame 0.8 cm³ and ring b 0.9 cm³, off the bottom of the hoops at the front, up to 10.1 mm. The back panel: nothing.
+- Clearance: the drum's wall grown by 2.0 mm and by 2.4 mm in the CAD (`DRUM_CHECK_MM`): no part touches it at any of 339 poses (the full
+  pitch × roll grid at yaw 0, and every corner with pitch 25° or more and roll 20° or more at yaw ±90° and ±150°). Grown by 2.6 mm, only
+  the torso's corner (38 mm³) and ring b (9 mm³) touch it, both at pitch 40° with roll 30° (`lean_corner`). **Smallest gap: 2.4 to 2.6 mm.**
+- The waist cable count is 5 (two 12 AWG pairs and three CAN pairs, 7 wires), as above.
+
+Strength, before and after the trim (same scripts, same loads):
+
+| Part | Test | Before | After |
+|---|---|---|---|
+| Waist frame and ring b (`ringparts.py`) | both lean motors at peak, lean / roll | 1.9x / 2.1x | 2.0x / 2.3x |
+| Waist frame and ring b, ring b screwed on (`strapparts.py`) | lean / roll | 1.7x / 1.9x | 1.7x / 1.6x: the peak is on the same face before and after, the held screw pad at x 69.3, z 954, 80 mm above the trim: mesh, not the trim |
+| Waist frame, a knock from behind (`fallparts.py`) | 1 kN | 24x | 24x |
+| Torso, back panel screwed on (`second.py`, fTetWild + CalculiX, peak node) | full reach / peak sideways / peak forward | 6.0x / 2.08x / 4.2x | 5.0x / 1.72x / 3.7x |
+| Torso, closed shell (`second.py`) | same | 5.9x / 2.02x / 6.7x | 4.7x / 1.61x / 3.5x |
+| Torso, back panel off (`strapparts.py`, the usual mesher) | same | 2.3x / 0.8x / 1.0x | 2.3x / 0.8x / 1.0x (this test has no panel: as before) |
+
+The printed torso keeps above 1.5x everywhere; its forward-lean peak is now at the trimmed front corner (x 69, z 876). The ring holds 2x
+on its own test. Torso material PA12-CF at 50 MPa, aluminium 7075-T6 at 503 MPa.
+
+**Board holes** (item 3). From the makers' files: ODrive's datasheet page, and Adafruit's STEP of the 5997 hub
+(`vendor/adafruit/`, downloaded 23 Dec with the owner's yes; not in git).
+
+| Board | Pattern (maker) | How it is held (drawn in `streamlined.py`: `BUS_AT`, `BUS_HOLES`, `HUB_HOLES`) |
+|---|---|---|
+| Bus adapters, 6 (ODrive USB-CAN, 36.14 × 40.16 × 13.65 mm cased) | 25 × 32 mm, M2.5 | 3 × 2 on a 1.5 mm carbon carrier plate over the tray windows, long side along y, centres x 0, ±36.14 and y 26.92, 67.08. The six fill 108.4 × 80.3 mm, so no screw fits between them: the plate's four tray screws are the corner adapters' outer holes, at x ±48.64, y 10.92 and 83.08 (they were at x ±48, y 11 and 83). M2.5 × 22 countersunk from under the tray, through the tray (2.3 mm), spacer (3), plate (1.5) and adapter (13.65), with a thin nut on top. The other 20 holes hold each adapter to the plate (M2.5 × 18, nut under the plate) |
+| USB hubs, 2 (Adafruit 5997, 20.32 × 31.59 mm) | 15.24 × 25.4 mm, holes 2.5 mm, 2.54 mm in from the board's edges | On a 3 mm printed deck over the adapters, hub centres x ±30, y 47, M2.5 × 6 into heat-set inserts. The deck is held by four M2.5 × 22 through the middle adapters' holes. The deck is not drawn; the hubs stay inside the drawn bus board box |
+| Power board (ours) | 5 × M3, see `POWER_BOARD.md` | drawn |
+| Computer (NVIDIA Jetson Orin Nano developer kit) | Carrier 100 × 79 × 1.57 mm; four 2.75 mm corner holes (M2.5) on **92 × 58 mm**, 4 mm in from the side edges, 17 mm from the I/O edge, 4 mm from the far edge; a second pair at 86 mm gives the older 86 × 58 pattern. Kit 103.0 × 90.9 × 34.8 mm with its fan heatsink, 4.9 mm of it under the board; 0.175 kg. Source: NVIDIA's STEP `P3766-P3768SKU4-P3767ENVELOPE.stp` (zip sha256 9f00ff9b…fe1c), checked against the carrier spec SP-11324-001 v1.3, ch. 4 p29 (100.00 × 79.00 mm, 16.70 mm above and 4.30 mm below the board) and p30 (kit 103.00 × 90.50 × 34.77 mm; the STEP's 90.9 is to its plugs' faces) | Drawn: `COMPUTE_HOLES` (x ±46, y -68.11 and -10.11), `COMPUTE_SPACER` 8 mm, M2.5 × 14 countersunk from under the tray; box 103 × 90.9 × 34.8, I/O edge toward -y. **Open: cable room and air** (below) |
+
+**Computer: cable room and air (checked 23 Dec, open).** The kit's I/O edge (DC jack, four USB-A in two stacks, Ethernet, USB-C) is one of
+its 103 mm sides, so in the tray it faces either the torso's right side wall (0.5 mm away, as drawn) or the bus adapters (about 3 mm): no
+plug fits either way. Its fan draws air from above, and the right shoulder pitch motor is 2.7 mm over the kit's top. The camera ribbons
+(two CSI on the far short side) and the 40-pin header (the other short side) have room. Options are with the owner (put to the coordinator
+23 Dec): power through the carrier's back-power header and a side-wall window for right-angle USB plugs; a compact carrier for the module;
+or moving the bus adapters and hubs upright onto the back panel.
+
+**Decided 23 Dec (owner): layout C, with the bus adapters split (option 1).** Drawn and the default in `streamlined.py` (the switch is
+gone). Checked against every part at 25 poses and over the waist's 338-pose lean grid (no clash with any new part), and the assembly
+order, screw access and clash checks:
+- The kit turns 180° so its I/O edge faces +y, centred at y 0 and 2.5 mm back (x -54..49), clear of the relay coil converter's bracket
+  (1.4 mm). Its holes move with it (x -48.5 and 43.5, y -31.44 and 26.56); the tray's front windows stop 7 mm shorter so the front holes
+  are in solid plate.
+- **Plug room:** 42 mm from the I/O edge (y 45.5) to the rails (y 87.4), z 1012-1042.6, clear once the adapters leave. Right-angle plugs
+  fit with about 20 mm for the cable's bend; straight USB-A (about 38 mm body plus the bend) does not, so right-angle plugs are required
+  (parts and wiring lists).
+- **Fan:** its intake area (78 × 45 mm, x -43.6..34.3, y -35..10) is now wholly between the shoulder motors (their inner faces at y ±37.5),
+  so the 2.7 mm gap under the right one is gone. Above it the nearest part is the relay mount, 12.4 mm up over x 11..34; elsewhere open
+  to the neck motor. Open area round the intake at 12.4 mm: about 3,050 mm² (its 246 mm edge × 12.4), against its own 3,500 mm².
+- **Exhaust (the heatsink's sides):** front 21 mm to the front wall (1.4 mm only under the bracket, y 4..44 above z 1039); back 4.4 mm
+  to the power board's low parts; the +y side is the plug edge; the -y side faces the space the adapters may take (option 1 of the
+  coordinator's note), now the tray adapters, 9 mm away. Which sides NVIDIA's heatsink blows out of is not in the spec: on the bench
+  check list below.
+- **IMU:** off the fan, upright on a printed L-bracket (`imu_bracket`, 4 mm walls, heat-set inserts) at the tray's front right corner
+  (x 56..66, y -82..-52, z 1010-1040), 2 × countersunk M3 × 6 up through the tray and 2 × M2.5 × 12 through the IMU. Both clear of every part.
+- **The bus adapters, split (owner, option 1).** ODrive's datasheet page gives 36.14 × 40.16 × 13.65 mm, 11.8 g, holes 25 × 32 mm M2.5,
+  USB-C at one end and CAN (JST-GH 4-pin, 4-way screw terminal) at the other (its pictures); its CAD is an OnShape publication, no STEP.
+  - Three (can0 left leg, can1 right leg, can2 waist) stand upright on a 3 mm printed plate (`bus_plate`) on four bosses of the lower
+    back panel, below the power board: x -63..-49.4, y -54.5..54.5, z 917-957, USB-C up, CAN down toward the waist. 11 mm of plug
+    room each end. The battery passes 11 mm under them, so it comes out to fit or reach them (assembly guide).
+  - Three (can3, can4 and the spare can5) stand in the grooves of a printed rack (`bus_rack`) on the tray, x -44..-4, y -87..-45.6,
+    z 1006-1042, tied in with two cable ties; USB-C back, CAN forward. The two USB hubs lie flat on the rack in front of them (x 10.5..42).
+  - The servo bus board (not drawn) has its space at the tray's front left corner, x 54.5..70, y 50..87, z 1004-1046 (checked clear).
+  - Each bus line's cable now starts at its own adapter (`streamlined_cables.py` `LINE_START`): CAN pair 11.1 m, was 11.3.
+
+Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before printing the plate and rack.
+
+**Bench check list (layout C):**
+- Which sides the computer's heatsink blows out of (front 21 mm, back 4.4 mm, -y toward the tray adapters 9 mm, +y the plug edge), and
+  its temperature in the closed torso under a full load.
+- The fan's intake with the relay mount 12.4 mm above it: the computer's own temperature report at full load.
+- The right-angle plugs' fit at the I/O edge with the back closed.
+- The panel adapters' cables with the battery back in.
+
+**Cables and clips** (`streamlined_cables.py` `bill()`, on the Build page's connection plan). The rule (ours): a nylon P-clip on M3 each
+side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(Σ OD² / 0.6).
+
+| Item | Count |
+|---|---|
+| Wire to order (with 10 % spare) | 12 AWG 19.6 m, 14 AWG 4.7 m (with the brake resistor's pair), 16 AWG 0.2 m, 18 AWG 3.6 m |
+| Bus cable | CAN pair 11.1 m (each of the three pairs across the waist carries the drum's 1.40 m loop) |
+| Servo cable | 3-core 7.0 m |
+| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 14, 19.1 mm 4 |
+| Cable ties | 82 |
+| Y splices | 7 |
+
+With the leg board and the drum (revised 23 Dec): 49 cables, 32.4 m to order, 1.39 kg of wire. Before (central board): 47 cables,
+33.8 m, 1.64 kg; the waist then needed six 31.8 mm P-clips for its 28 mm bundle.
+
+**Knee recount with the assembly fasteners.** The assembly guide draws 658 screws: 1.23 kg of steel, counted from `screws.json`, 0.97 kg
+of it above the knee.
+
+| Case | Knee | Set by |
+|---|---|---|
+| With the trim, NVIDIA's computer and the 12 V quarter brick (23 Dec, last) | **1.542x** | single leg, knee 30°, centre of pressure at the heel |
+| +0.98 kg in the torso (double counted), same model | 1.495x, under 1.5x | same |
+| With the leg board, drum and brake resistor (23 Dec, revised) | 1.534x | single leg, knee 30°, centre of pressure at the heel |
+| +0.98 kg in the torso (double counted), same model | **1.489x, under 1.5x** | same |
+| As it is, with the power board only (first commit) | 1.545x | same |
+| Each drawn screw at its own part, taken out of the 10 % allowance (no double count) | **1.545x** | same |
+| +0.5 kg in the torso (the 22 Dec notes' assembly case) | 1.521x | same |
+| +0.97 kg in the torso: every screw above the knee on top of the allowance (double counted) | **1.499x, under 1.5x** | same |
+
+It is near the expected 1.55x and above 1.5x, as long as the screws stay inside the 10 % allowance (3.67 kg). The screws take 1.23 kg
+of it (1.25 kg with the leg board and drum) and the wire 1.64 kg (1.39 kg now), which leaves about 1 kg for nuts, inserts, plugs, clips and the parts not yet drawn. **Flag:** if those come
+to more, the knee falls under 1.5x. Weigh the hardware as it arrives.

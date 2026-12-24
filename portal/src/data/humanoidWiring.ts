@@ -20,6 +20,7 @@ export const SOURCES = {
   kokalos: { label: 'kokalos motor table', url: 'https://github.com/rj2910/kokalos/blob/main/tools/gen_ros2_control.py' },
   kokalosIf: { label: 'kokalos timeouts and stop lease', url: 'https://github.com/rj2910/kokalos/blob/main/docs/interface.md' },
   cad: { label: 'Cable routes in the CAD', url: 'https://github.com/rj2910/Daedalus/blob/main/cad/templates/streamlined_cables.py' },
+  board: { label: 'Power board', url: 'https://github.com/rj2910/Daedalus/blob/main/handoff/streamlined/POWER_BOARD.md' },
 } as const
 export type Source = keyof typeof SOURCES
 
@@ -55,7 +56,7 @@ export const RULES: Fact[] = [
 
 // Motor bus lines: which motor is on which line, from kokalos. Timing: one command and its reply take 222-270 µs at 1 Mbit/s (kokalos README).
 export const BUS: Fact[] = [
-  { text: 'Five motor lines and a spare, each at 1 Mbit/s: can0 left leg, can1 right leg, can2 waist, can3 left arm, can4 right arm, can5 spare. Linux sees each USB adapter as can0 to can5.', status: 'checked', by: 'kokalos motor table and README', source: 'kokalos' },
+  { text: 'Five motor lines and a spare, each at 1 Mbit/s: can0 left leg, can1 right leg, can2 waist, can3 left arm, can4 right arm, can5 spare. Linux sees each USB adapter as can0 to can5. Every plug into the computer is right-angle (layout C, 23 Dec): its plug edge has 42 mm of room.', status: 'checked', by: 'kokalos motor table and README', source: 'kokalos' },
   { text: 'The robot updates every motor 500 times a second (a 2 ms cycle). 1 kHz does not fit: a leg line needs 1.33 to 1.62 ms per cycle.', status: 'checked', by: 'kokalos README; theseus runs it at 500 Hz', source: 'kokalos' },
   { text: 'At 500 Hz a leg line is 67 to 81 % busy, an arm line 45 to 54 %, the waist 33 to 41 %. At the top of that range a leg line is over the 75 % we aimed for: measure the real time per motor on the bench, and move the hip turn motor to the spare line if a leg line runs late.', status: 'checked', by: 'kokalos bus-load figures (its plugin warns above 75 %); the remedy is our proposal', source: 'kokalos' },
   { text: 'Each line is a chain: adapter, then the motors in number order (the waist line runs a, b, then the waist turn motor, so it crosses the waist once), through each motor’s IN and OUT ports, with 120 Ω at both ends. On the X8, X6 and X4 the bus is in the power plug, so the harness joins the bus pair from the chain and the power pair from its feed in one XT30 (2+2).', status: 'proposal', by: 'chain order and harness: ours; IN/OUT ports from the parameter sheets', source: 'manual' },
@@ -64,13 +65,13 @@ export const LINES = cables.lines
 
 // Power distribution from the battery. Feeds, wire sizes and fuses: our proposal (humanoidCables.json FEEDS).
 export const POWER: Fact[] = [
-  { text: 'Battery (XT90-S) → main fuse 50 A, 58 V DC, next to the battery → two branches.', status: 'proposal', by: 'fuse and plug from the parts list' },
+  { text: 'Battery (XT90-S) → the power board inside the back panel: main fuse 50 A, 58 V DC, on the board → two branches. The board is a custom one, defined and drawn by us (handoff/streamlined/POWER_BOARD.md): 176 × 90 mm, 0.26 kg allowed, on five M3 screws into the panel.', status: 'proposal', by: 'fuse and plug from the parts list; the board is ours, placed in the CAD and checked for clashes at 25 poses', source: 'board' },
   { text: 'Always on, before the relay: the computer’s own 19 V converter (fused 3 A), the relay coil’s 12 V supply (fused 2 A), and the 5 V hub supply if it is needed. The computer and the bus adapters keep running when the motors are cut, and record what happened.', status: 'proposal', by: 'ours; coil supply from the parts list' },
-  { text: 'Through the motor relay (contactor, 100 A): a resistor charges the 1000 µF, 100 V capacitor before the relay closes; then the power board. It carries one fuse per feed (table below), the 12 V and 6 V servo converters, a brake resistor that switches in above about 52 V, and a surge clamp (TVS).', status: 'proposal', by: 'ours; capacitor from the maker’s manual' },
-  { text: 'Sixteen motor feeds: each X10-200 and RH-25 and each hip turn X8 on its own; the ankle, waist and shoulder pairs and the X4 pairs share a feed that splits at a crimped Y next to the motors. No motor carries another’s current: the sheets do not rate the OUT plugs for it.', status: 'proposal', by: 'ours, after the maker’s advice to feed strong motors directly' },
+  { text: 'Through the motor relay (contactor, 100 A, in the chest) and back to the board: a pre-charge relay and a 47 Ω resistor charge the 1000 µF, 100 V capacitor first; a small sequencer closes the main relay only once the motor line is at 95 % of the battery voltage, and the stop button cuts both coils directly. Then one fuse per feed (table below), the 12 V converter (Bel SQE48T20120, 12 V 20 A) with the 6 V module after it (Pololu D42V110F6, 6 V 11 A), a brake switch that puts a 1.0 Ω resistor (outside the back panel) across the motor line above 52 V, run from the motor line itself so it works after a stop, and a surge clamp (TVS).', status: 'proposal', by: 'ours, after the owner’s decisions of 23 Dec from the electrical model; capacitor from the maker’s manual; converter figures from the Pololu page and Bel’s datasheet', source: 'board' },
+  { text: 'Sixteen motor feeds, eleven of them from the leg power board in the pelvis (both legs and the waist turning motor) and five from the torso’s board: each X10-200 and RH-25 and each hip turn X8 on its own; the ankle, waist and shoulder pairs and the X4 pairs share a feed that splits at a crimped Y next to the motors. No motor carries another’s current: the sheets do not rate the OUT plugs for it.', status: 'proposal', by: 'ours, after the maker’s advice to feed strong motors directly' },
   { text: 'Each fuse is below what its wire carries and near the feed’s rated input current (rated output power ÷ efficiency ÷ 43.2 V: an X10-200 about 13.5 A, an X8-120 about 17 A, an X6-60 about 10 A, an X4-36-L about 4 A). A pair gets less than twice that: its two motors seldom work hard together. The fuses add up to far more than the 50 A main fuse for the same reason: measure the robot’s real peak on the bench.', status: 'proposal', by: 'rated power and efficiency from the parameter sheets; the sizes are ours' },
 ]
-export const FEEDS = cables.cables.filter(c => c.kind === 'power')
+export const FEEDS = cables.cables.filter(c => c.kind === 'power' || c.kind === 'supply')
 
 // The stop path: a hardware stop that cuts motor power, and theseus's software stop that damps first.
 export const STOP: Fact[] = [
@@ -84,8 +85,9 @@ export const STOP: Fact[] = [
 
 // Cable routes through each joint, from the CAD.
 export const ROUTES = cables
+export const BILL = cables.bill
 export const ROUTE_FACTS: Fact[] = [
-  { text: `Every bus cable and power feed is drawn in the CAD as a centre line from the tray to its motor, joint by joint: ${cables.cables.length} cables, ${cables.total_order_m} m to order with 10 % spare, about ${cables.copper_kg} kg of wire. That is inside the 10 % the mass estimate allows for fasteners, bearings and wiring.`, status: 'checked', by: 'computed from the CAD’s joint positions, limits and motor sizes', source: 'cad' },
+  { text: `Every bus cable and power feed is drawn in the CAD as a centre line from the tray (bus) or the power board (feeds) to its motor, joint by joint: ${cables.cables.length} cables, ${cables.total_order_m} m to order with 10 % spare, about ${cables.copper_kg} kg of wire. That is inside the 10 % the mass estimate allows for fasteners, bearings and wiring.`, status: 'checked', by: 'computed from the CAD’s joint positions, limits and motor sizes', source: 'cad' },
   { text: 'Across a pitch or roll joint the cable passes the motor 6 mm outside its housing, or farther where the thickest wire needs it, and gets a loop of radius × range + 20 %. On the turning joints with large ranges (waist, upper arm, wrist, neck) it coils round the motor like a clock spring, sized the same way. Down the thigh it twists along the hip turn axis: 100 mm of free cable for its 90°.', status: 'proposal', by: 'the rules are ours; the radii, ranges and room come from the CAD' },
   { text: 'Bending radius at least 10 × the cable’s outside diameter for cable that moves, and at most 90° of twist per 100 mm. Check both against the sheet of the cable you buy (robot or drag-chain cable).', status: 'proposal', by: 'rule of thumb, not a maker’s figure' },
   { text: 'Clamp every cable on both sides of each joint, and within 50 mm of each plug. Only the loop between the clamps may move.', status: 'proposal', by: 'ours' },
@@ -102,46 +104,51 @@ export const PROPOSALS: Proposal[] = [
       'Use 12 lithium-ion cells in series (12S). Full, that is 50.4 V; on average about 43 V. Thirteen cells would reach 54.6 V, too close to the 55 V limit, with no room for braking power.',
       'One layer of twelve 21700 cells (12S1P, 6 across and 2 deep): 22 mm of cells, about 216 Wh and 1 kg built. Its space in the CAD is now 130 × 168 × 33 mm, under the tray, held by two hook-and-loop straps.',
       'An XT90-S plug, which stops the spark, on the main lead. A separate plug for charging and balancing.',
-      'A 12S lithium-ion balance charger. For everyday use, charge only to 4.1 V a cell (49.2 V).',
+      'A 12S lithium-ion balance charger, set to 48.0 V (4.0 V a cell) at most: the owner’s limit of 23 Dec, so that the knee motors stay within their sheet’s rule above 48 V.',
+      'Until the cells’ resistance is measured, do not walk below about 42 V when the battery is cold or aged.',
     ],
     check: 'One string of cells gives 60 A at most: measure the robot’s peak current on the bench before trusting it for jumps. Ask the pack maker for a 12S battery board of at least 50 A that never cuts charging on its own.',
   },
   {
-    open: 'The power board: not chosen or drawn yet',
+    open: 'The power board: defined and drawn 23 Dec; its circuit is not laid out or built',
     title: 'Power board',
     points: [
-      'Sixteen fused motor feeds and two converter feeds, as in the feed table, all fuses rated 58 V DC (Littelfuse MINI 58V in the parts list).',
-      'The brake resistor, its switch and the surge clamp on the same board.',
-      'Place: the bundle leaves the tray at the back, on the middle line, where the routes start. The board needs a place in the CAD there.',
+      'A custom board, as no bought one has all of it: main fuse, pre-charge with its sequencer, seven fused feeds (the arms, the shoulders, the waist pair and two 30 A pairs to the leg power board in the pelvis, which fuses the other eleven motor feeds) and two converter feeds (Littelfuse MINI 58V), the 12 V and 6 V converters, the computer converter, the brake switch and the surge clamp.',
+      'Upright inside the back panel, parts forward, 5 mm off it on five printed bosses with M3 heat-set inserts. It comes off with the panel. The feed routes start at its pads, on the middle line.',
+      'Checked in the CAD at 25 poses: no clashes. Closest: the computer 1.2 mm, the shoulder motors 2.4 mm, the torso 3.0 mm.',
     ],
-    check: 'Check each fuse against its wire once the cable is bought, and the board against its place in the torso.',
+    check: 'Lay the board out and check its heat (about 18 W in use) in the closed torso. Check each fuse against its wire once the cable is bought.',
   },
   {
-    open: 'Decided 23 Dec (owner): keep the central power board, so fourteen cables cross the waist’s turning joint (±150°). Its coil room is not checked yet',
+    open: 'Revised 23 Dec (owner): a leg power board in the pelvis and a cable drum; the torso trimmed to clear it',
     title: 'The leg cables at the waist',
     points: [
-      'All ten leg feeds, both leg bus lines and the waist turn motor’s own feed and bus cross the waist’s turning joint. Each needs about 290 mm of loop coiled round the waist motor (radius 46 mm), and the waist’s pitch and roll add 60 to 70 mm more.',
-      'The fallback: a small leg power board in the pelvis, fed by one 10 AWG pair. Then only that pair and the two leg bus lines cross the waist.',
+      'First plan (owner, 23 Dec): keep one power board in the torso, so all ten leg feeds, both leg bus lines and the waist turning motor’s feed and bus cross the waist’s turning joint (±150°): 25 wires, 108 mm side by side. Checked in the CAD: a coil round the waist motor turns only about 43° of the 300° needed.',
+      'Revised 23 Dec (owner): a leg power board on the back of the pelvis feeds both legs and the waist turning motor (11 fuses). The torso’s board feeds it through two 12 AWG pairs, fused 30 A each. Now 5 cables cross the waist turn: the two pairs and three bus pairs, 7 wires, 31.9 mm side by side.',
+      'They cross in a printed cable drum round the waist motor, wound as a clock spring: hub radius 46.5 mm (turning with the waist), wall radius 79 mm (fixed), 1.40 m of loop. That turns 324° for the 300° needed, and no wire bends tighter than 10 × its diameter.',
+      'Checked in the CAD: clear at every waist turn, at full forward and back lean and at full side lean. Where the torso’s lower corners and the waist frame came down onto the drum’s wall in a far forward-and-side lean, they are trimmed (owner, 23 Dec), so every pose keeps at least 2 mm.',
     ],
-    check: 'When the power board is placed, check in the CAD that the 0.29 m coil fits round the waist motor. If it does not, switch to the leg power board in the pelvis (owner, 23 Dec).',
+    check: 'handoff/streamlined/CAD_OPEN_ITEMS.md §5 and POWER_BOARD.md; tools/streamlined_checks/waist_coil.py. On the bench: turn the waist 150° each way and check the band neither pulls tight nor jams.',
   },
   {
-    open: 'The 12 V, 6 V and 19 V converters',
+    open: 'The 12 V and 6 V converters chosen 23 Dec; the computer’s converter waits for NVIDIA’s spec',
     title: 'Converters and computer supply',
     points: [
       'Choose converters that accept up to 75 V at the input. Braking can raise the battery line above 55 V for a moment.',
       '12 V: 8 servos × 4.2 A blocked is 34 A at worst; in use, 10 to 15 A. One 15 to 20 A converter, or one 10 A converter for each side.',
       '6 V: 12 servos × 1.2 A is 14 A at worst. One 10 to 15 A converter. Keep the 12 V and 6 V lines apart.',
-      'The computer gets its own converter, before the relay, so that a blocked servo or a stop cannot switch it off. The Jetson developer kit takes 19 V.',
+      'The computer gets its own converter, before the relay, so that a blocked servo or a stop cannot switch it off. The Jetson developer kit comes with a 19 V supply.',
+      'Changed 23 Dec (owner, from the electrical model), on the power board: 12 V a wide-input brick, proposed Bel UIQ48T20120 (18 to 75 V in, 12 V 20 A), as the first choice (36 to 75 V in) stopped in a cold or aged battery’s sags; 6 V Pololu D24V150F6 (6 V 15 A), fed from the 12 V line, so it never sees the 48 V line’s braking peaks; the computer’s, proposed Mean Well RSDW40G-12 (18 to 75 V in, 12 V 40 W), for the kit’s 9 to 20 V jack. A stall rule eases a blocked servo’s grip after 0.3 s.',
     ],
-    check: 'Check each converter’s size against the CAD and its heat in the closed torso.',
+    check: 'Bel’s datasheet is read (23 Dec). Read NVIDIA’s carrier spec before choosing the computer converter. Check the heat in the closed torso on the bench.',
   },
   {
-    open: 'Braking power when the battery is full',
+    open: 'Braking power: the resistor is chosen (23 Dec); its final rating waits for a fall from the S3a policy',
     title: 'Braking power',
     points: [
-      'Never fill the battery completely: at 49.2 V there is room for braking power.',
-      'A brake resistor that switches on above about 52 V and off below about 50 V.',
+      'The electrical model found that in a fall the motors send back about 2 kW, which lifts the line over the motors’ 55 V even with the battery taking it; with the relay open after a stop, the legs’ damping sends 436 to 475 W into a line with no battery.',
+      'Never fill the battery completely: charge to 48.0 V at most.',
+      'A 1.0 Ω brake resistor (1.2 Ω until the electrical round 2, 23 Dec), Arcol HS100 class, bolted to a 170 × 120 mm aluminium plate outside the back panel under a vented guard (owner, 23 Dec; plate sized to the five-stop rule), wired with 2 × 14 AWG, on the motor side of the relay. A MOSFET switches it on at 52 V and off at 51 V, run from the motor line itself, so it works after a stop. At 52 V it takes 52 A, 2.7 kW, over a fall’s 2.6 kW peak. Allowed: 500 J per event, about 15 W continuous.',
       'A battery board that never cuts charging on its own. If it does, the braking power has nowhere to go and the voltage jumps.',
       'A surge clamp (TVS diode) on the line as the last safety. In the software, limit how hard the motors brake and how fast the X4 motors turn.',
     ],
@@ -152,7 +159,7 @@ export const PROPOSALS: Proposal[] = [
     title: 'Plugs and cable holders',
     points: [
       'Only plugs that latch: JST-GH or Molex Micro-Fit between boards. No plain push-on pins.',
-      'P-clips, screw-down tie mounts or printed clamps on both sides of each joint and within 50 mm of each plug. Their holes go into the parts on the first robot, where the clips are fitted.',
+      'P-clips, screw-down tie mounts or printed clamps on both sides of each joint and within 50 mm of each plug. Their holes go into the parts on the first robot, where the clips are fitted. The list to order is in the cables and clips table above, counted from the routes.',
     ],
     check: 'Pull each cable by hand after fitting: the clamp should take the load, not the plug.',
   },

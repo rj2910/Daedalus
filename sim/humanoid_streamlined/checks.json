@@ -514,11 +514,11 @@
   },
   "mass": {
     "ok": true,
-    "model_total_kg": 41.707,
+    "model_total_kg": 41.682,
     "actuator_kg": 28.736,
     "spec_estimate_total_kg": 45.4,
     "spec_estimate_actuator_kg": 28.98,
-    "vs_estimate": "-8.1 %"
+    "vs_estimate": "-8.2 %"
   },
   "stand": {
     "ok": true,
@@ -568,17 +568,17 @@
         "hip_roll_left": 0.001,
         "hip_yaw_left": 0.0,
         "knee_left": 0.001,
-        "ankle_pitch_left": 0.002,
+        "ankle_pitch_left": 0.003,
         "ankle_roll_left": 0.001,
         "hip_pitch_right": 0.001,
         "hip_roll_right": 0.001,
         "hip_yaw_right": 0.0,
         "knee_right": 0.001,
-        "ankle_pitch_right": 0.002,
+        "ankle_pitch_right": 0.003,
         "ankle_roll_right": 0.001,
         "waist_yaw": 0.0,
         "waist_roll": 0.0,
-        "waist_pitch": 0.002,
+        "waist_pitch": 0.003,
         "shoulder_pitch_left": 0.0,
         "shoulder_roll_left": 0.007,
         "shoulder_yaw_left": 0.0,
@@ -635,20 +635,20 @@
       {
         "gain_scale": 0.02,
         "ok": false,
-        "height_end_m": 0.082,
-        "tilt_deg": 90.34
+        "height_end_m": 0.0825,
+        "tilt_deg": 90.61
       },
       {
         "gain_scale": 0.05,
         "ok": false,
-        "height_end_m": 0.0814,
-        "tilt_deg": 89.97
+        "height_end_m": 0.0815,
+        "tilt_deg": 90.01
       },
       {
         "gain_scale": 0.1,
         "ok": true,
         "height_end_m": 0.6857,
-        "tilt_deg": 0.45
+        "tilt_deg": 0.47
       },
       {
         "gain_scale": 0.2,

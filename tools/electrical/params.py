@@ -21,8 +21,10 @@ Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403)
   te-lev100.pdf        https://www.farnell.com/datasheets/1728703.pdf
                        162,501 bytes, sha256 10c64755be8a470f3097ebd9cbbead7f0bb21231df8a01384c35927382d6edab
                        Tyco Electronics (TE) KILOVAC LEV100 Series, doc 6-1773450-9 (04-08), 6 pages: TE's own sheet on Farnell
-  littelfuse-997.pdf   Arrow copy: the server did not answer (HTTP/2 stream error, then a 30 s timeout on the HEAD request).
-                       Stopped there as asked; not read, the 997 figures stay unknown.
+  littelfuse-997.pdf   the owner's own copy (24 Dec), from Littelfuse (Littelfuse-Datasheet-997-MINI58V-r4-0.pdf; the Arrow copy did
+                       not answer on 23 Dec): 620,797 bytes, sha256 437b1fd2c8cb3ef16107ec14d096b31ef3c3cb83893325234e880deb7540393e.
+                       Littelfuse MINI Series Blade Fuses - Rated 58V (0997xxx.WXN, 2-30 A), revised 11/18/2025, 3 pages.
+                       Read 24 Dec; its figures go into the fuse rows after Daedalus #68 merges.
   bel-uiq48t20120.pdf  the owner's own copy (saved 23 Dec into build round 2's vendor/ as ds_BPS_uiq48t20120_series-2309000.pdf),
                        copied here: 2,098,470 bytes, sha256 65624fb3e4fd6198abdd18cb5cf82a4c10f2d46f7f26548504107fabac67185e.
                        Bel Power Solutions UIQ48T20120, BCD.00351_AC (2017), 18 pages. Every page is stamped "END OF LIFE".

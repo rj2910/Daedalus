@@ -406,8 +406,9 @@ plug fits either way. Its fan draws air from above, and the right shoulder pitch
 23 Dec): power through the carrier's back-power header and a side-wall window for right-angle USB plugs; a compact carrier for the module;
 or moving the bus adapters and hubs upright onto the back panel.
 
-**Decided 23 Dec (owner): layout C.** Drawn behind `LAYOUT_C=1` in `streamlined.py`, off until the bus adapters' new place is chosen
-(with them still drawn on the tray the two clash). Checked against every part, built pose:
+**Decided 23 Dec (owner): layout C, with the bus adapters split (option 1).** Drawn and the default in `streamlined.py` (the switch is
+gone). Checked against every part at 25 poses and over the waist's 338-pose lean grid (no clash with any new part), and the assembly
+order, screw access and clash checks:
 - The kit turns 180° so its I/O edge faces +y, centred at y 0 and 2.5 mm back (x -54..49), clear of the relay coil converter's bracket
   (1.4 mm). Its holes move with it (x -48.5 and 43.5, y -31.44 and 26.56); the tray's front windows stop 7 mm shorter so the front holes
   are in solid plate.
@@ -419,14 +420,28 @@ or moving the bus adapters and hubs upright onto the back panel.
   to the neck motor. Open area round the intake at 12.4 mm: about 3,050 mm² (its 246 mm edge × 12.4), against its own 3,500 mm².
 - **Exhaust (the heatsink's sides):** front 21 mm to the front wall (1.4 mm only under the bracket, y 4..44 above z 1039); back 4.4 mm
   to the power board's low parts; the +y side is the plug edge; the -y side faces the space the adapters may take (option 1 of the
-  coordinator's note). Which sides NVIDIA's heatsink blows out of is not in the spec: check on the bench.
+  coordinator's note), now the tray adapters, 9 mm away. Which sides NVIDIA's heatsink blows out of is not in the spec: on the bench
+  check list below.
 - **IMU:** off the fan, upright on a printed L-bracket (`imu_bracket`, 4 mm walls, heat-set inserts) at the tray's front right corner
   (x 56..66, y -82..-52, z 1010-1040), 2 × M3 × 6 up through the tray and 2 × M2.5 × 14 through the IMU. Both clear of every part.
-- The bus adapters: they do not fit upright on the back panel beside the power board (it covers the panel; one row of three fits below
-  it). Options are with the owner. ODrive's datasheet page gives 36.14 × 40.16 × 13.65 mm, 11.8 g, holes 25 × 32 mm M2.5, USB-C and
-  CAN (JST-GH 4-pin and a 4-way screw terminal), but not which ends they sit on; its CAD is an OnShape publication, no STEP named.
+- **The bus adapters, split (owner, option 1).** ODrive's datasheet page gives 36.14 × 40.16 × 13.65 mm, 11.8 g, holes 25 × 32 mm M2.5,
+  USB-C at one end and CAN (JST-GH 4-pin, 4-way screw terminal) at the other (its pictures); its CAD is an OnShape publication, no STEP.
+  - Three (can0 left leg, can1 right leg, can2 waist) stand upright on a 3 mm printed plate (`bus_plate`) on four bosses of the lower
+    back panel, below the power board: x -63..-49.4, y -54.5..54.5, z 917-957, USB-C up, CAN down toward the waist. 11 mm of plug
+    room each end. The battery passes 11 mm under them, so it comes out to fit or reach them (assembly guide).
+  - Three (can3, can4 and the spare can5) stand in the grooves of a printed rack (`bus_rack`) on the tray, x -44..-4, y -87..-45.6,
+    z 1006-1042, tied in with two cable ties; USB-C back, CAN forward. The two USB hubs lie flat on the rack in front of them (x 10.5..42).
+  - The servo bus board (not drawn) has its space at the tray's front left corner, x 54.5..70, y 50..87, z 1004-1046 (checked clear).
+  - Each bus line's cable now starts at its own adapter (`streamlined_cables.py` `LINE_START`): CAN pair 11.1 m, was 11.3.
 
-Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before ordering the plate.
+Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before printing the plate and rack.
+
+**Bench check list (layout C):**
+- Which sides the computer's heatsink blows out of (front 21 mm, back 4.4 mm, -y toward the tray adapters 9 mm, +y the plug edge), and
+  its temperature in the closed torso under a full load.
+- The fan's intake with the relay mount 12.4 mm above it: the computer's own temperature report at full load.
+- The right-angle plugs' fit at the I/O edge with the back closed.
+- The panel adapters' cables with the battery back in.
 
 **Cables and clips** (`streamlined_cables.py` `bill()`, on the Build page's connection plan). The rule (ours): a nylon P-clip on M3 each
 side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(Σ OD² / 0.6).
@@ -434,10 +449,10 @@ side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(
 | Item | Count |
 |---|---|
 | Wire to order (with 10 % spare) | 12 AWG 19.6 m, 14 AWG 4.6 m, 16 AWG 0.2 m, 18 AWG 3.6 m |
-| Bus cable | CAN pair 11.3 m (each of the three pairs across the waist carries the drum's 1.40 m loop) |
+| Bus cable | CAN pair 11.1 m (each of the three pairs across the waist carries the drum's 1.40 m loop) |
 | Servo cable | 3-core 7.0 m |
 | P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 14, 19.1 mm 4 |
-| Cable ties | 76 |
+| Cable ties | 82 |
 | Y splices | 7 |
 
 With the leg board and the drum (revised 23 Dec): 49 cables, 32.4 m to order, 1.39 kg of wire. Before (central board): 47 cables,

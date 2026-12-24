@@ -45,7 +45,10 @@ Claude: **"Read handoff/streamlined/HANDOFF.md and continue with Next steps."**
   X10-200 sheet's note 2 limits the knee to its rated 74 rpm (7.75 rad/s), and S3a's knees reach 8.3 to 8.6 rad/s.
 - **Until the cells' resistance is measured, don't walk below about 42 V when the battery is cold or aged.**
 - A brake resistor (1.0 Ω since 23 Dec, was 1.2 Ω; switched on at 52 V, on the motor side of the relay) and a pre-charge sequencer are on the power board.
-  Their values are in `POWER_BOARD.md`; the brake resistor's final rating waits for an S3a fall trace.
+  Their values are in `POWER_BOARD.md`. The brake resistor (owner, 23 Dec, option A) is an Arcol HS100 1R J class on a 190 × 196 mm
+  aluminium plate outside the back panel, 0.40 kg with the plate; its 1 s overload rating is in Arcol's datasheet only (not read).
+- Layout C (owner, 23 Dec): the computer turned, plugs to +y with right-angle plugs; three bus adapters on the lower back panel and
+  three plus the hubs on a rack on the tray (`CAD_OPEN_ITEMS.md` §5). Estimate 45.5 kg, knee 1.521x.
 - Source: the electrical model, `tools/electrical/README.md`, "Results in short".
 
 ## Still open

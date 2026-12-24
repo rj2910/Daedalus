@@ -2,7 +2,7 @@
 // and every cost carries the same `*` disclaimer (components/CostNote.tsx), filled from the entry here.
 // The figures themselves stay where their parts lists are: data/project.ts (arm) and data/humanoidParts.ts (streamlined).
 import { HARDWARE_TOTAL } from '@/data/project'
-import { KNOWN_TOTAL, SEEN, money } from '@/data/humanoidParts'
+import { KNOWN_TOTAL, money } from '@/data/humanoidParts'
 import { requirements as armRequirements } from '../../../spec/examples/arm.robot.json'
 
 export type CostKind =
@@ -36,9 +36,9 @@ const COSTS: RobotCost[] = [
     missing: 'Printing (filament is counted, the printer is not).',
   },
   {
-    robot: 'humanoid_streamlined', kind: 'shop', total: KNOWN_TOTAL, currency: 'USD', what: 'known part prices', complete: false, asOf: SEEN,
-    source: 'Each line’s own shop page, linked on the Build page (MyActuator motors and Feetech servos at AIFITLAB; bearings, clips, belts and thread lock at Zoro, TME and Motion; screws at Bolt Depot and Monster Bolts). The examples under “Not chosen yet” were read on 21 and 22 December 2026 and are not in the total.',
-    missing: 'All custom-made parts (aluminium, steel pins, carbon); 3D-printing material; the power board and its converters, the pelvis leg board and the cable drum; cables, clips, ties and connectors; heat-set inserts and extra fasteners; and every part not chosen yet: battery, computer, motor bus adapters, motion sensor, rods, relay, fuses, emergency stop and covers.',
+    robot: 'humanoid_streamlined', kind: 'shop', total: KNOWN_TOTAL, currency: 'USD', what: 'known part prices', complete: false, asOf: '19 to 23 December 2026',
+    source: 'Each line’s own shop page, linked on the Build page (MyActuator motors and Feetech servos at AIFITLAB; bearings, clips, belts and thread lock at Zoro, TME and Motion; screws at Bolt Depot and Monster Bolts). Electronics: ODrive and Adafruit read on 21 December, Pololu and Bravo Electro on 23 December 2026. The examples under “Not chosen yet” were read on 21 and 22 December 2026 and are not in the total; nor are the chosen parts with no US price (the RECOM 12 V converter and the Arcol brake resistor).',
+    missing: 'All custom-made parts (aluminium, steel pins, carbon); 3D-printing material; the power board and its converters, the pelvis leg board and the cable drum; cables, clips, ties and connectors; heat-set inserts and extra fasteners; and two chosen parts with no US price read (the RECOM RPMGQ12-20 12 V converter and the Arcol HS100 1R J brake resistor); and every part not chosen yet: battery, computer, motion sensor, rods, relay, fuses, emergency stop and covers.',
   },
 ]
 
@@ -90,9 +90,9 @@ export interface RoughRow {
 export const ROUGH_ROWS: Record<string, RoughRow[]> = {
   humanoid_streamlined: [
     { item: 'Custom-made metal and carbon parts', usd: 3_000, basis: 'About 8.1 kg of aluminium parts, 0.6 kg of carbon fibre and the steel pins (from the spec’s mass estimate), cut by an online machining service. An allowance; no quote asked for.' },
-    { item: 'Parts not chosen yet', usd: 1_500, basis: 'The example parts under “Not chosen yet” on the parts list (battery cells, computer, motor bus adapters, motion sensor, rods, relay, fuses, stop button) add up to about $1,100 at prices read on 21 and 22 December 2026; the rest allows for building the battery pack and for different choices.' },
-    { item: 'Power board, leg power board, 12 V brick, brake resistor and its plate, cable drum', usd: 600, basis: 'The two custom boards made and assembled by a board service; the Bel UIQ48T20120 12 V quarter brick and the Arcol HS100 1R J brake resistor (no public price we could read: Digi-Key and Mouser refuse automated reads); the 170 × 120 × 3 mm aluminium plate, 4 spacers and thermal compound for the resistor; the printed cable drum. An allowance.' },
-    { item: 'Cables, clips, ties and connectors', usd: 400, basis: 'The wiring plan’s order list: about 34 m of wire and bus cable with 10 % spare (now about 0.1 m more 14 AWG), 48 P-clips, 75 cable ties (plus 2 more), 7 Y splices, and right-angle USB and power cables for the computer: about $13 a joint for 31 joints. The cable itself is not chosen. An allowance.' },
+    { item: 'Parts not chosen yet', usd: 1_133.82, basis: 'The example parts under “Not chosen yet” on the parts list (battery cells, computer, motion sensor, rods, relay, fuses, stop button) at prices read on 21 and 22 December 2026, plus building the battery pack and different choices. Was $1,500; lowered by $366.18 when build round 3 moved the motor bus adapters, USB hubs and converters into the priced list.' },
+    { item: 'Power board, leg power board, 12 V converter, brake resistor and its plate, cable drum', usd: 600, basis: 'The two custom boards made and assembled by a board service; two chosen parts with no US price yet: the RECOM RPMGQ12-20 12 V converter (unpriced in US dollars; CHF 53.45 at Simpex) and the Arcol HS100 1R J brake resistor (no US shop page with a price); the 170 × 120 × 3 mm aluminium plate, 4 spacers and thermal compound for the resistor; the printed cable drum. An allowance.' },
+    { item: 'Cables, clips, ties and connectors', usd: 400, basis: 'The wiring plan’s order list: 50 cables, 32.2 m of cable runs with 10 % spare (about 1.39 kg of wire), 45 P-clips, 82 cable ties, 7 Y splices, and right-angle USB and power cables for the computer: about $13 a joint for 31 joints. The cable itself is not chosen. An allowance.' },
     { item: 'Heat-set inserts and extra fasteners', usd: 150, basis: 'The screws on the parts list are priced (in Known); this covers inserts for the printed parts and screws bought as spares.' },
     { item: '3D-printing material', usd: 100, basis: 'About 1 kg of printed parts (spec mass estimate), so about 3 kg of filament with failed prints, at about $25–35 a kilogram.' },
     { item: 'Tools', usd: 500, basis: 'Crimpers, hex and torque drivers, soldering iron and a meter, if you do not have them. An allowance.' },
@@ -106,8 +106,8 @@ export interface PricedRow { item: string; usd: number; shop: string; url: strin
 
 export const PRICED_ROWS: Record<string, PricedRow[]> = {
   humanoid_streamlined: [
-    { item: '6 V converter: Pololu D24V150F6 (6 V 15 A)', usd: 89.95, shop: 'Pololu', url: 'https://www.pololu.com/product/2882', asOf: '23 December 2026' },
-    { item: 'Computer converter: Mean Well RSDW40G-12 (12 V 40 W)', usd: 43.01, shop: 'Bravo Electro', url: 'https://www.bravoelectro.com/rsdw40g-12.html', asOf: '23 December 2026' },
+    // Empty since build round 3 (24 Dec 2026): the Pololu D24V150F6 and the Mean Well RSDW40G-12 were chosen and are
+    // now in the parts list's known total.
   ],
 }
 

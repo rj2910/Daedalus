@@ -24,9 +24,9 @@
     "cop_excursion": 0.8
   },
   "mass": {
-    "parts_kg": 47.4067,
+    "parts_kg": 47.4085,
     "estimate_kg": 45.4,
-    "used_kg": 47.4067,
+    "used_kg": 47.4085,
     "non_actuator_scale": 1.0
   },
   "payload": [],
@@ -53,7 +53,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -69,21 +69,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 0.1729,
+        "hip_pitch_left": 0.1721,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 0.1604,
-        "ankle_pitch_left": 0.3839,
+        "knee_left": 0.1597,
+        "ankle_pitch_left": 0.3832,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 0.1736,
+        "hip_pitch_right": 0.1729,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 0.1612,
-        "ankle_pitch_right": 0.3847,
+        "knee_right": 0.1605,
+        "ankle_pitch_right": 0.3839,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -150,7 +150,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -166,21 +166,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 0.1662,
+        "hip_pitch_left": 0.1655,
         "hip_roll_left": -0.0041,
         "hip_yaw_left": 0.0024,
-        "knee_left": -25.9885,
-        "ankle_pitch_left": 4.8611,
+        "knee_left": -25.9907,
+        "ankle_pitch_left": 4.8602,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 0.1803,
+        "hip_pitch_right": 0.1796,
         "hip_roll_right": 0.0041,
         "hip_yaw_right": -0.0024,
-        "knee_right": -26.0386,
-        "ankle_pitch_right": 4.8693,
+        "knee_right": -26.0407,
+        "ankle_pitch_right": 4.8685,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -247,7 +247,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -284,7 +284,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -299,11 +299,11 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 6.0755,
-        "hip_roll_left": 59.7975,
-        "hip_yaw_left": 2.3219,
-        "knee_left": 7.7707,
-        "ankle_pitch_left": 10.1144,
+        "hip_pitch_left": 6.0741,
+        "hip_roll_left": 59.7998,
+        "hip_yaw_left": 2.322,
+        "knee_left": 7.7701,
+        "ankle_pitch_left": 10.1148,
         "ankle_roll_left": -0.0006,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
@@ -313,7 +313,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -378,7 +378,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -399,11 +399,11 @@
       "name": "single_leg_left@cop_toe",
       "description": "single_leg_left with the CoP at 80% towards the toe",
       "torques_nm": {
-        "hip_pitch_left": 3.4525,
-        "hip_roll_left": 59.6568,
-        "hip_yaw_left": 10.7519,
-        "knee_left": 24.2278,
-        "ankle_pitch_left": 45.794,
+        "hip_pitch_left": 3.452,
+        "hip_roll_left": 59.659,
+        "hip_yaw_left": 10.7523,
+        "knee_left": 24.2284,
+        "ankle_pitch_left": 45.7958,
         "ankle_roll_left": -0.0007,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
@@ -413,7 +413,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -478,7 +478,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -499,11 +499,11 @@
       "name": "single_leg_left@cop_heel",
       "description": "single_leg_left with the CoP at 80% towards the heel",
       "torques_nm": {
-        "hip_pitch_left": 8.6985,
-        "hip_roll_left": 59.9383,
-        "hip_yaw_left": -6.1082,
-        "knee_left": -8.6864,
-        "ankle_pitch_left": -25.5651,
+        "hip_pitch_left": 8.6962,
+        "hip_roll_left": 59.9406,
+        "hip_yaw_left": -6.1084,
+        "knee_left": -8.6881,
+        "ankle_pitch_left": -25.5661,
         "ankle_roll_left": -0.0007,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
@@ -513,7 +513,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -578,7 +578,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -599,12 +599,12 @@
       "name": "single_leg_left@cop_left_edge",
       "description": "single_leg_left with the CoP at 80% towards the left edge",
       "torques_nm": {
-        "hip_pitch_left": 6.0808,
-        "hip_roll_left": 61.2058,
-        "hip_yaw_left": 2.749,
-        "knee_left": 7.6326,
-        "ankle_pitch_left": 9.9377,
-        "ankle_roll_left": -19.7816,
+        "hip_pitch_left": 6.0794,
+        "hip_roll_left": 61.2076,
+        "hip_yaw_left": 2.7489,
+        "knee_left": 7.6321,
+        "ankle_pitch_left": 9.9381,
+        "ankle_roll_left": -19.7824,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -613,7 +613,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -678,7 +678,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -699,12 +699,12 @@
       "name": "single_leg_left@cop_right_edge",
       "description": "single_leg_left with the CoP at 80% towards the right edge",
       "torques_nm": {
-        "hip_pitch_left": 6.0702,
-        "hip_roll_left": 58.3892,
-        "hip_yaw_left": 1.8948,
-        "knee_left": 7.9088,
-        "ankle_pitch_left": 10.2912,
-        "ankle_roll_left": 19.7801,
+        "hip_pitch_left": 6.0688,
+        "hip_roll_left": 58.392,
+        "hip_yaw_left": 1.895,
+        "knee_left": 7.9082,
+        "ankle_pitch_left": 10.2916,
+        "ankle_roll_left": 19.7809,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -713,7 +713,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -780,7 +780,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -801,15 +801,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 6.0755,
-        "hip_roll_right": -59.6977,
-        "hip_yaw_right": -2.318,
-        "knee_right": 7.7718,
-        "ankle_pitch_right": 10.1154,
+        "hip_pitch_right": 6.0741,
+        "hip_roll_right": -59.7,
+        "hip_yaw_right": -2.3181,
+        "knee_right": 7.7713,
+        "ankle_pitch_right": 10.1158,
         "ankle_roll_right": 0.0006,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -874,7 +874,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -901,15 +901,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 3.4523,
-        "hip_roll_right": -59.5572,
-        "hip_yaw_right": -10.7341,
-        "knee_right": 24.2341,
-        "ankle_pitch_right": 45.7986,
+        "hip_pitch_right": 3.4518,
+        "hip_roll_right": -59.5594,
+        "hip_yaw_right": -10.7344,
+        "knee_right": 24.2347,
+        "ankle_pitch_right": 45.8004,
         "ankle_roll_right": 0.0007,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -974,7 +974,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1001,15 +1001,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 8.6987,
-        "hip_roll_right": -59.8382,
-        "hip_yaw_right": 6.098,
-        "knee_right": -8.6904,
-        "ankle_pitch_right": -25.5677,
+        "hip_pitch_right": 8.6964,
+        "hip_roll_right": -59.8405,
+        "hip_yaw_right": 6.0982,
+        "knee_right": -8.6921,
+        "ankle_pitch_right": -25.5687,
         "ankle_roll_right": 0.0007,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1074,7 +1074,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1101,15 +1101,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 6.0703,
-        "hip_roll_right": -58.2893,
-        "hip_yaw_right": -1.8908,
-        "knee_right": 7.9097,
-        "ankle_pitch_right": 10.2919,
-        "ankle_roll_right": -19.7803,
+        "hip_pitch_right": 6.0688,
+        "hip_roll_right": -58.292,
+        "hip_yaw_right": -1.8911,
+        "knee_right": 7.9091,
+        "ankle_pitch_right": 10.2923,
+        "ankle_roll_right": -19.7811,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1174,7 +1174,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1201,15 +1201,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 6.0808,
-        "hip_roll_right": -61.1061,
-        "hip_yaw_right": -2.7452,
-        "knee_right": 7.634,
-        "ankle_pitch_right": 9.939,
-        "ankle_roll_right": 19.7817,
+        "hip_pitch_right": 6.0794,
+        "hip_roll_right": -61.1079,
+        "hip_yaw_right": -2.7451,
+        "knee_right": 7.6335,
+        "ankle_pitch_right": 9.9394,
+        "ankle_roll_right": 19.7825,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1277,7 +1277,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1292,11 +1292,11 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 6.0755,
-        "hip_roll_left": 57.8836,
-        "hip_yaw_left": -13.1151,
-        "knee_left": -22.9016,
-        "ankle_pitch_left": 10.2794,
+        "hip_pitch_left": 6.0741,
+        "hip_roll_left": 57.8859,
+        "hip_yaw_left": -13.1156,
+        "knee_left": -22.9035,
+        "ankle_pitch_left": 10.2798,
         "ankle_roll_left": -0.1943,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
@@ -1306,7 +1306,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1372,7 +1372,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1393,11 +1393,11 @@
       "name": "single_leg_knee30_left@cop_toe",
       "description": "single_leg_knee30_left with the CoP at 80% towards the toe",
       "torques_nm": {
-        "hip_pitch_left": 3.5256,
-        "hip_roll_left": 60.1229,
-        "hip_yaw_left": -4.7762,
-        "knee_left": -6.5427,
-        "ankle_pitch_left": 45.81,
+        "hip_pitch_left": 3.5251,
+        "hip_roll_left": 60.1252,
+        "hip_yaw_left": -4.7763,
+        "knee_left": -6.5434,
+        "ankle_pitch_left": 45.8119,
         "ankle_roll_left": -0.1945,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
@@ -1407,7 +1407,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1473,7 +1473,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1494,11 +1494,11 @@
       "name": "single_leg_knee30_left@cop_heel",
       "description": "single_leg_knee30_left with the CoP at 80% towards the heel",
       "torques_nm": {
-        "hip_pitch_left": 8.6254,
-        "hip_roll_left": 55.6443,
-        "hip_yaw_left": -21.454,
-        "knee_left": -39.2606,
-        "ankle_pitch_left": -25.2512,
+        "hip_pitch_left": 8.6231,
+        "hip_roll_left": 55.6466,
+        "hip_yaw_left": -21.4549,
+        "knee_left": -39.2637,
+        "ankle_pitch_left": -25.2523,
         "ankle_roll_left": -0.1941,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
@@ -1508,7 +1508,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1574,7 +1574,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1595,12 +1595,12 @@
       "name": "single_leg_knee30_left@cop_left_edge",
       "description": "single_leg_knee30_left with the CoP at 80% towards the left edge",
       "torques_nm": {
-        "hip_pitch_left": 5.9908,
-        "hip_roll_left": 59.4879,
-        "hip_yaw_left": -12.4532,
-        "knee_left": -22.4551,
-        "ankle_pitch_left": 10.0502,
-        "ankle_roll_left": -19.9155,
+        "hip_pitch_left": 5.9894,
+        "hip_roll_left": 59.4897,
+        "hip_yaw_left": -12.4537,
+        "knee_left": -22.4569,
+        "ankle_pitch_left": 10.0506,
+        "ankle_roll_left": -19.9163,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -1609,7 +1609,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1675,7 +1675,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1696,12 +1696,12 @@
       "name": "single_leg_knee30_left@cop_right_edge",
       "description": "single_leg_knee30_left with the CoP at 80% towards the right edge",
       "torques_nm": {
-        "hip_pitch_left": 6.1603,
-        "hip_roll_left": 56.2792,
-        "hip_yaw_left": -13.777,
-        "knee_left": -23.3482,
-        "ankle_pitch_left": 10.5086,
-        "ankle_roll_left": 19.5268,
+        "hip_pitch_left": 6.1588,
+        "hip_roll_left": 56.282,
+        "hip_yaw_left": -13.7775,
+        "knee_left": -23.3501,
+        "ankle_pitch_left": 10.509,
+        "ankle_roll_left": 19.5276,
         "hip_pitch_right": -5.729,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -1710,7 +1710,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1778,7 +1778,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1799,15 +1799,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 6.0755,
-        "hip_roll_right": -57.7873,
-        "hip_yaw_right": 13.0934,
-        "knee_right": -22.9107,
-        "ankle_pitch_right": 10.2798,
+        "hip_pitch_right": 6.0741,
+        "hip_roll_right": -57.7896,
+        "hip_yaw_right": 13.0939,
+        "knee_right": -22.9126,
+        "ankle_pitch_right": 10.2802,
         "ankle_roll_right": 0.1939,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1873,7 +1873,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -1900,15 +1900,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 3.5254,
-        "hip_roll_right": -60.0225,
-        "hip_yaw_right": 4.7682,
-        "knee_right": -6.5461,
-        "ankle_pitch_right": 45.8142,
+        "hip_pitch_right": 3.5248,
+        "hip_roll_right": -60.0248,
+        "hip_yaw_right": 4.7683,
+        "knee_right": -6.5468,
+        "ankle_pitch_right": 45.816,
         "ankle_roll_right": 0.1941,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -1974,7 +1974,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2001,15 +2001,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 8.6257,
-        "hip_roll_right": -55.5521,
-        "hip_yaw_right": 21.4187,
-        "knee_right": -39.2753,
-        "ankle_pitch_right": -25.2546,
+        "hip_pitch_right": 8.6234,
+        "hip_roll_right": -55.5544,
+        "hip_yaw_right": 21.4195,
+        "knee_right": -39.2784,
+        "ankle_pitch_right": -25.2556,
         "ankle_roll_right": 0.1937,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2075,7 +2075,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2102,15 +2102,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 6.1601,
-        "hip_roll_right": -56.1831,
-        "hip_yaw_right": 13.7544,
-        "knee_right": -23.3567,
-        "ankle_pitch_right": 10.5085,
-        "ankle_roll_right": -19.5274,
+        "hip_pitch_right": 6.1587,
+        "hip_roll_right": -56.1859,
+        "hip_yaw_right": 13.7549,
+        "knee_right": -23.3586,
+        "ankle_pitch_right": 10.5089,
+        "ankle_roll_right": -19.5282,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2176,7 +2176,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2203,15 +2203,15 @@
         "knee_left": 2.5987,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 5.9909,
-        "hip_roll_right": -59.3915,
-        "hip_yaw_right": 12.4325,
-        "knee_right": -22.4647,
-        "ankle_pitch_right": 10.0511,
-        "ankle_roll_right": 19.9153,
+        "hip_pitch_right": 5.9895,
+        "hip_roll_right": -59.3933,
+        "hip_yaw_right": 12.433,
+        "knee_right": -22.4666,
+        "ankle_pitch_right": 10.0515,
+        "ankle_roll_right": 19.9161,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2276,7 +2276,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 214.02,
-        "foot_right": 251.04
+        "foot_right": 251.06
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2286,27 +2286,27 @@
       "com_mm": [
         1.9,
         -0.1,
-        637.2
+        637.3
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 19.7245,
-        "hip_roll_left": -2.1384,
-        "hip_yaw_left": 0.377,
-        "knee_left": 11.6824,
-        "ankle_pitch_left": 2.2101,
-        "ankle_roll_left": -2.1666,
-        "hip_pitch_right": -19.3781,
-        "hip_roll_right": -2.4982,
-        "hip_yaw_right": -0.4405,
-        "knee_right": -9.2385,
-        "ankle_pitch_right": 2.6029,
-        "ankle_roll_right": -2.5415,
+        "hip_pitch_left": 19.7248,
+        "hip_roll_left": -2.1387,
+        "hip_yaw_left": 0.3771,
+        "knee_left": 11.6823,
+        "ankle_pitch_left": 2.2097,
+        "ankle_roll_left": -2.167,
+        "hip_pitch_right": -19.3797,
+        "hip_roll_right": -2.4987,
+        "hip_yaw_right": -0.4406,
+        "knee_right": -9.2395,
+        "ankle_pitch_right": 2.6025,
+        "ankle_roll_right": -2.542,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2374,7 +2374,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2389,11 +2389,11 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 4.7338,
-        "hip_roll_left": 59.4201,
-        "hip_yaw_left": -5.5079,
-        "knee_left": -8.459,
-        "ankle_pitch_left": 10.1936,
+        "hip_pitch_left": 4.7324,
+        "hip_roll_left": 59.4224,
+        "hip_yaw_left": -5.5081,
+        "knee_left": -8.4602,
+        "ankle_pitch_left": 10.194,
         "ankle_roll_left": -0.0369,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
@@ -2403,7 +2403,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2469,7 +2469,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2490,11 +2490,11 @@
       "name": "gait_mid_stance_left@cop_toe",
       "description": "gait_mid_stance_left with the CoP at 80% towards the toe",
       "torques_nm": {
-        "hip_pitch_left": 2.2079,
-        "hip_roll_left": 60.4095,
-        "hip_yaw_left": 2.9119,
+        "hip_pitch_left": 2.2074,
+        "hip_roll_left": 60.4118,
+        "hip_yaw_left": 2.912,
         "knee_left": 8.0566,
-        "ankle_pitch_left": 45.8461,
+        "ankle_pitch_left": 45.848,
         "ankle_roll_left": -0.037,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
@@ -2504,7 +2504,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2570,7 +2570,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2591,11 +2591,11 @@
       "name": "gait_mid_stance_left@cop_heel",
       "description": "gait_mid_stance_left with the CoP at 80% towards the heel",
       "torques_nm": {
-        "hip_pitch_left": 7.2598,
-        "hip_roll_left": 58.4306,
-        "hip_yaw_left": -13.9279,
-        "knee_left": -24.9749,
-        "ankle_pitch_left": -25.4597,
+        "hip_pitch_left": 7.2575,
+        "hip_roll_left": 58.4329,
+        "hip_yaw_left": -13.9284,
+        "knee_left": -24.9773,
+        "ankle_pitch_left": -25.4607,
         "ankle_roll_left": -0.037,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
@@ -2605,7 +2605,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2671,7 +2671,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2692,12 +2692,12 @@
       "name": "gait_mid_stance_left@cop_left_edge",
       "description": "gait_mid_stance_left with the CoP at 80% towards the left edge",
       "torques_nm": {
-        "hip_pitch_left": 4.6979,
-        "hip_roll_left": 60.8436,
-        "hip_yaw_left": -5.0738,
-        "knee_left": -8.2991,
-        "ankle_pitch_left": 9.9965,
-        "ankle_roll_left": -19.8069,
+        "hip_pitch_left": 4.6965,
+        "hip_roll_left": 60.8455,
+        "hip_yaw_left": -5.0741,
+        "knee_left": -8.3003,
+        "ankle_pitch_left": 9.9969,
+        "ankle_roll_left": -19.8077,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -2706,7 +2706,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2772,7 +2772,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2793,12 +2793,12 @@
       "name": "gait_mid_stance_left@cop_right_edge",
       "description": "gait_mid_stance_left with the CoP at 80% towards the right edge",
       "torques_nm": {
-        "hip_pitch_left": 4.7698,
-        "hip_roll_left": 57.9965,
-        "hip_yaw_left": -5.9423,
-        "knee_left": -8.6192,
-        "ankle_pitch_left": 10.39,
-        "ankle_roll_left": 19.7329,
+        "hip_pitch_left": 4.7684,
+        "hip_roll_left": 57.9993,
+        "hip_yaw_left": -5.9424,
+        "knee_left": -8.6204,
+        "ankle_pitch_left": 10.3904,
+        "ankle_roll_left": 19.7337,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -2807,7 +2807,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2875,7 +2875,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2884,17 +2884,17 @@
       "com_mm": [
         24.5,
         -16.3,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 10.4113,
-        "hip_roll_left": 59.7423,
+        "hip_pitch_left": 10.4099,
+        "hip_roll_left": 59.7446,
         "hip_yaw_left": -0.2982,
-        "knee_left": 4.8243,
-        "ankle_pitch_left": 10.1541,
+        "knee_left": 4.8235,
+        "ankle_pitch_left": 10.1545,
         "ankle_roll_left": -0.006,
         "hip_pitch_right": -10.0648,
         "hip_roll_right": 0.0044,
@@ -2904,7 +2904,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -2970,7 +2970,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -2979,7 +2979,7 @@
       "com_mm": [
         24.5,
         -16.3,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -2991,11 +2991,11 @@
       "name": "gait_terminal_stance_left@cop_toe",
       "description": "gait_terminal_stance_left with the CoP at 80% towards the toe",
       "torques_nm": {
-        "hip_pitch_left": 7.7506,
-        "hip_roll_left": 60.1403,
-        "hip_yaw_left": 8.1109,
-        "knee_left": 21.2625,
-        "ankle_pitch_left": 45.8334,
+        "hip_pitch_left": 7.7501,
+        "hip_roll_left": 60.1425,
+        "hip_yaw_left": 8.1112,
+        "knee_left": 21.2629,
+        "ankle_pitch_left": 45.8353,
         "ankle_roll_left": -0.006,
         "hip_pitch_right": -10.0648,
         "hip_roll_right": 0.0044,
@@ -3005,7 +3005,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3071,7 +3071,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3080,7 +3080,7 @@
       "com_mm": [
         24.5,
         -16.3,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -3092,11 +3092,11 @@
       "name": "gait_terminal_stance_left@cop_heel",
       "description": "gait_terminal_stance_left with the CoP at 80% towards the heel",
       "torques_nm": {
-        "hip_pitch_left": 13.072,
-        "hip_roll_left": 59.3444,
-        "hip_yaw_left": -8.7074,
-        "knee_left": -11.614,
-        "ankle_pitch_left": -25.5253,
+        "hip_pitch_left": 13.0697,
+        "hip_roll_left": 59.3467,
+        "hip_yaw_left": -8.7077,
+        "knee_left": -11.616,
+        "ankle_pitch_left": -25.5263,
         "ankle_roll_left": -0.006,
         "hip_pitch_right": -10.0648,
         "hip_roll_right": 0.0044,
@@ -3106,7 +3106,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3172,7 +3172,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3181,7 +3181,7 @@
       "com_mm": [
         24.5,
         -16.3,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -3193,12 +3193,12 @@
       "name": "gait_terminal_stance_left@cop_left_edge",
       "description": "gait_terminal_stance_left with the CoP at 80% towards the left edge",
       "torques_nm": {
-        "hip_pitch_left": 10.3961,
-        "hip_roll_left": 61.2178,
-        "hip_yaw_left": 0.512,
-        "knee_left": 4.7378,
-        "ankle_pitch_left": 9.969,
-        "ankle_roll_left": -19.7839,
+        "hip_pitch_left": 10.3947,
+        "hip_roll_left": 61.2196,
+        "hip_yaw_left": 0.5119,
+        "knee_left": 4.737,
+        "ankle_pitch_left": 9.9694,
+        "ankle_roll_left": -19.7847,
         "hip_pitch_right": -10.0648,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -3207,7 +3207,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3273,7 +3273,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3282,7 +3282,7 @@
       "com_mm": [
         24.5,
         -16.3,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -3294,12 +3294,12 @@
       "name": "gait_terminal_stance_left@cop_right_edge",
       "description": "gait_terminal_stance_left with the CoP at 80% towards the right edge",
       "torques_nm": {
-        "hip_pitch_left": 10.4264,
-        "hip_roll_left": 58.2668,
-        "hip_yaw_left": -1.1085,
-        "knee_left": 4.9107,
-        "ankle_pitch_left": 10.3392,
-        "ankle_roll_left": 19.7719,
+        "hip_pitch_left": 10.425,
+        "hip_roll_left": 58.2696,
+        "hip_yaw_left": -1.1084,
+        "knee_left": 4.9099,
+        "ankle_pitch_left": 10.3395,
+        "ankle_roll_left": 19.7727,
         "hip_pitch_right": -10.0648,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -3308,7 +3308,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3372,8 +3372,8 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 250.82,
-        "foot_right": 214.24
+        "foot_left": 250.83,
+        "foot_right": 214.25
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3383,27 +3383,27 @@
       "com_mm": [
         1.9,
         -0.1,
-        637.2
+        637.3
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": -19.3824,
-        "hip_roll_left": 2.5183,
-        "hip_yaw_left": 0.444,
-        "knee_left": -9.2558,
-        "ankle_pitch_left": 2.5739,
-        "ankle_roll_left": 2.5618,
-        "hip_pitch_right": 19.7289,
-        "hip_roll_right": 2.1596,
-        "hip_yaw_right": -0.3808,
-        "knee_right": 11.6738,
-        "ankle_pitch_right": 2.1897,
-        "ankle_roll_right": 2.1882,
+        "hip_pitch_left": -19.3841,
+        "hip_roll_left": 2.5188,
+        "hip_yaw_left": 0.4441,
+        "knee_left": -9.2567,
+        "ankle_pitch_left": 2.5736,
+        "ankle_roll_left": 2.5624,
+        "hip_pitch_right": 19.7291,
+        "hip_roll_right": 2.16,
+        "hip_yaw_right": -0.3809,
+        "knee_right": 11.6737,
+        "ankle_pitch_right": 2.1894,
+        "ankle_roll_right": 2.1886,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3471,7 +3471,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3492,15 +3492,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 4.7338,
-        "hip_roll_right": -59.3209,
-        "hip_yaw_right": 5.4988,
-        "knee_right": -8.4627,
-        "ankle_pitch_right": 10.1943,
+        "hip_pitch_right": 4.7324,
+        "hip_roll_right": -59.3232,
+        "hip_yaw_right": 5.499,
+        "knee_right": -8.4639,
+        "ankle_pitch_right": 10.1947,
         "ankle_roll_right": 0.0368,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3566,7 +3566,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3593,15 +3593,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 2.2078,
-        "hip_roll_right": -60.3086,
-        "hip_yaw_right": -2.907,
-        "knee_right": 8.0582,
-        "ankle_pitch_right": 45.8505,
-        "ankle_roll_right": 0.037,
+        "hip_pitch_right": 2.2072,
+        "hip_roll_right": -60.3109,
+        "hip_yaw_right": -2.9071,
+        "knee_right": 8.0581,
+        "ankle_pitch_right": 45.8523,
+        "ankle_roll_right": 0.0369,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3667,7 +3667,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3694,15 +3694,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 7.26,
-        "hip_roll_right": -58.3333,
-        "hip_yaw_right": 13.9048,
-        "knee_right": -24.9838,
-        "ankle_pitch_right": -25.4626,
+        "hip_pitch_right": 7.2577,
+        "hip_roll_right": -58.3356,
+        "hip_yaw_right": 13.9053,
+        "knee_right": -24.9862,
+        "ankle_pitch_right": -25.4636,
         "ankle_roll_right": 0.0369,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3768,7 +3768,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3795,15 +3795,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 4.7698,
-        "hip_roll_right": -57.8973,
-        "hip_yaw_right": 5.9327,
-        "knee_right": -8.6227,
-        "ankle_pitch_right": 10.3903,
-        "ankle_roll_right": -19.7331,
+        "hip_pitch_right": 4.7684,
+        "hip_roll_right": -57.9001,
+        "hip_yaw_right": 5.9328,
+        "knee_right": -8.6239,
+        "ankle_pitch_right": 10.3907,
+        "ankle_roll_right": -19.7339,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3869,7 +3869,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3896,15 +3896,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 4.6979,
-        "hip_roll_right": -60.7446,
-        "hip_yaw_right": 5.0651,
-        "knee_right": -8.303,
-        "ankle_pitch_right": 9.9976,
-        "ankle_roll_right": 19.807,
+        "hip_pitch_right": 4.6965,
+        "hip_roll_right": -60.7464,
+        "hip_yaw_right": 5.0653,
+        "knee_right": -8.3042,
+        "ankle_pitch_right": 9.998,
+        "ankle_roll_right": 19.8078,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -3972,7 +3972,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -3981,7 +3981,7 @@
       "com_mm": [
         24.5,
         16.1,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -3993,15 +3993,15 @@
         "knee_left": -1.7371,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 10.4113,
-        "hip_roll_right": -59.6426,
+        "hip_pitch_right": 10.4099,
+        "hip_roll_right": -59.6449,
         "hip_yaw_right": 0.2978,
-        "knee_right": 4.8236,
-        "ankle_pitch_right": 10.155,
+        "knee_right": 4.8228,
+        "ankle_pitch_right": 10.1554,
         "ankle_roll_right": 0.006,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -4067,7 +4067,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4076,7 +4076,7 @@
       "com_mm": [
         24.5,
         16.1,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -4094,15 +4094,15 @@
         "knee_left": -1.7371,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 7.7504,
-        "hip_roll_right": -60.0398,
-        "hip_yaw_right": -8.0974,
-        "knee_right": 21.2669,
-        "ankle_pitch_right": 45.8379,
+        "hip_pitch_right": 7.7499,
+        "hip_roll_right": -60.042,
+        "hip_yaw_right": -8.0977,
+        "knee_right": 21.2673,
+        "ankle_pitch_right": 45.8397,
         "ankle_roll_right": 0.006,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -4168,7 +4168,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4177,7 +4177,7 @@
       "com_mm": [
         24.5,
         16.1,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -4195,15 +4195,15 @@
         "knee_left": -1.7371,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 13.0722,
-        "hip_roll_right": -59.2454,
-        "hip_yaw_right": 8.693,
-        "knee_right": -11.6199,
-        "ankle_pitch_right": -25.528,
+        "hip_pitch_right": 13.0699,
+        "hip_roll_right": -59.2477,
+        "hip_yaw_right": 8.6933,
+        "knee_right": -11.6218,
+        "ankle_pitch_right": -25.529,
         "ankle_roll_right": 0.006,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -4269,7 +4269,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4278,7 +4278,7 @@
       "com_mm": [
         24.5,
         16.1,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -4296,15 +4296,15 @@
         "knee_left": -1.7371,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 10.4264,
-        "hip_roll_right": -58.167,
-        "hip_yaw_right": 1.1078,
-        "knee_right": 4.9098,
-        "ankle_pitch_right": 10.3397,
-        "ankle_roll_right": -19.7721,
+        "hip_pitch_right": 10.425,
+        "hip_roll_right": -58.1698,
+        "hip_yaw_right": 1.1077,
+        "knee_right": 4.909,
+        "ankle_pitch_right": 10.34,
+        "ankle_roll_right": -19.7729,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -4370,7 +4370,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4379,7 +4379,7 @@
       "com_mm": [
         24.5,
         16.1,
-        640.5
+        640.6
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
@@ -4397,15 +4397,15 @@
         "knee_left": -1.7371,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 10.3962,
-        "hip_roll_right": -61.1181,
-        "hip_yaw_right": -0.5123,
-        "knee_right": 4.7373,
-        "ankle_pitch_right": 9.9702,
-        "ankle_roll_right": 19.784,
+        "hip_pitch_right": 10.3947,
+        "hip_roll_right": -61.1199,
+        "hip_yaw_right": -0.5122,
+        "knee_right": 4.7365,
+        "ankle_pitch_right": 9.9706,
+        "ankle_roll_right": 19.7848,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -4468,7 +4468,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4484,21 +4484,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 5.2029,
+        "hip_pitch_left": 5.2022,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 5.1905,
-        "ankle_pitch_left": 5.414,
+        "knee_left": 5.1898,
+        "ankle_pitch_left": 5.4133,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 5.2121,
+        "hip_pitch_right": 5.2114,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 5.1997,
-        "ankle_pitch_right": 5.4232,
+        "knee_right": 5.199,
+        "ankle_pitch_right": 5.4225,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -4561,7 +4561,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4577,21 +4577,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 10.0264,
+        "hip_pitch_left": 10.0257,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 10.014,
-        "ankle_pitch_left": 10.2375,
+        "knee_left": 10.0133,
+        "ankle_pitch_left": 10.2368,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 10.0437,
+        "hip_pitch_right": 10.043,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 10.0312,
-        "ankle_pitch_right": 10.2547,
+        "knee_right": 10.0305,
+        "ankle_pitch_right": 10.254,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -20.1818,
+        "waist_pitch": -20.1804,
         "shoulder_pitch_left": -9.9652,
         "shoulder_yaw_left": 0.2236,
         "elbow_left": -5.1385,
@@ -4654,7 +4654,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4664,27 +4664,27 @@
       "com_mm": [
         1.9,
         -0.1,
-        689.2
+        689.3
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 0.1729,
+        "hip_pitch_left": 0.1721,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 0.1604,
-        "ankle_pitch_left": 0.3839,
+        "knee_left": 0.1597,
+        "ankle_pitch_left": 0.3832,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 0.1736,
+        "hip_pitch_right": 0.1729,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 0.1612,
-        "ankle_pitch_right": 0.3847,
+        "knee_right": 0.1605,
+        "ankle_pitch_right": 0.3839,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.1002,
         "elbow_left": 0.0287,
@@ -4755,7 +4755,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4765,27 +4765,27 @@
       "com_mm": [
         94.6,
         -0.1,
-        703.1
+        703.2
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 8.4745,
+        "hip_pitch_left": 8.4738,
         "hip_roll_left": -0.003,
         "hip_yaw_left": 0.0036,
-        "knee_left": -31.5884,
-        "ankle_pitch_left": 7.9936,
+        "knee_left": -31.5913,
+        "ankle_pitch_left": 7.9923,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 8.5113,
+        "hip_pitch_right": 8.5106,
         "hip_roll_right": 0.003,
         "hip_yaw_right": -0.0036,
-        "knee_right": -31.6498,
-        "ankle_pitch_right": 8.007,
+        "knee_right": -31.6527,
+        "ankle_pitch_right": 8.0058,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -17.0975,
+        "waist_pitch": -17.0961,
         "shoulder_pitch_left": -8.4231,
         "shoulder_yaw_left": 0.6765,
         "elbow_left": -4.9175,
@@ -4854,7 +4854,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4864,27 +4864,27 @@
       "com_mm": [
         57.8,
         -0.1,
-        675.1
+        675.2
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 5.1963,
+        "hip_pitch_left": 5.1956,
         "hip_roll_left": -0.0041,
         "hip_yaw_left": 0.0024,
-        "knee_left": -20.9584,
-        "ankle_pitch_left": 9.8912,
+        "knee_left": -20.9606,
+        "ankle_pitch_left": 9.8903,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 5.2188,
+        "hip_pitch_right": 5.2181,
         "hip_roll_right": 0.0041,
         "hip_yaw_right": -0.0024,
-        "knee_right": -21.0001,
-        "ankle_pitch_right": 9.9078,
+        "knee_right": -21.0022,
+        "ankle_pitch_right": 9.907,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -4954,7 +4954,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -4969,11 +4969,11 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 14.8024,
-        "hip_roll_left": 59.1014,
-        "hip_yaw_left": -5.4729,
-        "knee_left": -3.2355,
-        "ankle_pitch_left": 10.2214,
+        "hip_pitch_left": 14.801,
+        "hip_roll_left": 59.1037,
+        "hip_yaw_left": -5.4731,
+        "knee_left": -3.2367,
+        "ankle_pitch_left": 10.2218,
         "ankle_roll_left": -0.0675,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
@@ -4983,7 +4983,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5051,7 +5051,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5072,11 +5072,11 @@
       "name": "gait_mid_stance_left_carry@cop_toe",
       "description": "gait_mid_stance_left_carry with the CoP at 80% towards the toe",
       "torques_nm": {
-        "hip_pitch_left": 13.7237,
-        "hip_roll_left": 60.4303,
-        "hip_yaw_left": 2.8687,
-        "knee_left": 13.9586,
-        "ankle_pitch_left": 45.9999,
+        "hip_pitch_left": 13.7231,
+        "hip_roll_left": 60.4326,
+        "hip_yaw_left": 2.8689,
+        "knee_left": 13.9585,
+        "ankle_pitch_left": 46.0017,
         "ankle_roll_left": -0.0676,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
@@ -5086,7 +5086,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5154,7 +5154,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5175,11 +5175,11 @@
       "name": "gait_mid_stance_left_carry@cop_heel",
       "description": "gait_mid_stance_left_carry with the CoP at 80% towards the heel",
       "torques_nm": {
-        "hip_pitch_left": 15.8812,
-        "hip_roll_left": 57.7724,
-        "hip_yaw_left": -13.8146,
-        "knee_left": -20.4296,
-        "ankle_pitch_left": -25.5571,
+        "hip_pitch_left": 15.8789,
+        "hip_roll_left": 57.7748,
+        "hip_yaw_left": -13.8151,
+        "knee_left": -20.432,
+        "ankle_pitch_left": -25.5581,
         "ankle_roll_left": -0.0675,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
@@ -5189,7 +5189,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5257,7 +5257,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5278,12 +5278,12 @@
       "name": "gait_mid_stance_left_carry@cop_left_edge",
       "description": "gait_mid_stance_left_carry with the CoP at 80% towards the left edge",
       "torques_nm": {
-        "hip_pitch_left": 14.7817,
-        "hip_roll_left": 59.8993,
-        "hip_yaw_left": -4.1651,
-        "knee_left": -3.1797,
-        "ankle_pitch_left": 10.0267,
-        "ankle_roll_left": -19.8986,
+        "hip_pitch_left": 14.7803,
+        "hip_roll_left": 59.9011,
+        "hip_yaw_left": -4.1654,
+        "knee_left": -3.1809,
+        "ankle_pitch_left": 10.0271,
+        "ankle_roll_left": -19.8994,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -5292,7 +5292,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5360,7 +5360,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 465.06
+        "foot_left": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5381,12 +5381,12 @@
       "name": "gait_mid_stance_left_carry@cop_right_edge",
       "description": "gait_mid_stance_left_carry with the CoP at 80% towards the right edge",
       "torques_nm": {
-        "hip_pitch_left": 14.8232,
-        "hip_roll_left": 58.3035,
-        "hip_yaw_left": -6.7808,
-        "knee_left": -3.2913,
-        "ankle_pitch_left": 10.4162,
-        "ankle_roll_left": 19.7635,
+        "hip_pitch_left": 14.8217,
+        "hip_roll_left": 58.3062,
+        "hip_yaw_left": -6.7809,
+        "knee_left": -3.2926,
+        "ankle_pitch_left": 10.4165,
+        "ankle_roll_left": 19.7643,
         "hip_pitch_right": -4.3874,
         "hip_roll_right": 0.0044,
         "hip_yaw_right": -0.0016,
@@ -5395,7 +5395,7 @@
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5465,7 +5465,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5486,15 +5486,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 14.8024,
-        "hip_roll_right": -59.0028,
-        "hip_yaw_right": 5.4639,
-        "knee_right": -3.2397,
-        "ankle_pitch_right": 10.2221,
+        "hip_pitch_right": 14.801,
+        "hip_roll_right": -59.0051,
+        "hip_yaw_right": 5.4641,
+        "knee_right": -3.241,
+        "ankle_pitch_right": 10.2224,
         "ankle_roll_right": 0.0674,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5562,7 +5562,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5578,7 +5578,7 @@
       "valid": true,
       "cop_offset_mm": [
         85.945,
-        3.057
+        3.056
       ],
       "name": "gait_mid_stance_right_carry@cop_toe",
       "description": "gait_mid_stance_right_carry with the CoP at 80% towards the toe",
@@ -5589,15 +5589,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 13.7234,
-        "hip_roll_right": -60.3293,
-        "hip_yaw_right": -2.864,
-        "knee_right": 13.9595,
-        "ankle_pitch_right": 46.0041,
-        "ankle_roll_right": 0.0675,
+        "hip_pitch_right": 13.7228,
+        "hip_roll_right": -60.3316,
+        "hip_yaw_right": -2.8641,
+        "knee_right": 13.9594,
+        "ankle_pitch_right": 46.0059,
+        "ankle_roll_right": 0.0674,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5665,7 +5665,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5681,7 +5681,7 @@
       "valid": true,
       "cop_offset_mm": [
         -85.945,
-        -3.057
+        -3.056
       ],
       "name": "gait_mid_stance_right_carry@cop_heel",
       "description": "gait_mid_stance_right_carry with the CoP at 80% towards the heel",
@@ -5692,15 +5692,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 15.8815,
-        "hip_roll_right": -57.6763,
-        "hip_yaw_right": 13.7917,
-        "knee_right": -20.4389,
-        "ankle_pitch_right": -25.56,
+        "hip_pitch_right": 15.8793,
+        "hip_roll_right": -57.6787,
+        "hip_yaw_right": 13.7923,
+        "knee_right": -20.4413,
+        "ankle_pitch_right": -25.561,
         "ankle_roll_right": 0.0674,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5768,7 +5768,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5783,7 +5783,7 @@
       "tilted_feet": [],
       "valid": true,
       "cop_offset_mm": [
-        -1.649,
+        -1.648,
         46.371
       ],
       "name": "gait_mid_stance_right_carry@cop_left_edge",
@@ -5795,15 +5795,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 14.8231,
-        "hip_roll_right": -58.2048,
-        "hip_yaw_right": 6.7712,
-        "knee_right": -3.2955,
-        "ankle_pitch_right": 10.4164,
-        "ankle_roll_right": -19.7638,
+        "hip_pitch_right": 14.8217,
+        "hip_roll_right": -58.2076,
+        "hip_yaw_right": 6.7713,
+        "knee_right": -3.2968,
+        "ankle_pitch_right": 10.4168,
+        "ankle_roll_right": -19.7645,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5871,7 +5871,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_right": 465.06
+        "foot_right": 465.08
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5886,7 +5886,7 @@
       "tilted_feet": [],
       "valid": true,
       "cop_offset_mm": [
-        1.649,
+        1.648,
         -46.371
       ],
       "name": "gait_mid_stance_right_carry@cop_right_edge",
@@ -5898,15 +5898,15 @@
         "knee_left": 3.9404,
         "ankle_pitch_left": -0.0604,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 14.7817,
-        "hip_roll_right": -59.8008,
-        "hip_yaw_right": 4.1566,
-        "knee_right": -3.1839,
-        "ankle_pitch_right": 10.0277,
-        "ankle_roll_right": 19.8986,
+        "hip_pitch_right": 14.7803,
+        "hip_roll_right": -59.8026,
+        "hip_yaw_right": 4.1569,
+        "knee_right": -3.1851,
+        "ankle_pitch_right": 10.0281,
+        "ankle_roll_right": 19.8994,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -5968,7 +5968,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -5984,21 +5984,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 0.2312,
+        "hip_pitch_left": 0.2305,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 0.2188,
-        "ankle_pitch_left": 0.4423,
+        "knee_left": 0.2181,
+        "ankle_pitch_left": 0.4416,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 0.2321,
+        "hip_pitch_right": 0.2314,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 0.2197,
-        "ankle_pitch_right": 0.4431,
+        "knee_right": 0.219,
+        "ankle_pitch_right": 0.4424,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -0.575,
+        "waist_pitch": -0.5736,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -6062,7 +6062,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6078,21 +6078,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 8.4948,
+        "hip_pitch_left": 8.4949,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 8.4824,
-        "ankle_pitch_left": 8.7058,
+        "knee_left": 8.4825,
+        "ankle_pitch_left": 8.706,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 8.5094,
+        "hip_pitch_right": 8.5096,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 8.497,
-        "ankle_pitch_right": 8.7205,
+        "knee_right": 8.4972,
+        "ankle_pitch_right": 8.7206,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -17.1159,
+        "waist_pitch": -17.1162,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.0287,
         "elbow_left": -0.1002,
@@ -6158,7 +6158,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6174,21 +6174,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 12.8891,
+        "hip_pitch_left": 12.8892,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 12.8767,
-        "ankle_pitch_left": 13.1001,
+        "knee_left": 12.8768,
+        "ankle_pitch_left": 13.1003,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 12.9111,
+        "hip_pitch_right": 12.9112,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 12.8987,
-        "ankle_pitch_right": 13.1221,
+        "knee_right": 12.8988,
+        "ankle_pitch_right": 13.1223,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -25.9119,
+        "waist_pitch": -25.9121,
         "shoulder_pitch_left": -4.5014,
         "shoulder_yaw_left": 1.241,
         "elbow_left": -4.3278,
@@ -6252,7 +6252,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6268,21 +6268,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 13.4598,
+        "hip_pitch_left": 13.4597,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 13.4474,
-        "ankle_pitch_left": 13.6709,
+        "knee_left": 13.4473,
+        "ankle_pitch_left": 13.6707,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 13.4828,
+        "hip_pitch_right": 13.4827,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 13.4704,
-        "ankle_pitch_right": 13.6939,
+        "knee_right": 13.4702,
+        "ankle_pitch_right": 13.6937,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -27.0543,
+        "waist_pitch": -27.054,
         "shoulder_pitch_left": -7.7002,
         "shoulder_yaw_left": 0.1898,
         "elbow_left": -4.0007,
@@ -6343,7 +6343,7 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 250.25,
+        "foot_left": 250.26,
         "foot_right": 214.81
       },
       "cop_inside": true,
@@ -6360,21 +6360,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 0.2071,
+        "hip_pitch_left": 0.2064,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 0.1947,
-        "ankle_pitch_left": 0.4182,
+        "knee_left": 0.1939,
+        "ankle_pitch_left": 0.4174,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 0.1394,
+        "hip_pitch_right": 0.1387,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 0.1269,
-        "ankle_pitch_right": 0.3504,
+        "knee_right": 0.1263,
+        "ankle_pitch_right": 0.3497,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
-        "waist_roll": 4.5541,
-        "waist_pitch": -0.4305,
+        "waist_roll": 4.5551,
+        "waist_pitch": -0.4292,
         "shoulder_pitch_left": -0.0972,
         "shoulder_yaw_left": -0.0073,
         "elbow_left": -0.104,
@@ -6438,7 +6438,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 193.66,
-        "foot_right": 271.4
+        "foot_right": 271.42
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6454,21 +6454,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 4.2916,
+        "hip_pitch_left": 4.2909,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 4.2792,
-        "ankle_pitch_left": 4.5027,
+        "knee_left": 4.2785,
+        "ankle_pitch_left": 4.502,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 6.1235,
+        "hip_pitch_right": 6.1227,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 6.111,
-        "ankle_pitch_right": 6.3345,
+        "knee_right": 6.1103,
+        "ankle_pitch_right": 6.3338,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
-        "waist_roll": -9.9902,
-        "waist_pitch": -9.5405,
+        "waist_roll": -9.9915,
+        "waist_pitch": -9.5392,
         "shoulder_pitch_left": -4.6563,
         "shoulder_yaw_left": 3.3712,
         "elbow_left": -3.8781,
@@ -6529,8 +6529,8 @@
       },
       "outside_limits": [],
       "forces_n": {
-        "foot_left": 262.21,
-        "foot_right": 202.85
+        "foot_left": 262.22,
+        "foot_right": 202.86
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6540,27 +6540,27 @@
       "com_mm": [
         1.9,
         16.4,
-        656.0
+        656.1
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 0.23,
+        "hip_pitch_left": 0.2292,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 0.2176,
-        "ankle_pitch_left": 0.441,
+        "knee_left": 0.2168,
+        "ankle_pitch_left": 0.4402,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 0.1165,
+        "hip_pitch_right": 0.1159,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 0.1041,
-        "ankle_pitch_right": 0.3275,
+        "knee_right": 0.1034,
+        "ankle_pitch_right": 0.3269,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": 7.6279,
-        "waist_pitch": -0.4581,
+        "waist_pitch": -0.4567,
         "shoulder_pitch_left": -0.1034,
         "shoulder_yaw_left": 0.1042,
         "elbow_left": 0.0,
@@ -6622,7 +6622,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6638,21 +6638,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": -1.5744,
+        "hip_pitch_left": -1.5755,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": -1.5868,
-        "ankle_pitch_left": -1.3633,
+        "knee_left": -1.5879,
+        "ankle_pitch_left": -1.3644,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": -1.5765,
+        "hip_pitch_right": -1.5776,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": -1.589,
-        "ankle_pitch_right": -1.3655,
+        "knee_right": -1.59,
+        "ankle_pitch_right": -1.3666,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": 3.0392,
+        "waist_pitch": 3.0414,
         "shoulder_pitch_left": -2.6791,
         "shoulder_yaw_left": 0.0856,
         "elbow_left": -1.4267,
@@ -6716,7 +6716,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 237.24,
-        "foot_right": 227.82
+        "foot_right": 227.83
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6732,21 +6732,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 2.9525,
+        "hip_pitch_left": 2.9527,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 2.9401,
-        "ankle_pitch_left": 3.1636,
+        "knee_left": 2.9403,
+        "ankle_pitch_left": 3.1638,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 2.8246,
+        "hip_pitch_right": 2.8248,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 2.8122,
-        "ankle_pitch_right": 3.0357,
+        "knee_right": 2.8124,
+        "ankle_pitch_right": 3.0359,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
-        "waist_roll": -3.2795,
-        "waist_pitch": -4.8601,
+        "waist_roll": -3.2803,
+        "waist_pitch": -4.8598,
         "shoulder_pitch_left": 3.1983,
         "shoulder_yaw_left": -0.0219,
         "elbow_left": 1.6141,
@@ -6811,7 +6811,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6821,27 +6821,27 @@
       "com_mm": [
         23.6,
         -0.1,
-        657.6
+        657.7
       ],
       "sole_height_spread_mm": 0.0,
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 5.2029,
+        "hip_pitch_left": 5.2022,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 5.1905,
-        "ankle_pitch_left": 5.414,
+        "knee_left": 5.1898,
+        "ankle_pitch_left": 5.4133,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 5.2121,
+        "hip_pitch_right": 5.2114,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 5.1997,
-        "ankle_pitch_right": 5.4232,
+        "knee_right": 5.199,
+        "ankle_pitch_right": 5.4225,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -10.5267,
+        "waist_pitch": -10.5253,
         "shoulder_pitch_left": -5.1377,
         "shoulder_yaw_left": 1.4164,
         "elbow_left": -4.9395,
@@ -6906,7 +6906,7 @@
       "outside_limits": [],
       "forces_n": {
         "foot_left": 232.34,
-        "foot_right": 232.72
+        "foot_right": 232.73
       },
       "cop_inside": true,
       "foot_tilt_deg": {
@@ -6922,21 +6922,21 @@
       "tilted_feet": [],
       "valid": true,
       "torques_nm": {
-        "hip_pitch_left": 4.4879,
+        "hip_pitch_left": 4.4872,
         "hip_roll_left": -0.0047,
         "hip_yaw_left": 0.0,
-        "knee_left": 4.4755,
-        "ankle_pitch_left": 4.699,
+        "knee_left": 4.4748,
+        "ankle_pitch_left": 4.6983,
         "ankle_roll_left": 0.0,
-        "hip_pitch_right": 4.4959,
+        "hip_pitch_right": 4.4952,
         "hip_roll_right": 0.0047,
         "hip_yaw_right": 0.0,
-        "knee_right": 4.4835,
-        "ankle_pitch_right": 4.7069,
+        "knee_right": 4.4827,
+        "ankle_pitch_right": 4.7062,
         "ankle_roll_right": 0.0,
         "waist_yaw": 0.0,
         "waist_roll": -0.0499,
-        "waist_pitch": -9.0955,
+        "waist_pitch": -9.0941,
         "shoulder_pitch_left": -4.422,
         "shoulder_yaw_left": 1.2191,
         "elbow_left": -4.2515,
@@ -6992,10 +6992,10 @@
       "type": "revolute",
       "actuator": "myactuator-x10-200",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 19.7245,
+      "required_torque_nm": 19.7248,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 86.771,
+        "torque_nm": 86.7766,
         "pose": "sweep",
         "stance": "foot_left",
         "q_deg": {
@@ -7049,11 +7049,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 19.7245,
+        "torque_nm": 19.7248,
         "pose": "gait_heel_strike_left"
       },
-      "zero_pose_nm": 0.6179,
-      "bound_nm": 152.6954,
+      "zero_pose_nm": 0.6165,
+      "bound_nm": 152.6866,
       "capacity": {
         "rated_nm": 60,
         "peak_nm": 170,
@@ -7077,10 +7077,10 @@
       "type": "revolute",
       "actuator": "myactuator-rh-25",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 61.2178,
+      "required_torque_nm": 61.2196,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 111.5914,
+        "torque_nm": 111.5956,
         "pose": "sweep",
         "stance": "foot_left",
         "q_deg": {
@@ -7143,11 +7143,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 61.2178,
+        "torque_nm": 61.2196,
         "pose": "gait_terminal_stance_left@cop_left_edge"
       },
-      "zero_pose_nm": 59.8054,
-      "bound_nm": 186.3348,
+      "zero_pose_nm": 59.8077,
+      "bound_nm": 186.3278,
       "capacity": {
         "rated_nm": 108,
         "peak_nm": 157,
@@ -7171,10 +7171,10 @@
       "type": "revolute",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 21.454,
+      "required_torque_nm": 21.4549,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 71.3806,
+        "torque_nm": 71.3826,
         "pose": "sweep",
         "stance": "foot_left",
         "q_deg": {
@@ -7231,11 +7231,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 21.454,
+        "torque_nm": 21.4549,
         "pose": "single_leg_knee30_left@cop_heel"
       },
       "zero_pose_nm": 0.0,
-      "bound_nm": 250.7626,
+      "bound_nm": 250.7585,
       "capacity": {
         "rated_nm": 43,
         "peak_nm": 120,
@@ -7259,10 +7259,10 @@
       "type": "revolute",
       "actuator": "myactuator-x10-200",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 39.2606,
+      "required_torque_nm": 39.2637,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 123.0428,
+        "torque_nm": 123.0499,
         "pose": "sweep",
         "stance": "foot_left",
         "q_deg": {
@@ -7325,11 +7325,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 39.2606,
+        "torque_nm": 39.2637,
         "pose": "single_leg_knee30_left@cop_heel"
       },
-      "zero_pose_nm": 0.6055,
-      "bound_nm": 315.4695,
+      "zero_pose_nm": 0.604,
+      "bound_nm": 315.4682,
       "capacity": {
         "rated_nm": 60,
         "peak_nm": 170,
@@ -7342,7 +7342,7 @@
       "status": "pass",
       "recommended": {
         "id": "myactuator-x10-200",
-        "reason": "keep: 60 N·m rated gives 1.53x (needs 58.89 N·m at 1.5x)",
+        "reason": "keep: 60 N·m rated gives 1.53x (needs 58.90 N·m at 1.5x)",
         "covers_envelope": false,
         "envelope_option": null
       },
@@ -7353,10 +7353,10 @@
       "type": "revolute",
       "actuator": null,
       "spec_required_torque_nm": null,
-      "required_torque_nm": 45.9999,
+      "required_torque_nm": 46.0017,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 59.9185,
+        "torque_nm": 59.9249,
         "pose": "sweep",
         "stance": "foot_left",
         "q_deg": {
@@ -7413,11 +7413,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 45.9999,
+        "torque_nm": 46.0017,
         "pose": "gait_mid_stance_left_carry@cop_toe"
       },
-      "zero_pose_nm": 0.8289,
-      "bound_nm": 446.823,
+      "zero_pose_nm": 0.8275,
+      "bound_nm": 446.8271,
       "capacity": null,
       "margin": null,
       "peak_margin": null,
@@ -7433,71 +7433,75 @@
       "type": "revolute",
       "actuator": null,
       "spec_required_torque_nm": null,
-      "required_torque_nm": 19.9155,
+      "required_torque_nm": 19.9163,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 26.9709,
+        "torque_nm": 26.9688,
         "pose": "sweep",
         "stance": "foot_left",
         "q_deg": {
-          "hip_pitch_left": -35.0,
-          "hip_roll_left": 45.0,
-          "hip_yaw_left": -45.0,
+          "hip_roll_left": 23.33,
+          "hip_yaw_left": 15.0,
           "knee_left": 50.0,
           "ankle_pitch_left": -26.67,
-          "ankle_roll_left": -6.67,
-          "hip_roll_right": 20.0,
-          "hip_yaw_right": 30.0,
-          "knee_right": 75.0,
-          "ankle_pitch_right": 13.33,
-          "ankle_roll_right": 20.0,
-          "waist_roll": -10.0,
+          "hip_pitch_right": -85.0,
+          "knee_right": 50.0,
+          "ankle_pitch_right": -40.0,
+          "ankle_roll_right": 6.67,
+          "waist_yaw": 50.0,
+          "waist_roll": -30.0,
           "waist_pitch": 16.67,
-          "shoulder_pitch_left": -140.0,
-          "shoulder_yaw_left": -60.0,
-          "elbow_left": -40.0,
-          "wrist_pitch_left": -30.0,
-          "wrist_yaw_left": 30.0,
+          "shoulder_pitch_left": 20.0,
+          "shoulder_yaw_left": 60.0,
+          "elbow_left": -100.0,
+          "wrist_roll_left": -50.0,
+          "wrist_pitch_left": -90.0,
+          "wrist_yaw_left": 60.0,
           "finger_index_mcp_left": 28.33,
-          "finger_index_pip_left": -15.0,
-          "finger_index_dip_left": 20.0,
-          "finger_middle_mcp_left": -3.33,
-          "finger_middle_dip_left": -20.0,
-          "finger_ring_mcp_left": 28.33,
+          "finger_index_pip_left": 45.0,
+          "finger_index_dip_left": 6.67,
+          "finger_middle_mcp_left": -35.0,
+          "finger_middle_pip_left": 60.0,
+          "finger_middle_dip_left": 33.33,
+          "finger_ring_mcp_left": 12.5,
           "finger_ring_pip_left": 60.0,
-          "finger_little_mcp_left": 45.0,
-          "finger_little_pip_left": 30.0,
-          "finger_little_dip_left": -20.0,
-          "thumb_rotation_left": -10.0,
-          "thumb_mcp_left": 15.0,
-          "thumb_ip_left": 39.17,
-          "shoulder_roll_left": 30.0,
-          "shoulder_pitch_right": 20.0,
-          "elbow_right": -40.0,
-          "wrist_roll_right": 100.0,
-          "wrist_yaw_right": -60.0,
-          "finger_index_mcp_right": 60.0,
-          "finger_index_dip_right": 60.0,
+          "finger_little_dip_left": 46.67,
+          "thumb_rotation_left": 35.0,
+          "thumb_mcp_left": -8.33,
+          "thumb_ip_left": 6.67,
+          "shoulder_roll_left": 45.0,
+          "shoulder_pitch_right": 60.0,
+          "shoulder_yaw_right": -90.0,
+          "elbow_right": -60.0,
+          "wrist_roll_right": -50.0,
+          "wrist_pitch_right": -30.0,
+          "wrist_yaw_right": 90.0,
+          "finger_index_mcp_right": -19.17,
+          "finger_index_pip_right": -30.0,
+          "finger_index_dip_right": -6.67,
+          "finger_middle_mcp_right": 44.17,
           "finger_middle_pip_right": 30.0,
-          "finger_middle_dip_right": 20.0,
-          "finger_ring_mcp_right": 28.33,
-          "finger_ring_pip_right": 30.0,
-          "finger_ring_dip_right": 20.0,
-          "finger_little_pip_right": 45.0,
-          "finger_little_dip_right": 46.67,
-          "thumb_rotation_right": -40.0,
-          "thumb_ip_right": 50.0,
-          "shoulder_roll_right": -60.0,
-          "neck_yaw": -26.67,
-          "neck_pitch": -10.0
+          "finger_middle_dip_right": -20.0,
+          "finger_ring_mcp_right": 44.17,
+          "finger_ring_pip_right": 15.0,
+          "finger_ring_dip_right": -20.0,
+          "finger_little_mcp_right": -35.0,
+          "finger_little_pip_right": -30.0,
+          "finger_little_dip_right": 6.67,
+          "thumb_rotation_right": 35.0,
+          "thumb_mcp_right": 15.0,
+          "thumb_ip_right": 39.17,
+          "shoulder_roll_right": -30.0,
+          "neck_yaw": -80.0,
+          "neck_pitch": 20.0
         }
       },
       "realistic": {
-        "torque_nm": 19.9155,
+        "torque_nm": 19.9163,
         "pose": "single_leg_knee30_left@cop_left_edge"
       },
-      "zero_pose_nm": 59.8101,
-      "bound_nm": 446.8312,
+      "zero_pose_nm": 59.8124,
+      "bound_nm": 446.8352,
       "capacity": null,
       "margin": null,
       "peak_margin": null,
@@ -7513,10 +7517,10 @@
       "type": "revolute",
       "actuator": "myactuator-x10-200",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 19.7289,
+      "required_torque_nm": 19.7291,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 83.3262,
+        "torque_nm": 83.3312,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -7576,11 +7580,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 19.7289,
+        "torque_nm": 19.7291,
         "pose": "gait_heel_strike_right"
       },
-      "zero_pose_nm": 0.6179,
-      "bound_nm": 152.6953,
+      "zero_pose_nm": 0.6165,
+      "bound_nm": 152.6866,
       "capacity": {
         "rated_nm": 60,
         "peak_nm": 170,
@@ -7604,10 +7608,10 @@
       "type": "revolute",
       "actuator": "myactuator-rh-25",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 61.1181,
+      "required_torque_nm": 61.1199,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 106.3664,
+        "torque_nm": 106.3701,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -7668,11 +7672,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 61.1181,
+        "torque_nm": 61.1199,
         "pose": "gait_terminal_stance_right@cop_right_edge"
       },
-      "zero_pose_nm": 59.7055,
-      "bound_nm": 186.3348,
+      "zero_pose_nm": 59.7078,
+      "bound_nm": 186.3277,
       "capacity": {
         "rated_nm": 108,
         "peak_nm": 157,
@@ -7696,10 +7700,10 @@
       "type": "revolute",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 21.4187,
+      "required_torque_nm": 21.4195,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 72.0315,
+        "torque_nm": 72.0338,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -7757,11 +7761,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 21.4187,
+        "torque_nm": 21.4195,
         "pose": "single_leg_knee30_right@cop_heel"
       },
       "zero_pose_nm": 0.0,
-      "bound_nm": 250.7626,
+      "bound_nm": 250.7585,
       "capacity": {
         "rated_nm": 43,
         "peak_nm": 120,
@@ -7770,7 +7774,7 @@
         "verified": true
       },
       "margin": 2.008,
-      "peak_margin": 5.603,
+      "peak_margin": 5.602,
       "status": "pass",
       "recommended": {
         "id": "myactuator-x8-120",
@@ -7785,10 +7789,10 @@
       "type": "revolute",
       "actuator": "myactuator-x10-200",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 39.2753,
+      "required_torque_nm": 39.2784,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 123.91,
+        "torque_nm": 123.9159,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -7850,11 +7854,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 39.2753,
+        "torque_nm": 39.2784,
         "pose": "single_leg_knee30_right@cop_heel"
       },
-      "zero_pose_nm": 0.6055,
-      "bound_nm": 315.4695,
+      "zero_pose_nm": 0.604,
+      "bound_nm": 315.4682,
       "capacity": {
         "rated_nm": 60,
         "peak_nm": 170,
@@ -7867,7 +7871,7 @@
       "status": "pass",
       "recommended": {
         "id": "myactuator-x10-200",
-        "reason": "keep: 60 N·m rated gives 1.53x (needs 58.91 N·m at 1.5x)",
+        "reason": "keep: 60 N·m rated gives 1.53x (needs 58.92 N·m at 1.5x)",
         "covers_envelope": false,
         "envelope_option": null
       },
@@ -7878,10 +7882,10 @@
       "type": "revolute",
       "actuator": null,
       "spec_required_torque_nm": null,
-      "required_torque_nm": 46.0041,
+      "required_torque_nm": 46.0059,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 59.9806,
+        "torque_nm": 59.9872,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -7944,11 +7948,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 46.0041,
+        "torque_nm": 46.0059,
         "pose": "gait_mid_stance_right_carry@cop_toe"
       },
-      "zero_pose_nm": 0.8289,
-      "bound_nm": 446.823,
+      "zero_pose_nm": 0.8275,
+      "bound_nm": 446.8271,
       "capacity": null,
       "margin": null,
       "peak_margin": null,
@@ -7964,10 +7968,10 @@
       "type": "revolute",
       "actuator": null,
       "spec_required_torque_nm": null,
-      "required_torque_nm": 19.9153,
+      "required_torque_nm": 19.9161,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 26.9688,
+        "torque_nm": 26.97,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -8024,11 +8028,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 19.9153,
+        "torque_nm": 19.9161,
         "pose": "single_leg_knee30_right@cop_right_edge"
       },
-      "zero_pose_nm": 59.7103,
-      "bound_nm": 446.8312,
+      "zero_pose_nm": 59.7125,
+      "bound_nm": 446.8352,
       "capacity": null,
       "margin": null,
       "peak_margin": null,
@@ -8047,7 +8051,7 @@
       "required_torque_nm": 0.0,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 37.0001,
+        "torque_nm": 37.0017,
         "pose": "sweep",
         "stance": "foot_left",
         "q_deg": {
@@ -8114,7 +8118,7 @@
         "pose": "stand"
       },
       "zero_pose_nm": 0.0,
-      "bound_nm": 72.6661,
+      "bound_nm": 72.6549,
       "capacity": {
         "rated_nm": 20,
         "peak_nm": 60,
@@ -8138,10 +8142,10 @@
       "type": "revolute",
       "actuator": null,
       "spec_required_torque_nm": null,
-      "required_torque_nm": 9.9902,
+      "required_torque_nm": 9.9915,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 47.5491,
+        "torque_nm": 47.5522,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -8197,11 +8201,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 9.9902,
+        "torque_nm": 9.9915,
         "pose": "lean_side_25_carry"
       },
       "zero_pose_nm": 0.0499,
-      "bound_nm": 67.8689,
+      "bound_nm": 67.8571,
       "capacity": null,
       "margin": null,
       "peak_margin": null,
@@ -8217,10 +8221,10 @@
       "type": "revolute",
       "actuator": null,
       "spec_required_torque_nm": null,
-      "required_torque_nm": 27.0543,
+      "required_torque_nm": 27.054,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 46.2167,
+        "torque_nm": 46.2199,
         "pose": "sweep",
         "stance": "foot_right",
         "q_deg": {
@@ -8281,11 +8285,11 @@
         }
       },
       "realistic": {
-        "torque_nm": 27.0543,
+        "torque_nm": 27.054,
         "pose": "lean_forward_20_reach"
       },
-      "zero_pose_nm": 0.4581,
-      "bound_nm": 67.8648,
+      "zero_pose_nm": 0.4567,
+      "bound_nm": 67.853,
       "capacity": null,
       "margin": null,
       "peak_margin": null,
@@ -12293,15 +12297,15 @@
       "type": "transmission_motor",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 23.7252,
+      "required_torque_nm": 23.7262,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 51.16,
+        "torque_nm": 51.1622,
         "pose": "sweep",
         "stance": "foot_left",
         "joint_torques_nm": {
-          "ankle_roll_left": 25.5394,
-          "ankle_pitch_left": 59.013
+          "ankle_roll_left": 25.5413,
+          "ankle_pitch_left": 59.0149
         },
         "q_deg": {
           "ankle_roll_left": 6.67,
@@ -12309,12 +12313,12 @@
         }
       },
       "realistic": {
-        "torque_nm": 23.7252,
+        "torque_nm": 23.7262,
         "pose": "single_leg_knee30_left@cop_toe",
         "stance": null,
         "joint_torques_nm": {
           "ankle_roll_left": 0.1945,
-          "ankle_pitch_left": -45.81
+          "ankle_pitch_left": -45.8119
         },
         "q_deg": {
           "ankle_roll_left": 14.17,
@@ -12352,15 +12356,15 @@
       "type": "transmission_motor",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 23.319,
+      "required_torque_nm": 23.3199,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 44.0971,
+        "torque_nm": 44.1017,
         "pose": "sweep",
         "stance": "foot_left",
         "joint_torques_nm": {
-          "ankle_roll_left": -26.9562,
-          "ankle_pitch_left": 55.343
+          "ankle_roll_left": -26.9617,
+          "ankle_pitch_left": 55.3458
         },
         "q_deg": {
           "ankle_roll_left": 6.67,
@@ -12368,12 +12372,12 @@
         }
       },
       "realistic": {
-        "torque_nm": 23.319,
+        "torque_nm": 23.3199,
         "pose": "gait_mid_stance_left_carry@cop_toe",
         "stance": null,
         "joint_torques_nm": {
           "ankle_roll_left": 0.0676,
-          "ankle_pitch_left": -45.9999
+          "ankle_pitch_left": -46.0017
         },
         "q_deg": {
           "ankle_roll_left": 13.46,
@@ -12411,15 +12415,15 @@
       "type": "transmission_motor",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 23.7282,
+      "required_torque_nm": 23.7293,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 51.0283,
+        "torque_nm": 51.0271,
         "pose": "sweep",
         "stance": "foot_right",
         "joint_torques_nm": {
-          "ankle_roll_right": -24.8485,
-          "ankle_pitch_right": 59.4617
+          "ankle_roll_right": -24.8479,
+          "ankle_pitch_right": 59.4603
         },
         "q_deg": {
           "ankle_roll_right": -6.67,
@@ -12427,12 +12431,12 @@
         }
       },
       "realistic": {
-        "torque_nm": 23.7282,
+        "torque_nm": 23.7293,
         "pose": "single_leg_knee30_right@cop_toe",
         "stance": null,
         "joint_torques_nm": {
           "ankle_roll_right": -0.1941,
-          "ankle_pitch_right": -45.8142
+          "ankle_pitch_right": -45.816
         },
         "q_deg": {
           "ankle_roll_right": -14.14,
@@ -12470,15 +12474,15 @@
       "type": "transmission_motor",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 23.3224,
+      "required_torque_nm": 23.3233,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 47.4796,
+        "torque_nm": 47.4824,
         "pose": "sweep",
         "stance": "foot_right",
         "joint_torques_nm": {
-          "ankle_roll_right": 25.3352,
-          "ankle_pitch_right": 58.2838
+          "ankle_roll_right": 25.3391,
+          "ankle_pitch_right": 58.2846
         },
         "q_deg": {
           "ankle_roll_right": -6.67,
@@ -12486,12 +12490,12 @@
         }
       },
       "realistic": {
-        "torque_nm": 23.3224,
+        "torque_nm": 23.3233,
         "pose": "gait_mid_stance_right_carry@cop_toe",
         "stance": null,
         "joint_torques_nm": {
-          "ankle_roll_right": -0.0675,
-          "ankle_pitch_right": -46.0041
+          "ankle_roll_right": -0.0674,
+          "ankle_pitch_right": -46.0059
         },
         "q_deg": {
           "ankle_roll_right": -13.43,
@@ -12529,15 +12533,15 @@
       "type": "transmission_motor",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 20.9419,
+      "required_torque_nm": 20.9422,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 41.4193,
+        "torque_nm": 41.4221,
         "pose": "sweep",
         "stance": "foot_left",
         "joint_torques_nm": {
-          "waist_roll": 4.5692,
-          "waist_pitch": 40.9411
+          "waist_roll": 4.5699,
+          "waist_pitch": 40.9438
         },
         "q_deg": {
           "waist_roll": -30.0,
@@ -12545,12 +12549,12 @@
         }
       },
       "realistic": {
-        "torque_nm": 20.9419,
+        "torque_nm": 20.9422,
         "pose": "lean_forward_30_carry",
         "stance": null,
         "joint_torques_nm": {
           "waist_roll": 0.0499,
-          "waist_pitch": 25.9119
+          "waist_pitch": 25.9121
         },
         "q_deg": {
           "waist_roll": 0.0,
@@ -12588,15 +12592,15 @@
       "type": "transmission_motor",
       "actuator": "myactuator-x8-120",
       "spec_required_torque_nm": null,
-      "required_torque_nm": 20.8857,
+      "required_torque_nm": 20.8859,
       "required_source": "realistic",
       "envelope": {
-        "torque_nm": 40.0441,
+        "torque_nm": 40.0465,
         "pose": "sweep",
         "stance": "foot_right",
         "joint_torques_nm": {
-          "waist_roll": -22.3863,
-          "waist_pitch": 39.0623
+          "waist_roll": -22.3879,
+          "waist_pitch": 39.0644
         },
         "q_deg": {
           "waist_roll": -30.0,
@@ -12604,12 +12608,12 @@
         }
       },
       "realistic": {
-        "torque_nm": 20.8857,
+        "torque_nm": 20.8859,
         "pose": "lean_forward_30_carry",
         "stance": null,
         "joint_torques_nm": {
           "waist_roll": 0.0499,
-          "waist_pitch": 25.9119
+          "waist_pitch": 25.9121
         },
         "q_deg": {
           "waist_roll": 0.0,

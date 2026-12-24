@@ -734,8 +734,8 @@ LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFET
 # Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
 PB_PARTS = [
     ("12 V converter: RECOM RPMGQ12-20, non-isolated quarter brick, 18-75 V in, 12 V 20 A (56.4 x 36.8 x 15.0 mm, 29 g, RECOM's sheet; owner, 24 Dec)", (*RC_Y, *RC_Z), 15.0),
-    ("12 V output fuse: MINI 58 V 20 A fast-acting (Littelfuse 0997020.WXN) in a PCB holder, after the converter", (14.0, 24.8, 1077.5, 1088.0), 22.0),
-    ("12 V crowbar (the converter has no output over-voltage protection): SCR (Littelfuse S6025LTP proposed), lying TO-220, fired by a TL431B (0.5 %) and 0.1 % resistors at 13.5 V (13.34-13.67 V worst case); shorts the output, so the converter's current limit hiccups and the fuse opens", (27.0, 39.0, 1077.0, 1087.5), LOW_D),
+    ("12 V output fuse: MINI 58 V 20 A fast-acting (Littelfuse 0997020.WXN) in the branch fuses' MINI 58 V PCB holder, after the converter", (14.0, 25.0, 1078.75, 1086.75), 22.0),   # their 11 x 8 x 22 envelope; the fuse body is 10.9 x 3.8 (997 sheet)
+    ("12 V crowbar (the converter has no output over-voltage protection): SCR (Littelfuse S6025LTP proposed; not shown to outlast the fuse, a larger one follows), lying TO-220, fired through 110 ohm by a TL431BI (0.5 %, SOIC-8 or SOT-89) and 0.1 % resistors at 13.5 V (13.34-13.67 V worst case), 1 kohm gate to cathode; it holds the output through the converter's hiccups, and the fuse opens only if the converter fails short from 48 V", (27.0, 39.0, 1077.0, 1087.5), LOW_D),
     ("reserve fan plug: 2-pin, 2.5 mm pitch, on the fused 12 V output (fan not fitted)", (40.0, 47.0, 1078.0, 1086.0), 7.0),
     ("computer converter, always on: 2 x 1 in, 18-75 V in, 12 V 40 W (Mean Well RSDW40G-12, proposed)", (-80.4, -55.0, 1049.0, 1099.8), 12.0),
     ("6 V finger converter: Pololu D24V150F6 on 3 mm standoffs", (7.0, 50.2, 1044.0, 1075.8), 14.0),

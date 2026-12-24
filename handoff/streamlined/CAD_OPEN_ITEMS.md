@@ -519,7 +519,7 @@ dropped: cutting the opening's side edges square to the wall (0.22x at the loft 
 PA12-CF 2.5 mm, slots top, bottom and back) stands 6 mm clear of the resistor all round, on four M3 × 6 into the plate. Clear at the
 25 poses and on the lean grid.
 
-**Other figures.** Bel UIQ48T20120-NDABG: 62 g and 13.21 mm with its baseplate (Bel's sheet), drawn 13.2 mm. **Every page of that sheet
+**Superseded 24 Dec (owner):** the RECOM RPMGQ12-20 replaces the Bel and is drawn (15.0 mm, 29 g; pins cut to 2.5 mm behind the board; the board's top-right screw moved to z 1040), with a 20 A output fuse, a 13.5 V crowbar and a reserve fan frame for a 6.8 mm 40 mm fan (POWER_BOARD.md). **Other figures (round 3).** Bel UIQ48T20120-NDABG: 62 g and 13.21 mm with its baseplate (Bel's sheet), drawn 13.2 mm. **Every page of that sheet
 is stamped end of life** (#60): the 12 V brick is to be replaced, and active candidates are with the owner. The ODrive adapter's
 holes go through its case (its datasheet page and CAD picture). Tightening: M4 into metal 4.9 N·m (under Zimmer's 4.95 N·m for 12.9
 at friction 0.12; Accu's table gives 5.25); the newer printed parts (IMU bracket, bus plate and rack, guard) now get the insert torque.

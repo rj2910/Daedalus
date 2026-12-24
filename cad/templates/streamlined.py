@@ -689,8 +689,25 @@ SPACER_H = 3.0                      # nylon spacers under the boards: the straps
 # the bus board (x < -55) only low parts fit (LOW_D); above them (z > 1043) the parts may reach forward to the shoulder motors.
 PB_X0, PB_T = -66.0, 1.6            # back face of the board (5 mm off the panel's inner face, x -71), board thickness (FR4, 4 oz copper)
 PB_Y, PB_Z = 88.0, (1012.0, 1102.0)  # half width; bottom (clear of the battery, top z 1001.8) and top (under the panel's screw strip, 1105)
-PB_HOLES = [(y, z) for y in (-83.0, 83.0) for z in (1017.0, 1097.0)] + [(0.0, 1017.0)]
-PB_KG = 0.26                        # allowance: board 0.07, 12 V quarter brick (was an eighth, 0.22), computer converter, 6 V module, fuses and holders, capacitor, studs
+PB_HOLES = [(-83.0, 1017.0), (-83.0, 1097.0), (83.0, 1017.0), (83.0, 1040.0), (0.0, 1017.0)]   # the top-right one moved down from z 1097
+                                    # (RECOM swap, 24 Dec): the converter's own mounting hole fell on it
+PB_KG = 0.235                       # allowance: board 0.07, 12 V converter (RECOM 29 g; was the Bel's 62 g), its output fuse and crowbar, the fan frame,
+                                    # computer converter, 6 V module, fuses and holders, capacitor, studs
+# 12 V converter (owner, 24 Dec): RECOM RPMGQ12-20, from RECOM's sheet (REV 0/2022) pages 6-7: 56.40 x 36.83 x 15.0 mm, long side upright;
+# pins in two rows 50.80 apart (input 1 +Vin, 2 CTRL, 3 -Vin at -7.62 / 0 / +7.62 across; output 7 +Vout -7.62, 6 +SENSE -3.81,
+# 5 TRIM 0, 4 -Vout +7.62), 8.11 mm below the module: through the 1.6 mm board they stand 6.5 mm out of its back, past the panel
+# 5 mm behind, so they are cut to 2.5 mm after soldering. Four 2.3 mm holes on 47.20 x 26.20 mm, M2 through the board.
+RC_Y, RC_Z = (51.0, 87.83), (1045.6, 1102.0)
+RC_C = ((RC_Y[0] + RC_Y[1]) / 2, (RC_Z[0] + RC_Z[1]) / 2)
+RC_PINS = [(dy, -25.4, 0.51) for dy in (-7.62, 0.0, 7.62)] + [(-7.62, 25.4, 0.785), (-3.81, 25.4, 0.51), (0.0, 25.4, 0.51), (7.62, 25.4, 0.785)]
+RC_HOLES = [(dy, dz) for dy in (-13.1, 13.1) for dz in (-23.6, 23.6)]
+PIN_CUT = 2.5                       # pins left behind the board after cutting; the panel's inner face is 5.0 behind it
+# Reserve fan (owner, 24 Dec; not fitted): a printed frame on the module's top, held by its four M2 screws, with four holes on 32 mm
+# for a 40 x 40 mm 12 V fan blowing onto the module. Only a thin one fits: the left shoulder motor (40 mm round its axis at x 0,
+# z 1085) leaves about 8 mm in front of the module, so a 40 x 40 x 10 fan does not (it reaches 6 mm into the motor). Drawn for a
+# 6.8 mm fan, for example Orion OD4006-12HSS (40 x 40 x 6 mm, 6.8 in Farnell's copy of its sheet). Its lead goes down the frame's
+# left edge to the 2-pin plug on the fused 12 V output, beside the module.
+FAN_T, FAN_GAP, FAN_D, FAN_C = 1.5, 0.5, 6.8, (59.0, 1081.0)   # frame plate, air, fan depth, fan centre (y, z): 10 mm left of the module, 7 mm up, clear of the shoulder mount (y 79 up) and the shoulder cable clip (z 1053)
 # Brake resistor (owner, 23 Dec, option A): 1.0 ohm aluminium-housed, Arcol HS100 1R J class (100 W on Arcol's heatsink; housing
 # 65.2 x 47.5 x 24.1 mm from RS's listing), bolted with thermal compound to a 3 mm black-anodised aluminium plate that stands 6 mm off
 # the back panel's outer face on four spacers, so air passes both faces. It must give 40 W continuous with the housing at 100 C, 50 J/K
@@ -716,7 +733,10 @@ GUARD_HOLES = [(y, z) for y in (-60.0, 60.0) for z in (GUARD[4] + 4.0, GUARD[5] 
 LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFETs, resistors) behind the boards
 # Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
 PB_PARTS = [
-    ("12 V converter: quarter brick 18-75 V in, 12 V 20 A (Bel UIQ48T20120-NDABG, with baseplate: 13.2 mm max, 62 g, from Bel's sheet)", (51.0, 87.8, 1043.5, 1101.9), 13.2),
+    ("12 V converter: RECOM RPMGQ12-20, non-isolated quarter brick, 18-75 V in, 12 V 20 A (56.4 x 36.8 x 15.0 mm, 29 g, RECOM's sheet; owner, 24 Dec)", (*RC_Y, *RC_Z), 15.0),
+    ("12 V output fuse: MINI 20 A in a PCB holder, after the converter", (14.0, 24.8, 1077.5, 1088.0), 22.0),
+    ("12 V crowbar (the converter has no output over-voltage protection): SCR, lying TO-220, fired by a TL431 at 13.5 V; shorts the output, so the converter's current limit hiccups and the fuse opens", (27.0, 39.0, 1077.0, 1087.5), LOW_D),
+    ("reserve fan plug: 2-pin, 2.5 mm pitch, on the fused 12 V output (fan not fitted)", (40.0, 47.0, 1078.0, 1086.0), 7.0),
     ("computer converter, always on: 2 x 1 in, 18-75 V in, 12 V 40 W (Mean Well RSDW40G-12, proposed)", (-80.4, -55.0, 1049.0, 1099.8), 12.0),
     ("6 V finger converter: Pololu D24V150F6 on 3 mm standoffs", (7.0, 50.2, 1044.0, 1075.8), 14.0),
     ("main fuse: MIDI 50 A in a bolt-down holder", (-52.0, -14.0, 1064.0, 1076.5), 20.0),
@@ -899,6 +919,20 @@ def power_board():
         b += _cyl(r, d, (x1 + d / 2, y, z), "x")
     for y, z in PB_HOLES:                                 # room round each screw head: no parts within 4.5 mm of a hole
         b -= _cyl(4.5, 30, (x1 + 15.05, y, z), "x")
+    (cy, cz), xf = RC_C, x1 + 15.0 + FAN_GAP
+    for dy, dz, r in RC_PINS:                             # the converter's pins, cut to PIN_CUT behind the board
+        b += _cyl(r, PIN_CUT, (PB_X0 - PIN_CUT / 2, cy + dy, cz + dz), "x")
+    fy, fz = FAN_C
+    frame = _box(xf, xf + FAN_T, fy - 20.0, RC_Y[1], RC_Z[0] + 1.0, RC_Z[1] - 0.5) - _cyl(18.5, 10, (xf + 1, fy, fz), "x")
+    for dy, dz in RC_HOLES:                               # posts down to the module's corners, on its M2 screws
+        frame += _cyl(2.6, 15.0 + FAN_GAP, (x1 + (15.0 + FAN_GAP) / 2, cy + dy, cz + dz), "x")
+        frame -= _cyl(1.15, 40, (x1 + 15, cy + dy, cz + dz), "x")
+    for dy in (-16.0, 16.0):
+        for dz in (-16.0, 16.0):
+            frame -= _cyl(1.4, 10, (xf + 1, fy + dy, fz + dz), "x")       # the fan's own screws (M3 self-tapping, or M3 with nuts)
+    b += frame & _box(x1, xf + FAN_T, -PB_Y, PB_Y, *PB_Z)
+    if os.environ.get("STREAMLINED_FAN"):                 # checks only: the reserve fan's envelope
+        b += _box(xf + FAN_T, xf + FAN_T + FAN_D, fy - 20.0, fy + 20.0, fz - 20.0, fz + 20.0)
     return _tag(b, "power_board", H.C_ELEC)
 
 

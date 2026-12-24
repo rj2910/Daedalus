@@ -502,6 +502,8 @@ so it leans low), which converges:
 | **As drawn: six per side, M3 × 10 into inserts in bosses on the pads** | – | **1.85x** | **1.95x** |
 | As drawn, element average / reach sideways | – | 1.97x / 5.4x | 2.17x / 5.7x |
 
+**Governing figure: 1.85x** (as drawn, 8 mm mesh; 1.95x at 11 mm, within 5 %). M3 × 10, not the M3 × 8 first estimated: the panel is 5.1 mm along the screw at the curved corner and the insert hole 6 mm deep, so M3 × 10 gives 4.9 mm of thread in the insert (M3 × 8 would give 2.9 mm).
+
 **Owner, 24 Dec (option A):** the back panel carries load down its side edges. Twelve more M3 × 10 cap-head screws, six per side at
 z 902, 928, 954 (below the battery) and 1018, 1056, 1094, on the corner arc 10 mm out from its centre, through the panel (flat seats
 for the heads) into brass M3 heat-set inserts in printed bosses on the corner pads. The lower bosses stay 2 mm clear of the waist

@@ -148,7 +148,7 @@ export const PROPOSALS: Proposal[] = [
     points: [
       'The electrical model found that in a fall the motors send back about 2 kW, which lifts the line over the motors’ 55 V even with the battery taking it; with the relay open after a stop, the legs’ damping sends 436 to 475 W into a line with no battery.',
       'Never fill the battery completely: charge to 48.0 V at most.',
-      'A 1.0 Ω brake resistor (1.2 Ω until the electrical round 2, 23 Dec), Arcol HS100 class, bolted to a 170 × 120 mm aluminium plate outside the back panel under a vented guard (owner, 23 Dec; plate sized to the five-stop rule), wired with 2 × 14 AWG, on the motor side of the relay. A MOSFET switches it on at 52 V and off at 51 V, run from the motor line itself, so it works after a stop. At 52 V it takes 52 A, 2.7 kW, over a fall’s 2.6 kW peak. Allowed: 500 J per event, about 15 W continuous.',
+      'A 1.0 Ω brake resistor (1.2 Ω until the electrical round 2, 23 Dec), Arcol HS100 1R J (115 g, four M4 holes on 35 × 37 mm, from Arcol’s sheet), bolted to a 170 × 120 mm aluminium plate outside the back panel under a drawn, printed vented guard 6 mm clear of it (owner, 23 Dec; plate sized to the five-stop rule), wired with 2 × 14 AWG, on the motor side of the relay. A MOSFET switches it on at 52 V and off at 51 V, run from the motor line itself, so it works after a stop. At 52 V it takes 52 A, 2.7 kW, over a fall’s 2.6 kW peak. Allowed: 500 J per event, about 15 W continuous.',
       'A battery board that never cuts charging on its own. If it does, the braking power has nowhere to go and the voltage jumps.',
       'A surge clamp (TVS diode) on the line as the last safety. In the software, limit how hard the motors brake and how fast the X4 motors turn.',
     ],
@@ -159,7 +159,7 @@ export const PROPOSALS: Proposal[] = [
     title: 'Plugs and cable holders',
     points: [
       'Only plugs that latch: JST-GH or Molex Micro-Fit between boards. No plain push-on pins.',
-      'P-clips, screw-down tie mounts or printed clamps on both sides of each joint and within 50 mm of each plug. Their holes go into the parts on the first robot, where the clips are fitted. The list to order is in the cables and clips table above, counted from the routes.',
+      'P-clips on both sides of each joint (45, drawn in the CAD, placed clear of every part in all 25 test poses; none on the waist cross, where the cable drum’s entry holds the band), and ties within 50 mm of each plug. The wiring steps are in the assembly guide; tension and slack are checked on the first robot. The list to order is in the cables and clips table above, counted from the routes.',
     ],
     check: 'Pull each cable by hand after fitting: the clamp should take the load, not the plug.',
   },

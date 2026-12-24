@@ -434,7 +434,9 @@ order, screw access and clash checks:
   - The servo bus board (not drawn) has its space at the tray's front left corner, x 54.5..70, y 50..87, z 1004-1046 (checked clear).
   - Each bus line's cable now starts at its own adapter (`streamlined_cables.py` `LINE_START`): CAN pair 11.1 m, was 11.3.
 
-Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before printing the plate and rack.
+Confirmed (round 3): ODrive's datasheet page lists the 25 × 32 mm pattern as "M2.5 Clearance", and its CAD picture (can_usb_cad.jpg) shows
+the four corner holes counterbored and running down through the clear lid and the black base: through-holes across the 13.65 mm height,
+as drawn.
 
 **Bench check list (layout C):**
 - Which sides the computer's heatsink blows out of (front 21 mm, back 4.4 mm, -y toward the tray adapters 9 mm, +y the plug edge), and
@@ -451,7 +453,7 @@ side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(
 | Wire to order (with 10 % spare) | 12 AWG 19.6 m, 14 AWG 4.7 m (with the brake resistor's pair), 16 AWG 0.2 m, 18 AWG 3.6 m |
 | Bus cable | CAN pair 11.1 m (each of the three pairs across the waist carries the drum's 1.40 m loop) |
 | Servo cable | 3-core 7.0 m |
-| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 14, 19.1 mm 4 |
+| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 11, 19.1 mm 4: 45, drawn (round 3; none on the waist cross or at the drum's entry) |
 | Cable ties | 82 |
 | Y splices | 7 |
 

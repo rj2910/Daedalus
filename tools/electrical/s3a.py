@@ -109,7 +109,7 @@ def checks(R, s3a_dir: Path | None):
                 csv_rows.append([tag, cn, round(float(tr["t"][j]), 3), round(float(np.nanmax(n["i_pack"][sl])), 2), round(float(np.nanmean(n["i_pack"][sl])), 2),
                                  round(float(np.nanmin(n["v_board"][sl])), 2), int(n["collapse"][sl].any())])
     R.DETAILS["s3a"] = det
-    # Lowest pack voltage at which S3a walks with no collapse and no 12 V (Bel) cut-out, aged and cold cells, vs R2's 42 V floor
+    # Lowest pack voltage at which S3a walks with no collapse and no 12 V (RECOM) cut-out, aged and cold cells, vs R2's 42 V floor
     floor = {}
     for cell, wire_c, wind_c in (("aged", 100.0, 100.0), ("cold", 20.0, 25.0)):
         need = None
@@ -153,7 +153,7 @@ def checks(R, s3a_dir: Path | None):
         R.coil_supply_row(r["coil_dip_s"], r["v_board_min"], f"S3a {tag}: relay coil supply (DDR-15L-12) rides through the bus sag ({about})", g, src(tag),
                           R.cell_kinds(cn) + ["sheet"], extra=f"Sag {R.CASES[cn]['ocv'] - r['v_board_min']:.1f} V at {r['i_pack_peak']:.1f} A through {M.pack_r(R.CASES[cn]['cell'])*1000:.0f} mOhm. "
                           "The motors need 20 V")
-        R.bel_row(r["bel_dip_s"], r["v_board_min"], f"S3a {tag}: 12 V converter (Bel UIQ48T20120) rides through the bus sag ({about})", g, src(tag) + "; Bel UIQ48T20120 sheet p.2",
+        R.bel_row(r["bel_dip_s"], r["v_board_min"], f"S3a {tag}: 12 V converter ({R.N12}) rides through the bus sag ({about})", g, src(tag) + "; RECOM RPMGQ-20 sheet p.1",
                   R.cell_kinds(cn) + ["sheet", "approximate"], extra=f"Collapse {r['collapse_pct']:.2f} % of steps." + (" Trace made at 40 V, run at the 42 V floor." if cn.startswith("floor") else ""))
         R.comp_row(r["comp_dip_s"], r["v_board_min"], f"S3a {tag}: computer converter (RSDW40G-12) rides through the bus sag ({about})", g, src(tag) + "; R2 final POWER_BOARD.md",
                    R.cell_kinds(cn) + ["approximate"], extra=f"Collapse {r['collapse_pct']:.2f} % of steps." + (" Trace made at 40 V, run at the 42 V floor." if cn.startswith("floor") else ""))

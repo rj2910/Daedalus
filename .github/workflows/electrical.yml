@@ -9,7 +9,7 @@ on:
       - "tools/electrical/**"
       - "sim/walk_zmp.py"
       - "sim/walk_zmp_streamlined.json"
-      - "sim/humanoid_streamlined/**"
+      - "sim/**"
       - "portal/src/data/humanoidCables.json"
       - "portal/src/data/power3d/**"
       - "spec/examples/humanoid_streamlined.robot.json"

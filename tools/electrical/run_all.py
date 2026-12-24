@@ -48,12 +48,12 @@ CASES = {
 LOW_CASES = ("low_fresh_hot", "low_aged_hot", "low_cold", "floor_aged_hot", "floor_cold")
 # Run only where named, not in every loop: the charger set to 50.4 V by mistake (the cells' own full charge).
 EXTRA_CASES = {"misset_50v4": dict(ocv=PR.v(PR.V_FULL), cell="fresh", wire_c=20.0, wind_c=25.0, about="50.4 V (charger misset to the cells' full charge), fresh cells")}
-WALKS = ["0.50", "0.67"]      # walking traces, cut before any fall (fall_guard.py); 0.90 falls at 3.15 s and is used as the fall case
+WALKS = ["0.50", "0.67"]      # walking traces, cut before any fall (fall_guard.py); 0.90 falls (2.75 s on round 3's sim) and is used as the fall case
 FINDINGS: list[dict] = []
 DETAILS: dict = {}
 
 
-def verdict(value, limit, inputs, kind="max", note="", item="", group="", confidence=None, source=""):
+def verdict(value, limit, inputs, kind="max", note="", item="", group="", confidence=None, source="", superseded=None):
     """kind 'max': value must stay under limit (margin = limit/value). 'min': value must stay over limit (margin = value/limit)."""
     approx = any(k in ("assumption", "approximate") for k in inputs)
     target = 2.0 if approx else 1.5
@@ -64,6 +64,8 @@ def verdict(value, limit, inputs, kind="max", note="", item="", group="", confid
         status = "pass" if margin >= target else "marginal" if margin >= 1.0 else "fail"
     if "unknown" in inputs and status != "fail":
         status = "unknown"
+    if superseded:                          # an owner's decision retired this requirement: kept for the record, counted apart
+        status, note = "superseded", f"SUPERSEDED: {superseded}. Was {status}. {note}"
     if confidence is None:
         confidence = "low" if "unknown" in inputs or "assumption" in inputs else "medium" if approx or "summary" in inputs else "high"
     row = dict(group=group, item=item, value=_r(value), limit=_r(limit), margin=_r(margin), target=target, status=status,
@@ -227,8 +229,11 @@ def housing_peak_c(e_j, dur_s, gap_s, n):
     return peak
 
 
+N12 = PR.v(PR.SERVO_12V["model"])     # RECOM RPMGQ12-20 (owner, 24 Dec); the board still draws the Bel until the RECOM follow-up PR
+
+
 def bel_dip(v_board, collapse, dt):
-    """longest stretch (s) with the motor side under the 12 V brick's turn-off (sheet maximum), collapsed steps counted as under it"""
+    """longest stretch (s) with the motor side under the 12 V brick's turn-off (sheet typical), collapsed steps counted as under it"""
     off = PR.v(PR.SERVO_12V["uvlo"])[1]
     return _longest_run(np.asarray(collapse) | (np.nan_to_num(v_board, nan=0.0) < off)) * dt
 
@@ -261,18 +266,85 @@ def comp_row(dip_s, v_min, item, group, source, inputs, extra=""):
 
 
 def bel_row(dip_s, v_min, item, group, source, inputs, extra=""):
-    """Bel UIQ48T20120 (12 V for the wrist and neck servos and the 6 V fingers): turn-off at most 16.1 V, turn-on at most 17.8 V
+    """The 12 V brick (RECOM RPMGQ12-20: wrist and neck servos and the 6 V fingers): turn-off 14.0 V, turn-on 16.5 V, typical only
     (sheet). Its hold-up is not on the sheet: any dip under the turn-off is taken to stop the 12 V line."""
     on, off = PR.v(PR.SERVO_12V["uvlo"])
     if dip_s <= 0:
         return verdict(v_min, off, inputs + ["repo"], kind="min", item=item, group=group, source=source,
-                       note=f"lowest {v_min:.1f} V against the Bel's {off:.1f} V turn-off (sheet maximum; on again at {on:.1f} V). {extra}")
+                       note=f"lowest {v_min:.1f} V against the {N12}'s {off:.1f} V turn-off (sheet typical, no maximum printed; on again at {on:.1f} V). {extra}")
     FINDINGS.append(dict(group=group, item=item + f" (value = longest dip ms under {off:.1f} V)", value=_r(dip_s * 1000), limit=0.0, margin=0.0, target=2.0, status="fail",
                          confidence="low", inputs=inputs + ["repo", "unknown"], source=source,
-                         note=f"the motor side is under {off:.1f} V (or collapsed) for up to {dip_s*1000:.0f} ms; the Bel's hold-up is not on its sheet (taken as 0). "
+                         note=f"the motor side is under {off:.1f} V (or collapsed) for up to {dip_s*1000:.0f} ms; the {N12}'s hold-up is not on its sheet (taken as 0). "
                               f"The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over {on:.1f} V and the brick restarts "
-                              f"({PR.v(PR.SERVO_12V['restart_ms'])[1]:.0f} ms at most, sheet), then theseus re-homes them (R2 final). {_collapse_only(v_min, off)}{extra}"))
+                              f"(about {PR.v(PR.SERVO_12V['restart_ms'])[1]:.0f} ms to full output, sheet typical), then theseus re-homes them (R2 final). {_collapse_only(v_min, off)}{extra}"))
     return FINDINGS[-1]
+
+
+def derate(points, t_c):
+    """load fraction at ambient t_c from a derating curve given as (C, fraction) points: flat before the first point, linear between"""
+    xs, ys = zip(*points)
+    return float(np.interp(t_c, xs, ys, left=ys[0], right=0.0))
+
+
+def recom_rows(walk12, eased12):
+    """The 12 V brick's heat limit against theseus's servo cap (16 A for 2 s at most, then 12 A or less), at the in-torso air
+    temperature we assume (AMBIENT_C, 40 C), and the walking peaks against 12 A and 8 A."""
+    S = PR.SERVO_12V
+    amb = PR.v(PR.AMBIENT_C)
+    i_out = PR.v(S["i_out"])
+    burst_a, burst_s, cont_a = PR.v(PR.SERVO_CAP_12V)
+    i_still = i_out * derate(PR.v(S["derate_still"]), amb)
+    i_fan = i_out * derate(PR.v(S["derate_1ms"]), amb)
+    loss = lambda i: PR.v(S["p_diss_max"]) * i / i_out           # the sheet's 10 W at 20 A, scaled with load (conservative: the I2R part falls faster)
+    rise_k = (loss(burst_a) - loss(cont_a)) * burst_s / PR.v(S["heat_cap_j_k"])
+    rise_all_k = loss(burst_a) * burst_s / PR.v(S["heat_cap_j_k"])
+    g, src_ = "6 Converters", "RECOM RPMGQ-20 sheet p.5 (48 V in, natural convection); theseus ac7ec25 servo_power"
+    DETAILS["servo_12v_cap"] = dict(ambient_c=amb, derated_still_a=i_still, derated_1ms_a=i_fan, burst_a=burst_a, burst_s=burst_s, cont_a=cont_a,
+                                    loss_burst_w=loss(burst_a), loss_cont_w=loss(cont_a), burst_rise_k=rise_k, burst_rise_no_cooling_k=rise_all_k)
+    fan = f"Reserve: with 1 m/s of air (sheet p.5: full load to about 50 C) it would carry {i_fan:.1f} A at {amb:.0f} C; no fan is fitted (owner, 24 Dec: mounting holes only). "
+    verdict(cont_a, i_still, ["sheet", "approximate", "assumption", "repo"],
+            item=f"12 V converter ({N12}): theseus's {cont_a:.0f} A continuous servo cap vs its derated rating in still air at {amb:.0f} C", group=g, source=src_,
+            note=f"derated to {i_still / i_out * 100:.0f} % at {amb:.0f} C ({i_still:.1f} A), curve read by eye; {amb:.0f} C is our in-torso air. {fan}"
+                 "Bench (checklist item 5, with the brake housing): the module's case temperature at 12 A steady in the closed torso")
+    verdict(burst_a, i_still, ["sheet", "approximate", "assumption", "repo"],
+            item=f"12 V converter ({N12}): theseus's {burst_a:.0f} A burst (2 s at most) vs its derated rating in still air at {amb:.0f} C, taken as steady", group=g, source=src_,
+            note=f"the worst view: a 2 s burst does not reach steady state. Loss about {loss(burst_a):.0f} W against {loss(cont_a):.0f} W at {cont_a:.0f} A (the sheet's 10 W at 20 A, "
+                 f"scaled); the extra {loss(burst_a) - loss(cont_a):.0f} W for {burst_s:.0f} s warms {PR.v(S['mass_g']):.0f} g ({PR.v(S['heat_cap_j_k']):.0f} J/K, ours) by about "
+                 f"{rise_k:.2f} K ({rise_all_k:.1f} K even with no cooling at all): the burst does not heat it meaningfully. {fan}")
+    verdict(burst_a, PR.v(S["i_limit"])[0], ["sheet", "repo"],
+            item=f"12 V converter ({N12}): theseus's {burst_a:.0f} A burst vs its {PR.v(S['i_limit'])[0]:.1f} A over-current hiccup", group=g, source="RECOM RPMGQ-20 sheet p.4; theseus ac7ec25",
+            note="the cap keeps the line under the hiccup with room for readback lag; above it the brick cuts out and recovers by itself")
+    worst = max(walk12, key=lambda sp: float(np.max(walk12[sp][0])))
+    i, dt = walk12[worst]
+    pk = float(np.max(i))
+    for cap in (cont_a, 8.0):
+        over = float(np.mean(i > cap)) * 100
+        verdict(pk, cap, ["sheet"], item=f"12 V servo line: walking peak current (8 STS3250, walker {worst} m/s) vs a {cap:.0f} A continuous cap", group=g,
+                source="walker traces, STS3250 spec currents",
+                note=f"peak {pk:.2f} A, mean {float(np.mean(i)):.2f} A (worst of {', '.join(walk12)} m/s); {over:.2f} % of steps over {cap:.0f} A. "
+                     + ("theseus's merged cap" if cap == cont_a else "the lower cap discussed on 24 Dec, for comparison") + "; arms and neck in the walker move little, so real tasks may ask more")
+    O = PR.SERVO_12V_OUT
+    cb, fuse = PR.v(O["crowbar_v"]), PR.v(O["fuse_a"])
+    tol, step = PR.v(O["v_out_tol"])
+    v_hi = 12.0 * (1 + tol) + step
+    v_servo = PR.v(PR.STS3250["v_window"])[1]
+    src_o = "build round 4 RECOM follow-up (20 A fuse, crowbar at 13.5 V, Littelfuse S6025LTP); RECOM RPMGQ-20 sheet; STS3250 spec"
+    verdict(cb, v_servo, ["repo", "sheet", "unknown"], item=f"12 V output crowbar ({PR.v(O['scr'])}) trips at {cb:.1f} V vs the STS3250's {v_servo:.0f} V protection point",
+            group=g, source=src_o,
+            note=f"guards the non-isolated {N12} against a shorted switch putting the bus on the 12 V line (the sheet lists no output over-voltage protection). "
+                 f"{v_servo - cb:.1f} V of room; the trigger's tolerance is not known here, so unknown. The D24V150F6 on this line takes 40 V at most")
+    verdict(cb, v_hi, ["repo", "sheet", "unknown"], kind="min", item=f"12 V output crowbar at {cb:.1f} V vs the highest normal 12 V output (no nuisance trip)",
+            group=g, source=src_o,
+            note=f"12 V +1 % plus a 95 mV load step (sheet typical) is {v_hi:.2f} V: {cb - v_hi:.2f} V of room before the trigger's own tolerance (not known)")
+    verdict(cont_a, fuse, ["repo", "unknown"], item=f"12 V output fuse ({fuse:.0f} A) vs theseus's {cont_a:.0f} A continuous cap",
+            group=g, source=src_o,
+            note=f"the {burst_a:.0f} A for {burst_s:.0f} s burst and the {PR.v(S['i_limit'])[0]:.1f} A hiccup pulses must not blow it; the fuse type and its curve are not "
+                 "named here, so unknown. When the crowbar fires the fuse must clear before the SCR's surge rating runs out")
+    verdict(None, None, ["unknown"], item=f"12 V output crowbar SCR ({PR.v(O['scr'])}): surge current until the {fuse:.0f} A fuse clears",
+            group=g, source=src_o,
+            note="with the RECOM's switch shorted the pack drives the SCR through the brick and the fuse; the SCR's surge (ITSM, I2t) and the fuse's clearing I2t are "
+                 "both on sheets not read here")
+    _ = eased12
 
 
 def run_case(tr, case_name):
@@ -803,7 +875,8 @@ def check_regen(runs):
     verdict(p_cont, PR.v(B["cont_w_required"]), ["repo", "assumption"], kind="min",
             item="Brake plate: continuous W at a 100 C housing (build's estimate) vs the owner's 40 W requirement", group="5 Regen",
             source="R2 final POWER_BOARD.md: 40 W would take the housing to about 130 C on the drawn plate",
-            note="the drawn 170 x 120 mm plate meets the five-stop rule (row above) but not 40 W continuous; the 190 x 196 mm plate would. Which rule governs is the owner's call (POWER_BOARD.md)")
+            note="the drawn 170 x 120 mm plate meets the five-stop rule (row above) but not 40 W continuous; the 190 x 196 mm plate would",
+            superseded="owner, 23 Dec: the five-stop rule governs the brake plate; the 40 W continuous requirement is retired. Bench test B5 measures the housing")
     verdict(br["walk_refusing_avg_w"], p_cont, ["repo", "approximate", "assumption"], item="Brake resistor average power walking with the pack refusing charge (walk 0.67 m/s) vs the plate's continuous rating",
             group="5 Regen", source="walker 0.67 m/s, time-stepped isolated bus", note="walking itself sends back very little")
     return out
@@ -827,8 +900,8 @@ def check_converters(runs):
                         "6 Converters", "walker traces; DDR-15 spec p.3", cell_kinds(cn) + ["sheet"],
                         extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
         k = max((f"{sp}/{cn}" for sp in WALKS), key=lambda q: (out[q]["bel_dip_s"], -out[q]["v_min"]))
-        bel_row(out[k]["bel_dip_s"], out[k]["v_min"], f"12 V converter (Bel UIQ48T20120) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
-                "6 Converters", "walker traces; Bel UIQ48T20120 sheet p.2", cell_kinds(cn) + ["sheet", "approximate"], extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
+        bel_row(out[k]["bel_dip_s"], out[k]["v_min"], f"12 V converter ({N12}) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
+                "6 Converters", "walker traces; RECOM RPMGQ-20 sheet p.1", cell_kinds(cn) + ["sheet", "approximate"], extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
         k = max((f"{sp}/{cn}" for sp in WALKS), key=lambda q: (out[q]["comp_dip_s"], -out[q]["v_min"]))
         comp_row(out[k]["comp_dip_s"], out[k]["v_min"], f"Computer converter (RSDW40G-12) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
                  "6 Converters", "walker traces; R2 final POWER_BOARD.md (distributor figures)", cell_kinds(cn) + ["approximate"], extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
@@ -838,16 +911,20 @@ def check_converters(runs):
     vmax = DETAILS["regen"]["0.67/full_fresh_cool"]["v_board_max"]
     verdict(vmax, cs[2], ["repo", "assumption"], item="Relay coil supply input vs 75 V maximum (pack side, braking into the pack at 48.0 V)", group="6 Converters", source="walker 0.67 m/s")
     v_iso = max(r["isolated"]["v_max"] for r in DETAILS["regen"].values())
-    verdict(v_iso, PR.v(PR.SERVO_12V["v_abs"])[0], ["sheet", "approximate"], item="12 V converter (Bel, motor side) input vs its 80 V continuous maximum, worst braking with the brake resistor",
+    verdict(v_iso, PR.v(PR.SERVO_12V["v_abs"])[0], ["sheet", "approximate"], item=f"12 V converter ({N12}, motor side) input vs its 80 V absolute maximum, worst braking with the brake resistor",
             group="6 Converters", source="time-stepped isolated bus, walker and fall traces", note=f"highest {v_iso:.1f} V. Without the brake the fall would have reached about 170 V on the motor side")
     tr = TRACES["0.67"]
     _, _, si, _ = motor_power(tr, CASES["low_fresh_hot"])
     i12 = sum(si.values())
+    walk12 = {}
+    for sp in WALKS:
+        _, _, si_, _ = motor_power(TRACES[sp], CASES["low_fresh_hot"])
+        walk12[sp] = (sum(si_.values()), float(np.diff(TRACES[sp]["t"]).mean()))
     stall = 8 * PR.v(PR.STS3250["stall_a"])
     DETAILS["servo_12v"] = dict(walk_mean_a=float(np.mean(i12)), walk_peak_a=float(np.max(i12)), all_stalled_a=stall,
                                 per_servo_peak_a={k: float(v.max()) for k, v in si.items()})
-    verdict(float(np.max(i12)), PR.v(PR.SERVO_12V["i_out"]), ["sheet"], item="12 V converter (Bel, 20 A): load while walking (8 STS3250)", group="6 Converters",
-            source="walker 0.67 m/s, STS3250 spec currents; Bel UIQ48T20120 sheet p.3",
+    verdict(float(np.max(i12)), PR.v(PR.SERVO_12V["i_out"]), ["sheet"], item=f"12 V converter ({N12}, 20 A): load while walking (8 STS3250)", group="6 Converters",
+            source="walker 0.67 m/s, STS3250 spec currents; RECOM RPMGQ-20 sheet p.1",
             note=f"mean {np.mean(i12):.2f} A, peak {np.max(i12):.2f} A; all 8 stalled {stall:.1f} A. The 6 V fingers also come off this line (next rows)")
     fin_all = PR.v(PR.FINGER_SERVOS) * PR.v(PR.STS3032_STALL_A)
     fin_eased = PR.v(PR.FINGER_SERVOS) * PR.v(PR.FINGER_6V["eased_a"])
@@ -856,14 +933,15 @@ def check_converters(runs):
     lim_lo = PR.v(PR.SERVO_12V["i_limit"])[0]
     DETAILS["servo_12v"].update(all_blocked_a=stall + fin_all * 6 / 12 / 0.9, all_eased_a=eased12, fingers_blocked_a=fin_all, fingers_eased_a=fin_eased)
     verdict(stall + fin_all * 6 / 12 / 0.9, PR.v(PR.SERVO_12V["i_out"]), ["sheet", "repo", "assumption"],
-            item="12 V converter (Bel, 20 A): all 8 STS3250 stalled plus all 12 fingers blocked, before the stall rule eases them (first 0.3 s)", group="6 Converters",
-            source="STS3250 spec, humanoidWiring.ts; 6 V module efficiency 90 % assumed; Bel UIQ48T20120 sheet p.3 and p.8",
-            note=f"a fault (owner, 23 Dec): a crash or a jam. Over the brick's {lim_lo:.0f}-{PR.v(PR.SERVO_12V['i_limit'])[2]:.0f} A current limit it holds, then hiccups "
-                 "(restart every 500 ms, non-latching) until the stall rule eases the servos; theseus then re-homes them. R2 quotes 10 to 15 A in use")
+            item=f"12 V converter ({N12}, 20 A): all 8 STS3250 stalled plus all 12 fingers blocked, before the stall rule eases them (first 0.3 s)", group="6 Converters",
+            source="STS3250 spec, humanoidWiring.ts; 6 V module efficiency 90 % assumed; RECOM RPMGQ-20 sheet p.1 and p.4",
+            note=f"a fault (owner, 23 Dec): a crash or a jam. Over the brick's {lim_lo:.1f} A over-current limit it hiccups (auto recovery; period not printed) "
+                 "until the stall rule eases the servos; theseus then re-homes them. Faster than any readback: the rule makes it short, it cannot prevent the first cut-out")
     verdict(eased12, PR.v(PR.SERVO_12V["i_out"]), ["sheet", "repo", "assumption"],
-            item="12 V converter (Bel, 20 A): everything blocked after the stall rule eases it (wrist and neck 40 %, fingers 30 %)", group="6 Converters",
-            source="R2 final POWER_BOARD.md, Servo stall rule; Bel UIQ48T20120 sheet p.3",
+            item=f"12 V converter ({N12}, 20 A): everything blocked after the stall rule eases it (wrist and neck 40 %, fingers 30 %)", group="6 Converters",
+            source="R2 final POWER_BOARD.md, Servo stall rule; RECOM RPMGQ-20 sheet p.1",
             note=f"8 x {st12[3]:.1f} A + fingers {fin_eased:.1f} A at 6 V ({fin_eased * 6 / 12 / 0.9:.1f} A at 12 V). Needs the rule in theseus (requirement)")
+    recom_rows(walk12, eased12)
     verdict(fin_all, PR.v(PR.FINGER_6V["i_out"]), ["repo"], item="6 V finger converter (Pololu D24V150F6, 15 A): all 12 STS3032 blocked, before the stall rule eases them",
             group="6 Converters", source="humanoidWiring.ts; R2 final POWER_BOARD.md (Pololu product page)",
             note="for 0.3 s at most with the stall rule. 15 A is typical and falls with input voltage and heat (Pololu's graph, not read here)")
@@ -996,10 +1074,11 @@ def bringup(runs):
 
 # ------------------------------------------------------------------------------------------------------------ main
 def write_tables():
-    order = {"fail": 0, "marginal": 1, "unknown": 2, "pass": 3}
+    order = {"fail": 0, "marginal": 1, "unknown": 2, "pass": 3, "superseded": 4}
     (RES / "findings.json").write_text(json.dumps(FINDINGS, indent=1) + "\n")
     L = ["# Findings", "", "Generated by run_all.py. Margin rule: pass needs margin >= 1.5, or >= 2.0 when any input is an assumption or approximate (column 'target'). "
-         "Under the target but >= 1 is marginal; under 1 is fail; no limit or a missing input is unknown.", "",
+         "Under the target but >= 1 is marginal; under 1 is fail; no limit or a missing input is unknown. "
+         "Superseded: a requirement the owner retired, kept for the record and not counted with the others.", "",
          "| # | Group | Item | Value | Limit | Margin | Target | Status | Confidence | Inputs | Note |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, f in enumerate(sorted(FINDINGS, key=lambda f: (f["group"], order[f["status"]]))):
         L.append(f"| {i + 1} | {f['group']} | {f['item']} | {_s(f['value'])} | {_s(f['limit'])} | {_s(f['margin'])} | {f['target']} | **{f['status']}** | {f['confidence']} | "

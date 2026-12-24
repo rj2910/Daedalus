@@ -731,6 +731,8 @@ PB_ROUND = [(f"stud {n} (M5)", (y, z), 5.0, 12.0) for n, (y, z) in zip(("battery
 
 PAD_T, PAD_Z = 6.0, (1010.0, 1106.0)
 PAD_LOW = (893.0, 962.0)             # the lower pads: from the lower screw strip to 6 mm under the battery
+SIDE_SCREW_Z = (902.0, 928.0, 954.0, 1018.0, 1056.0, 1094.0)   # owner, 24 Dec (option A): six more panel screws down each side edge,
+SIDE_DY = 10.0                       # into inserts in bosses on the corner pads; on the corner arc, 10 mm out from its centre
 FIL_R = 3.5                          # round 3 (perdix): fillet in the back opening's side edges, where the wall's cut end meets the lip     # torso side-wall pads at the back corners: 6 mm more wall, below the panel's upper screw strip
 
 
@@ -786,6 +788,12 @@ def torso_part(window=True, test_gap=None):
         pad += (body(WALL + 0.3) - body(WALL + 0.3 + PAD_T)) & _box(-80.0, -57.0, *ys, *PAD_LOW)    # moves there, x -68, y 79, z 900)
         pad -= _cyl(W_CRANK + 13.0, 14.0, (W_CRANK - W_BX, s * 80.5, Z_UW + W_H), "y")   # clear of the waist crank's swing
         t += pad
+        for xo, y, z, dep in SIDE_SCREWS():                    # insert bosses for the side-edge screws (owner, 24 Dec)
+            boss = _cyl(4.5, 12.5, (xo + dep + 6.0, s * y, z), "x") & body(WALL + 0.3)      # 12 mm deep from the panel's inner face
+            boss -= _cyl(R("shoulder_pitch") + 6.0, 60, (0, s * (TORSO_HW - 14), Z_SHOULDER), "y")
+            if z < PAD_LOW[1]:                                  # clear of the waist crank's plate (y 77..83, 75 mm reach) by 2 mm
+                boss -= _cyl(W_CRANK + 9.0, 8.0, (W_CRANK - W_BX, s * 80.0, Z_UW + W_H), "y")
+            t += boss
     def opening(gap):                                     # its upper corners are round (14 mm): the arms' load runs around them
         y, (z0, z1), r = 101.0 - gap, PANEL_Z, 14.0
         b = _box(-90, PANEL_X - gap, -y, y, z0 + gap, z1 - gap)
@@ -820,6 +828,9 @@ def torso_part(window=True, test_gap=None):
         panel += _cyl(4.0, BUS_PLATE[0] + 73.0, ((BUS_PLATE[0] - 73.0) / 2, y, z), "x")
     if window: t -= win & (body(0) - body(WALL + 0.2))                                # strips and lip stay joined to the wall all round it
     panel -= _cyl(3.5, 20, (-73.0, *BR_WIRE), "x")                # the brake resistor's wires
+    for xo, y, z, dep in SIDE_SCREWS() * window:                 # flat seats for the side screws' heads on the curved corner
+        for s in (1, -1):
+            panel -= _cyl(3.6, 20.0, (xo - 10.0, s * y, z), "x")
     t, panel = drum_trim(t), drum_trim(panel)                     # trimmed where the lower edge comes down onto the cable drum in a lean
     return _tag(t, "torso", H.C_LINK), _tag(panel, "torso_back", H.C_LINK)
 
@@ -1470,6 +1481,8 @@ def attachments():
         out.append(("torso", part, 4, [(xw + 2, w, zm + 38)], (-1, 0, 0), 6.2, 5, False))
     out.append(("waist_yaw_cup", "pelvis", 5, [(a, b, Z_WAIST + 5) for a in (37, -37) for b in (37, -37)], (0, 0, -1), 5, 6, True))     # countersunk: the cable drum's floor lies on the foot
     out.append(("torso_back", "torso", 3, [(-TORSO_AT(zz) - 0.0, w, zz) for zz in (PANEL_Z[0] + 4.5, PANEL_Z[1] - 4.5) for w in (54, 18, -18, -54)], (1, 0, 0), 4, 6, False))
+    for xo, y, z, dep in SIDE_SCREWS():                        # six more down each side edge, into the corner pads' bosses (owner, 24 Dec)
+        out.append(("torso_back", "torso", 3, [(xo, sy * y, z) for sy in (1, -1)], (1, 0, 0), round(dep + 0.3, 1), 6, False))
     for x, dz, sz in WAIST_RING_AT:
         hd = 5.0 if sz == 5 else 4.0
         out.append(("waist_ring_b", "waist_frame", sz, [(x, -(LEN("waist_a") + 1) + hd, zm + dz)], (0, 1, 0), LEN("waist_a") + 1 - hd - W_SPLIT, 2.2 * sz, False))
@@ -1518,6 +1531,25 @@ def attachments():
     out.append(("leg_board", "pelvis", 3, [(LB_X0, y, z) for y, z in LB_HOLES], (1, 0, 0), -44.0 - LB_X0, 7.0, False))   # M3 x 55 through the spacer tubes, 6 mm into the wall
     out.append(("brake_plate", "torso_back", 3, [(BP_X[0], y, z) for y, z in BP_HOLES], (1, 0, 0), BP_X[1] - BP_X[0] + 6.0, 4.0, False))   # into heat-set inserts
     out.append(("wrist_pitch_pulley_left", "wrist_link_left", 2.5, [lean((4.5 * math.cos(a), y + 30.0, zp + 4.5 * math.sin(a))) for a in (0.5, 2.6, 4.7)], side, 15, 2.2, False))
+    return out
+
+
+def TORSO_CORNER(z):
+    """Centre (x of the back corner, |y|) of the torso's rounded back corners at height z: 20 mm corners on the lofted section."""
+    z1 = Z_SHOULDER - R("shoulder_pitch") - 12
+    k = min(1.0, max(0.0, (z - Z_TORSO0) / (z1 - Z_TORSO0)))
+    hx, hy = (TORSO_LOW[i] / 2 + k * (TORSO_CHEST[i] - TORSO_LOW[i]) / 2 for i in (0, 1))
+    return -(hx - 20.0), hy - 20.0
+
+
+def SIDE_SCREWS():
+    """(x of the panel's outer face, |y|, z, panel depth along x) of each side-edge screw, left side; the right is its mirror."""
+    out = []
+    for z in SIDE_SCREW_Z:
+        cx, cy = TORSO_CORNER(z)
+        xo = cx - math.sqrt(20.0 ** 2 - SIDE_DY ** 2)
+        xi = cx - math.sqrt((20.0 - WALL) ** 2 - SIDE_DY ** 2)
+        out.append((xo, cy + SIDE_DY, z, xi - xo))
     return out
 
 

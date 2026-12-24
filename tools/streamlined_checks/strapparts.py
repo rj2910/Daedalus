@@ -131,6 +131,10 @@ def main():
     for zz in (902.0, 928.0, 954.0, 1018.0, 1056.0, 1094.0):
         for sy in (1, -1): held4 += B(-S.TORSO_AT(zz) + 1.5, -60.0, *sorted((sy * 91.0, sy * 99.5)), zz - 3.5, zz + 3.5)
     out["torso_screwed_sides6"] = (b + held4, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    held5 = held2                                         # as drawn (owner, 24 Dec): the side screws where SIDE_SCREWS puts them, into the bosses
+    for xo, y, zz, dep in S.SIDE_SCREWS():
+        for sy in (1, -1): held5 += C(2.75, dep + 7.0, (xo + 1.0 + (dep + 7.0) / 2, sy * y, zz), "x")
+    out["torso_screwed_drawn"] = (b + held5, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
     J = {}
     for k, (b, fx, ro, cs) in out.items():
         ss = sorted(b.solids(), key=lambda q: -q.volume); print(k, "solids", len(ss), [round(q.volume) for q in ss[:3]])

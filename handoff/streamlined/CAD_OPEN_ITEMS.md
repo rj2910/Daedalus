@@ -487,30 +487,30 @@ servo bus, computer and USB, stop circuit, brake pair and guard. The cables list
 band in place of the clip on the yaw's torso side. No part shares volume at the 25 poses; the lean grid is unchanged. The clips come
 out of the 10 % allowance (drawn kind "cable clips"), so the total is unchanged. Tension and slack: checked on the first robot.
 
-**Torso, back panel screwed on, sideways peak.** The peak does not converge with mesh size (perdix's rerun of 79812a6: 1.34x at
-8 mm, 1.67x at 11 mm, 0.91x at 14 mm). It runs along the back opening's rear-side corner. Reinforced, all inside the torso, with no
-new cut and no new clash:
-- pads 6 mm thick inside the side walls round the corner, above and below the battery (z 1010–1106 and 893–962), the lower ones clear
-  of the waist cranks' swing;
-- a 3.5 mm fillet along each side edge of the opening, between the wall's cut end and the lip, with the panel relieved to match
-  (0.3 mm gap). The panel is 4 mm thick, so 3.5 mm is the most it allows.
+**Torso, back panel screwed on, sideways peak (the shoulder at peak torque).** With the panel and torso in one mesh, the mesher
+bridges their 0.3 mm gap, in effect gluing the panel's edges: the peak then does not converge (perdix's rerun of 79812a6: 1.34x at
+8 mm, 1.67x at 11 mm, 0.91x at 14 mm), and round 2's 1.51x was inflated by it. Judged instead with the panel held 2 mm off the torso
+everywhere but its screws (`strapparts.py` torso_screwed_apart; test only, the model keeps 0.3 mm; the test panel is 1.7 mm thinner,
+so it leans low), which converges:
 
-| Mesh (pytetwild edge, mm) | 6 | 8 | 11 |
+| Peak sideways (panel held apart) | 6 mm | 8 mm | 11 mm |
 |---|---|---|---|
-| Round 2 (79812a6, perdix) | – | 1.34x | 1.67x |
-| Pads only | 1.48x | 1.30x | 0.77x to 1.97x (three runs) |
-| Pads and fillet (this PR) | **2.05x** | 1.57x | **2.06x** |
-| Pads and fillet, element average | 3.22x | 2.89x | 3.46x |
-| Pads and fillet, 99.9 % by volume | 7.20x | 7.52x | 7.67x |
-| Pads and fillet, deflection | 2.72 mm | 2.67 mm | 2.62 mm |
+| 79812a6 (round 2) | – | 0.76x | 0.82x |
+| Pads and fillet | 1.03x | 0.92x | 1.00x |
+| + five screws per side edge (test) | – | 1.90x | 1.73x |
+| + six screws per side edge (test) | – | 2.11x | 1.98x |
+| **As drawn: six per side, M3 × 10 into inserts in bosses on the pads** | – | **1.85x** | **1.95x** |
+| As drawn, element average / reach sideways | – | 1.97x / 5.4x | 2.17x / 5.7x |
 
-The 6 and 11 mm meshes agree within 1 % (2.05x and 2.06x); the 8 mm mesh does not (1.57x, at the opening's upper side edge, x -64,
-y 98, z 1075, where the wall meets the panel 0.3 mm away). The mesher may bridge that gap in some meshes; whether it does is not
-checked. The 99.9 % figure and the deflection agree within 7 % at all three sizes. **Flag:** the 8 mm figure is under 1.8x. A check
-that meshes the torso and the panel apart, tied only at the eight screws, would settle it.
+**Owner, 24 Dec (option A):** the back panel carries load down its side edges. Twelve more M3 × 10 cap-head screws, six per side at
+z 902, 928, 954 (below the battery) and 1018, 1056, 1094, on the corner arc 10 mm out from its centre, through the panel (flat seats
+for the heads) into brass M3 heat-set inserts in printed bosses on the corner pads. The lower bosses stay 2 mm clear of the waist
+cranks' plates; the upper ones clear of the shoulder motors. "Close the back" now has 20 screws. Mass about 15 g (screws and inserts,
+our estimate); the knee stays 1.528x. Clear at the 25 poses and on the lean grid; every screw reachable with a key; 132 moves free.
 
-Tried and dropped: cutting the opening's side edges square to the wall (along the corner's 45° radius). With it the peak rose to
-0.22x at the loft joint (z 1033); not understood, so not kept.
+Also in the torso, round 3: pads 6 mm thick inside the side walls round the back corners (z 1010–1106 and 893–962, the lower ones clear
+of the waist cranks' swing), and a 3.5 mm fillet along each side edge of the opening, with the panel relieved to match. Tried and
+dropped: cutting the opening's side edges square to the wall (0.22x at the loft joint, z 1033; not understood).
 
 **Brake resistor and guard.** Arcol HS100 1R J from Arcol's sheet: four 4.4 mm holes on 35.0 × 37.0 mm (M4 × 6 into the tapped plate),
 115 g, 93.2 mm over the terminals, body 65.2 × 47.5 mm, finned body 27.3 mm wide, 24.1 mm high. The printed vented guard (`brake_guard`,

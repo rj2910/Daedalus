@@ -48,14 +48,14 @@
    "sheet"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.67 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "whole-walk RMS 31.6 A; millisecond peaks 100 A go against the P50B pulse rating, which is not in the repo"
+  "note": "whole-walk RMS 31.4 A; millisecond peaks 99 A go against the P50B pulse rating, which is not in the repo"
  },
  {
   "group": "1 Battery",
   "item": "Pack RMS current vs 50 A main fuse rating (walk 0.67 m/s, 40 V low, fresh cells, copper 100 C)",
-  "value": 31.6,
+  "value": 31.4,
   "limit": 50.0,
-  "margin": 1.581,
+  "margin": 1.594,
   "target": 2.0,
   "status": "marginal",
   "confidence": "medium",
@@ -65,12 +65,12 @@
    "sheet"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.67 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "peaks 100 A for milliseconds: see the MIDA ride-through rows (3 Fuses)"
+  "note": "peaks 99 A for milliseconds: see the MIDA ride-through rows (3 Fuses)"
  },
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.50 m/s, 40 V low, aged cells (1.5x R), copper 100 C)",
-  "value": 1.058,
+  "value": 1.082,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -82,12 +82,12 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.50 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "1.06 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "1.08 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.50 m/s, 40 V low, cold cells (2.5x R), copper 20 C)",
-  "value": 7.524,
+  "value": 7.428,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -99,12 +99,12 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.50 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "7.52 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 396 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "7.43 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 396 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.50 m/s, 42 V walking floor, aged cells (1.5x R), copper 100 C)",
-  "value": 0.192,
+  "value": 0.144,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -116,12 +116,12 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.50 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "0.19 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "0.14 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.50 m/s, 42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 5.0,
+  "value": 5.024,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -133,12 +133,12 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.50 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "5.00 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 396 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "5.02 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 396 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.67 m/s, 40 V low, fresh cells, copper 100 C)",
-  "value": 2.161,
+  "value": 2.37,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -150,12 +150,12 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.67 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "2.16 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 166 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "2.37 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 166 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.67 m/s, 40 V low, aged cells (1.5x R), copper 100 C)",
-  "value": 13.9,
+  "value": 13.8,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -167,7 +167,7 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.67 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "13.93 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "13.75 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 40.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "1 Battery",
@@ -189,7 +189,7 @@
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.67 m/s, 42 V walking floor, aged cells (1.5x R), copper 100 C)",
-  "value": 10.2,
+  "value": 9.948,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -201,12 +201,12 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.67 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "10.23 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "9.95 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 242 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "1 Battery",
   "item": "Bus collapse: demand above what the pack can deliver (walk 0.67 m/s, 42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 21.8,
+  "value": 21.1,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -218,14 +218,14 @@
    "approximate"
   ],
   "source": "Daedalus walker traces (sim/walk_zmp.py, 0.67 m/s; harder on the legs than S3a), network solved per 2 ms step",
-  "note": "21.77 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 396 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
+  "note": "21.07 % of 2 ms steps (value, in %) have no stable board voltage: the peak power asked for is more than 42.0 V across 396 mOhm can give. On the robot the motors would sag under 20 V and drop out. Depends on the cell resistance (sheet typical, or our multiple of it) and on the walker's demand (harder than S3a)."
  },
  {
   "group": "2 Motors (walker)",
   "item": "ankle_a_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 8.065,
+  "value": 8.191,
   "limit": 17.6,
-  "margin": 2.182,
+  "margin": 2.149,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -234,14 +234,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 20.6 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.2 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-x8-120: RMS torque 20.9 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.2 % of the time (clipped); lowest motor voltage 21.9 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "ankle_a_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 8.43,
+  "value": 8.323,
   "limit": 17.6,
-  "margin": 2.088,
+  "margin": 2.115,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -250,14 +250,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 21.9 N m vs rated 43; demand over peak 0.4 % of the time; walker asked for more than the line allows 0.2 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-x8-120: RMS torque 21.7 N m vs rated 43; demand over peak 0.4 % of the time; walker asked for more than the line allows 0.2 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "ankle_b_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 5.15,
+  "value": 4.837,
   "limit": 17.6,
-  "margin": 3.418,
+  "margin": 3.639,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -266,14 +266,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 12.7 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.1 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-x8-120: RMS torque 11.9 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 21.9 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "ankle_b_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 5.807,
+  "value": 5.805,
   "limit": 17.6,
-  "margin": 3.031,
+  "margin": 3.032,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -282,14 +282,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 14.4 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-x8-120: RMS torque 14.5 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "elbow_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 1.816,
+  "value": 1.797,
   "limit": 6.1,
-  "margin": 3.359,
+  "margin": 3.395,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -298,14 +298,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x4-36-l: RMS torque 3.1 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.4 V"
+  "note": "myactuator-x4-36-l: RMS torque 3.1 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "elbow_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 1.742,
+  "value": 1.749,
   "limit": 6.1,
-  "margin": 3.501,
+  "margin": 3.487,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -314,14 +314,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x4-36-l: RMS torque 3.0 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.4 V"
+  "note": "myactuator-x4-36-l: RMS torque 3.0 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "hip_pitch_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 19.1,
+  "value": 19.2,
   "limit": 12.7,
-  "margin": 0.663,
+  "margin": 0.662,
   "target": 2.0,
   "status": "fail",
   "confidence": "medium",
@@ -330,14 +330,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x10-200: RMS torque 73.6 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 13.8 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-x10-200: RMS torque 73.7 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 13.9 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "hip_pitch_right: RMS phase current vs rated (walker 0.67 m/s)",
   "value": 19.6,
   "limit": 12.7,
-  "margin": 0.649,
+  "margin": 0.648,
   "target": 2.0,
   "status": "fail",
   "confidence": "medium",
@@ -346,14 +346,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x10-200: RMS torque 74.9 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 11.7 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-x10-200: RMS torque 75.0 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 11.7 % of the time (clipped); lowest motor voltage 21.9 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "hip_roll_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 4.667,
+  "value": 4.822,
   "limit": 10.6,
-  "margin": 2.271,
+  "margin": 2.198,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -362,14 +362,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-rh-25: RMS torque 48.3 N m vs rated 108; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.1 % of the time (clipped); lowest motor voltage 22.1 V"
+  "note": "myactuator-rh-25: RMS torque 49.9 N m vs rated 108; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.1 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "hip_roll_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 4.633,
+  "value": 4.867,
   "limit": 10.6,
-  "margin": 2.288,
+  "margin": 2.178,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -378,14 +378,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-rh-25: RMS torque 48.6 N m vs rated 108; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.4 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-rh-25: RMS torque 50.9 N m vs rated 108; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.4 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "hip_yaw_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 8.076,
+  "value": 8.093,
   "limit": 17.6,
-  "margin": 2.179,
+  "margin": 2.175,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -394,14 +394,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 20.9 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.1 V"
+  "note": "myactuator-x8-120: RMS torque 20.9 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "hip_yaw_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 7.752,
+  "value": 7.738,
   "limit": 17.6,
-  "margin": 2.271,
+  "margin": 2.274,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -410,14 +410,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 20.1 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.0 V"
+  "note": "myactuator-x8-120: RMS torque 19.9 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "knee_left: RMS phase current vs rated (walker 0.67 m/s)",
   "value": 12.0,
   "limit": 12.7,
-  "margin": 1.059,
+  "margin": 1.058,
   "target": 2.0,
   "status": "marginal",
   "confidence": "medium",
@@ -426,14 +426,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x10-200: RMS torque 49.3 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 4.9 % of the time (clipped); lowest motor voltage 21.9 V"
+  "note": "myactuator-x10-200: RMS torque 49.5 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 4.9 % of the time (clipped); lowest motor voltage 21.5 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "knee_right: RMS phase current vs rated (walker 0.67 m/s)",
   "value": 11.2,
   "limit": 12.7,
-  "margin": 1.131,
+  "margin": 1.137,
   "target": 2.0,
   "status": "marginal",
   "confidence": "medium",
@@ -442,14 +442,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x10-200: RMS torque 46.9 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 4.9 % of the time (clipped); lowest motor voltage 21.6 V"
+  "note": "myactuator-x10-200: RMS torque 46.6 N m vs rated 60; demand over peak 0.0 % of the time; walker asked for more than the line allows 4.9 % of the time (clipped); lowest motor voltage 21.5 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "shoulder_pitch_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 3.615,
+  "value": 3.586,
   "limit": 9.5,
-  "margin": 2.628,
+  "margin": 2.65,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -458,14 +458,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x6-60: RMS torque 7.6 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
+  "note": "myactuator-x6-60: RMS torque 7.5 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.6 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "shoulder_pitch_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 3.485,
+  "value": 3.497,
   "limit": 9.5,
-  "margin": 2.726,
+  "margin": 2.717,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -474,14 +474,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x6-60: RMS torque 7.3 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
+  "note": "myactuator-x6-60: RMS torque 7.4 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.6 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "shoulder_roll_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 0.978,
+  "value": 0.969,
   "limit": 9.5,
-  "margin": 9.714,
+  "margin": 9.807,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -490,14 +490,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x6-60: RMS torque 2.1 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
+  "note": "myactuator-x6-60: RMS torque 2.0 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.6 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "shoulder_roll_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 0.993,
+  "value": 0.983,
   "limit": 9.5,
-  "margin": 9.569,
+  "margin": 9.667,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -506,28 +506,12 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x6-60: RMS torque 2.1 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
+  "note": "myactuator-x6-60: RMS torque 2.1 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.6 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "shoulder_yaw_left: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 0.333,
-  "limit": 6.1,
-  "margin": 18.3,
-  "target": 2.0,
-  "status": "pass",
-  "confidence": "medium",
-  "inputs": [
-   "approximate",
-   "sheet"
-  ],
-  "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x4-36-l: RMS torque 0.6 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.4 V"
- },
- {
-  "group": "2 Motors (walker)",
-  "item": "shoulder_yaw_right: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 0.326,
+  "value": 0.327,
   "limit": 6.1,
   "margin": 18.7,
   "target": 2.0,
@@ -538,14 +522,30 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x4-36-l: RMS torque 0.6 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.4 V"
+  "note": "myactuator-x4-36-l: RMS torque 0.6 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.6 V"
+ },
+ {
+  "group": "2 Motors (walker)",
+  "item": "shoulder_yaw_right: RMS phase current vs rated (walker 0.67 m/s)",
+  "value": 0.321,
+  "limit": 6.1,
+  "margin": 19.0,
+  "target": 2.0,
+  "status": "pass",
+  "confidence": "medium",
+  "inputs": [
+   "approximate",
+   "sheet"
+  ],
+  "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
+  "note": "myactuator-x4-36-l: RMS torque 0.6 N m vs rated 10.5; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "waist_a: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 5.114,
+  "value": 5.162,
   "limit": 17.6,
-  "margin": 3.441,
+  "margin": 3.41,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -554,14 +554,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 12.5 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
+  "note": "myactuator-x8-120: RMS torque 12.6 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.6 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "waist_b: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 5.226,
+  "value": 5.214,
   "limit": 17.6,
-  "margin": 3.367,
+  "margin": 3.376,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -570,14 +570,14 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x8-120: RMS torque 12.8 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.5 V"
+  "note": "myactuator-x8-120: RMS torque 12.8 N m vs rated 43; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 23.6 V"
  },
  {
   "group": "2 Motors (walker)",
   "item": "waist_yaw: RMS phase current vs rated (walker 0.67 m/s)",
-  "value": 7.276,
+  "value": 7.254,
   "limit": 9.5,
-  "margin": 1.306,
+  "margin": 1.31,
   "target": 2.0,
   "status": "marginal",
   "confidence": "medium",
@@ -586,7 +586,7 @@
    "sheet"
   ],
   "source": "Daedalus walker 0.67 m/s (not S3a), 40 V fresh pack, copper 100 C, collapsed steps left out; torque clipped at the motor's peak and line",
-  "note": "myactuator-x6-60: RMS torque 16.2 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.1 V"
+  "note": "myactuator-x6-60: RMS torque 16.2 N m vs rated 20; demand over peak 0.0 % of the time; walker asked for more than the line allows 0.0 % of the time (clipped); lowest motor voltage 22.0 V"
  },
  {
   "group": "2 Motors (S3a)",
@@ -976,8 +976,8 @@
   "group": "2 Motors (S3a)",
   "item": "knee_left: S3a peak speed vs no-load speed at 48 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 8.34,
-  "limit": 7.95,
-  "margin": 0.953,
+  "limit": 7.959,
+  "margin": 0.954,
   "target": 1.5,
   "status": "fail",
   "confidence": "medium",
@@ -992,8 +992,8 @@
   "group": "2 Motors (S3a)",
   "item": "knee_right: S3a peak speed vs no-load speed at 48 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 8.52,
-  "limit": 7.95,
-  "margin": 0.933,
+  "limit": 7.959,
+  "margin": 0.934,
   "target": 1.5,
   "status": "fail",
   "confidence": "medium",
@@ -1009,7 +1009,7 @@
   "item": "ankle_a_left: S3a peak speed vs no-load speed at 48 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 11.0,
   "limit": 15.7,
-  "margin": 1.431,
+  "margin": 1.433,
   "target": 1.5,
   "status": "marginal",
   "confidence": "medium",
@@ -1025,7 +1025,7 @@
   "item": "ankle_b_left: S3a peak speed vs no-load speed at 48 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 10.2,
   "limit": 15.7,
-  "margin": 1.542,
+  "margin": 1.544,
   "target": 1.5,
   "status": "pass",
   "confidence": "medium",
@@ -1041,7 +1041,7 @@
   "item": "ankle_a_right: S3a peak speed vs no-load speed at 48 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 11.4,
   "limit": 15.7,
-  "margin": 1.379,
+  "margin": 1.38,
   "target": 1.5,
   "status": "marginal",
   "confidence": "medium",
@@ -1057,7 +1057,7 @@
   "item": "ankle_b_right: S3a peak speed vs no-load speed at 48 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 9.13,
   "limit": 15.7,
-  "margin": 1.72,
+  "margin": 1.722,
   "target": 1.5,
   "status": "pass",
   "confidence": "medium",
@@ -1072,8 +1072,8 @@
   "group": "2 Motors (S3a)",
   "item": "knee_left: S3a peak speed vs no-load speed at 40 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 7.28,
-  "limit": 6.554,
-  "margin": 0.9,
+  "limit": 6.563,
+  "margin": 0.901,
   "target": 1.5,
   "status": "fail",
   "confidence": "medium",
@@ -1088,8 +1088,8 @@
   "group": "2 Motors (S3a)",
   "item": "knee_right: S3a peak speed vs no-load speed at 40 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 7.52,
-  "limit": 6.554,
-  "margin": 0.872,
+  "limit": 6.563,
+  "margin": 0.873,
   "target": 1.5,
   "status": "fail",
   "confidence": "medium",
@@ -1104,8 +1104,8 @@
   "group": "2 Motors (S3a)",
   "item": "ankle_a_left: S3a peak speed vs no-load speed at 40 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 10.9,
-  "limit": 12.9,
-  "margin": 1.186,
+  "limit": 13.0,
+  "margin": 1.188,
   "target": 1.5,
   "status": "marginal",
   "confidence": "medium",
@@ -1120,8 +1120,8 @@
   "group": "2 Motors (S3a)",
   "item": "ankle_b_left: S3a peak speed vs no-load speed at 40 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 10.1,
-  "limit": 12.9,
-  "margin": 1.285,
+  "limit": 13.0,
+  "margin": 1.287,
   "target": 1.5,
   "status": "marginal",
   "confidence": "medium",
@@ -1136,8 +1136,8 @@
   "group": "2 Motors (S3a)",
   "item": "ankle_a_right: S3a peak speed vs no-load speed at 40 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 11.5,
-  "limit": 12.9,
-  "margin": 1.127,
+  "limit": 13.0,
+  "margin": 1.128,
   "target": 1.5,
   "status": "marginal",
   "confidence": "medium",
@@ -1152,8 +1152,8 @@
   "group": "2 Motors (S3a)",
   "item": "ankle_b_right: S3a peak speed vs no-load speed at 40 V less 2.4 V feed drop (walk 1.48 m/s)",
   "value": 8.92,
-  "limit": 12.9,
-  "margin": 1.451,
+  "limit": 13.0,
+  "margin": 1.453,
   "target": 1.5,
   "status": "marginal",
   "confidence": "medium",
@@ -1201,9 +1201,9 @@
  {
   "group": "3 Wires",
   "item": "Feed hip_pitch_left (2 x 12 AWG): steady heating, current margin",
-  "value": 2.29,
+  "value": 2.278,
   "limit": 8.062,
-  "margin": 3.52,
+  "margin": 3.539,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1212,7 +1212,7 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 8.6 A -> 5.2 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 12.4x)"
+  "note": "RMS 8.5 A -> 5.2 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 12.5x)"
  },
  {
   "group": "3 Wires",
@@ -1234,9 +1234,9 @@
  {
   "group": "3 Fuses",
   "item": "Feed hip_pitch_left: RMS current vs 20 A fuse",
-  "value": 8.552,
+  "value": 8.507,
   "limit": 20.0,
-  "margin": 2.339,
+  "margin": 2.351,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1250,9 +1250,9 @@
  {
   "group": "3 Wires",
   "item": "Feed hip_roll_left (2 x 12 AWG): steady heating, current margin",
-  "value": 0.231,
+  "value": 0.228,
   "limit": 8.062,
-  "margin": 34.9,
+  "margin": 35.3,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1261,12 +1261,12 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 0.9 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 1218.8x)"
+  "note": "RMS 0.9 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 1248.7x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed hip_roll_left: peak voltage drop board->motor",
-  "value": 1.943,
+  "value": 1.948,
   "limit": 20.0,
   "margin": 10.3,
   "target": 2.0,
@@ -1278,14 +1278,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "1.94 V at 5.4 A peak, loop 5 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "1.95 V at 5.4 A peak, loop 5 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed hip_roll_left: RMS current vs 15 A fuse",
-  "value": 0.862,
+  "value": 0.852,
   "limit": 15.0,
-  "margin": 17.4,
+  "margin": 17.6,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1299,9 +1299,9 @@
  {
   "group": "3 Wires",
   "item": "Feed hip_yaw_left (2 x 14 AWG): steady heating, current margin",
-  "value": 0.614,
+  "value": 0.602,
   "limit": 8.062,
-  "margin": 13.1,
+  "margin": 13.4,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1310,7 +1310,7 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 1.7 A -> 0.4 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 172.2x)"
+  "note": "RMS 1.6 A -> 0.4 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 179.3x)"
  },
  {
   "group": "3 Wires",
@@ -1332,9 +1332,9 @@
  {
   "group": "3 Fuses",
   "item": "Feed hip_yaw_left: RMS current vs 20 A fuse",
-  "value": 1.669,
+  "value": 1.636,
   "limit": 20.0,
-  "margin": 12.0,
+  "margin": 12.2,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1348,9 +1348,9 @@
  {
   "group": "3 Wires",
   "item": "Feed knee_left (2 x 12 AWG): steady heating, current margin",
-  "value": 1.8,
+  "value": 1.804,
   "limit": 8.062,
-  "margin": 4.479,
+  "margin": 4.468,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1359,14 +1359,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 6.7 A -> 3.2 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 20.1x)"
+  "note": "RMS 6.7 A -> 3.3 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 20.0x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed knee_left: peak voltage drop board->motor",
-  "value": 2.393,
+  "value": 2.395,
   "limit": 20.0,
-  "margin": 8.359,
+  "margin": 8.349,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1376,14 +1376,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "2.39 V at 37.3 A peak, loop 13 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "2.40 V at 37.3 A peak, loop 13 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed knee_left: RMS current vs 20 A fuse",
-  "value": 6.721,
+  "value": 6.738,
   "limit": 20.0,
-  "margin": 2.976,
+  "margin": 2.968,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1397,9 +1397,9 @@
  {
   "group": "3 Wires",
   "item": "Feed hip_pitch_right (2 x 12 AWG): steady heating, current margin",
-  "value": 2.333,
+  "value": 2.337,
   "limit": 8.062,
-  "margin": 3.456,
+  "margin": 3.449,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1408,14 +1408,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 8.7 A -> 5.4 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 11.9x)"
+  "note": "RMS 8.7 A -> 5.5 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 11.9x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed hip_pitch_right: peak voltage drop board->motor",
-  "value": 2.129,
+  "value": 2.018,
   "limit": 20.0,
-  "margin": 9.393,
+  "margin": 9.911,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1425,14 +1425,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "2.13 V at 38.4 A peak, loop 4 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "2.02 V at 38.4 A peak, loop 4 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed hip_pitch_right: RMS current vs 20 A fuse",
-  "value": 8.711,
+  "value": 8.728,
   "limit": 20.0,
-  "margin": 2.296,
+  "margin": 2.292,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1441,14 +1441,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 38.4 A; over the rating for at most 70 ms at a time; worst 100 ms I2t 50 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+  "note": "peak 38.4 A; over the rating for at most 70 ms at a time; worst 100 ms I2t 56 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
  },
  {
   "group": "3 Wires",
   "item": "Feed hip_roll_right (2 x 12 AWG): steady heating, current margin",
-  "value": 0.249,
+  "value": 0.259,
   "limit": 8.062,
-  "margin": 32.4,
+  "margin": 31.1,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1457,14 +1457,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 0.9 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 1047.5x)"
+  "note": "RMS 1.0 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 968.3x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed hip_roll_right: peak voltage drop board->motor",
-  "value": 1.988,
+  "value": 1.886,
   "limit": 20.0,
-  "margin": 10.1,
+  "margin": 10.6,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1474,14 +1474,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "1.99 V at 9.3 A peak, loop 5 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "1.89 V at 6.0 A peak, loop 5 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed hip_roll_right: RMS current vs 15 A fuse",
-  "value": 0.93,
+  "value": 0.967,
   "limit": 15.0,
-  "margin": 16.1,
+  "margin": 15.5,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1490,14 +1490,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 9.3 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 1 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+  "note": "peak 6.0 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 1 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
  },
  {
   "group": "3 Wires",
   "item": "Feed hip_yaw_right (2 x 14 AWG): steady heating, current margin",
-  "value": 0.7,
+  "value": 0.576,
   "limit": 8.062,
-  "margin": 11.5,
+  "margin": 14.0,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1506,14 +1506,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 1.9 A -> 0.5 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 132.7x)"
+  "note": "RMS 1.6 A -> 0.3 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 195.9x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed hip_yaw_right: peak voltage drop board->motor",
-  "value": 2.145,
+  "value": 1.995,
   "limit": 20.0,
-  "margin": 9.325,
+  "margin": 10.0,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1523,14 +1523,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "2.14 V at 21.4 A peak, loop 12 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "2.00 V at 15.9 A peak, loop 12 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed hip_yaw_right: RMS current vs 20 A fuse",
-  "value": 1.902,
+  "value": 1.565,
   "limit": 20.0,
-  "margin": 10.5,
+  "margin": 12.8,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1539,14 +1539,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 21.4 A; over the rating for at most 6 ms at a time; worst 100 ms I2t 14 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+  "note": "peak 15.9 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 5 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
  },
  {
   "group": "3 Wires",
   "item": "Feed knee_right (2 x 12 AWG): steady heating, current margin",
-  "value": 1.767,
+  "value": 1.77,
   "limit": 8.062,
-  "margin": 4.564,
+  "margin": 4.555,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1560,9 +1560,9 @@
  {
   "group": "3 Wires",
   "item": "Feed knee_right: peak voltage drop board->motor",
-  "value": 2.277,
+  "value": 2.279,
   "limit": 20.0,
-  "margin": 8.783,
+  "margin": 8.777,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1577,9 +1577,9 @@
  {
   "group": "3 Fuses",
   "item": "Feed knee_right: RMS current vs 20 A fuse",
-  "value": 6.597,
+  "value": 6.609,
   "limit": 20.0,
-  "margin": 3.032,
+  "margin": 3.026,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1593,9 +1593,9 @@
  {
   "group": "3 Wires",
   "item": "Feed ankle_left (2 x 12 AWG): steady heating, current margin",
-  "value": 0.759,
+  "value": 0.755,
   "limit": 8.062,
-  "margin": 10.6,
+  "margin": 10.7,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1604,7 +1604,7 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 2.8 A -> 0.6 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 112.8x)"
+  "note": "RMS 2.8 A -> 0.6 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 113.9x)"
  },
  {
   "group": "3 Wires",
@@ -1626,9 +1626,9 @@
  {
   "group": "3 Fuses",
   "item": "Feed ankle_left: RMS current vs 25 A fuse",
-  "value": 2.834,
+  "value": 2.821,
   "limit": 25.0,
-  "margin": 8.82,
+  "margin": 8.863,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1642,9 +1642,9 @@
  {
   "group": "3 Wires",
   "item": "Feed ankle_right (2 x 12 AWG): steady heating, current margin",
-  "value": 0.909,
+  "value": 0.898,
   "limit": 8.062,
-  "margin": 8.873,
+  "margin": 8.981,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1653,14 +1653,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 3.4 A -> 0.8 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 78.7x)"
+  "note": "RMS 3.4 A -> 0.8 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 80.6x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed ankle_right: peak voltage drop board->motor",
-  "value": 2.448,
+  "value": 2.399,
   "limit": 20.0,
-  "margin": 8.17,
+  "margin": 8.336,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1670,14 +1670,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "2.45 V at 31.5 A peak, loop 16 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "2.40 V at 31.0 A peak, loop 16 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed ankle_right: RMS current vs 25 A fuse",
-  "value": 3.393,
+  "value": 3.352,
   "limit": 25.0,
-  "margin": 7.368,
+  "margin": 7.458,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1686,14 +1686,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 31.5 A; over the rating for at most 6 ms at a time; worst 100 ms I2t 12 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+  "note": "peak 31.0 A; over the rating for at most 6 ms at a time; worst 100 ms I2t 12 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
  },
  {
   "group": "3 Wires",
   "item": "Feed waist_yaw (2 x 16 AWG): steady heating, current margin",
-  "value": 1.097,
+  "value": 1.076,
   "limit": 8.062,
-  "margin": 7.35,
+  "margin": 7.492,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1702,12 +1702,12 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 2.2 A -> 1.2 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 54.0x)"
+  "note": "RMS 2.2 A -> 1.2 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 56.1x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed waist_yaw: peak voltage drop board->motor",
-  "value": 1.983,
+  "value": 1.987,
   "limit": 20.0,
   "margin": 10.1,
   "target": 2.0,
@@ -1719,14 +1719,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "1.98 V at 12.8 A peak, loop 3 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "1.99 V at 12.7 A peak, loop 3 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed waist_yaw: RMS current vs 15 A fuse",
-  "value": 2.212,
+  "value": 2.17,
   "limit": 15.0,
-  "margin": 6.782,
+  "margin": 6.913,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1735,14 +1735,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 12.8 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 3 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+  "note": "peak 12.7 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 3 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
  },
  {
   "group": "3 Wires",
   "item": "Feed waist_ab (2 x 12 AWG): steady heating, current margin",
-  "value": 0.295,
+  "value": 0.297,
   "limit": 8.062,
-  "margin": 27.3,
+  "margin": 27.1,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1751,14 +1751,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 1.1 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 744.9x)"
+  "note": "RMS 1.1 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 735.3x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed waist_ab: peak voltage drop board->motor",
   "value": 0.021,
   "limit": 20.0,
-  "margin": 953.7,
+  "margin": 965.4,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1768,14 +1768,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "0.02 V at 8.1 A peak, loop 3 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "0.02 V at 8.0 A peak, loop 3 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed waist_ab: RMS current vs 25 A fuse",
-  "value": 1.103,
+  "value": 1.11,
   "limit": 25.0,
-  "margin": 22.7,
+  "margin": 22.5,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1784,14 +1784,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 8.1 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 1 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+  "note": "peak 8.0 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 1 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
  },
  {
   "group": "3 Wires",
   "item": "Feed shoulder_left (2 x 14 AWG): steady heating, current margin",
-  "value": 0.311,
+  "value": 0.305,
   "limit": 8.062,
-  "margin": 25.9,
+  "margin": 26.4,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1800,14 +1800,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 0.8 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 672.8x)"
+  "note": "RMS 0.8 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 696.6x)"
  },
  {
   "group": "3 Wires",
   "item": "Feed shoulder_left: peak voltage drop board->motor",
-  "value": 0.044,
+  "value": 0.042,
   "limit": 20.0,
-  "margin": 459.4,
+  "margin": 477.3,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1817,14 +1817,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "0.04 V at 3.9 A peak, loop 11 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+  "note": "0.04 V at 3.8 A peak, loop 11 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
  },
  {
   "group": "3 Fuses",
   "item": "Feed shoulder_left: RMS current vs 20 A fuse",
-  "value": 0.845,
+  "value": 0.83,
   "limit": 20.0,
-  "margin": 23.7,
+  "margin": 24.1,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1833,14 +1833,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 3.9 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 1 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+  "note": "peak 3.8 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 1 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
  },
  {
   "group": "3 Wires",
   "item": "Feed shoulder_right (2 x 14 AWG): steady heating, current margin",
-  "value": 0.29,
+  "value": 0.289,
   "limit": 8.062,
-  "margin": 27.8,
+  "margin": 27.9,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1849,7 +1849,7 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 0.8 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 774.8x)"
+  "note": "RMS 0.8 A -> 0.1 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 775.7x)"
  },
  {
   "group": "3 Wires",
@@ -1887,55 +1887,6 @@
  {
   "group": "3 Wires",
   "item": "Feed arm_left (2 x 18 AWG): steady heating, current margin",
-  "value": 0.188,
-  "limit": 8.062,
-  "margin": 42.9,
-  "target": 2.0,
-  "status": "pass",
-  "confidence": "low",
-  "inputs": [
-   "approximate",
-   "assumption"
-  ],
-  "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 0.3 A -> 0.0 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 1839.2x)"
- },
- {
-  "group": "3 Wires",
-  "item": "Feed arm_left: peak voltage drop board->motor",
-  "value": 0.044,
-  "limit": 20.0,
-  "margin": 452.1,
-  "target": 2.0,
-  "status": "pass",
-  "confidence": "medium",
-  "inputs": [
-   "approximate",
-   "physics",
-   "repo"
-  ],
-  "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "0.04 V at 0.8 A peak, loop 58 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
- },
- {
-  "group": "3 Fuses",
-  "item": "Feed arm_left: RMS current vs 10 A fuse",
-  "value": 0.278,
-  "limit": 10.0,
-  "margin": 35.9,
-  "target": 1.5,
-  "status": "unknown",
-  "confidence": "low",
-  "inputs": [
-   "repo",
-   "unknown"
-  ],
-  "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 0.8 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 0 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
- },
- {
-  "group": "3 Wires",
-  "item": "Feed arm_right (2 x 18 AWG): steady heating, current margin",
   "value": 0.186,
   "limit": 8.062,
   "margin": 43.4,
@@ -1947,7 +1898,56 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 0.3 A -> 0.0 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 1886.9x)"
+  "note": "RMS 0.3 A -> 0.0 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 1886.1x)"
+ },
+ {
+  "group": "3 Wires",
+  "item": "Feed arm_left: peak voltage drop board->motor",
+  "value": 0.038,
+  "limit": 20.0,
+  "margin": 530.4,
+  "target": 2.0,
+  "status": "pass",
+  "confidence": "medium",
+  "inputs": [
+   "approximate",
+   "physics",
+   "repo"
+  ],
+  "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
+  "note": "0.04 V at 0.7 A peak, loop 58 mOhm at 100 C. Limit: room between 40 V and the motors' 20 V minimum"
+ },
+ {
+  "group": "3 Fuses",
+  "item": "Feed arm_left: RMS current vs 10 A fuse",
+  "value": 0.275,
+  "limit": 10.0,
+  "margin": 36.4,
+  "target": 1.5,
+  "status": "unknown",
+  "confidence": "low",
+  "inputs": [
+   "repo",
+   "unknown"
+  ],
+  "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
+  "note": "peak 0.7 A; over the rating for at most 0 ms at a time; worst 100 ms I2t 0 A2s. Trip verdict needs the Littelfuse 997 curve (not in the repo)"
+ },
+ {
+  "group": "3 Wires",
+  "item": "Feed arm_right (2 x 18 AWG): steady heating, current margin",
+  "value": 0.185,
+  "limit": 8.062,
+  "margin": 43.5,
+  "target": 2.0,
+  "status": "pass",
+  "confidence": "low",
+  "inputs": [
+   "approximate",
+   "assumption"
+  ],
+  "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
+  "note": "RMS 0.3 A -> 0.0 C rise vs 65 C allowed (105 C cable in 40 C air; cable not chosen). Margin shown on current (sqrt of the heat ratio 1891.8x)"
  },
  {
   "group": "3 Wires",
@@ -1969,9 +1969,9 @@
  {
   "group": "3 Fuses",
   "item": "Feed arm_right: RMS current vs 10 A fuse",
-  "value": 0.275,
+  "value": 0.274,
   "limit": 10.0,
-  "margin": 36.4,
+  "margin": 36.5,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1985,9 +1985,9 @@
  {
   "group": "3 Wires",
   "item": "Leg-board supply leg_board_a (2 x 12 AWG, 1.92 m with the drum loop): steady heating, current margin",
-  "value": 4.362,
+  "value": 4.316,
   "limit": 8.062,
-  "margin": 1.848,
+  "margin": 1.868,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -1996,14 +1996,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 16.3 A -> 19.0 C rise vs 65 C allowed. Feeds behind it: hip_pitch_left, hip_roll_left, hip_yaw_left, knee_left, ankle_left, waist_yaw. Wound in the drum the pair cools less than the free-air figure used here"
+  "note": "RMS 16.1 A -> 18.6 C rise vs 65 C allowed. Feeds behind it: hip_pitch_left, hip_roll_left, hip_yaw_left, knee_left, ankle_left, waist_yaw. Wound in the drum the pair cools less than the free-air figure used here"
  },
  {
   "group": "3 Wires",
   "item": "Leg-board supply leg_board_a: peak voltage drop central board -> leg board (V) vs 2 V",
-  "value": 1.94,
+  "value": 1.943,
   "limit": 2.0,
-  "margin": 1.031,
+  "margin": 1.029,
   "target": 2.0,
   "status": "marginal",
   "confidence": "medium",
@@ -2013,14 +2013,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "1.94 V at 73.9 A peak, loop 26 mOhm at 100 C. Limit ours (2 V of the 20 V room to the motors' minimum); the feed rows above include it"
+  "note": "1.94 V at 74.0 A peak, loop 26 mOhm at 100 C. Limit ours (2 V of the 20 V room to the motors' minimum); the feed rows above include it"
  },
  {
   "group": "3 Fuses",
   "item": "Leg-board supply leg_board_a: RMS current vs 30 A fuse",
-  "value": 16.3,
+  "value": 16.1,
   "limit": 30.0,
-  "margin": 1.842,
+  "margin": 1.861,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -2029,14 +2029,14 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 73.9 A, worst 1 s RMS 24.1 A; over the rating for at most 64 ms at a time; worst 100 ms I2t 148 A2s. Trip verdict needs the Littelfuse 997 curve (not read)"
+  "note": "peak 74.0 A, worst 1 s RMS 24.1 A; over the rating for at most 64 ms at a time; worst 100 ms I2t 148 A2s. Trip verdict needs the Littelfuse 997 curve (not read)"
  },
  {
   "group": "3 Wires",
   "item": "Leg-board supply leg_board_b (2 x 12 AWG, 1.92 m with the drum loop): steady heating, current margin",
-  "value": 4.197,
+  "value": 4.165,
   "limit": 8.062,
-  "margin": 1.921,
+  "margin": 1.936,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -2045,14 +2045,14 @@
    "assumption"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "RMS 15.7 A -> 17.6 C rise vs 65 C allowed. Feeds behind it: hip_pitch_right, hip_roll_right, hip_yaw_right, knee_right, ankle_right. Wound in the drum the pair cools less than the free-air figure used here"
+  "note": "RMS 15.6 A -> 17.3 C rise vs 65 C allowed. Feeds behind it: hip_pitch_right, hip_roll_right, hip_yaw_right, knee_right, ankle_right. Wound in the drum the pair cools less than the free-air figure used here"
  },
  {
   "group": "3 Wires",
   "item": "Leg-board supply leg_board_b: peak voltage drop central board -> leg board (V) vs 2 V",
-  "value": 1.99,
+  "value": 1.891,
   "limit": 2.0,
-  "margin": 1.005,
+  "margin": 1.058,
   "target": 2.0,
   "status": "marginal",
   "confidence": "medium",
@@ -2062,14 +2062,14 @@
    "repo"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "1.99 V at 75.8 A peak, loop 26 mOhm at 100 C. Limit ours (2 V of the 20 V room to the motors' minimum); the feed rows above include it"
+  "note": "1.89 V at 72.0 A peak, loop 26 mOhm at 100 C. Limit ours (2 V of the 20 V room to the motors' minimum); the feed rows above include it"
  },
  {
   "group": "3 Fuses",
   "item": "Leg-board supply leg_board_b: RMS current vs 30 A fuse",
-  "value": 15.7,
+  "value": 15.6,
   "limit": 30.0,
-  "margin": 1.914,
+  "margin": 1.929,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -2078,7 +2078,7 @@
    "unknown"
   ],
   "source": "walker 0.67 m/s, 40 V fresh pack, copper 100 C, collapsed steps left out",
-  "note": "peak 75.8 A, worst 1 s RMS 23.1 A; over the rating for at most 68 ms at a time; worst 100 ms I2t 135 A2s. Trip verdict needs the Littelfuse 997 curve (not read)"
+  "note": "peak 72.0 A, worst 1 s RMS 23.1 A; over the rating for at most 68 ms at a time; worst 100 ms I2t 135 A2s. Trip verdict needs the Littelfuse 997 curve (not read)"
  },
  {
   "group": "3 Fuses",
@@ -2296,9 +2296,9 @@
  {
   "group": "4 Relay",
   "item": "Relay continuous current (pack RMS, walk 0.67 m/s, 40 V) vs 100 A",
-  "value": 31.6,
+  "value": 31.4,
   "limit": 100.0,
-  "margin": 3.162,
+  "margin": 3.188,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2307,7 +2307,7 @@
    "sheet"
   ],
   "source": "walker 0.67 m/s, collapsed steps left out",
-  "note": "peaks reach 100 A for milliseconds. Sheet: 100 A continuous with an 8.4 mm2 (8 AWG) conductor, 200 A for 3 minutes; a 10 AWG lead runs the terminals a little hotter, far below that at this current"
+  "note": "peaks reach 99 A for milliseconds. Sheet: 100 A continuous with an 8.4 mm2 (8 AWG) conductor, 200 A for 3 minutes; a 10 AWG lead runs the terminals a little hotter, far below that at this current"
  },
  {
   "group": "4 Relay",
@@ -2327,9 +2327,9 @@
  {
   "group": "4 Relay",
   "item": "Relay breaking the motor line on a stop at the worst moment (walker peak, 40 V) vs the 200 A make/break rating",
-  "value": 99.8,
+  "value": 99.2,
   "limit": 200.0,
-  "margin": 2.003,
+  "margin": 2.017,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2338,7 +2338,7 @@
    "sheet"
   ],
   "source": "walker 0.67 m/s; TE LEV100 sheet p.5 (Farnell copy)",
-  "note": "100 A at the walker's peak; S3a's peak is 78 A. Sheet, at 400 V: 200 A make/break for 500 cycles, 100 A for 6,000, 50 A for 50,000; at 48 V the arc is far shorter, so life is longer (not printed). A stop usually breaks far less: kokalos damps 2-4 ms before the contacts open (8 Stop)"
+  "note": "99 A at the walker's peak; S3a's peak is 78 A. Sheet, at 400 V: 200 A make/break for 500 cycles, 100 A for 6,000, 50 A for 50,000; at 48 V the arc is far shorter, so life is longer (not printed). A stop usually breaks far less: kokalos damps 2-4 ms before the contacts open (8 Stop)"
  },
  {
   "group": "4 Relay",
@@ -2404,9 +2404,9 @@
  {
   "group": "5 Regen",
   "item": "Bus voltage during braking, battery taking the charge (walk 0.67 m/s, 48.0 V charge limit) (value/limit = rise above 48.0 V / room to 55 V)",
-  "value": 0.123,
+  "value": 0.103,
   "limit": 7.0,
-  "margin": 56.8,
+  "margin": 68.0,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2416,7 +2416,7 @@
    "sheet"
   ],
   "source": "walker 0.67 m/s; R2 final brake resistor 1.0 Ohm (Arcol HS100) + 3 mOhm switch + 2 x 14 AWG pair, on at 52 V (clamp in the network solve)",
-  "note": "highest 48.12 V. regen peak 0.7 A into the pack; brake resistor peak 0.0 A."
+  "note": "highest 48.10 V. regen peak 0.6 A into the pack; brake resistor peak 0.0 A."
  },
  {
   "group": "5 Regen",
@@ -2456,9 +2456,9 @@
  {
   "group": "5 Regen",
   "item": "Regen current into the pack vs the P50B 25 A maximum charge (walk 0.67 m/s, 48.0 V)",
-  "value": 0.744,
+  "value": 0.622,
   "limit": 25.0,
-  "margin": 33.6,
+  "margin": 40.2,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2467,7 +2467,7 @@
    "sheet"
   ],
   "source": "walker 0.67 m/s; R2 final brake resistor 1.0 Ohm (Arcol HS100) + 3 mOhm switch + 2 x 14 AWG pair, on at 52 V (clamp in the network solve)",
-  "note": "0.7 A peak for milliseconds. With the brake clamping at 52 V the pack can take at most (52 - 48) V / 166 mOhm = 24.2 A. Sheet: 25 A maximum (70 C cut-off), 5 A standard"
+  "note": "0.6 A peak for milliseconds. With the brake clamping at 52 V the pack can take at most (52 - 48) V / 166 mOhm = 24.2 A. Sheet: 25 A maximum (70 C cut-off), 5 A standard"
  },
  {
   "group": "5 Regen",
@@ -2488,9 +2488,9 @@
  {
   "group": "5 Regen",
   "item": "Bus voltage if the pack cannot take regen (battery board refusing charge), brake resistor on, worst braking (walk 0.67 m/s) (value/limit = rise above 48.0 V / room to 55 V)",
-  "value": 1.469,
+  "value": 1.23,
   "limit": 7.0,
-  "margin": 4.764,
+  "margin": 5.691,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2500,7 +2500,7 @@
    "sheet"
   ],
   "source": "50 us time steps of the 1000 uF bus with R2's brake (51/52 V hysteresis) and 10 kOhm bleed",
-  "note": "highest 49.47 V. Without the brake: 49 V (0.07 J into 1000 uF). Resistor takes 0.0 J, the switch 0.00 J; on for up to 0 ms at a time. Same with the relay open, as long as the brake's comparator runs from the motor side (R2)"
+  "note": "highest 49.23 V. Without the brake: 49 V (0.06 J into 1000 uF). Resistor takes 0.0 J, the switch 0.00 J; on for up to 0 ms at a time. Same with the relay open, as long as the brake's comparator runs from the motor side (R2)"
  },
  {
   "group": "5 Regen",
@@ -2539,8 +2539,8 @@
   "group": "5 Regen",
   "item": "Stop: kokalos damps (kd 3) while the relay is open, legs at their fastest walking moment: brake resistor power at 52 V vs the damping power (W)",
   "value": 2693.3,
-  "limit": 382.1,
-  "margin": 7.048,
+  "limit": 394.1,
+  "margin": 6.835,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2550,7 +2550,7 @@
    "sheet"
   ],
   "source": "walker 0.67 m/s, instant of the largest summed joint speed; damping torque -kd w on every MyActuator motor; R2 brake",
-  "note": "Net 382 W flows back into a bus with no battery. Without the brake 55 V came in 0.94 ms; the brake takes 7.3 A of its 52 A and holds the bus at 51-52 V"
+  "note": "Net 394 W flows back into a bus with no battery. Without the brake 55 V came in 0.91 ms; the brake takes 7.6 A of its 52 A and holds the bus at 51-52 V"
  },
  {
   "group": "5 Regen",
@@ -2666,7 +2666,7 @@
    "sheet"
   ],
   "source": "walker traces; DDR-15 spec p.3",
-  "note": "the bus is under 17 V (or collapsed) for up to 14 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 2.16 % of steps."
+  "note": "the bus is under 17 V (or collapsed) for up to 14 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 2.37 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2686,7 +2686,7 @@
    "unknown"
   ],
   "source": "walker traces; RECOM RPMGQ-20 sheet p.1",
-  "note": "the motor side is under 14.0 V (or collapsed) for up to 14 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 23.5 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 2.16 % of steps."
+  "note": "the motor side is under 14.0 V (or collapsed) for up to 14 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 23.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 2.37 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2705,7 +2705,7 @@
    "unknown"
   ],
   "source": "walker traces; R2 final POWER_BOARD.md (distributor figures)",
-  "note": "the bus is under 18 V (or collapsed) for up to 14 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 23.5 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 2.16 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 14 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 23.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 2.37 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2722,7 +2722,7 @@
    "sheet"
   ],
   "source": "walker traces; DDR-15 spec p.3",
-  "note": "the bus is under 17 V (or collapsed) for up to 90 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 13.93 % of steps."
+  "note": "the bus is under 17 V (or collapsed) for up to 90 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 13.75 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2742,7 +2742,7 @@
    "unknown"
   ],
   "source": "walker traces; RECOM RPMGQ-20 sheet p.1",
-  "note": "the motor side is under 14.0 V (or collapsed) for up to 90 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 13.93 % of steps."
+  "note": "the motor side is under 14.0 V (or collapsed) for up to 90 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 13.75 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2760,14 +2760,14 @@
    "unknown"
   ],
   "source": "walker traces; R2 final POWER_BOARD.md (distributor figures)",
-  "note": "the bus is under 18 V (or collapsed) for up to 90 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 13.93 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 90 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 13.75 % of steps."
  },
  {
   "group": "6 Converters",
   "item": "Relay coil supply (DDR-15L-12) rides through the bus sag (walker 0.67 m/s, 40 V low, cold cells (2.5x R), copper 20 C) (value = hold-up ms, limit = longest dip ms)",
   "value": 16.0,
-  "limit": 106.0,
-  "margin": 0.151,
+  "limit": 94.0,
+  "margin": 0.17,
   "target": 2.0,
   "status": "fail",
   "confidence": "low",
@@ -2777,12 +2777,12 @@
    "sheet"
   ],
   "source": "walker traces; DDR-15 spec p.3",
-  "note": "the bus is under 17 V (or collapsed) for up to 106 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 27.34 % of steps."
+  "note": "the bus is under 17 V (or collapsed) for up to 94 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 27.34 % of steps."
  },
  {
   "group": "6 Converters",
   "item": "12 V converter (RECOM RPMGQ12-20, chosen 24 Dec) rides through the bus sag (walker 0.67 m/s, 40 V low, cold cells (2.5x R), copper 20 C) (value = longest dip ms under 14.0 V)",
-  "value": 106.0,
+  "value": 94.0,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -2797,12 +2797,12 @@
    "unknown"
   ],
   "source": "walker traces; RECOM RPMGQ-20 sheet p.1",
-  "note": "the motor side is under 14.0 V (or collapsed) for up to 106 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 20.9 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 27.34 % of steps."
+  "note": "the motor side is under 14.0 V (or collapsed) for up to 94 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 21.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 27.34 % of steps."
  },
  {
   "group": "6 Converters",
   "item": "Computer converter (RSDW40G-12) rides through the bus sag (walker 0.67 m/s, 40 V low, cold cells (2.5x R), copper 20 C) (value = longest dip ms under 18 V)",
-  "value": 106.0,
+  "value": 94.0,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -2815,7 +2815,7 @@
    "unknown"
   ],
   "source": "walker traces; R2 final POWER_BOARD.md (distributor figures)",
-  "note": "the bus is under 18 V (or collapsed) for up to 106 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 20.9 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 27.34 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 94 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 21.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 27.34 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2832,7 +2832,7 @@
    "sheet"
   ],
   "source": "walker traces; DDR-15 spec p.3",
-  "note": "the bus is under 17 V (or collapsed) for up to 78 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 10.23 % of steps."
+  "note": "the bus is under 17 V (or collapsed) for up to 78 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 9.95 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2852,7 +2852,7 @@
    "unknown"
   ],
   "source": "walker traces; RECOM RPMGQ-20 sheet p.1",
-  "note": "the motor side is under 14.0 V (or collapsed) for up to 78 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.9 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 10.23 % of steps."
+  "note": "the motor side is under 14.0 V (or collapsed) for up to 78 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 23.5 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 9.95 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2870,7 +2870,7 @@
    "unknown"
   ],
   "source": "walker traces; R2 final POWER_BOARD.md (distributor figures)",
-  "note": "the bus is under 18 V (or collapsed) for up to 78 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.9 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 10.23 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 78 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 23.5 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 9.95 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2887,7 +2887,7 @@
    "sheet"
   ],
   "source": "walker traces; DDR-15 spec p.3",
-  "note": "the bus is under 17 V (or collapsed) for up to 94 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 21.77 % of steps."
+  "note": "the bus is under 17 V (or collapsed) for up to 94 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Collapse 21.07 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2907,7 +2907,7 @@
    "unknown"
   ],
   "source": "walker traces; RECOM RPMGQ-20 sheet p.1",
-  "note": "the motor side is under 14.0 V (or collapsed) for up to 94 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 21.77 % of steps."
+  "note": "the motor side is under 14.0 V (or collapsed) for up to 94 ms; the RECOM RPMGQ12-20, chosen 24 Dec's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 16.5 V and the brick restarts (about 36 ms to full output, sheet typical), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 21.07 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2925,7 +2925,7 @@
    "unknown"
   ],
   "source": "walker traces; R2 final POWER_BOARD.md (distributor figures)",
-  "note": "the bus is under 18 V (or collapsed) for up to 94 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 21.77 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 94 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 21.07 % of steps."
  },
  {
   "group": "6 Converters",
@@ -2977,9 +2977,9 @@
  {
   "group": "6 Converters",
   "item": "12 V converter (RECOM RPMGQ12-20, chosen 24 Dec, 20 A): load while walking (8 STS3250)",
-  "value": 6.535,
+  "value": 6.539,
   "limit": 20.0,
-  "margin": 3.061,
+  "margin": 3.058,
   "target": 1.5,
   "status": "pass",
   "confidence": "high",
@@ -2987,7 +2987,7 @@
    "sheet"
   ],
   "source": "walker 0.67 m/s, STS3250 spec currents; RECOM RPMGQ-20 sheet p.1",
-  "note": "mean 2.53 A, peak 6.53 A; all 8 stalled 33.6 A. The 6 V fingers also come off this line (next rows)"
+  "note": "mean 2.54 A, peak 6.54 A; all 8 stalled 33.6 A. The 6 V fingers also come off this line (next rows)"
  },
  {
   "group": "6 Converters",
@@ -3078,9 +3078,9 @@
  {
   "group": "6 Converters",
   "item": "12 V servo line: walking peak current (8 STS3250, walker 0.67 m/s) vs a 12 A continuous cap",
-  "value": 6.535,
+  "value": 6.539,
   "limit": 12.0,
-  "margin": 1.836,
+  "margin": 1.835,
   "target": 1.5,
   "status": "pass",
   "confidence": "high",
@@ -3088,14 +3088,14 @@
    "sheet"
   ],
   "source": "walker traces, STS3250 spec currents",
-  "note": "peak 6.53 A, mean 2.53 A (worst of 0.50, 0.67 m/s); 0.00 % of steps over 12 A. theseus's merged cap; arms and neck in the walker move little, so real tasks may ask more"
+  "note": "peak 6.54 A, mean 2.54 A (worst of 0.50, 0.67 m/s); 0.00 % of steps over 12 A. theseus's merged cap; arms and neck in the walker move little, so real tasks may ask more"
  },
  {
   "group": "6 Converters",
   "item": "12 V servo line: walking peak current (8 STS3250, walker 0.67 m/s) vs a 8 A continuous cap",
-  "value": 6.535,
+  "value": 6.539,
   "limit": 8.0,
-  "margin": 1.224,
+  "margin": 1.223,
   "target": 1.5,
   "status": "marginal",
   "confidence": "high",
@@ -3103,7 +3103,7 @@
    "sheet"
   ],
   "source": "walker traces, STS3250 spec currents",
-  "note": "peak 6.53 A, mean 2.53 A (worst of 0.50, 0.67 m/s); 0.00 % of steps over 8 A. the lower cap discussed on 24 Dec, for comparison; arms and neck in the walker move little, so real tasks may ask more"
+  "note": "peak 6.54 A, mean 2.54 A (worst of 0.50, 0.67 m/s); 0.00 % of steps over 8 A. the lower cap discussed on 24 Dec, for comparison; arms and neck in the walker move little, so real tasks may ask more"
  },
  {
   "group": "6 Converters",
@@ -3219,7 +3219,7 @@
  {
   "group": "6 Converters",
   "item": "12 V servo daisy chain: current through the first 5264 plug (all 8 servos' current)",
-  "value": 6.535,
+  "value": 6.539,
   "limit": null,
   "margin": null,
   "target": 1.5,
@@ -3230,7 +3230,7 @@
    "unknown"
   ],
   "source": "STS3250 spec 7-1 (5264-3P plug, no rating printed)",
-  "note": "walking peak 6.53 A, all stalled 33.6 A through one 3-pin plug. Rating unknown: feed the chain from both ends or in branches if it is low"
+  "note": "walking peak 6.54 A, all stalled 33.6 A through one 3-pin plug. Rating unknown: feed the chain from both ends or in branches if it is low"
  },
  {
   "group": "6 Converters",

@@ -423,7 +423,7 @@ order, screw access and clash checks:
   coordinator's note), now the tray adapters, 9 mm away. Which sides NVIDIA's heatsink blows out of is not in the spec: on the bench
   check list below.
 - **IMU:** off the fan, upright on a printed L-bracket (`imu_bracket`, 4 mm walls, heat-set inserts) at the tray's front right corner
-  (x 56..66, y -82..-52, z 1010-1040), 2 × M3 × 6 up through the tray and 2 × M2.5 × 14 through the IMU. Both clear of every part.
+  (x 56..66, y -82..-52, z 1010-1040), 2 × countersunk M3 × 6 up through the tray and 2 × M2.5 × 12 through the IMU. Both clear of every part.
 - **The bus adapters, split (owner, option 1).** ODrive's datasheet page gives 36.14 × 40.16 × 13.65 mm, 11.8 g, holes 25 × 32 mm M2.5,
   USB-C at one end and CAN (JST-GH 4-pin, 4-way screw terminal) at the other (its pictures); its CAD is an OnShape publication, no STEP.
   - Three (can0 left leg, can1 right leg, can2 waist) stand upright on a 3 mm printed plate (`bus_plate`) on four bosses of the lower

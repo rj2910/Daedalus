@@ -42,7 +42,7 @@ W=l('link_forearm','forearm_tube'); T('wrist roll servo<-forearm',l('actuator_wr
 P=l('palm','hand_mount','hand_mount_front'); T('palm<-mounts',l('palm'),l('hand_mount','hand_mount_front')); T('rear mount<-link',l('hand_mount'),l('wrist_link')); T('front mount<-link',l('hand_mount_front'),l('wrist_link')); T('yaw pin',l('wrist_yaw_pin'),P+l('wrist_link'))
 for f in ('finger_index_mcp','finger_middle_mcp','finger_ring_mcp','finger_little_mcp','thumb_rotation','thumb_mcp'): T(f+' servo<-palm',l('actuator_'+f),l('palm'))
 t_('neck yaw<-torso',['actuator_neck_yaw'],['torso']); t_('neck brk<-yaw',['neck_bracket'],['torso','actuator_neck_yaw']); t_('neck pitch<-brk',['actuator_neck_pitch'],['neck_bracket']); t_('head<-neck',['head'],['neck_bracket','actuator_neck_pitch','torso'])
-for e in ('battery','driver_board','compute','imu'): t_(e+'<-torso',[e],['torso'],400)
+for e in ('battery','bus_rack','compute','imu'): t_(e+'<-torso',[e],['torso'],400)
 # two-move paths for the motors that looked trapped: along the axis first, then sideways
 def two(name,move,there,axis,far=200):
     a,b=R.join(move),R.join(there); best=[]

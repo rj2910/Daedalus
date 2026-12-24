@@ -24,7 +24,7 @@ def look(name):
     if name.startswith("cover_"): return (0.85, 0.87, 0.89), 0.0, 0.85
     if name.startswith("battery_strap"): return (0.23, 0.25, 0.27), 0.0, 0.9
     if name == "board_spacers": return (0.91, 0.89, 0.85), 0.0, 0.8
-    if name in ("driver_board", "compute", "imu"): return (0.13, 0.42, 0.30), 0.0, 0.7
+    if name in ("compute", "imu") or name.startswith(("bus_adapter_", "usb_hub_")): return (0.13, 0.42, 0.30), 0.0, 0.7
     return (0.80, 0.82, 0.85), 0.45, 0.42
 
 

@@ -1648,6 +1648,7 @@
     <mesh name="power_board_c28" file="power_board_c28.stl"/>
     <mesh name="power_board_c29" file="power_board_c29.stl"/>
     <mesh name="power_board_c30" file="power_board_c30.stl"/>
+    <mesh name="power_board_c31" file="power_board_c31.stl"/>
     <mesh name="brake_plate" file="brake_plate.stl"/>
     <mesh name="brake_plate_c0" file="brake_plate_c0.stl"/>
     <mesh name="brake_plate_c1" file="brake_plate_c1.stl"/>
@@ -4509,7 +4510,7 @@
           <geom name="pin_waist_b" class="collision" mesh="pin_waist_b_hull"/>
           <body name="waist_frame" pos="0 0 0">
             <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.523599 0.698132" armature="0.024143" damping="0.430177" actuatorfrcrange="-123.966 123.966"/>
-            <inertial pos="0.00267229 -0.0005551 0.140764" mass="8.3626" fullinertia="0.075229 0.0621227 0.0380366 2.53426e-05 0.00607894 -0.000219078"/>
+            <inertial pos="0.00286807 -0.000492039 0.140582" mass="8.3376" fullinertia="0.0750769 0.061913 0.037881 5.17688e-05 0.00597842 -0.000271382"/>
             <geom name="waist_frame_visual" class="visual" mesh="waist_frame"/>
             <geom name="bushing_waist_a_visual" class="visual" mesh="bushing_waist_a"/>
             <geom name="bushing_waist_b_visual" class="visual" mesh="bushing_waist_b"/>
@@ -4849,6 +4850,7 @@
             <geom name="power_board_c28" class="collision" mesh="power_board_c28"/>
             <geom name="power_board_c29" class="collision" mesh="power_board_c29"/>
             <geom name="power_board_c30" class="collision" mesh="power_board_c30"/>
+            <geom name="power_board_c31" class="collision" mesh="power_board_c31"/>
             <geom name="brake_plate_c0" class="collision" mesh="brake_plate_c0"/>
             <geom name="brake_plate_c1" class="collision" mesh="brake_plate_c1"/>
             <geom name="brake_plate_c2" class="collision" mesh="brake_plate_c2"/>

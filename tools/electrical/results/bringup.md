@@ -28,9 +28,9 @@ Walker trace, first 0.9 s (standing in its crouch): pack 4.1 A mean at 40 V (com
 
 ## Stage 4: walking on the gantry (hoist slack), 0.5 m/s
 
-- 48.0 V charge limit, fresh cells, copper 20 C (regen worst): pack mean 11.9 A, RMS 15.2 A, peak 43.6 A, lowest board 40.8 V, highest 47.8 V; hottest feed hip_pitch_left RMS 4.2 A.
-- 40 V low, fresh cells, copper 100 C: pack mean 15.9 A, RMS 19.7 A, peak 61.5 A, lowest board 29.8 V, highest 39.5 V; hottest feed hip_pitch_left RMS 4.8 A.
-- 40 V low, cold cells (2.5x R), copper 20 C: pack mean 13.3 A, RMS 16.0 A, peak 48.2 A, lowest board 20.9 V, highest 39.5 V; hottest feed knee_right RMS 3.3 A. The bus COLLAPSES on 7.5 % of steps (left out of these figures): stop if the board voltage dips under 25 V.
+- 48.0 V charge limit, fresh cells, copper 20 C (regen worst): pack mean 12.0 A, RMS 15.2 A, peak 43.8 A, lowest board 40.8 V, highest 47.9 V; hottest feed hip_pitch_left RMS 4.2 A.
+- 40 V low, fresh cells, copper 100 C: pack mean 15.9 A, RMS 19.7 A, peak 61.9 A, lowest board 29.8 V, highest 39.6 V; hottest feed hip_pitch_left RMS 4.8 A.
+- 40 V low, cold cells (2.5x R), copper 20 C: pack mean 13.4 A, RMS 16.1 A, peak 48.1 A, lowest board 20.9 V, highest 39.7 V; hottest feed knee_right RMS 3.4 A. The bus COLLAPSES on 7.4 % of steps (left out of these figures): stop if the board voltage dips under 25 V.
 
 These are from Daedalus's ZMP walker, which crouches and works the hips harder than S3a: an upper band.
 

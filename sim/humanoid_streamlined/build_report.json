@@ -9,7 +9,7 @@
     "meshes": "sim/humanoid_streamlined/meshes"
   },
   "mass": {
-    "total_kg": 41.7069,
+    "total_kg": 41.6819,
     "actuator_kg": 28.736,
     "spec_estimate_total_kg": 45.4,
     "spec_estimate_actuator_kg": 28.98,
@@ -274,7 +274,7 @@
         "pclip_shoulder_pitch_right_a",
         "pclip_neck_yaw_a"
       ],
-      "mass_kg": 8.3626,
+      "mass_kg": 8.3376,
       "parent": "waist_cross",
       "joint": "waist_pitch"
     },
@@ -1144,7 +1144,7 @@
       "source": "spec printed.grams"
     },
     "power_board": {
-      "mass_kg": 0.26,
+      "mass_kg": 0.235,
       "source": "spec mass_kg"
     },
     "brake_plate": {
@@ -3307,7 +3307,7 @@
     "leg_board": 12,
     "torso": 32,
     "torso_back": 32,
-    "power_board": 31,
+    "power_board": 32,
     "brake_plate": 22,
     "brake_resistor": 1,
     "brake_guard": 32,

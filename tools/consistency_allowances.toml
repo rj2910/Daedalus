@@ -61,4 +61,4 @@ reason = "[[pd]] '^(shoulder_yaw|elbow)' effort 30 N m is the X4-36-L's peak; th
 robot = "humanoid_streamlined"
 code = "mass\\.budget"
 kind = "known"
-reason = "requirements.mass_budget_kg is 38 kg; the design estimate is 45.3 kg (drawn 41.2 kg). Either the budget is stale or the design is over it."
+reason = "requirements.mass_budget_kg is 38 kg; the design estimate is 45.3 kg (drawn 41.6 kg). Either the budget is stale or the design is over it."

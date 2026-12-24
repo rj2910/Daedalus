@@ -85,10 +85,14 @@ FEEDS = [
 LEG_FEEDS = {n for n, m, _, _ in FEEDS if any(x.endswith(("_left", "_right")) and not x.startswith(("shoulder", "elbow")) for x in m)} | {"waist_yaw"}
 LEG_SUPPLY = [("leg_board_a", "left leg and waist turn", "12 AWG", 30), ("leg_board_b", "right leg", "12 AWG", 30)]
 
-# Where every cable leaves the electronics. Bus lines: the back of the tray, on the middle line, where the bus adapters sit. Power feeds:
-# the power board's feed pads, low on the board inside the back panel (streamlined.py PB_*).
-START = (-50.0, 0.0, 1003.0)
-START_PART = "electronics_tray"
+# Where every cable leaves the electronics. Bus lines (layout C, owner 23 Dec): each from its adapter's CAN end (streamlined.py BUS_*).
+# The legs and the waist start at the three adapters on the lower back panel (CAN at their bottom ends), nearest the waist; the arms at
+# the tray's adapters (CAN at their front ends). The servo bus board (not drawn) has its space at the tray's front left corner, clear
+# below the relay coil converter (x 54.5..70, y 50..87, z 1004..1046). Power feeds: the power board's feed pads, low on the board
+# inside the back panel (streamlined.py PB_*).
+LINE_START = {"can0": ("bus_adapter_3", (-56.2, 36.4, 917.5)), "can1": ("bus_adapter_1", (-56.2, -36.4, 917.5)),
+              "can2": ("bus_adapter_2", (-56.2, 0.0, 917.5)), "can3": ("bus_adapter_6", (-4.6, -52.45, 1024.0)),
+              "can4": ("bus_adapter_4", (-4.6, -80.05, 1024.0)), "servo_12v": ("electronics_tray", (52.0, 68.0, 1005.0))}
 POWER_START = (-62.0, 0.0, 1025.0)
 POWER_PART = "power_board"
 LEG_START = (-80.0, 0.0, 728.0)          # the leg power board's feed pads, on the back of the pelvis (streamlined.py LB_*)
@@ -214,7 +218,7 @@ def segments():
     out = []
     for line, motors in LINES.items():
         wire = "servo 3-core" if line.startswith("servo") else "CAN pair"
-        prev_part, prev_pt = START_PART, START
+        prev_part, prev_pt = LINE_START[line]
         for m in CHAIN.get(line, motors):
             r = route(prev_part, prev_pt, body_of(m), motor_point(m), [wire])
             out.append(dict(kind="bus", line=line, to=m, wire=wire, **r))

@@ -324,9 +324,9 @@
      "set_by": "drum"
     }
    ],
-   "route_mm": 408,
+   "route_mm": 332,
    "slack_mm": 1523,
-   "order_mm": 2120.0
+   "order_mm": 2040.0
   },
   {
    "kind": "bus",
@@ -452,9 +452,9 @@
      "set_by": "drum"
     }
    ],
-   "route_mm": 408,
+   "route_mm": 332,
    "slack_mm": 1523,
-   "order_mm": 2120.0
+   "order_mm": 2040.0
   },
   {
    "kind": "bus",
@@ -552,9 +552,9 @@
    "to": "waist_a",
    "wire": "CAN pair",
    "crossings": [],
-   "route_mm": 117,
+   "route_mm": 84,
    "slack_mm": 0,
-   "order_mm": 130.0
+   "order_mm": 90.0
   },
   {
    "kind": "bus",
@@ -610,9 +610,9 @@
    "to": "shoulder_pitch_left",
    "wire": "CAN pair",
    "crossings": [],
-   "route_mm": 120,
+   "route_mm": 138,
    "slack_mm": 0,
-   "order_mm": 130.0
+   "order_mm": 150.0
   },
   {
    "kind": "bus",
@@ -680,9 +680,9 @@
    "to": "shoulder_pitch_right",
    "wire": "CAN pair",
    "crossings": [],
-   "route_mm": 120,
+   "route_mm": 62,
    "slack_mm": 0,
-   "order_mm": 130.0
+   "order_mm": 70.0
   },
   {
    "kind": "bus",
@@ -787,9 +787,9 @@
      "set_by": "bend radius"
     }
    ],
-   "route_mm": 497,
+   "route_mm": 515,
    "slack_mm": 557,
-   "order_mm": 1160.0
+   "order_mm": 1180.0
   },
   {
    "kind": "bus",
@@ -1581,7 +1581,7 @@
    "14 AWG": 4.6,
    "16 AWG": 0.2,
    "18 AWG": 3.6,
-   "CAN pair": 11.3,
+   "CAN pair": 11.1,
    "servo 3-core": 7.0
   },
   "pclips": {
@@ -1591,7 +1591,7 @@
    "6.4 mm": 2,
    "9.5 mm": 16
   },
-  "cable_ties": 76,
+  "cable_ties": 82,
   "y_splices": 7,
   "crossings": [
    {
@@ -1741,5 +1741,5 @@
   ],
   "rules": "P-clip each side of every joint crossed; a tie every 100 mm of link; bundle = sqrt(sum OD^2 / 0.6)"
  },
- "total_order_m": 32.4
+ "total_order_m": 32.1
 }

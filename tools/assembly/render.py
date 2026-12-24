@@ -115,7 +115,7 @@ def line_of(step):
     return (s if s else step.get("note", "No screws in this step")) + ("   ·   do it twice: left and right" if step["times"] == 2 else "")
 
 
-def still(job):
+def still_step(job):
     """A step that adds no part (a wiring step): the parts it names, at home, held for the time its text takes to read."""
     dump, out, k, total, step, pictures = job; st = Stage(dump); p = st.p; names = step["look"]
     for n in names: st.show(n)
@@ -134,7 +134,7 @@ def still(job):
 
 
 def film(job):
-    if not job[4]["moves"]: return still(job)
+    if not job[4]["moves"]: return still_step(job)
     dump, out, k, total, step, pictures = job; st = Stage(dump); p = st.p; moves = step["moves"]; hasnew = [m for m in moves if m["parts"]]
     for s in (s for m in moves for s in m["screws"]):
         s.setdefault("length", 10)

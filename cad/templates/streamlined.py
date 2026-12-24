@@ -734,8 +734,9 @@ PAD_LOW = (893.0, 962.0)             # the lower pads: from the lower screw stri
 FIL_R = 3.5                          # round 3 (perdix): fillet in the back opening's side edges, where the wall's cut end meets the lip     # torso side-wall pads at the back corners: 6 mm more wall, below the panel's upper screw strip
 
 
-def torso_part(window=True):
-    """Chest shell and its back panel. window=False: one closed shell, for the strength test of the robot in use."""
+def torso_part(window=True, test_gap=None):
+    """Chest shell and its back panel. window=False: one closed shell, for the strength test of the robot in use.
+    test_gap (strength test only): the panel stands this far off the torso everywhere, so no mesher can bridge the 0.3 mm gap."""
     def section(size, z, inset=0.0):
         return bd.Pos(0, 0, z) * bd.RectangleRounded(size[0] - 2 * inset, size[1] - 2 * inset, 20 - inset)      # corners tight enough for the waist motors to pass
 
@@ -808,10 +809,11 @@ def torso_part(window=True):
             f = bd.loft([face(zs[0], s), face(zs[1], s)]) + bd.loft([face(zs[1], s), face(zs[2], s)])
             out = f if out is None else out + f
         return out & (body(0) - body(WALL + 0.5))
-    win, panel = opening(0.0), (body(0) - body(WALL)) & opening(0.3)
+    g = 0.3 if test_gap is None else test_gap
+    win, panel = opening(0.0), (body(0) - body(WALL - (g - 0.3))) & opening(g)
     if window:
         t += edge_fillet(FIL_R, 0.0)
-        panel -= edge_fillet(FIL_R, 0.3)
+        panel -= edge_fillet(FIL_R, g)
     for y, z in PB_HOLES * window:                        # bosses for the power board: M3 heat-set inserts, 5 deep (holes drilled by attach())
         panel += _cyl(4.0, PB_X0 + 73.0, ((PB_X0 - 73.0) / 2, y, z), "x")
     for y, z in BUS_PLATE_HOLES * window:                 # and for the bus adapters' plate, below it (layout C)

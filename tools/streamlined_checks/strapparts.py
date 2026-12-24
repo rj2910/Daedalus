@@ -117,6 +117,11 @@ def main():
     for zz in (S.PANEL_Z[0] + 4.5, S.PANEL_Z[1] - 4.5):
         for w in (54, 18, -18, -54): held += B(-S.TORSO_AT(zz) + 1.5, -S.TORSO_AT(zz) + 7, w - 4.5, w + 4.5, zz - 3.5, zz + 3.5)
     out["torso_screwed"] = (b + held, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    # the same, with the panel 2 mm off the torso everywhere but at its screws: the mesher cannot bridge the 0.3 mm gap (round 3)
+    held2 = S.torso_part(test_gap=2.0)[1]
+    for zz in (S.PANEL_Z[0] + 4.5, S.PANEL_Z[1] - 4.5):
+        for w in (54, 18, -18, -54): held2 += B(-S.TORSO_AT(zz) + 1.5, -S.TORSO_AT(zz) + 7, w - 4.5, w + 4.5, zz - 3.5, zz + 3.5)
+    out["torso_screwed_apart"] = (b + held2, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
     J = {}
     for k, (b, fx, ro, cs) in out.items():
         ss = sorted(b.solids(), key=lambda q: -q.volume); print(k, "solids", len(ss), [round(q.volume) for q in ss[:3]])

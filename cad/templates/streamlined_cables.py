@@ -97,6 +97,9 @@ POWER_START = (-62.0, 0.0, 1025.0)
 POWER_PART = "power_board"
 LEG_START = (-80.0, 0.0, 728.0)          # the leg power board's feed pads, on the back of the pelvis (streamlined.py LB_*)
 LEG_PART = "leg_board"
+# The brake resistor's two wires (coordinator, 23 Dec): 2 x 14 AWG from the power board's brake pads, in through the hole in the back
+# panel and the plate (streamlined.py BR_WIRE) to its terminals. 52 A for under 1 s at a time, about 9 A average through a stop.
+BRAKE = ("brake_resistor", (-90.0, -44.0, 1050.0), "14 AWG")
 # The waist turn is crossed in a clock-spring drum (streamlined.py DRUM_*): every cable there runs at the hub's radius and has the drum's
 # loop as its slack, instead of the r x angle rule.
 DRUM_JOINT, DRUM_R_IN, DRUM_LOOP = "waist_yaw", 46.5, 1400.0
@@ -238,6 +241,10 @@ def segments():
         r = route(POWER_PART, POWER_START, LEG_PART, LEG_START, [wire])
         # kind "supply", not "power": a power row's "to" names its motors (tools/electrical reads them); this one feeds a board
         out.append(dict(kind="supply", feed=name, to=f"leg power board ({what})", wire=f"2 x {wire}", fuse_a=fuse, branch_mm=0, board="main", **r))
+    part, at, wire = BRAKE
+    r = route(POWER_PART, POWER_START, part, at, [wire])
+    # kind "brake", not "power": it feeds no motor (tools/electrical reads the power rows' motors)
+    out.append(dict(kind="brake", feed="brake_resistor", to="brake resistor (via the panel hole)", wire=f"2 x {wire}", fuse_a=0, branch_mm=0, board="main", **r))
     return out
 
 
@@ -342,7 +349,7 @@ def draw(segs):
     import streamlined as S
     rig = S.build()
     parts = {p.label: p for p in rig.parts}
-    colour = {"bus": "#3FB4C6", "power": "#F5B454"}
+    colour = {"bus": "#3FB4C6", "power": "#F5B454", "supply": "#F5B454", "brake": "#E0604F"}
     n = 0
     for s in segs:
         owners = s["owners"]

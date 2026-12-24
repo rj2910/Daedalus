@@ -1572,13 +1572,26 @@
    "route_mm": 392,
    "slack_mm": 1525,
    "order_mm": 2110.0
+  },
+  {
+   "kind": "brake",
+   "feed": "brake_resistor",
+   "to": "brake resistor (via the panel hole)",
+   "wire": "2 x 14 AWG",
+   "fuse_a": 0,
+   "branch_mm": 0,
+   "board": "main",
+   "crossings": [],
+   "route_mm": 58,
+   "slack_mm": 0,
+   "order_mm": 60.0
   }
  ],
  "copper_kg": 1.39,
  "bill": {
   "wire_m": {
    "12 AWG": 19.6,
-   "14 AWG": 4.6,
+   "14 AWG": 4.7,
    "16 AWG": 0.2,
    "18 AWG": 3.6,
    "CAN pair": 11.1,
@@ -1741,5 +1754,5 @@
   ],
   "rules": "P-clip each side of every joint crossed; a tie every 100 mm of link; bundle = sqrt(sum OD^2 / 0.6)"
  },
- "total_order_m": 32.1
+ "total_order_m": 32.2
 }

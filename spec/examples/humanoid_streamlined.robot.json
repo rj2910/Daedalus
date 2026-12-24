@@ -727,8 +727,8 @@
       "side": "center",
       "printed": {
         "material": "PA12-CF",
-        "grams": 445,
-        "hours": 24.7
+        "grams": 462,
+        "hours": 25.7
       }
     },
     {
@@ -738,8 +738,8 @@
       "side": "center",
       "printed": {
         "material": "PA12-CF",
-        "grams": 104,
-        "hours": 5.8
+        "grams": 103,
+        "hours": 5.7
       }
     },
     {
@@ -4024,9 +4024,9 @@
         1.0
       ],
       "origin_mm": [
-        12.03,
+        9.44,
         0.0,
-        1019.04
+        1015.98
       ]
     },
     {
@@ -4040,9 +4040,9 @@
         1.0
       ],
       "origin_mm": [
-        -71.57,
+        -71.65,
         0.03,
-        1005.47
+        1005.68
       ]
     },
     {
@@ -7886,6 +7886,6 @@
   "estimates": {
     "total_mass_kg": 45.4,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 41.69 kg (aluminium 8.08, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 1.09, electronics 2.42, straps and spacers 0.02, steel 0.01, cable clips 0.00), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [1.6, -0.1, 639.6] mm."
+    "notes": "Modelled parts 41.70 kg (aluminium 8.08, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 1.10, electronics 2.42, straps and spacers 0.02, steel 0.01, cable clips 0.00), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [1.6, -0.1, 639.8] mm."
   }
 }

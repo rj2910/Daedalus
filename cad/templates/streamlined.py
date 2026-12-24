@@ -729,7 +729,9 @@ PB_ROUND = [(f"stud {n} (M5)", (y, z), 5.0, 12.0) for n, (y, z) in zip(("battery
                                                                         ((-9.0, 1049.0), (1.0, 1049.0), (-9.0, 1059.0), (1.0, 1059.0)))]
 
 
-PAD_T, PAD_Z = 6.0, (1010.0, 1106.0)     # torso side-wall pads at the back corners: 6 mm more wall, below the panel's upper screw strip
+PAD_T, PAD_Z = 6.0, (1010.0, 1106.0)
+PAD_LOW = (893.0, 962.0)             # the lower pads: from the lower screw strip to 6 mm under the battery
+FIL_R = 3.5                          # round 3 (perdix): fillet in the back opening's side edges, where the wall's cut end meets the lip     # torso side-wall pads at the back corners: 6 mm more wall, below the panel's upper screw strip
 
 
 def torso_part(window=True):
@@ -778,6 +780,10 @@ def torso_part(window=True):
         pad = _box(-57.0, -36.0, *ys, *PAD_Z) & body(WALL - 0.5)                                    # in front of the opening: on the wall
         pad += _box(-80.0, -57.0, *ys, *PAD_Z) & body(WALL + 0.3)                                   # round the back corner, 0.3 inside the panel's shell
         pad -= _cyl(R("shoulder_pitch") + 6.0, 60, (0, s * (TORSO_HW - 14), Z_SHOULDER), "y")        # clear of the motor's ring
+        ys = sorted((s * 60.0, s * 120.0))                                                          # and the same below, round the opening's lower
+        pad += (body(WALL - 0.5) - body(WALL + PAD_T)) & _box(-57.0, -36.0, *ys, *PAD_LOW)          # corners, under the battery (perdix: the peak
+        pad += (body(WALL + 0.3) - body(WALL + 0.3 + PAD_T)) & _box(-80.0, -57.0, *ys, *PAD_LOW)    # moves there, x -68, y 79, z 900)
+        pad -= _cyl(W_CRANK + 13.0, 14.0, (W_CRANK - W_BX, s * 80.5, Z_UW + W_H), "y")   # clear of the waist crank's swing
         t += pad
     def opening(gap):                                     # its upper corners are round (14 mm): the arms' load runs around them
         y, (z0, z1), r = 101.0 - gap, PANEL_Z, 14.0
@@ -785,7 +791,27 @@ def torso_part(window=True):
         for s in (1, -1):
             b -= _box(-95, -50, *sorted((s * (y - r), s * (y + 1))), z1 - gap - r, z1 + 1) - _cyl(r, 60, (-75, s * (y - r), z1 - gap - r), "x")
         return b
+    def edge_fillet(r, g):
+        """The concave fillet along each side edge of the back opening (x = PANEL_X), between the wall's cut end and the lip the panel
+        rests on, which was a sharp re-entrant corner along the whole height. g > 0: the same, grown by g, to relieve the panel."""
+        def face(z, s):
+            k = min(1.0, max(0.0, (z - Z_TORSO0) / (z_chest - Z_TORSO0)))
+            hx, hy = (TORSO_LOW[i] / 2 + k * (TORSO_CHEST[i] - TORSO_LOW[i]) / 2 for i in (0, 1))
+            yi = (hy - 20.0) + math.sqrt((20.0 - WALL - 0.2) ** 2 - (-PANEL_X - (hx - 20.0)) ** 2)     # the lip's face at the opening's edge
+            cx, cy = PANEL_X - r, yi + r
+            x0, x1, y0, y1 = cx - g, PANEL_X + 0.5, yi - 0.3, cy + g
+            f = bd.Pos((x0 + x1) / 2, s * (y0 + y1) / 2, z) * bd.Rectangle(x1 - x0, y1 - y0) - bd.Pos(cx, s * cy, z) * bd.Circle(r - g)
+            return f
+        out = None
+        for s in (1, -1):
+            zs = [PANEL_Z[0] - 4.0, z_chest, PANEL_Z[1] + 4.0]
+            f = bd.loft([face(zs[0], s), face(zs[1], s)]) + bd.loft([face(zs[1], s), face(zs[2], s)])
+            out = f if out is None else out + f
+        return out & (body(0) - body(WALL + 0.5))
     win, panel = opening(0.0), (body(0) - body(WALL)) & opening(0.3)
+    if window:
+        t += edge_fillet(FIL_R, 0.0)
+        panel -= edge_fillet(FIL_R, 0.3)
     for y, z in PB_HOLES * window:                        # bosses for the power board: M3 heat-set inserts, 5 deep (holes drilled by attach())
         panel += _cyl(4.0, PB_X0 + 73.0, ((PB_X0 - 73.0) / 2, y, z), "x")
     for y, z in BUS_PLATE_HOLES * window:                 # and for the bus adapters' plate, below it (layout C)

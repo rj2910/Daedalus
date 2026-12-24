@@ -3742,7 +3742,7 @@
         -30,
         40
       ],
-      "required_torque_nm": 27.052
+      "required_torque_nm": 27.051
     },
     {
       "name": "pin_waist_shaft_fix",
@@ -4077,9 +4077,9 @@
         1.0
       ],
       "origin_mm": [
-        -58.48,
-        6.52,
-        1061.29
+        -58.49,
+        6.48,
+        1061.21
       ]
     },
     {

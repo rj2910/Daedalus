@@ -4,7 +4,7 @@
   "item": "S3a 48v_1.0: pack worst 1 s RMS current vs 60 A continuous cell rating (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
   "value": 12.0,
   "limit": 60.0,
-  "margin": 5.0,
+  "margin": 5.016,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -14,14 +14,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 9.1 A, mean 8.0 A; peak 44.2 A for milliseconds (P50B pulse rating not in the repo); lowest board 40.7 V"
+  "note": "whole-walk RMS 9.1 A, mean 8.0 A; peak 44.0 A for milliseconds (P50B pulse rating not in the repo); lowest board 40.7 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 48v_1.0: pack RMS current vs 50 A main fuse (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
-  "value": 9.114,
+  "value": 9.083,
   "limit": 50.0,
-  "margin": 5.486,
+  "margin": 5.505,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -30,7 +30,7 @@
    "repo"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 44.2 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 44.0 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -54,7 +54,7 @@
   "item": "S3a 48v_1.0: relay coil supply (DDR-15L-12) rides through the bus sag (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
   "value": 40.7,
   "limit": 17.0,
-  "margin": 2.393,
+  "margin": 2.395,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -63,14 +63,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "lowest 40.7 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 7.3 V at 44.2 A through 166 mOhm. The motors need 20 V"
+  "note": "lowest 40.7 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 7.3 V at 44.0 A through 166 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 48v_1.0: 12 V converter (Bel UIQ48T20120) rides through the bus sag (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
   "value": 40.7,
   "limit": 16.1,
-  "margin": 2.527,
+  "margin": 2.529,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -88,7 +88,7 @@
   "item": "S3a 48v_1.0: computer converter (RSDW40G-12) rides through the bus sag (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
   "value": 40.7,
   "limit": 18.0,
-  "margin": 2.26,
+  "margin": 2.262,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -104,9 +104,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 48v_1.5: pack worst 1 s RMS current vs 60 A continuous cell rating (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
-  "value": 14.0,
+  "value": 13.7,
   "limit": 60.0,
-  "margin": 4.275,
+  "margin": 4.373,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -116,14 +116,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 10.5 A, mean 9.2 A; peak 44.2 A for milliseconds (P50B pulse rating not in the repo); lowest board 40.7 V"
+  "note": "whole-walk RMS 10.5 A, mean 9.2 A; peak 43.7 A for milliseconds (P50B pulse rating not in the repo); lowest board 40.8 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 48v_1.5: pack RMS current vs 50 A main fuse (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
   "value": 10.5,
   "limit": 50.0,
-  "margin": 4.75,
+  "margin": 4.764,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -132,7 +132,7 @@
    "repo"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 44.2 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 43.7 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -154,9 +154,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 48v_1.5: relay coil supply (DDR-15L-12) rides through the bus sag (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
-  "value": 40.7,
+  "value": 40.8,
   "limit": 17.0,
-  "margin": 2.393,
+  "margin": 2.397,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -165,14 +165,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "lowest 40.7 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 7.3 V at 44.2 A through 166 mOhm. The motors need 20 V"
+  "note": "lowest 40.8 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 7.2 V at 43.7 A through 166 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 48v_1.5: 12 V converter (Bel UIQ48T20120) rides through the bus sag (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
-  "value": 40.7,
+  "value": 40.8,
   "limit": 16.1,
-  "margin": 2.527,
+  "margin": 2.531,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -183,14 +183,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "lowest 40.7 V against the Bel's 16.1 V turn-off (sheet maximum; on again at 17.8 V). Collapse 0.00 % of steps."
+  "note": "lowest 40.8 V against the Bel's 16.1 V turn-off (sheet maximum; on again at 17.8 V). Collapse 0.00 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 48v_1.5: computer converter (RSDW40G-12) rides through the bus sag (48.0 V charge limit, fresh cells, copper 20 C (regen worst))",
-  "value": 40.7,
+  "value": 40.8,
   "limit": 18.0,
-  "margin": 2.26,
+  "margin": 2.264,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -201,14 +201,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "lowest 40.7 V against the RSDW40G-12's 18 V input minimum (distributor figure; UVLO and hold-up not read). Collapse 0.00 % of steps."
+  "note": "lowest 40.8 V against the RSDW40G-12's 18 V input minimum (distributor figure; UVLO and hold-up not read). Collapse 0.00 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack worst 1 s RMS current vs 60 A continuous cell rating (40 V low, fresh cells, copper 100 C)",
-  "value": 16.4,
+  "value": 16.3,
   "limit": 60.0,
-  "margin": 3.669,
+  "margin": 3.687,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -219,14 +219,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 12.2 A, mean 10.7 A; peak 61.8 A for milliseconds (P50B pulse rating not in the repo); lowest board 29.8 V"
+  "note": "whole-walk RMS 12.2 A, mean 10.7 A; peak 61.4 A for milliseconds (P50B pulse rating not in the repo); lowest board 29.8 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack RMS current vs 50 A main fuse (40 V low, fresh cells, copper 100 C)",
   "value": 12.2,
   "limit": 50.0,
-  "margin": 4.084,
+  "margin": 4.101,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -235,7 +235,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 61.8 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 61.4 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -259,7 +259,7 @@
   "item": "S3a 40v_1.0: relay coil supply (DDR-15L-12) rides through the bus sag (40 V low, fresh cells, copper 100 C)",
   "value": 29.8,
   "limit": 17.0,
-  "margin": 1.751,
+  "margin": 1.755,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -268,14 +268,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "lowest 29.8 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 10.2 V at 61.8 A through 166 mOhm. The motors need 20 V"
+  "note": "lowest 29.8 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 10.2 V at 61.4 A through 166 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: 12 V converter (Bel UIQ48T20120) rides through the bus sag (40 V low, fresh cells, copper 100 C)",
   "value": 29.8,
   "limit": 16.1,
-  "margin": 1.849,
+  "margin": 1.853,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -293,7 +293,7 @@
   "item": "S3a 40v_1.0: computer converter (RSDW40G-12) rides through the bus sag (40 V low, fresh cells, copper 100 C)",
   "value": 29.8,
   "limit": 18.0,
-  "margin": 1.654,
+  "margin": 1.657,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -326,9 +326,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack worst 1 s RMS current vs 60 A continuous cell rating (40 V low, aged cells (1.5x R), copper 100 C)",
-  "value": 16.6,
+  "value": 16.5,
   "limit": 60.0,
-  "margin": 3.618,
+  "margin": 3.646,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -339,14 +339,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 12.7 A, mean 11.0 A; peak 67.5 A for milliseconds (P50B pulse rating not in the repo); lowest board 23.6 V"
+  "note": "whole-walk RMS 12.7 A, mean 11.0 A; peak 70.3 A for milliseconds (P50B pulse rating not in the repo); lowest board 23.0 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack RMS current vs 50 A main fuse (40 V low, aged cells (1.5x R), copper 100 C)",
   "value": 12.7,
   "limit": 50.0,
-  "margin": 3.93,
+  "margin": 3.951,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -355,7 +355,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 67.5 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 70.3 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -389,7 +389,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 4 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 16.4 V at 67.5 A through 242 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 4 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 17.0 V at 70.3 A through 242 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
@@ -409,7 +409,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 4 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 23.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.04 % of steps."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 4 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 23.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.04 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
@@ -427,12 +427,12 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 4 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 23.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.04 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 4 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 23.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.04 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: bus collapse (40 V low, cold cells (2.5x R), copper 20 C)",
-  "value": 0.682,
+  "value": 0.588,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -449,9 +449,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack worst 1 s RMS current vs 60 A continuous cell rating (40 V low, cold cells (2.5x R), copper 20 C)",
-  "value": 15.7,
+  "value": 15.8,
   "limit": 60.0,
-  "margin": 3.822,
+  "margin": 3.803,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -462,14 +462,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 12.0 A, mean 10.5 A; peak 47.1 A for milliseconds (P50B pulse rating not in the repo); lowest board 21.3 V"
+  "note": "whole-walk RMS 12.0 A, mean 10.5 A; peak 47.9 A for milliseconds (P50B pulse rating not in the repo); lowest board 21.0 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack RMS current vs 50 A main fuse (40 V low, cold cells (2.5x R), copper 20 C)",
   "value": 12.0,
   "limit": 50.0,
-  "margin": 4.157,
+  "margin": 4.158,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -478,7 +478,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 47.1 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 47.9 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -501,8 +501,8 @@
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: relay coil supply (DDR-15L-12) rides through the bus sag (40 V low, cold cells (2.5x R), copper 20 C) (value = hold-up ms, limit = longest dip ms)",
   "value": 16.0,
-  "limit": 12.0,
-  "margin": 1.333,
+  "limit": 10.0,
+  "margin": 1.6,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -512,12 +512,12 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 12 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 18.7 V at 47.1 A through 396 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 10 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 19.0 V at 47.9 A through 396 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: 12 V converter (Bel UIQ48T20120) rides through the bus sag (40 V low, cold cells (2.5x R), copper 20 C) (value = longest dip ms under 16.1 V)",
-  "value": 12.0,
+  "value": 10.0,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -532,12 +532,12 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 12 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 21.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.68 % of steps."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 10 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 21.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.59 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: computer converter (RSDW40G-12) rides through the bus sag (40 V low, cold cells (2.5x R), copper 20 C) (value = longest dip ms under 18 V)",
-  "value": 12.0,
+  "value": 10.0,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -550,7 +550,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 12 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 21.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.68 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 10 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 21.0 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.59 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
@@ -572,9 +572,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack worst 1 s RMS current vs 60 A continuous cell rating (42 V walking floor, aged cells (1.5x R), copper 100 C)",
-  "value": 15.9,
+  "value": 15.8,
   "limit": 60.0,
-  "margin": 3.767,
+  "margin": 3.798,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -585,14 +585,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 12.0 A, mean 10.4 A; peak 68.4 A for milliseconds (P50B pulse rating not in the repo); lowest board 25.4 V"
+  "note": "whole-walk RMS 12.0 A, mean 10.4 A; peak 67.0 A for milliseconds (P50B pulse rating not in the repo); lowest board 25.7 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack RMS current vs 50 A main fuse (42 V walking floor, aged cells (1.5x R), copper 100 C)",
   "value": 12.0,
   "limit": 50.0,
-  "margin": 4.154,
+  "margin": 4.174,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -601,7 +601,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 68.4 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 67.0 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -635,7 +635,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 4 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 16.6 V at 68.4 A through 242 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 4 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 16.3 V at 67.0 A through 242 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
@@ -655,7 +655,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 4 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 25.4 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.02 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 4 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 25.7 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.02 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
@@ -673,12 +673,12 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 4 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 25.4 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.02 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the bus is under 18 V (or collapsed) for up to 4 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 25.7 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.02 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: bus collapse (42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 0.435,
+  "value": 0.388,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -695,9 +695,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack worst 1 s RMS current vs 60 A continuous cell rating (42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 15.0,
+  "value": 14.9,
   "limit": 60.0,
-  "margin": 4.002,
+  "margin": 4.014,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -708,14 +708,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 11.4 A, mean 9.9 A; peak 48.3 A for milliseconds (P50B pulse rating not in the repo); lowest board 22.9 V"
+  "note": "whole-walk RMS 11.3 A, mean 9.9 A; peak 50.1 A for milliseconds (P50B pulse rating not in the repo); lowest board 22.2 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.0: pack RMS current vs 50 A main fuse (42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 11.4,
+  "value": 11.3,
   "limit": 50.0,
-  "margin": 4.4,
+  "margin": 4.414,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -724,7 +724,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 48.3 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 50.1 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -758,7 +758,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 8 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 19.1 V at 48.3 A through 396 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 8 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 19.8 V at 50.1 A through 396 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
@@ -778,7 +778,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 8 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.9 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.44 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 8 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.2 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.39 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
@@ -796,14 +796,14 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 8 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.9 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.44 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the bus is under 18 V (or collapsed) for up to 8 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.2 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.39 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack worst 1 s RMS current vs 60 A continuous cell rating (40 V low, fresh cells, copper 100 C)",
-  "value": 19.0,
+  "value": 18.6,
   "limit": 60.0,
-  "margin": 3.151,
+  "margin": 3.23,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -814,14 +814,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 14.2 A, mean 12.4 A; peak 57.4 A for milliseconds (P50B pulse rating not in the repo); lowest board 30.5 V"
+  "note": "whole-walk RMS 14.1 A, mean 12.4 A; peak 56.4 A for milliseconds (P50B pulse rating not in the repo); lowest board 30.7 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack RMS current vs 50 A main fuse (40 V low, fresh cells, copper 100 C)",
-  "value": 14.2,
+  "value": 14.1,
   "limit": 50.0,
-  "margin": 3.523,
+  "margin": 3.536,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -830,7 +830,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 57.4 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 56.4 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -852,9 +852,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: relay coil supply (DDR-15L-12) rides through the bus sag (40 V low, fresh cells, copper 100 C)",
-  "value": 30.5,
+  "value": 30.7,
   "limit": 17.0,
-  "margin": 1.794,
+  "margin": 1.803,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -863,14 +863,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "lowest 30.5 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 9.5 V at 57.4 A through 166 mOhm. The motors need 20 V"
+  "note": "lowest 30.7 V against the DDR-15L-12's 17 V switch-off (sheet; on again at 18 V). Sag 9.3 V at 56.4 A through 166 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: 12 V converter (Bel UIQ48T20120) rides through the bus sag (40 V low, fresh cells, copper 100 C)",
-  "value": 30.5,
+  "value": 30.7,
   "limit": 16.1,
-  "margin": 1.894,
+  "margin": 1.904,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -881,14 +881,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "lowest 30.5 V against the Bel's 16.1 V turn-off (sheet maximum; on again at 17.8 V). Collapse 0.00 % of steps."
+  "note": "lowest 30.7 V against the Bel's 16.1 V turn-off (sheet maximum; on again at 17.8 V). Collapse 0.00 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: computer converter (RSDW40G-12) rides through the bus sag (40 V low, fresh cells, copper 100 C)",
-  "value": 30.5,
+  "value": 30.7,
   "limit": 18.0,
-  "margin": 1.694,
+  "margin": 1.703,
   "target": 2.0,
   "status": "marginal",
   "confidence": "low",
@@ -899,12 +899,12 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "lowest 30.5 V against the RSDW40G-12's 18 V input minimum (distributor figure; UVLO and hold-up not read). Collapse 0.00 % of steps."
+  "note": "lowest 30.7 V against the RSDW40G-12's 18 V input minimum (distributor figure; UVLO and hold-up not read). Collapse 0.00 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: bus collapse (40 V low, aged cells (1.5x R), copper 100 C)",
-  "value": 0.082,
+  "value": 0.071,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -921,9 +921,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack worst 1 s RMS current vs 60 A continuous cell rating (40 V low, aged cells (1.5x R), copper 100 C)",
-  "value": 20.2,
+  "value": 19.7,
   "limit": 60.0,
-  "margin": 2.967,
+  "margin": 3.042,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -934,14 +934,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 14.9 A, mean 12.8 A; peak 71.9 A for milliseconds (P50B pulse rating not in the repo); lowest board 22.6 V"
+  "note": "whole-walk RMS 14.8 A, mean 12.8 A; peak 71.5 A for milliseconds (P50B pulse rating not in the repo); lowest board 22.7 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack RMS current vs 50 A main fuse (40 V low, aged cells (1.5x R), copper 100 C)",
-  "value": 14.9,
+  "value": 14.8,
   "limit": 50.0,
-  "margin": 3.361,
+  "margin": 3.375,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -950,7 +950,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 71.9 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 71.5 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -984,7 +984,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 6 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 17.4 V at 71.9 A through 242 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 6 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 17.3 V at 71.5 A through 242 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
@@ -1004,7 +1004,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 6 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.08 % of steps."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 6 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.7 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.07 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
@@ -1022,12 +1022,12 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 6 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.6 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.08 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 6 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.7 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.07 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: bus collapse (40 V low, cold cells (2.5x R), copper 20 C)",
-  "value": 1.259,
+  "value": 1.188,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -1044,9 +1044,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack worst 1 s RMS current vs 60 A continuous cell rating (40 V low, cold cells (2.5x R), copper 20 C)",
-  "value": 18.9,
+  "value": 18.8,
   "limit": 60.0,
-  "margin": 3.173,
+  "margin": 3.2,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1057,14 +1057,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 14.0 A, mean 12.2 A; peak 47.6 A for milliseconds (P50B pulse rating not in the repo); lowest board 21.1 V"
+  "note": "whole-walk RMS 14.0 A, mean 12.1 A; peak 47.0 A for milliseconds (P50B pulse rating not in the repo); lowest board 21.4 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack RMS current vs 50 A main fuse (40 V low, cold cells (2.5x R), copper 20 C)",
   "value": 14.0,
   "limit": 50.0,
-  "margin": 3.564,
+  "margin": 3.576,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1073,7 +1073,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 47.6 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 47.0 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -1107,7 +1107,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 10 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 18.9 V at 47.6 A through 396 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 10 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 18.6 V at 47.0 A through 396 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
@@ -1127,7 +1127,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 10 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 21.1 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 1.26 % of steps."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 10 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 21.4 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 1.19 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
@@ -1145,7 +1145,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 10 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 21.1 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 1.26 % of steps."
+  "note": "the bus is under 18 V (or collapsed) for up to 10 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 21.4 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 1.19 % of steps."
  },
  {
   "group": "1 Battery (S3a)",
@@ -1167,9 +1167,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack worst 1 s RMS current vs 60 A continuous cell rating (42 V walking floor, aged cells (1.5x R), copper 100 C)",
-  "value": 19.2,
+  "value": 18.6,
   "limit": 60.0,
-  "margin": 3.131,
+  "margin": 3.226,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1180,14 +1180,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 14.1 A, mean 12.1 A; peak 73.5 A for milliseconds (P50B pulse rating not in the repo); lowest board 24.2 V"
+  "note": "whole-walk RMS 14.0 A, mean 12.1 A; peak 69.3 A for milliseconds (P50B pulse rating not in the repo); lowest board 25.2 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack RMS current vs 50 A main fuse (42 V walking floor, aged cells (1.5x R), copper 100 C)",
-  "value": 14.1,
+  "value": 14.0,
   "limit": 50.0,
-  "margin": 3.552,
+  "margin": 3.568,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1196,7 +1196,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 73.5 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 69.3 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -1230,7 +1230,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 2 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 17.8 V at 73.5 A through 242 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 2 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 16.8 V at 69.3 A through 242 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
@@ -1250,7 +1250,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 2 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 24.2 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.01 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 2 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 25.2 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.01 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
@@ -1268,12 +1268,12 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 2 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 24.2 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.01 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the bus is under 18 V (or collapsed) for up to 2 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 25.2 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.01 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: bus collapse (42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 0.812,
+  "value": 0.741,
   "limit": 0.0,
   "margin": 0.0,
   "target": 2.0,
@@ -1290,9 +1290,9 @@
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack worst 1 s RMS current vs 60 A continuous cell rating (42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 18.5,
+  "value": 17.9,
   "limit": 60.0,
-  "margin": 3.243,
+  "margin": 3.353,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1303,14 +1303,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "whole-walk RMS 13.3 A, mean 11.5 A; peak 49.7 A for milliseconds (P50B pulse rating not in the repo); lowest board 22.3 V"
+  "note": "whole-walk RMS 13.2 A, mean 11.5 A; peak 47.1 A for milliseconds (P50B pulse rating not in the repo); lowest board 23.3 V"
  },
  {
   "group": "1 Battery (S3a)",
   "item": "S3a 40v_1.5: pack RMS current vs 50 A main fuse (42 V walking floor, cold cells (2.5x R), copper 20 C)",
-  "value": 13.3,
+  "value": 13.2,
   "limit": 50.0,
-  "margin": 3.773,
+  "margin": 3.782,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -1319,7 +1319,7 @@
    "repo"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 49.7 A for milliseconds: see the MIDA ride-through row"
+  "note": "peak 47.1 A for milliseconds: see the MIDA ride-through row"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -1353,7 +1353,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "the bus is under 17 V (or collapsed) for up to 8 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 19.7 V at 49.7 A through 396 mOhm. The motors need 20 V"
+  "note": "the bus is under 17 V (or collapsed) for up to 8 ms; the sheet's hold-up is 16 ms at full load (longer at the coil's 5.5 W). Past it the 12 V stops, the relay drops mid-step, and the pre-charge sequencer (fed from it, R2) resets: restarting takes 120 ms + 85 ms, then a full pre-charge of at least 150 ms. Sag 18.7 V at 47.1 A through 396 mOhm. The motors need 20 V"
  },
  {
   "group": "1 Battery (S3a)",
@@ -1373,7 +1373,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; Bel UIQ48T20120 sheet p.2",
-  "note": "the motor side is under 16.1 V (or collapsed) for up to 8 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 22.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.81 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the motor side is under 16.1 V (or collapsed) for up to 8 ms; the Bel's hold-up is not on its sheet (taken as 0). The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over 17.8 V and the brick restarts (130 ms at most, sheet), then theseus re-homes them (R2 final). All of it is collapse steps: the lowest solved bus is 23.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.74 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
@@ -1391,7 +1391,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; R2 final POWER_BOARD.md",
-  "note": "the bus is under 18 V (or collapsed) for up to 8 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 22.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.81 % of steps. Trace made at 40 V, run at the 42 V floor."
+  "note": "the bus is under 18 V (or collapsed) for up to 8 ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer would reset. All of it is collapse steps: the lowest solved bus is 23.3 V. A collapse step means the pack cannot deliver what the motors ask (see the collapse rows), so the bus would fall there. Collapse 0.74 % of steps. Trace made at 40 V, run at the 42 V floor."
  },
  {
   "group": "1 Battery (S3a)",
@@ -1468,7 +1468,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "myactuator-x8-120; pushing past its torque-speed line 0.07 % of the time at most (clipped)"
+  "note": "myactuator-x8-120; pushing past its torque-speed line 0.06 % of the time at most (clipped)"
  },
  {
   "group": "2 Motors (S3a traces)",
@@ -1588,7 +1588,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "myactuator-x10-200; pushing past its torque-speed line 2.38 % of the time at most (clipped)"
+  "note": "myactuator-x10-200; pushing past its torque-speed line 2.32 % of the time at most (clipped)"
  },
  {
   "group": "2 Motors (S3a traces)",
@@ -1603,7 +1603,7 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "myactuator-x10-200; pushing past its torque-speed line 3.52 % of the time at most (clipped)"
+  "note": "myactuator-x10-200; pushing past its torque-speed line 3.48 % of the time at most (clipped)"
  },
  {
   "group": "2 Motors (S3a traces)",
@@ -1649,12 +1649,12 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 1.8 A -> 0.2 C rise of 65 C allowed; peak drop 0.93 V at 6.6 A"
+  "note": "RMS 1.8 A -> 0.2 C rise of 65 C allowed; peak drop 0.89 V at 6.6 A"
  },
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed hip_pitch_left: RMS vs 20 A fuse",
-  "value": 1.841,
+  "value": 1.84,
   "limit": 20.0,
   "margin": 10.9,
   "target": 1.5,
@@ -1681,7 +1681,7 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 0.5 A -> 0.0 C rise of 65 C allowed; peak drop 0.93 V at 1.8 A"
+  "note": "RMS 0.5 A -> 0.0 C rise of 65 C allowed; peak drop 0.89 V at 1.8 A"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -1704,7 +1704,7 @@
   "item": "S3a feed hip_yaw_left (2 x 14 AWG): steady heating, current margin",
   "value": 0.261,
   "limit": 8.062,
-  "margin": 30.8,
+  "margin": 30.9,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1713,7 +1713,7 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 0.7 A -> 0.1 C rise of 65 C allowed; peak drop 0.93 V at 6.3 A"
+  "note": "RMS 0.7 A -> 0.1 C rise of 65 C allowed; peak drop 0.90 V at 6.3 A"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -1736,7 +1736,7 @@
   "item": "S3a feed knee_left (2 x 12 AWG): steady heating, current margin",
   "value": 0.402,
   "limit": 8.062,
-  "margin": 20.0,
+  "margin": 20.1,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1745,12 +1745,12 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.0 (full model, motor lines at 40.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 1.5 A -> 0.2 C rise of 65 C allowed; peak drop 0.84 V at 11.5 A"
+  "note": "RMS 1.5 A -> 0.2 C rise of 65 C allowed; peak drop 0.81 V at 11.5 A"
  },
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed knee_left: RMS vs 20 A fuse",
-  "value": 1.503,
+  "value": 1.501,
   "limit": 20.0,
   "margin": 13.3,
   "target": 1.5,
@@ -1782,7 +1782,7 @@
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed hip_pitch_right: RMS vs 20 A fuse",
-  "value": 1.625,
+  "value": 1.624,
   "limit": 20.0,
   "margin": 12.3,
   "target": 1.5,
@@ -1809,12 +1809,12 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 0.9 A -> 0.1 C rise of 65 C allowed; peak drop 0.95 V at 4.3 A"
+  "note": "RMS 0.9 A -> 0.1 C rise of 65 C allowed; peak drop 0.95 V at 4.4 A"
  },
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed hip_roll_right: RMS vs 15 A fuse",
-  "value": 0.915,
+  "value": 0.914,
   "limit": 15.0,
   "margin": 16.4,
   "target": 1.5,
@@ -1825,14 +1825,14 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 4.3 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
+  "note": "peak 4.4 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
  },
  {
   "group": "3 Wires (S3a)",
   "item": "S3a feed hip_yaw_right (2 x 14 AWG): steady heating, current margin",
   "value": 0.24,
   "limit": 8.062,
-  "margin": 33.6,
+  "margin": 33.7,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1862,9 +1862,9 @@
  {
   "group": "3 Wires (S3a)",
   "item": "S3a feed knee_right (2 x 12 AWG): steady heating, current margin",
-  "value": 0.464,
+  "value": 0.465,
   "limit": 8.062,
-  "margin": 17.4,
+  "margin": 17.3,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1878,7 +1878,7 @@
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed knee_right: RMS vs 20 A fuse",
-  "value": 1.734,
+  "value": 1.737,
   "limit": 20.0,
   "margin": 11.5,
   "target": 1.5,
@@ -1894,7 +1894,7 @@
  {
   "group": "3 Wires (S3a)",
   "item": "S3a feed ankle_left (2 x 12 AWG): steady heating, current margin",
-  "value": 0.712,
+  "value": 0.711,
   "limit": 8.062,
   "margin": 11.3,
   "target": 2.0,
@@ -1905,14 +1905,14 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 2.7 A -> 0.5 C rise of 65 C allowed; peak drop 1.13 V at 17.8 A"
+  "note": "RMS 2.7 A -> 0.5 C rise of 65 C allowed; peak drop 1.09 V at 17.7 A"
  },
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed ankle_left: RMS vs 25 A fuse",
-  "value": 2.657,
+  "value": 2.654,
   "limit": 25.0,
-  "margin": 9.408,
+  "margin": 9.421,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1921,7 +1921,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 17.8 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
+  "note": "peak 17.7 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
  },
  {
   "group": "3 Wires (S3a)",
@@ -1942,7 +1942,7 @@
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed ankle_right: RMS vs 25 A fuse",
-  "value": 2.376,
+  "value": 2.375,
   "limit": 25.0,
   "margin": 10.5,
   "target": 1.5,
@@ -1958,9 +1958,9 @@
  {
   "group": "3 Wires (S3a)",
   "item": "S3a feed waist_yaw (2 x 16 AWG): steady heating, current margin",
-  "value": 0.911,
+  "value": 0.909,
   "limit": 8.062,
-  "margin": 8.853,
+  "margin": 8.874,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -1969,14 +1969,14 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 1.8 A -> 0.8 C rise of 65 C allowed; peak drop 0.94 V at 8.9 A"
+  "note": "RMS 1.8 A -> 0.8 C rise of 65 C allowed; peak drop 0.90 V at 8.5 A"
  },
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed waist_yaw: RMS vs 15 A fuse",
-  "value": 1.836,
+  "value": 1.832,
   "limit": 15.0,
-  "margin": 8.17,
+  "margin": 8.189,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -1985,7 +1985,7 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 8.9 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
+  "note": "peak 8.5 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
  },
  {
   "group": "3 Wires (S3a)",
@@ -2033,7 +2033,7 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 0.7 A -> 0.1 C rise of 65 C allowed; peak drop 0.04 V at 3.6 A"
+  "note": "RMS 0.7 A -> 0.1 C rise of 65 C allowed; peak drop 0.04 V at 3.5 A"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -2049,14 +2049,14 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 3.6 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
+  "note": "peak 3.5 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
  },
  {
   "group": "3 Wires (S3a)",
   "item": "S3a feed shoulder_right (2 x 14 AWG): steady heating, current margin",
-  "value": 0.248,
+  "value": 0.244,
   "limit": 8.062,
-  "margin": 32.5,
+  "margin": 33.1,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -2065,14 +2065,14 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 0.7 A -> 0.1 C rise of 65 C allowed; peak drop 0.03 V at 3.0 A"
+  "note": "RMS 0.7 A -> 0.1 C rise of 65 C allowed; peak drop 0.04 V at 3.2 A"
  },
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed shoulder_right: RMS vs 20 A fuse",
-  "value": 0.673,
+  "value": 0.662,
   "limit": 20.0,
-  "margin": 29.7,
+  "margin": 30.2,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -2081,14 +2081,14 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 3.0 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
+  "note": "peak 3.2 A, longest stretch over the rating 0 ms. Trip verdict needs the Littelfuse 997 curve"
  },
  {
   "group": "3 Wires (S3a)",
   "item": "S3a feed arm_left (2 x 18 AWG): steady heating, current margin",
-  "value": 0.166,
+  "value": 0.167,
   "limit": 8.062,
-  "margin": 48.6,
+  "margin": 48.2,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -2102,9 +2102,9 @@
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed arm_left: RMS vs 10 A fuse",
-  "value": 0.246,
+  "value": 0.247,
   "limit": 10.0,
-  "margin": 40.7,
+  "margin": 40.4,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -2118,9 +2118,9 @@
  {
   "group": "3 Wires (S3a)",
   "item": "S3a feed arm_right (2 x 18 AWG): steady heating, current margin",
-  "value": 0.167,
+  "value": 0.165,
   "limit": 8.062,
-  "margin": 48.4,
+  "margin": 49.0,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -2134,9 +2134,9 @@
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a feed arm_right: RMS vs 10 A fuse",
-  "value": 0.247,
+  "value": 0.244,
   "limit": 10.0,
-  "margin": 40.6,
+  "margin": 41.0,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -2150,9 +2150,9 @@
  {
   "group": "3 Wires (S3a)",
   "item": "S3a leg-board supply leg_board_a (2 x 12 AWG): steady heating, current margin",
-  "value": 1.691,
+  "value": 1.681,
   "limit": 8.062,
-  "margin": 4.768,
+  "margin": 4.795,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -2161,14 +2161,14 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 6.3 A -> 2.9 C rise of 65 C allowed; peak drop to the leg board 0.92 V at 35.0 A"
+  "note": "RMS 6.3 A -> 2.8 C rise of 65 C allowed; peak drop to the leg board 0.88 V at 33.7 A"
  },
  {
   "group": "3 Fuses (S3a)",
   "item": "S3a leg-board supply leg_board_a: RMS vs 30 A fuse",
-  "value": 6.314,
+  "value": 6.278,
   "limit": 30.0,
-  "margin": 4.752,
+  "margin": 4.778,
   "target": 1.5,
   "status": "unknown",
   "confidence": "low",
@@ -2177,14 +2177,14 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 35.0 A, worst 1 s RMS 9.3 A, longest stretch over the rating 2 ms. Trip verdict needs the Littelfuse 997 curve"
+  "note": "peak 33.7 A, worst 1 s RMS 9.1 A, longest stretch over the rating 2 ms. Trip verdict needs the Littelfuse 997 curve"
  },
  {
   "group": "3 Wires (S3a)",
   "item": "S3a leg-board supply leg_board_b (2 x 12 AWG): steady heating, current margin",
   "value": 1.451,
   "limit": 8.062,
-  "margin": 5.555,
+  "margin": 5.556,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -2193,7 +2193,7 @@
    "assumption"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s, 40 V fresh, copper 100 C",
-  "note": "RMS 5.4 A -> 2.1 C rise of 65 C allowed; peak drop to the leg board 0.94 V at 35.9 A"
+  "note": "RMS 5.4 A -> 2.1 C rise of 65 C allowed; peak drop to the leg board 0.94 V at 36.0 A"
  },
  {
   "group": "3 Fuses (S3a)",
@@ -2209,14 +2209,14 @@
    "unknown"
   ],
   "source": "S3a demand.py 40v_1.5 (full model, motor lines at 40.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "peak 35.9 A, worst 1 s RMS 7.3 A, longest stretch over the rating 6 ms. Trip verdict needs the Littelfuse 997 curve"
+  "note": "peak 36.0 A, worst 1 s RMS 7.3 A, longest stretch over the rating 6 ms. Trip verdict needs the Littelfuse 997 curve"
  },
  {
   "group": "5 Regen (S3a)",
   "item": "S3a 48v_1.0: bus rise while walking, pack taking the charge (48.0 V) (value/limit = rise above 48.0 V / room to 55 V)",
-  "value": 0.047,
+  "value": 0.041,
   "limit": 7.0,
-  "margin": 149.7,
+  "margin": 170.5,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2226,14 +2226,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "highest 48.05 V. net regen peak 14 W / 0.3 A; brake resistor peak 0.0 A"
+  "note": "highest 48.04 V. net regen peak 12 W / 0.2 A; brake resistor peak 0.0 A"
  },
  {
   "group": "5 Regen (S3a)",
   "item": "S3a 48v_1.0: regen current into the pack vs the P50B 25 A maximum charge",
-  "value": 0.282,
+  "value": 0.248,
   "limit": 25.0,
-  "margin": 88.5,
+  "margin": 100.8,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2242,14 +2242,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "0.3 A peak (sheet: 25 A maximum, 5 A standard)"
+  "note": "0.2 A peak (sheet: 25 A maximum, 5 A standard)"
  },
  {
   "group": "5 Regen (S3a)",
   "item": "S3a 48v_1.0: bus if the pack cannot take regen, brake resistor on (value/limit = rise above 48.0 V / room to 55 V)",
-  "value": 1.326,
+  "value": 1.123,
   "limit": 7.0,
-  "margin": 5.28,
+  "margin": 6.231,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2259,14 +2259,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.0 (full model, motor lines at 48.0 V), 1.05 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; time-stepped 1000 uF bus with R2's brake",
-  "note": "highest 49.33 V. worst stretch of net regen 0.066 J; resistor 0.00 J, average 0.00 W against the plate's continuous rating"
+  "note": "highest 49.12 V. worst stretch of net regen 0.056 J; resistor 0.00 J, average 0.00 W against the plate's continuous rating"
  },
  {
   "group": "5 Regen (S3a)",
   "item": "S3a 48v_1.5: bus rise while walking, pack taking the charge (48.0 V) (value/limit = rise above 48.0 V / room to 55 V)",
-  "value": 0.169,
+  "value": 0.162,
   "limit": 7.0,
-  "margin": 41.3,
+  "margin": 43.3,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2276,14 +2276,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s",
-  "note": "highest 48.17 V. net regen peak 50 W / 1.0 A; brake resistor peak 0.0 A"
+  "note": "highest 48.16 V. net regen peak 48 W / 1.0 A; brake resistor peak 0.0 A"
  },
  {
   "group": "5 Regen (S3a)",
   "item": "S3a 48v_1.5: regen current into the pack vs the P50B 25 A maximum charge",
-  "value": 1.022,
+  "value": 0.976,
   "limit": 25.0,
-  "margin": 24.5,
+  "margin": 25.6,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2297,9 +2297,9 @@
  {
   "group": "5 Regen (S3a)",
   "item": "S3a 48v_1.5: bus if the pack cannot take regen, brake resistor on (value/limit = rise above 48.0 V / room to 55 V)",
-  "value": 2.897,
+  "value": 2.716,
   "limit": 7.0,
-  "margin": 2.417,
+  "margin": 2.577,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",
@@ -2309,14 +2309,14 @@
    "sheet"
   ],
   "source": "S3a demand.py 48v_1.5 (full model, motor lines at 48.0 V), 1.48 m/s for 17.0 s; waist turn, arms and servos from the walker 0.67 m/s; time-stepped 1000 uF bus with R2's brake",
-  "note": "highest 50.90 V. worst stretch of net regen 0.144 J; resistor 0.00 J, average 0.00 W against the plate's continuous rating"
+  "note": "highest 50.72 V. worst stretch of net regen 0.135 J; resistor 0.00 J, average 0.00 W against the plate's continuous rating"
  },
  {
   "group": "5 Regen (S3a)",
   "item": "Stop: damping (kd 3) with the relay open, S3a's fastest leg moment: brake resistor power at 52 V vs the damping power (W)",
   "value": 2693.3,
-  "limit": 431.8,
-  "margin": 6.238,
+  "limit": 431.7,
+  "margin": 6.239,
   "target": 2.0,
   "status": "pass",
   "confidence": "medium",

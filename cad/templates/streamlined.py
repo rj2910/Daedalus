@@ -693,13 +693,14 @@ PB_KG = 0.26                        # allowance: board 0.07, 12 V quarter brick 
 # Brake resistor (owner, 23 Dec, option A): 1.0 ohm aluminium-housed, Arcol HS100 1R J class (100 W on Arcol's heatsink; housing
 # 65.2 x 47.5 x 24.1 mm from RS's listing), bolted with thermal compound to a 3 mm black-anodised aluminium plate that stands 6 mm off
 # the back panel's outer face on four spacers, so air passes both faces. It must give 40 W continuous with the housing at 100 C, 50 J/K
-# and a 1,170 J 1 s pulse. The plate is sized for the 40 W by our estimate (handoff/streamlined/POWER_BOARD.md): 190 x 196 mm, about
-# 1.7 K/W housing to air, so 40 W holds the housing at about 100 C in 33 C air; 0.30 kg, 270 J/K. The resistor's own pulse rating and
+# and a 1,170 J 1 s pulse. The plate is the smallest that passes the electrical session's 2x rule on the rise (coordinator, 23 Dec):
+# five 585 J stops 30 s apart, our two-node estimate 14.5 K, doubled 29 K, under the 30 K from 40 C air to 70 C. 170 x 120 x 3 mm,
+# about 2.8 K/W housing to air: 15 W continuous gives about 34 K; 40 W would give about 90 K (handoff/streamlined/POWER_BOARD.md). The resistor's own pulse rating and
 # mass are in Arcol's datasheet only (not read). Its fixing holes are drawn at the flange's corners, not confirmed from Arcol's drawing. Switched on at
 # 52 V by a MOSFET on the power board; a printed vented guard goes over it (not drawn).
 BP_X = (-84.0, -81.0)               # the plate (x), 6 mm off the panel's outer face at x -75
-BP_Y, BP_Z = (-95.0, 95.0), (907.0, 1103.0)                # clear of the panel's own eight screws (z 900.5 and 1109.5) and a driver
-BP_HOLES = [(y, z) for y in (-60.0, 60.0) for z in (915.0, 1095.0)]   # M3 x 16 through the plate and its spacers into inserts in the panel
+BP_Y, BP_Z = (-85.0, 85.0), (983.0, 1103.0)                # 170 x 120 mm, top clear of the panel's own screws at z 1109.5
+BP_HOLES = [(y, z) for y in (-72.0, 72.0) for z in (991.0, 1095.0)]   # M3 x 12 through the plate and its spacers into inserts in the panel
 BR_FLANGE, BR_BODY = 4.0, 20.1      # the housing: flange on the plate, then the finned body
 BR_Y, BR_Z = (-32.6, 32.6), (1026.25, 1073.75)
 BR_HOLES = [(y, z) for y in (-28.6, 28.6) for z in (1031.25, 1068.75)]   # M3 x 8 through the flange into the tapped plate

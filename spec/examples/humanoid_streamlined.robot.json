@@ -755,7 +755,7 @@
       "name": "Brake plate",
       "layer": "structure",
       "side": "center",
-      "mass_kg": 0.3035
+      "mass_kg": 0.1671
     },
     {
       "label": "brake_resistor",
@@ -3746,9 +3746,9 @@
         1.0
       ],
       "origin_mm": [
-        -82.45,
-        0.04,
-        1004.96
+        -82.41,
+        0.07,
+        1043.01
       ]
     },
     {
@@ -6822,8 +6822,8 @@
     "glb": "portal/public/models/humanoid_streamlined.glb"
   },
   "estimates": {
-    "total_mass_kg": 45.5,
+    "total_mass_kg": 45.3,
     "actuator_mass_kg": 28.98,
-    "notes": "Modelled parts 41.78 kg (aluminium 8.21, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 1.06, electronics 2.40, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [1.4, -0.1, 640.2] mm."
+    "notes": "Modelled parts 41.64 kg (aluminium 8.08, actuators 28.98, bearings 0.11, pins and bushings 0.32, carbon fibre 0.58, covers 0.08, printed 1.06, electronics 2.40, straps and spacers 0.02, steel 0.01), +10% fasteners, bearings and wiring (the drawn bearings, pins and bushings are part of that), covers drawn (shins only). CoM [1.7, -0.1, 639.2] mm."
   }
 }

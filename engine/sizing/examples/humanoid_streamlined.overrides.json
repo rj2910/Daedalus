@@ -43,7 +43,7 @@
    ]
   },
   "actuator_hip_roll_left": {
-   "mass_kg": 2.6371,
+   "mass_kg": 2.637,
    "com_mm": [
     -3.1,
     128.5,
@@ -323,7 +323,7 @@
    ]
   },
   "actuator_hip_roll_right": {
-   "mass_kg": 2.6371,
+   "mass_kg": 2.637,
    "com_mm": [
     -3.1,
     -128.5,
@@ -571,7 +571,7 @@
    ]
   },
   "actuator_waist_yaw": {
-   "mass_kg": 0.8936,
+   "mass_kg": 0.8935,
    "com_mm": [
     0.0,
     0.0,
@@ -763,7 +763,7 @@
    ]
   },
   "torso_back": {
-   "mass_kg": 0.1136,
+   "mass_kg": 0.1135,
    "com_mm": [
     -71.6,
     0.0,
@@ -779,11 +779,11 @@
    ]
   },
   "brake_plate": {
-   "mass_kg": 0.3308,
+   "mass_kg": 0.1821,
    "com_mm": [
-    -82.5,
-    0.0,
-    1004.9
+    -82.4,
+    0.1,
+    1043.0
    ]
   },
   "brake_resistor": {
@@ -979,7 +979,7 @@
    ]
   },
   "actuator_shoulder_pitch_left": {
-   "mass_kg": 0.8936,
+   "mass_kg": 0.8935,
    "com_mm": [
     0.0,
     70.4,
@@ -1011,7 +1011,7 @@
    ]
   },
   "actuator_shoulder_roll_left": {
-   "mass_kg": 0.8936,
+   "mass_kg": 0.8935,
    "com_mm": [
     -0.8,
     154.0,
@@ -1091,7 +1091,7 @@
    ]
   },
   "forearm_tube_left": {
-   "mass_kg": 0.0421,
+   "mass_kg": 0.042,
    "com_mm": [
     0.0,
     229.5,
@@ -1515,7 +1515,7 @@
    ]
   },
   "actuator_shoulder_pitch_right": {
-   "mass_kg": 0.8936,
+   "mass_kg": 0.8935,
    "com_mm": [
     0.0,
     -70.4,
@@ -1547,7 +1547,7 @@
    ]
   },
   "actuator_shoulder_roll_right": {
-   "mass_kg": 0.8936,
+   "mass_kg": 0.8935,
    "com_mm": [
     -0.8,
     -154.0,
@@ -1627,7 +1627,7 @@
    ]
   },
   "forearm_tube_right": {
-   "mass_kg": 0.0421,
+   "mass_kg": 0.042,
    "com_mm": [
     0.0,
     -229.5,

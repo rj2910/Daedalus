@@ -318,7 +318,7 @@ PART_RULES = [   # (part key, regex on item) in order; first match wins. Motor a
 GROUP_PART = {"7 CAN": "computer", "8 Stop": "contactor"}
 
 
-def part_of(f, motor_names, feed_names):
+def part_of(f, motor_names, feed_names, supply_names=()):
     item = f["item"]
     m = re.match(r"(?:S3a feed |Feed )(\w+)", item)
     if m and m.group(1) in feed_names:
@@ -326,6 +326,9 @@ def part_of(f, motor_names, feed_names):
     m = re.match(r"(\w+):", item)
     if m and m.group(1) in motor_names:
         return "motor:" + m.group(1)
+    for sp in supply_names:                                 # leg-board supply pairs: "Leg-board supply leg_board_a ...", "... behind leg_board_a ..."
+        if re.search(rf"\b{re.escape(sp)}\b", item):
+            return "supply:" + sp
     for key, rx in PART_RULES:
         if re.search(rx, item):
             return key
@@ -363,11 +366,11 @@ def static(traces_any):
     return motors, feeds, supplies, limits, loads
 
 
-def findings_export(motor_names, feed_names):
+def findings_export(motor_names, feed_names, supply_names=()):
     rows = json.loads((RES / "findings.json").read_text())
     out = []
     for i, f in enumerate(rows):
-        out.append(dict(id=i, part=part_of(f, motor_names, feed_names), group=f["group"], item=f["item"], value=f["value"], limit=f["limit"],
+        out.append(dict(id=i, part=part_of(f, motor_names, feed_names, supply_names), group=f["group"], item=f["item"], value=f["value"], limit=f["limit"],
                         margin=f["margin"], target=f["target"], status=f["status"], confidence=f["confidence"], source=f["source"], note=f["note"]))
     counts = {s: sum(r["status"] == s for r in rows) for s in ("pass", "marginal", "fail", "unknown")}
     return out, counts
@@ -395,7 +398,7 @@ def build(s3a_dir: Path | None):
     files["fall_accepting"] = scen_fall(False)
     files["fall_refusing"] = scen_fall(True)
     motors, feeds, supplies, limits, loads = static(None)
-    fnd, counts = findings_export(set(motors), {f["name"] for f in feeds})
+    fnd, counts = findings_export(set(motors), {f["name"] for f in feeds}, [sp["name"] for sp in supplies])
     order = ["walk_s3a_1.0", "walk_s3a_1.5", "switch_on", "fall_accepting", "fall_refusing", "stop", "low_cold", "low_aged", "floor_cold"]
     index = dict(
         generated_by="tools/electrical/export_power3d.py (from run_all.py, details*.json, findings.json, params.py)",

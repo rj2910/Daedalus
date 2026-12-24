@@ -25,6 +25,10 @@ Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403)
                        not answer on 23 Dec): 620,797 bytes, sha256 437b1fd2c8cb3ef16107ec14d096b31ef3c3cb83893325234e880deb7540393e.
                        Littelfuse MINI Series Blade Fuses - Rated 58V (0997xxx.WXN, 2-30 A), revised 11/18/2025, 3 pages.
                        Read 24 Dec; its figures go into the fuse rows after Daedalus #68 merges.
+  littelfuse-s6025ltp.pdf   the owner's own copy (24 Dec), from Littelfuse (Littelfuse-Thyristor-Sxx20x-Sxx25x-Datasheet.pdf):
+                       915,291 bytes, sha256 24a920294dbd109a77ad6d49557eca565668d6e23bb67c610b07311df87869ae, 9 pages.
+                       Littelfuse Teccor brand Thyristors, 20/25 Amp Standard SCRs, Sxx20x & Sxx25x, revised BO.12/10/20.
+                       S6025LTP = 600 V, 25 A device, TO-220 isolated, tube (p.8-9). Read 24 Dec.
   bel-uiq48t20120.pdf  the owner's own copy (saved 23 Dec into build round 2's vendor/ as ds_BPS_uiq48t20120_series-2309000.pdf),
                        copied here: 2,098,470 bytes, sha256 65624fb3e4fd6198abdd18cb5cf82a4c10f2d46f7f26548504107fabac67185e.
                        Bel Power Solutions UIQ48T20120, BCD.00351_AC (2017), 18 pages. Every page is stamped "END OF LIFE".

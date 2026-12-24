@@ -185,8 +185,8 @@ def checks(R, s3a_dir: Path | None):
         dT = fr["i_rms"] ** 2 * M.wire_r(awg, 1.0, 100.0) / (h * math.pi * od[awg] / 1000)
         R.verdict(math.sqrt(dT), math.sqrt(allow), ["assumption", "approximate"], item=f"S3a feed {fname} ({fr['wire']}): steady heating, current margin", group="3 Wires (S3a)",
                   source=src(key.split("/")[0]) + ", 40 V fresh, copper 100 C", note=f"RMS {fr['i_rms']:.1f} A -> {dT:.1f} C rise of {allow:.0f} C allowed; peak drop {fr['drop']:.2f} V at {fr['i_peak']:.1f} A")
-        st = R.verdict(fr["i_rms"], fr["fuse_a"], ["repo", "unknown"], item=f"S3a feed {fname}: RMS vs {fr['fuse_a']:.0f} A fuse", group="3 Fuses (S3a)", source=src(key.split("/")[0]),
-                       note=f"peak {fr['i_peak']:.1f} A, longest stretch over the rating {fr['over_ms']:.0f} ms. Trip verdict needs the Littelfuse 997 curve")
+        R.f997_carry_row(f"S3a feed {fname}: {fr['fuse_a']:.0f} A 997 fuse carries the walk", fr["i_rms"], fr["i_peak"], fr["over_ms"] / 1000, fr["fuse_a"],
+                         "3 Fuses (S3a)", src(key.split("/")[0]))
     # leg-board supply pairs (R2 final): worst over tags at 40 V hot
     for sname in next(iter(hot.values())).get("supplies", {}):
         key, sr = max(((k, v["supplies"][sname]) for k, v in hot.items()), key=lambda kv: kv[1]["i_rms"])
@@ -194,8 +194,8 @@ def checks(R, s3a_dir: Path | None):
         dT = sr["i_rms"] ** 2 * M.wire_r(awg, 1.0, 100.0) / (h * math.pi * od[awg] / 1000)
         R.verdict(math.sqrt(dT), math.sqrt(allow), ["assumption", "approximate"], item=f"S3a leg-board supply {sname} ({sr['wire']}): steady heating, current margin", group="3 Wires (S3a)",
                   source=src(key.split("/")[0]) + ", 40 V fresh, copper 100 C", note=f"RMS {sr['i_rms']:.1f} A -> {dT:.1f} C rise of {allow:.0f} C allowed; peak drop to the leg board {sr['drop']:.2f} V at {sr['i_peak']:.1f} A")
-        R.verdict(sr["i_rms"], sr["fuse_a"], ["repo", "unknown"], item=f"S3a leg-board supply {sname}: RMS vs {sr['fuse_a']:.0f} A fuse", group="3 Fuses (S3a)", source=src(key.split("/")[0]),
-                  note=f"peak {sr['i_peak']:.1f} A, worst 1 s RMS {sr['i_rms_1s']:.1f} A, longest stretch over the rating {sr['over_ms']:.0f} ms. Trip verdict needs the Littelfuse 997 curve")
+        R.f997_carry_row(f"S3a leg-board supply {sname}: {sr['fuse_a']:.0f} A 997 fuse carries the walk", sr["i_rms"], sr["i_peak"], sr["over_ms"] / 1000, sr["fuse_a"],
+                         "3 Fuses (S3a)", src(key.split("/")[0]), extra=f"Worst 1 s RMS {sr['i_rms_1s']:.1f} A")
     # 5 regen with S3a at the 48.0 V charge limit, R2's brake resistor in
     for key, r in det.items():
         if not key.endswith("full_fresh_cool"):

@@ -21,8 +21,14 @@ Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403)
   te-lev100.pdf        https://www.farnell.com/datasheets/1728703.pdf
                        162,501 bytes, sha256 10c64755be8a470f3097ebd9cbbead7f0bb21231df8a01384c35927382d6edab
                        Tyco Electronics (TE) KILOVAC LEV100 Series, doc 6-1773450-9 (04-08), 6 pages: TE's own sheet on Farnell
-  littelfuse-997.pdf   Arrow copy: the server did not answer (HTTP/2 stream error, then a 30 s timeout on the HEAD request).
-                       Stopped there as asked; not read, the 997 figures stay unknown.
+  littelfuse-997.pdf   the owner's own copy (24 Dec), from Littelfuse (Littelfuse-Datasheet-997-MINI58V-r4-0.pdf; the Arrow copy did
+                       not answer on 23 Dec): 620,797 bytes, sha256 437b1fd2c8cb3ef16107ec14d096b31ef3c3cb83893325234e880deb7540393e.
+                       Littelfuse MINI Series Blade Fuses - Rated 58V (0997xxx.WXN, 2-30 A), revised 11/18/2025, 3 pages.
+                       Read 24 Dec; its figures go into the fuse rows after Daedalus #68 merges.
+  littelfuse-s6025ltp.pdf   the owner's own copy (24 Dec), from Littelfuse (Littelfuse-Thyristor-Sxx20x-Sxx25x-Datasheet.pdf):
+                       915,291 bytes, sha256 24a920294dbd109a77ad6d49557eca565668d6e23bb67c610b07311df87869ae, 9 pages.
+                       Littelfuse Teccor brand Thyristors, 20/25 Amp Standard SCRs, Sxx20x & Sxx25x, revised BO.12/10/20.
+                       S6025LTP = 600 V, 25 A device, TO-220 isolated, tube (p.8-9). Read 24 Dec.
   bel-uiq48t20120.pdf  the owner's own copy (saved 23 Dec into build round 2's vendor/ as ds_BPS_uiq48t20120_series-2309000.pdf),
                        copied here: 2,098,470 bytes, sha256 65624fb3e4fd6198abdd18cb5cf82a4c10f2d46f7f26548504107fabac67185e.
                        Bel Power Solutions UIQ48T20120, BCD.00351_AC (2017), 18 pages. Every page is stamped "END OF LIFE".
@@ -239,9 +245,35 @@ MAIN_FUSE_OPEN_S = P({1.1: (14400.0, None), 1.5: (90.0, 3600.0), 2.0: (1.0, 100.
                      "multiple of rating: (min s, max s)", "sheet",
                      "OptiFuse MIDA Rev N p.2: opening time vs % of rated current, 110 % 4 hr min; 150 % 90-3600 s; 200 % 1-100 s; "
                      "300 % 300 ms-3 s; 500 % 100 ms-1 s. 'Graphical data is for reference only'; derating curve applies above 25 C")
-BRANCH_FUSE = P("Littelfuse 997 MINI 58V", "-", "repo", "humanoidParts.ts: 2-30 A, breaks 1 kA at 58 V DC, fast-acting")
-FUSE_CURVES = P(None, "-", "unknown", "Littelfuse 997 time-current curve and I2t: the maker's site refused the download (403) and the Arrow copy's server did not answer. "
-                "Branch-fuse trip and coordination verdicts stay 'unknown' until it is read")
+BRANCH_FUSE = P("Littelfuse 997 MINI 58V", "-", "sheet", "Littelfuse 997 MINI 58V sheet (11/18/2025) p.1: 0997xxx.WXN, 2-30 A, 58 V DC, 1000 A at 58 V DC")
+FUSE_997 = dict(   # Littelfuse MINI Series Blade Fuses - Rated 58V, revised 11/18/2025 (vendor/datasheets/littelfuse-997.pdf)
+    v_rating=P(58.0, "V DC", "sheet", "997 sheet p.1: voltage rating 58 V DC (no MINI fuse is rated higher)"),
+    interrupt_a=P(1000.0, "A", "sheet", "997 sheet p.1: interrupting rating 1000 A at 58 V DC"),
+    open_s=P({1.1: (360000.0, None), 1.35: (0.75, 600.0), 2.0: (0.15, 5.0), 3.5: (0.08, 0.5), 6.0: (0.03, 0.1)},
+             "multiple of rating: (min s, max s)", "sheet", "997 sheet p.3: opening time vs % of rating, 110 % 360,000 s min; 135 % 0.75-600 s; "
+             "200 % 0.15-5 s; 350 % 0.08-0.5 s; 600 % 0.03-0.1 s"),
+    derate=P(((-40, -20, 0, 20, 40, 60, 80, 100),
+              {2: (2.0, 2.0, 2.0, 1.9, 1.7, 1.6, 1.4, 1.3), 3: (3.0, 2.8, 2.7, 2.5, 2.4, 2.2, 2.0, 1.8), 4: (4.0, 3.8, 3.6, 3.4, 3.2, 2.9, 2.7, 2.4),
+               5: (5.0, 4.8, 4.5, 4.3, 4.0, 3.7, 3.4, 3.0), 7.5: (7.5, 7.1, 6.8, 6.4, 6.0, 5.5, 5.1, 4.5), 10: (10, 10, 9.8, 9.2, 8.6, 8.0, 7.3, 6.5),
+               15: (15, 15, 14, 13, 12, 12, 11, 9.0), 20: (20, 19, 18, 17, 16, 15, 14, 12), 25: (25, 24, 22, 21, 20, 18, 17, 15),
+               30: (30, 29, 27, 26, 24, 22, 20, 18)}),
+             "C; A max allowed load", "sheet", "997 sheet p.3: max allowed current load at ambient, typical derating, with a 20 % temperature security margin"),
+    i2t=P({2: 2.8, 3: 9.4, 4: 17, 5: 25, 7.5: 68, 10: 93, 15: 270, 20: 380, 25: 625, 30: 1100}, "A2s", "sheet",
+          "997 sheet p.2: typical I2t, from the breaking-capacity tests' melting time before arcing (a melting figure; clearing I2t not given)"),
+    r_cold_mohm=P({15: 4.58, 20: 3.21, 25: 2.36, 30: 1.85}, "mOhm", "sheet", "997 sheet p.2: typical cold resistance"),
+)
+SCR_CROWBAR = dict(   # Littelfuse Sxx20x/Sxx25x sheet, revised BO.12/10/20 (vendor/datasheets/littelfuse-s6025ltp.pdf): S6025LTP = 25 A device
+    itsm_a=P((300.0, 350.0), "A (50 Hz, 60 Hz)", "sheet", "Sxx25x sheet p.2: peak non-repetitive surge, single half cycle, TJ 25 C initial"),
+    i2t=P(510.0, "A2s", "sheet", "Sxx25x sheet p.2: I2t for fusing at tp 8.3 ms"),
+    igt_ma=P(35.0, "mA", "sheet", "Sxx25x sheet p.2: IGT max 35 mA at 25 C (VD 12 V, RL 30 Ohm)"),
+    vgt_v=P(1.5, "V", "sheet", "Sxx25x sheet p.2: VGT max 1.5 V at 25 C"),
+    cold_x=P((2.0, 1.4), "IGT ratio, VGT ratio at -40 C", "approximate", "Sxx25x sheet p.3 Fig. 1 and 2, read by eye at -40 C"),
+    ih_ma=P(50.0, "mA", "sheet", "Sxx25x sheet p.2: holding current max 50 mA"),
+)
+CROWBAR_TRIP_V = P((13.34, 13.67), "V", "repo", "Daedalus #68 POWER_BOARD.md: TL431B (0.5 %, 14 mV drift) with 0.1 % divider resistors, worst case 13.34-13.67 V")
+CROWBAR_DRIVE = P((110.0, 0.01, 1000.0, 2.495, 100.0), "Ohm, tolerance, Ohm gate-cathode, V ref, mA TL431 max", "repo",
+                  "Daedalus #68 POWER_BOARD.md: 110 Ohm 1 % from the 12 V line to the TL431B's cathode, 1 kOhm gate to cathode; "
+                  "TI TL431: Vref 2.495 V, 100 mA continuous cathode current max")
 
 # --------------------------------------------------------------------------------------------------------------------------
 # Relay, pre-charge, capacitor, stop path.
@@ -366,10 +398,10 @@ SERVO_12V = dict(   # owner, 24 Dec: RECOM RPMGQ12-20 replaces the Bel UIQ48T201
                  "(owner, 24 Dec: fan mounting holes only)"),
     heat_cap_j_k=P(26.0, "J/K", "assumption", "ours: 29 g (sheet) x about 0.9 J/(g K) for FR4, copper and ferrite together"),
 )
-SERVO_12V_OUT = dict(   # output protection drawn by the RECOM follow-up (build round 4, branch claude/build-round-4-recom; not merged when read)
-    fuse_a=P(20.0, "A", "repo", "build round 4 RECOM follow-up: a 20 A fuse on the 12 V output (fuse type and curve not named here)"),
-    crowbar_v=P(13.5, "V", "repo", "build round 4 RECOM follow-up: crowbar on the 12 V line at 13.5 V, Littelfuse S6025LTP SCR (trigger tolerance and SCR sheet not read)"),
-    scr=P("Littelfuse S6025LTP", "-", "repo", "build round 4 RECOM follow-up; its surge rating is on Littelfuse's sheet, not read"),
+SERVO_12V_OUT = dict(   # output protection drawn in Daedalus #68 (merged, 9314438)
+    fuse_a=P(20.0, "A", "repo", "Daedalus #68 POWER_BOARD.md: Littelfuse 0997020.WXN, MINI 58 V, 20 A (owner, 24 Dec: 'Yes, 58 V and 997')"),
+    crowbar_v=P(13.5, "V", "repo", "Daedalus #68 POWER_BOARD.md: crowbar on the 12 V line at 13.5 V, Littelfuse S6025LTP SCR fired by a TL431B"),
+    scr=P("Littelfuse S6025LTP", "-", "repo", "Daedalus #68 POWER_BOARD.md (a larger TO-220 SCR is to be proposed in a follow-up PR)"),
     v_out_tol=P((0.01, 0.095), "fraction, V", "sheet", "RECOM RPMGQ-20 sheet p.4: output accuracy +/-1.0 % max; 5-100 % load step 95 mV typical at 48 V in"),
 )
 SERVO_CAP_12V = P((16.0, 2.0, 12.0), "A burst, s, A continuous", "repo",

@@ -734,7 +734,7 @@ LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFET
 # Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
 PB_PARTS = [
     ("12 V converter: RECOM RPMGQ12-20, non-isolated quarter brick, 18-75 V in, 12 V 20 A (56.4 x 36.8 x 15.0 mm, 29 g, RECOM's sheet; owner, 24 Dec)", (*RC_Y, *RC_Z), 15.0),
-    ("12 V output fuse: MINI 20 A fast-acting (Littelfuse 0297020.U) in a PCB holder, after the converter", (14.0, 24.8, 1077.5, 1088.0), 22.0),
+    ("12 V output fuse: MINI 58 V 20 A fast-acting (Littelfuse 0997020.WXN) in a PCB holder, after the converter", (14.0, 24.8, 1077.5, 1088.0), 22.0),
     ("12 V crowbar (the converter has no output over-voltage protection): SCR (Littelfuse S6025LTP proposed), lying TO-220, fired by a TL431B (0.5 %) and 0.1 % resistors at 13.5 V (13.34-13.67 V worst case); shorts the output, so the converter's current limit hiccups and the fuse opens", (27.0, 39.0, 1077.0, 1087.5), LOW_D),
     ("reserve fan plug: 2-pin, 2.5 mm pitch, on the fused 12 V output (fan not fitted)", (40.0, 47.0, 1078.0, 1086.0), 7.0),
     ("computer converter, always on: 2 x 1 in, 18-75 V in, 12 V 40 W (Mean Well RSDW40G-12, proposed)", (-80.4, -55.0, 1049.0, 1099.8), 12.0),

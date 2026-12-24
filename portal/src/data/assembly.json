@@ -1,5 +1,5 @@
 {
- "seconds": 586.9,
+ "seconds": 791.3,
  "steps": [
   {
    "chapter": "Legs",
@@ -67,14 +67,14 @@
      "head": "cap head",
      "count": 22,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     },
     {
      "size": "M4 x 16",
      "head": "cap head",
      "count": 2,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -147,7 +147,7 @@
      "head": "cap head",
      "count": 8,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -165,14 +165,14 @@
      "head": "cap head",
      "count": 16,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     },
     {
      "size": "M4 x 14",
      "head": "cap head",
      "count": 4,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -222,7 +222,7 @@
      "head": "cap head",
      "count": 32,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -258,14 +258,14 @@
      "head": "cap head",
      "count": 16,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     },
     {
      "size": "M4 x 16",
      "head": "cap head",
      "count": 4,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     },
     {
      "size": "M5 x 16",
@@ -290,7 +290,7 @@
      "head": "cap head",
      "count": 32,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -376,7 +376,7 @@
      "head": "cap head",
      "count": 8,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -429,7 +429,7 @@
      "head": "cap head",
      "count": 2,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     },
     {
      "size": "M5 x 25",
@@ -454,7 +454,7 @@
      "head": "cap head",
      "count": 24,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -537,7 +537,7 @@
      "head": "cap head",
      "count": 10,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -555,14 +555,14 @@
      "head": "cap head",
      "count": 8,
      "key": 2,
-     "torque": 0.8
+     "torque": 0.6
     },
     {
      "size": "M2.5 x 12",
      "head": "cap head",
      "count": 2,
      "key": 2,
-     "torque": 0.8
+     "torque": 0.6
     },
     {
      "size": "M2.5 x 14",
@@ -576,7 +576,7 @@
      "head": "countersunk",
      "count": 6,
      "key": 2,
-     "torque": 1.5
+     "torque": 0.6
     }
    ],
    "note": "4 M2.5 nylon-insert nuts, 4 nylon spacers 5 x 8 mm, 2 hook-and-loop straps 20 x 450 mm, 2 cable ties; 2 USB-C cables soldered to the hubs"
@@ -604,7 +604,7 @@
      "head": "cap head",
      "count": 24,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -629,7 +629,7 @@
      "head": "cap head",
      "count": 8,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -686,7 +686,7 @@
      "head": "cap head",
      "count": 4,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -704,7 +704,7 @@
      "head": "cap head",
      "count": 24,
      "key": 3,
-     "torque": 5.0
+     "torque": 4.9
     }
    ],
    "note": null
@@ -733,7 +733,7 @@
    "chapter": "Forearms and hands",
    "title": "Join the wrist",
    "text": "Hold the link between the bracket's arms. Push in the pin from the inner side. From the outer side, push in the large pulley together with its belt and the small pulley on the servo.",
-   "check": "The link swings freely. The belt gives 2 to 3 mm when pressed.",
+   "check": "The link swings freely. Belt tension: checked on the first robot, by the span's vibration frequency (Optibelt's TT tester or a phone frequency app); the target comes from Optibelt's design software or technical service (Optibelt compact catalogue, p. 87). No figure is set here.",
    "times": 2,
    "start": 423.2,
    "screws": [
@@ -786,7 +786,7 @@
    "chapter": "Forearms and hands",
    "title": "Join hand and wrist",
    "text": "Lay the belt over the hand's pulley. Bring the hand up to the wrist link, slide the axle through from the front, then fit the small pulley and the belt.",
-   "check": "The hand swings side to side. The belt gives 2 to 3 mm when pressed.",
+   "check": "The hand swings side to side. Belt tension: checked on the first robot, set by span frequency as in the wrist step (Optibelt compact catalogue, p. 87).",
    "times": 2,
    "start": 459.27,
    "screws": [],
@@ -829,7 +829,7 @@
    "note": null
   },
   {
-   "chapter": "Head and closing",
+   "chapter": "Head and back panel",
    "title": "Fit the neck and head",
    "text": "Push the neck bracket onto the neck servo's shaft. Screw the second servo to it, press the round horn onto its shaft, then lower the head over it and screw the head to the horn.",
    "check": "The head nods and turns freely.",
@@ -839,9 +839,9 @@
    "note": "M2 servo and horn screws, supplied with the servo"
   },
   {
-   "chapter": "Head and closing",
+   "chapter": "Head and back panel",
    "title": "Screw the power board, the bus adapters and the brake resistor to the back panel",
-   "text": "On the bench, lay the back panel face down. Set the power board on the five bosses inside it, parts facing up, and fasten it with five M3 \u00d7 6 cap-head screws into the heat-set inserts. Fit the seven branch fuses and the main fuse. Screw the three panel bus adapters to their printed plate (four M2.5 \u00d7 16 each, nuts behind the plate), USB-C at the top, and the plate to the four bosses below the board with four M3 \u00d7 6. Plug a right-angle USB-C cable into the top of each and its CAN cable into the bottom now. Turn the panel over: smear thermal compound on the brake resistor's base and screw it to its aluminium plate (four M3 \u00d7 8 into the tapped holes), then screw the plate to the panel through its four 6 mm spacers with four M3 \u00d7 12. Pass the resistor's two wires in through the holes in the plate and panel and solder them to the board's brake pads. Fit its vented guard.",
+   "text": "On the bench, lay the back panel face down. Set the power board on the five bosses inside it, parts facing up, and fasten it with five M3 \u00d7 6 cap-head screws into the heat-set inserts. Fit the seven branch fuses and the main fuse. Screw the three panel bus adapters to their printed plate (four M2.5 \u00d7 16 each, nuts behind the plate), USB-C at the top, and the plate to the four bosses below the board with four M3 \u00d7 6. Plug a right-angle USB-C cable into the top of each and its CAN cable into the bottom now. Turn the panel over: smear thermal compound on the brake resistor's base and screw it to its aluminium plate (four M4 \u00d7 6 into the tapped holes, 35 \u00d7 37 mm, Arcol's drawing), then screw the plate to the panel through its four 6 mm spacers with four M3 \u00d7 12. Pass the resistor's two wires in through the holes in the plate and panel and solder them to the board's brake pads.",
    "check": "The board sits flat on all five bosses. Every fuse is pushed fully home. The resistor sits flat on its plate, and the plate stands 6 mm off the panel all round.",
    "times": 1,
    "start": 496.62,
@@ -851,14 +851,7 @@
      "head": "cap head",
      "count": 12,
      "key": 2,
-     "torque": 0.8
-    },
-    {
-     "size": "M3 x 6",
-     "head": "cap head",
-     "count": 4,
-     "key": 2.5,
-     "torque": 2.0
+     "torque": 0.6
     },
     {
      "size": "M3 x 6",
@@ -880,17 +873,102 @@
      "count": 4,
      "key": 2.5,
      "torque": 0.6
+    },
+    {
+     "size": "M4 x 6",
+     "head": "cap head",
+     "count": 4,
+     "key": 3,
+     "torque": 4.9
     }
    ],
    "note": null
   },
   {
-   "chapter": "Head and closing",
+   "chapter": "Wiring",
+   "title": "Wire the legs through the leg board and the drum",
+   "text": "Each leg has its own bus line (left can0, right can1: CAN pair from the panel adapter down through the waist drum, then motor to motor, hip pitch, roll and yaw, knee, ankle A and B) and its own fused feeds from the leg power board on the back of the pelvis: 2 \u00d7 12 AWG to the hip pitch (20 A), hip roll (15 A), knee (20 A) and the ankle pair (25 A, a crimped Y at the shin), 2 \u00d7 14 AWG to the hip yaw (20 A). The leg board takes its two 2 \u00d7 12 AWG supply pairs (30 A each) from the power board through the drum. Cut each cable to the cables list's length, lay it along the route, and close a P-clip round the bundle on each side of every joint it crosses: 19.1 mm at the hip pitch, 15.9 mm at the hip roll and yaw, 12.7 mm at the knee. Leave the slack loop the list gives at each joint before closing the clip. A tie every 100 mm along the links.",
+   "check": "Each joint moves through its whole range without pulling a cable tight. Tension and slack: checked on the first robot.",
+   "times": 1,
+   "start": 547.8,
+   "screws": [],
+   "note": "Nylon P-clips (cables list); cable ties every 100 mm"
+  },
+  {
+   "chapter": "Wiring",
+   "title": "Wire the waist",
+   "text": "The waist line (can2) runs from its panel adapter to the two waist motors in the frame, then through the drum to the waist turn motor in the pelvis; their feed is 2 \u00d7 12 AWG (25 A, a Y at the frame) and the turn motor's 2 \u00d7 16 AWG (15 A) from the leg board. Through the drum, the seven wires lie flat as one band, wound as the drum's clock spring with its 1.4 m loop. Close one 15.9 mm P-clip on the torso before the waist joint and one on the pelvis after the drum; the drum's entry holds the band in between, so there is no clip on the waist cross.",
+   "check": "Turn the waist through its full range: the band winds and unwinds without catching. Tension and slack: checked on the first robot.",
+   "times": 1,
+   "start": 601.33,
+   "screws": [],
+   "note": "Nylon P-clips (cables list); cable ties every 100 mm"
+  },
+  {
+   "chapter": "Wiring",
+   "title": "Wire the arms",
+   "text": "Each arm's bus line (left can3, right can4) starts at its tray adapter and runs shoulder pitch, roll and yaw, then elbow. Feeds from the power board: 2 \u00d7 14 AWG to the two shoulder motors (20 A, a Y at the shoulder) and 2 \u00d7 18 AWG to the upper-arm turn and elbow motors (10 A, a Y at the upper arm). A P-clip each side of every arm joint: 12.7 mm at the shoulder pitch and roll, 9.5 mm at the shoulder yaw and elbow.",
+   "check": "Raise each arm to the side and swing it fully forward and back: no cable pulls tight or rubs on a motor. Tension and slack: checked on the first robot.",
+   "times": 1,
+   "start": 635.45,
+   "screws": [],
+   "note": "Nylon P-clips (cables list); cable ties every 100 mm"
+  },
+  {
+   "chapter": "Wiring",
+   "title": "Wire the servo bus: wrists and neck",
+   "text": "The 12 V servo line is one 3-core cable chained from the servo bus board through the left wrist's three servos, across to the right wrist's, then to the two neck servos; it carries the 12 V feed (16 AWG, 15 A fuse) in the same cable. 9.5 mm P-clips each side of the wrist roll and pitch joints, and 6.4 mm ones each side of the neck turn. The six finger servos' 6 V line is left with the fingers.",
+   "check": "Turn each wrist and the head through their ranges: no cable is trapped or pulled. Tension and slack: checked on the first robot.",
+   "times": 1,
+   "start": 661.04,
+   "screws": [],
+   "note": "Nylon P-clips (cables list); cable ties every 100 mm"
+  },
+  {
+   "chapter": "Wiring",
+   "title": "Connect the computer and its USB",
+   "text": "The computer's 12 V comes from its own always-on converter on the power board. Plug its right-angle USB cables into its plug edge: one to each USB hub, on different USB stacks of the computer. Plug the three tray adapters and the servo bus board into the hubs, and leave the three panel adapters' USB cables coiled by the hubs until the back goes on. The motion sensor's cable goes straight to the computer. Tie the cables to the rack.",
+   "check": "Every plug is right-angle and fully home; nothing presses on the computer's fan. Tension and slack: checked on the first robot.",
+   "times": 1,
+   "start": 684.86,
+   "screws": [],
+   "note": "Right-angle USB cables; cable ties"
+  },
+  {
+   "chapter": "Wiring",
+   "title": "Wire the stop circuit",
+   "text": "The stop button, the motor relay's coil and the pre-charge relay's coil run on the always-on 12 V branch (Mean Well DDR-15L-12 on the DIN rail, fused 2 A), before the relay, so the stop works with the motors off. Wire the stop button in series with both coils: pressing it opens the main relay and the pre-charge relay at once. Wire the relay's two M5 studs to the power board's 'to relay' and 'from relay' studs.",
+   "check": "With the battery out and the button pressed, there is no continuity across the relay's studs. Tension and slack: checked on the first robot.",
+   "times": 1,
+   "start": 708.39,
+   "screws": [],
+   "note": "No screws in this step"
+  },
+  {
+   "chapter": "Wiring",
+   "title": "Wire the brake resistor and fit its guard",
+   "text": "On the bench: the brake resistor's two 14 AWG wires, 60 mm each, run in through the hole in its plate and the panel to the board's brake pads (soldered in the panel step). Clip the printed vented guard over the resistor and screw its flange to the plate with four M3 \u00d7 6 into the tapped holes. Its slots face up and down, so that air rises through it.",
+   "check": "The guard does not touch the resistor anywhere; 6 mm of air all round. Tension and slack: checked on the first robot.",
+   "times": 1,
+   "start": 731.04,
+   "screws": [
+    {
+     "size": "M3 x 6",
+     "head": "cap head",
+     "count": 4,
+     "key": 2.5,
+     "torque": 2.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "chapter": "Closing",
    "title": "Close the back",
    "text": "Take the battery out first: unstrap it and lift it out from behind, as the three panel bus adapters pass 11 mm under it. Hold the panel behind the torso and connect the power board: the five arm and waist feeds, the two leg-board supply pairs, the converter leads and the relay leads, then the battery lead last. Route the panel adapters\u2019 USB cables up to the hubs on the tray and their CAN cables down to the waist. Put the battery back and strap it, then close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
    "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
    "times": 1,
-   "start": 547.21,
+   "start": 751.62,
    "screws": [
     {
      "size": "M3 x 10",

@@ -194,7 +194,8 @@ CF_G_CM3 = 1.60                     # carbon-fibre laminate, about 60 % fibre
 C_CARBON, C_STEEL = "#2A2D31", "#B9BEC4"
 STEEL_G_CM3, BUSH_G_CM3 = 7.85, 1.46   # hardened pins; iglidur G bushings
 PRINT_G_CM3 = H.PRINT_G_PER_CM3
-PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount", "cable_drum", "drum_hub", "imu_bracket", "bus_plate", "bus_rack")
+PRINTED = ("torso", "head", "palm_", "finger_", "converter_bracket", "relay_mount", "cable_drum", "drum_hub", "imu_bracket", "bus_plate", "bus_rack",
+           "brake_guard")
 CARBON = ("thigh_tube_", "shank_plate_", "forearm_tube_", "electronics_tray")         # every other structural part is aluminium
 PAYLOAD_KG = 1.0                    # per hand, as engine/sizing/poses/humanoid.realistic.json describes it
 # Allowance for covers that are not drawn (kg per part, left and right alike). None is left: the owner left the covers above the knee off on
@@ -701,15 +702,21 @@ PB_KG = 0.26                        # allowance: board 0.07, 12 V quarter brick 
 BP_X = (-84.0, -81.0)               # the plate (x), 6 mm off the panel's outer face at x -75
 BP_Y, BP_Z = (-85.0, 85.0), (983.0, 1103.0)                # 170 x 120 mm, top clear of the panel's own screws at z 1109.5
 BP_HOLES = [(y, z) for y in (-72.0, 72.0) for z in (991.0, 1095.0)]   # M3 x 12 through the plate and its spacers into inserts in the panel
-BR_FLANGE, BR_BODY = 4.0, 20.1      # the housing: flange on the plate, then the finned body
+BR_FLANGE, BR_BODY = 3.7, 20.4      # the housing (Arcol's drawing): 3.7 mm flange on the plate, then the finned body, 24.1 in all
+BR_BODY_W = 27.3                    # the finned body's width (drawing D), between the flange's screw rows (37.0 apart)
 BR_Y, BR_Z = (-32.6, 32.6), (1026.25, 1073.75)
-BR_HOLES = [(y, z) for y in (-28.6, 28.6) for z in (1031.25, 1068.75)]   # M3 x 8 through the flange into the tapped plate
+BR_HOLES = [(y, z) for y in (-17.5, 17.5) for z in (1031.5, 1068.5)]   # Arcol's sheet: 35.0 x 37.0 mm, 4.4 mm holes; M4 x 6 into the tapped plate
 BR_WIRE = (-36.0, 1040.0)           # 7 mm hole through the back panel and the plate for its two wires
-BR_KG = 0.10                        # our estimate for the HS100 (Arcol's mass not read)
+BR_KG = 0.115                       # Arcol's HS series sheet (RS A700000015436906): HS100 about 115 g
+BR_LEN = 93.2                       # overall over the terminals (sheet: 93.2 max); body 65.2, width 47.5, height 24.1
+GUARD_GAP, GUARD_T = 6.0, 2.5       # brake guard: air round the resistor, and its wall
+GUARD = (BP_X[0] - BR_FLANGE - BR_BODY - GUARD_GAP - GUARD_T, BP_X[0], -BR_LEN / 2 - GUARD_GAP - GUARD_T, BR_LEN / 2 + GUARD_GAP + GUARD_T,
+         BR_Z[0] - GUARD_GAP - GUARD_T, BR_Z[1] + GUARD_GAP + GUARD_T)
+GUARD_HOLES = [(y, z) for y in (-60.0, 60.0) for z in (GUARD[4] + 4.0, GUARD[5] - 4.0)]   # M3 x 6 through its flange into the tapped plate
 LOW_D = 6.0                         # height of the low parts (pads, TVS, MOSFETs, resistors) behind the boards
 # Part envelopes on the board's front face: name, (y0, y1, z0, z1), height off the board. Proposal, sized from the makers' pages.
 PB_PARTS = [
-    ("12 V converter: quarter brick 18-75 V in, 12 V 20 A (Bel UIQ48T20120, proposed; height to confirm)", (51.0, 87.8, 1043.5, 1101.9), 12.7),
+    ("12 V converter: quarter brick 18-75 V in, 12 V 20 A (Bel UIQ48T20120-NDABG, with baseplate: 13.2 mm max, 62 g, from Bel's sheet)", (51.0, 87.8, 1043.5, 1101.9), 13.2),
     ("computer converter, always on: 2 x 1 in, 18-75 V in, 12 V 40 W (Mean Well RSDW40G-12, proposed)", (-80.4, -55.0, 1049.0, 1099.8), 12.0),
     ("6 V finger converter: Pololu D24V150F6 on 3 mm standoffs", (7.0, 50.2, 1044.0, 1075.8), 14.0),
     ("main fuse: MIDI 50 A in a bolt-down holder", (-52.0, -14.0, 1064.0, 1076.5), 20.0),
@@ -720,6 +727,9 @@ PB_PARTS = [
      for i, (y, z) in enumerate((-45.5 + 13.0 * k, 1093.0) for k in range(7))]          # 7 feeds: waist pair, shoulders, arms, the two leg-board pairs
 PB_ROUND = [(f"stud {n} (M5)", (y, z), 5.0, 12.0) for n, (y, z) in zip(("battery +", "battery -", "to relay", "from relay"),
                                                                         ((-9.0, 1049.0), (1.0, 1049.0), (-9.0, 1059.0), (1.0, 1059.0)))]
+
+
+PAD_T, PAD_Z = 6.0, (1010.0, 1106.0)     # torso side-wall pads at the back corners: 6 mm more wall, below the panel's upper screw strip
 
 
 def torso_part(window=True):
@@ -763,6 +773,12 @@ def torso_part(window=True):
             & _box(-70, 70, -TORSO_HW, TORSO_HW, Z_TORSO0, Z_TORSO1)
         t -= _cyl(R("shoulder_pitch") + 14.2, 6, (0, s * TORSO_HW, Z_SHOULDER), "y") & _box(-70, 70, -TORSO_HW - 5, TORSO_HW + 5, Z_TORSO0, Z_TORSO1 - 3)
     t -= _box(PANEL_X - 4, 56, -87.5, 87.5, TRAY_Z - 2, ELEC["compute"][3] + ELEC["compute"][0][2] + 0.5)                # the boards pass under the shoulder motors
+    for s in (1, -1):                                     # pads inside the side walls at the back opening's edge (round 3): the arm's sideways load
+        ys = sorted((s * (101.0 - PAD_T), s * 104.0))                                               # peaked at this corner (x -58, y 101, z 1079)
+        pad = _box(-57.0, -36.0, *ys, *PAD_Z) & body(WALL - 0.5)                                    # in front of the opening: on the wall
+        pad += _box(-80.0, -57.0, *ys, *PAD_Z) & body(WALL + 0.3)                                   # round the back corner, 0.3 inside the panel's shell
+        pad -= _cyl(R("shoulder_pitch") + 6.0, 60, (0, s * (TORSO_HW - 14), Z_SHOULDER), "y")        # clear of the motor's ring
+        t += pad
     def opening(gap):                                     # its upper corners are round (14 mm): the arms' load runs around them
         y, (z0, z1), r = 101.0 - gap, PANEL_Z, 14.0
         b = _box(-90, PANEL_X - gap, -y, y, z0 + gap, z1 - gap)
@@ -855,12 +871,26 @@ def brake_plate():
     return _tag(b, "brake_plate", "#B9BEC4")
 
 
+def brake_guard():
+    """Printed vented guard over the brake resistor (PA12-CF, 2.5 mm): a box open toward the plate, 6 mm clear of the resistor, with
+    slots in its top, bottom and back for the air, and a flange to the plate on four M3. Keeps fingers off the 100 C housing."""
+    x0, x1, y0, y1, z0, z1 = GUARD
+    b = _box(x0, x1, y0, y1, z0, z1) - _box(x0 + GUARD_T, x1 + 1, y0 + GUARD_T, y1 - GUARD_T, z0 + GUARD_T, z1 - GUARD_T)
+    b += _box(x1 - GUARD_T, x1, -66.0, 66.0, z0, z1) - _box(x1 - GUARD_T - 1, x1 + 1, y0 + GUARD_T, y1 - GUARD_T, z0 + GUARD_T, z1 - GUARD_T)
+    for k in range(-4, 5):                                # slots, 4 mm wide, 10 mm apart
+        y = 10.0 * k
+        b -= _box(x0 + 5, x1 - 8, y - 2, y + 2, z0 - 1, z0 + GUARD_T + 1) + _box(x0 + 5, x1 - 8, y - 2, y + 2, z1 - GUARD_T - 1, z1 + 1)
+        b -= _box(x0 - 1, x0 + GUARD_T + 1, y - 2, y + 2, z0 + 8, z1 - 8)
+    return _tag(b, "brake_guard", H.C_LINK)
+
+
 def brake_resistor():
     """The brake resistor's housing as drawn: its flange on the plate and the body behind it, with its two terminals at the ends."""
     x0 = BP_X[0]
-    b = _box(x0 - BR_FLANGE, x0, *BR_Y, *BR_Z) + _box(x0 - BR_FLANGE - BR_BODY, x0 - BR_FLANGE, -24.0, 24.0, BR_Z[0] + 5.0, BR_Z[1] - 5.0)
+    zc = (BR_Z[0] + BR_Z[1]) / 2
+    b = _box(x0 - BR_FLANGE, x0, *BR_Y, *BR_Z) + _box(x0 - BR_FLANGE - BR_BODY, x0 - BR_FLANGE, *BR_Y, zc - BR_BODY_W / 2, zc + BR_BODY_W / 2)
     for s_ in (1, -1):
-        b += _box(x0 - 12.0, x0 - 6.0, *sorted((s_ * 32.6, s_ * 44.0)), 1045.0, 1055.0)
+        b += _box(x0 - 12.0, x0 - 6.0, *sorted((s_ * 32.6, s_ * BR_LEN / 2)), 1045.0, 1055.0)
     return _tag(b, "brake_resistor", H.C_ELEC)
 
 
@@ -1444,7 +1474,8 @@ def attachments():
         out.append(("cover_shank_left", "shank_plate_left", 3, [(74.0, y0 + sy * COVER_HW, z) for z in COVER_SCREW_Z], (0, -sy, 0), COVER_T + 1.5, 4.5, False))
     out.append(("power_board", "torso_back", 3, [(PB_X0 + PB_T, y, z) for y, z in PB_HOLES], (-1, 0, 0), PB_T, 5.0, False))    # into heat-set inserts
     out.append(("electronics_tray", "board_spacers", 2.5, [(x, y, TRAY_Z) for x, y in COMPUTE_HOLES], (0, 0, 1), TRAY_T, 11.7, True))   # M2.5 x 14 from under the tray; nut on the board
-    out.append(("brake_resistor", "brake_plate", 3, [(BP_X[0] - BR_FLANGE, y, z) for y, z in BR_HOLES], (1, 0, 0), BR_FLANGE, 3.0, False))  # M3 x 8 into the tapped plate
+    out.append(("brake_resistor", "brake_plate", 4, [(BP_X[0] - BR_FLANGE, y, z) for y, z in BR_HOLES], (1, 0, 0), BR_FLANGE, 3.0, False))  # M4 x 6 into the tapped plate
+    out.append(("brake_guard", "brake_plate", 3, [(GUARD[1] - GUARD_T, y, z) for y, z in GUARD_HOLES], (1, 0, 0), GUARD_T, 3.0, False))  # M3 x 6 into the tapped plate
     out.append(("electronics_tray", "imu_bracket", 3, [(x, y, TRAY_Z) for x, y in IMU_BRACKET_SCREWS], (0, 0, 1), TRAY_T, 3.5, True))   # M3 x 6 into inserts
     out.append(("imu", "imu_bracket", 2.5, [(66.0, y, z) for y, z in IMU_HOLES], (-1, 0, 0), 10.0, 3.0, False))                         # M2.5 x 14 into inserts
     out.append(("electronics_tray", "bus_rack", 3, [(x, y, TRAY_Z) for x, y in BUS_RACK_SCREWS], (0, 0, 1), TRAY_T, 3.5, True))         # M3 x 6 into inserts
@@ -1468,6 +1499,30 @@ def TORSO_AT(z):
     return (TORSO_LOW[0] + (TORSO_CHEST[0] - TORSO_LOW[0]) * min(1, (z - Z_TORSO0) / (z1 - Z_TORSO0))) / 2
 
 
+CLIPS_FILE = Path(__file__).resolve().parent / "streamlined_clips.json"      # written by streamlined_cables.py from the cable routes
+CLIP_W, CLIP_T = 9.5, 1.2                 # nylon P-clip: band width and thickness (typical catalogue sizes; proposal)
+
+
+def pclips(rig):
+    """The cables list's P-clips, two per joint a bundle crosses, each on the part its route runs along there. A clip that the route
+    puts on a board, a bought part or a motor's housing is held by the structure that part is screwed to. Drawn as the clip's band round the bundle; its
+    screw tab and screw are fitted on the first robot."""
+    if not CLIPS_FILE.exists():
+        return
+    by = {p.label: p for p in rig.parts}
+    up = {j["child"]: j["parent"] for j in rig.joints if j["type"] == "fixed"}
+    def holder(lab):
+        while (lab in ELEC or lab in BOUGHT or lab.startswith(("power_board", "leg_board", "brake_", "actuator_"))) and lab in up:
+            lab = up[lab]
+        return lab
+    for c in json.loads(CLIPS_FILE.read_text()):
+        r = c["bore_mm"] / 2
+        pl = bd.Plane(origin=bd.Vector(*c["at"]) - bd.Vector(*c["dir"]) * (CLIP_W / 2), z_dir=bd.Vector(*c["dir"]))
+        band = bd.Solid.make_cylinder(r + CLIP_T, CLIP_W, pl) - bd.Solid.make_cylinder(r, CLIP_W, pl)
+        name = f"pclip_{c['joint']}_{c['end']}"
+        rig.fasten(f"{name}_fix", by[holder(c["owner"])], rig.add(_tag(bd.Part(band.wrapped), name, "#2B2B2B")))
+
+
 def build():
     rig = Rig(0.0)
     pelvis = rig.add(pelvis_part())
@@ -1487,6 +1542,7 @@ def build():
     bp = rig.add(brake_plate())
     rig.fasten("brake_plate_fix", back, bp)
     rig.fasten("brake_resistor_fix", bp, rig.add(brake_resistor()))
+    rig.fasten("brake_guard_fix", bp, rig.add(brake_guard()))
     bpl = rig.add(bus_plate())
     rig.fasten("bus_plate_fix", back, bpl)
     tray = rig.add(tray_part())
@@ -1516,6 +1572,7 @@ def build():
     for side in ("left", "right"):
         arm(rig, torso, side)
     neck_and_head(rig, torso)
+    pclips(rig)
     streamlined_bolts.drill(rig, MOTOR, LEN, ARM_TILT, RING)
     found = streamlined_bolts.housing(rig, MOTOR, LEN, ARM_TILT, RING)
     streamlined_bolts.attach(rig, attachments())
@@ -1612,6 +1669,10 @@ def part_entry(p):
         e.update(layer="skin", mass_kg=round(kg, 4), name=e["name"] + " (PA12, printed solid, 2 mm)")
         e["printed"] = {"material": "PA12", "grams": round(kg * 1000), "hours": round(kg * 1000 / H.PRINT_G_PER_H, 1)}
         return e, kg, "covers"
+    if lab.startswith("pclip_"):
+        kg = cc * NYLON_G_CM3 / 1000
+        e.update(layer="electronics", mass_kg=round(kg, 5), name=f"P-clip, nylon, {lab[6:].rsplit('_', 1)[0].replace('_', ' ')}")
+        return e, kg, "cable clips"
     if lab.startswith(("battery_strap", "board_spacers")):
         kg = cc * NYLON_G_CM3 / 1000
         e.update(layer="electronics", mass_kg=round(kg, 4),
@@ -1651,7 +1712,7 @@ def part_entry(p):
 BOUGHT = {"converter_12v": ("Relay coil supply (Mean Well DDR-15L-12)", 0.068), "contactor": ("Motor relay (TE Kilovac LEV100A4ANG)", 0.19),
           "power_board": ("Power board (custom: main fuse, pre-charge and its sequencer, 7 fused feeds (two to the leg board), brake switch, 12 V and 6 V converters, computer converter)", PB_KG),
           "leg_board": ("Leg power board (custom: 2 inputs, 11 MINI 58 V fused feeds, TVS)", LB_KG),
-          "brake_resistor": ("Brake resistor, 1.0 ohm 100 W aluminium-housed (Arcol HS100 1R J class), on an aluminium plate", BR_KG)}
+          "brake_resistor": ("Brake resistor, 1.0 ohm 100 W aluminium-housed (Arcol HS100 1R J), on an aluminium plate under a printed guard", BR_KG)}
 
 
 def allowance(rig):
@@ -1663,7 +1724,7 @@ def allowance(rig):
     return 1 + H.MISC_FRACTION - drawn / rest
 
 
-DRAWN = ("bearings", "pins and bushings")
+DRAWN = ("bearings", "pins and bushings", "cable clips")        # the P-clips come out of the 10 % for wiring
 
 
 def covers_kg(label):

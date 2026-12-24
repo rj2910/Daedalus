@@ -89,12 +89,17 @@ def checks(R, s3a_dir: Path | None):
                                   drop=max(float(np.nanmax((n["v_board"] - n["v_motor"][mn])[ok])) for mn in f.motors), fuse_a=f.fuse_a, wire=f.wire,
                                   over_ms=1000 * dt * R._longest_run(np.abs(n["i_feed"][f.name][ok]) > f.fuse_a))
                      for f in n["feeds"]}
+            sups = {sp.name: dict(i_rms=R.rms(n["i_supply"][sp.name][ok]), i_rms_1s=R.window_rms(n["i_supply"][sp.name][ok], dt, 1.0),
+                                  i_peak=float(np.nanmax(np.abs(n["i_supply"][sp.name][ok]))), drop=float(np.nanmax((n["v_board"] - n["v_leg"][sp.name])[ok])),
+                                  fuse_a=sp.fuse_a, wire=sp.wire, over_ms=1000 * dt * R._longest_run(np.abs(n["i_supply"][sp.name][ok]) > sp.fuse_a))
+                    for sp in R.supplies(n["feeds"])}
             det[f"{tag}/{cn}"] = dict(i_pack_peak=float(ip.max()), i_pack_rms=R.rms(ip), i_pack_rms_1s=R.window_rms(ip, dt, 1.0), i_pack_mean=float(ip.mean()), v_board_min=float(vb.min()),
                                       v_board_max=float(vb.max()), collapse_pct=float(100 * (~ok).mean()), regen_peak_a=float(max(0.0, -ip.min())),
                                       regen_peak_w=float(max(0.0, -p_net.min())), worst_regen_j=e_worst, line_cut_pct={k: 100 * v for k, v in n["line_cut"].items() if k in tr["leg"]},
-                                      leg_phase_rms_a=leg_i, feeds=feeds, speed_m_s=tr["meta"]["result"]["speed_m_s"], fell=tr["meta"]["result"]["fell"],
+                                      leg_phase_rms_a=leg_i, feeds=feeds, supplies=sups, speed_m_s=tr["meta"]["result"]["speed_m_s"], fell=tr["meta"]["result"]["fell"],
                                       main_fuse=dict(zip(("margin", "multiple", "longest_s", "min_open_s"), R.main_fuse_ride_through(ip, dt))),
                                       coil_dip_s=R.coil_dip(n["v_board"], n["collapse"], dt), bel_dip_s=R.bel_dip(n["v_board"], n["collapse"], dt),
+                                      comp_dip_s=R.comp_dip(n["v_board"], n["collapse"], dt),
                                       brake_peak_a=float(np.max(n["i_brake"])),
                                       isolated=R.isolated_bus(p_net, dt, R.CASES[cn]["ocv"]) if cn == "full_fresh_cool" else None)
             # 10 ms bins (not for the 42 V floor cases, to keep the file small: their figures are in details_s3a.json)
@@ -147,15 +152,17 @@ def checks(R, s3a_dir: Path | None):
                         if mf["longest_s"] > 0 else "never above 150 % of 50 A (75 A). ") + "Pulses one at a time (no I2t on the sheet); derating above 25 C not applied")
         R.coil_supply_row(r["coil_dip_s"], r["v_board_min"], f"S3a {tag}: relay coil supply (DDR-15L-12) rides through the bus sag ({about})", g, src(tag),
                           R.cell_kinds(cn) + ["sheet"], extra=f"Sag {R.CASES[cn]['ocv'] - r['v_board_min']:.1f} V at {r['i_pack_peak']:.1f} A through {M.pack_r(R.CASES[cn]['cell'])*1000:.0f} mOhm. "
-                          "The motors need 20 V; the 19 V computer converter (not chosen) must ride through this too")
-        R.bel_row(r["bel_dip_s"], r["v_board_min"], f"S3a {tag}: 12 V converter (Bel SQE48T20120) rides through the bus sag ({about})", g, src(tag) + "; R2 POWER_BOARD.md",
-                  R.cell_kinds(cn) + ["approximate"], extra=f"Collapse {r['collapse_pct']:.2f} % of steps." + (" Trace made at 40 V, run at the 42 V floor." if cn.startswith("floor") else ""))
+                          "The motors need 20 V")
+        R.bel_row(r["bel_dip_s"], r["v_board_min"], f"S3a {tag}: 12 V converter (Bel UIQ48T20120) rides through the bus sag ({about})", g, src(tag) + "; Bel UIQ48T20120 sheet p.2",
+                  R.cell_kinds(cn) + ["sheet", "approximate"], extra=f"Collapse {r['collapse_pct']:.2f} % of steps." + (" Trace made at 40 V, run at the 42 V floor." if cn.startswith("floor") else ""))
+        R.comp_row(r["comp_dip_s"], r["v_board_min"], f"S3a {tag}: computer converter (RSDW40G-12) rides through the bus sag ({about})", g, src(tag) + "; R2 final POWER_BOARD.md",
+                   R.cell_kinds(cn) + ["approximate"], extra=f"Collapse {r['collapse_pct']:.2f} % of steps." + (" Trace made at 40 V, run at the 42 V floor." if cn.startswith("floor") else ""))
     for cell, need in floor_needed.items():
         R.verdict(need if need is not None else 51.0, PR.v(PR.V_WALK_FLOOR), R.kinds_of(PR.CELL_R_MOHM[cell], PR.PATH_R_MOHM) + ["approximate"],
                   item=f"S3a: lowest open-circuit pack voltage (1 V steps) with no collapse and no 12 V cut-out, {cell} cells, vs R2's 42 V walking floor",
                   group="1 Battery (S3a)", source="S3a 40v_1.0 and 40v_1.5 traces (made at 40 V) run at 42-50 V",
                   note=(f"{need:.0f} V needed" if need is not None else "not reached even at 50 V (value shown as 51)") + f" with {cell} cells ({PR.v(PR.CELL_R_MOHM[cell]):.1f} mOhm a cell, our multiple of the sheet's 12.8). "
-                       "The 12 V brick's 33 V stop is what sets it, more than the motors' 20 V. Measuring the cells (bench B3) replaces the multiple")
+                       "Set by the model's collapse steps and the 12 V brick's turn-off. Measuring the cells (bench B3) replaces the multiple")
     # 2 motors: RMS current of every leg motor, worst case over tags
     worst = {}
     for key, r in det.items():
@@ -180,6 +187,15 @@ def checks(R, s3a_dir: Path | None):
                   source=src(key.split("/")[0]) + ", 40 V fresh, copper 100 C", note=f"RMS {fr['i_rms']:.1f} A -> {dT:.1f} C rise of {allow:.0f} C allowed; peak drop {fr['drop']:.2f} V at {fr['i_peak']:.1f} A")
         st = R.verdict(fr["i_rms"], fr["fuse_a"], ["repo", "unknown"], item=f"S3a feed {fname}: RMS vs {fr['fuse_a']:.0f} A fuse", group="3 Fuses (S3a)", source=src(key.split("/")[0]),
                        note=f"peak {fr['i_peak']:.1f} A, longest stretch over the rating {fr['over_ms']:.0f} ms. Trip verdict needs the Littelfuse 997 curve")
+    # leg-board supply pairs (R2 final): worst over tags at 40 V hot
+    for sname in next(iter(hot.values())).get("supplies", {}):
+        key, sr = max(((k, v["supplies"][sname]) for k, v in hot.items()), key=lambda kv: kv[1]["i_rms"])
+        awg = M.awg_of(sr["wire"])
+        dT = sr["i_rms"] ** 2 * M.wire_r(awg, 1.0, 100.0) / (h * math.pi * od[awg] / 1000)
+        R.verdict(math.sqrt(dT), math.sqrt(allow), ["assumption", "approximate"], item=f"S3a leg-board supply {sname} ({sr['wire']}): steady heating, current margin", group="3 Wires (S3a)",
+                  source=src(key.split("/")[0]) + ", 40 V fresh, copper 100 C", note=f"RMS {sr['i_rms']:.1f} A -> {dT:.1f} C rise of {allow:.0f} C allowed; peak drop to the leg board {sr['drop']:.2f} V at {sr['i_peak']:.1f} A")
+        R.verdict(sr["i_rms"], sr["fuse_a"], ["repo", "unknown"], item=f"S3a leg-board supply {sname}: RMS vs {sr['fuse_a']:.0f} A fuse", group="3 Fuses (S3a)", source=src(key.split("/")[0]),
+                  note=f"peak {sr['i_peak']:.1f} A, worst 1 s RMS {sr['i_rms_1s']:.1f} A, longest stretch over the rating {sr['over_ms']:.0f} ms. Trip verdict needs the Littelfuse 997 curve")
     # 5 regen with S3a at the 48.0 V charge limit, R2's brake resistor in
     for key, r in det.items():
         if not key.endswith("full_fresh_cool"):
@@ -192,7 +208,7 @@ def checks(R, s3a_dir: Path | None):
                   group="5 Regen (S3a)", source=src(tag), note=f"{r['regen_peak_a']:.1f} A peak (sheet: 25 A maximum, 5 A standard)")
         iso = r["isolated"]
         R.rise_row(iso["v_max"], v0, f"S3a {tag}: bus if the pack cannot take regen, brake resistor on", "5 Regen (S3a)", src(tag) + "; time-stepped 1000 uF bus with R2's brake",
-                   ["repo", "sheet", "approximate"], f"worst stretch of net regen {r['worst_regen_j']:.3f} J; resistor {iso['e_res_j']:.2f} J, average {iso['p_avg_w']:.2f} W against R2's 15 W")
+                   ["repo", "sheet", "approximate"], f"worst stretch of net regen {r['worst_regen_j']:.3f} J; resistor {iso['e_res_j']:.2f} J, average {iso['p_avg_w']:.2f} W against the plate's continuous rating")
     # stop with damping, S3a speeds
     best = None
     for tag, tr in traces.items():

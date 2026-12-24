@@ -23,10 +23,20 @@ Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403)
                        Tyco Electronics (TE) KILOVAC LEV100 Series, doc 6-1773450-9 (04-08), 6 pages: TE's own sheet on Farnell
   littelfuse-997.pdf   Arrow copy: the server did not answer (HTTP/2 stream error, then a 30 s timeout on the HEAD request).
                        Stopped there as asked; not read, the 997 figures stay unknown.
+  bel-uiq48t20120.pdf  the owner's own copy (saved 23 Dec into build round 2's vendor/ as ds_BPS_uiq48t20120_series-2309000.pdf),
+                       copied here: 2,098,470 bytes, sha256 65624fb3e4fd6198abdd18cb5cf82a4c10f2d46f7f26548504107fabac67185e.
+                       Bel Power Solutions UIQ48T20120, BCD.00351_AC (2017), 18 pages. Every page is stamped "END OF LIFE".
+  arcol-hs-series-rs-A700000015436906.pdf   RS-hosted copy, with the owner's yes (23 Dec), saved by the coordinator:
+                       221,207 bytes, sha256 c25daa33c2265451134e6b1a5458e7e0cb986aef195f0d0c90f7d71e0089899c, 2 pages.
+                       Ohmite / Arcol HS(M) Series aluminium housed resistors, rev 4/24-1.
 
 Build round 2 (Daedalus PR #51, branch claude/build-round-2, commit 472990a, not merged when read on 23 Dec 2026):
 handoff/streamlined/POWER_BOARD.md (brake resistor, pre-charge sequencer, converters) and HANDOFF.md "Battery and power rules".
 These are the design's chosen values (kind "repo", cited "R2"), not maker's sheets: R2 read the Bel SQE48T20120 sheet itself.
+
+Build round 2 as merged (Daedalus #51, main 1ba3c66, 23 Dec 2026): POWER_BOARD.md (brake resistor Arcol HS100 1R J on a
+170 x 120 x 3 mm plate, the Bel UIQ48T20120 12 V brick, Pololu D24V150F6, Mean Well RSDW40G-12, the servo stall rule) and
+humanoidCables.json (leg board feeds, its two supply pairs, the 2 x 14 AWG brake pair). Cited "R2 final".
 
 Bench measurements replace the values marked `calibrate=` through calibration.json (see calibration.py).
 """
@@ -265,16 +275,30 @@ PRECHARGE = dict(   # R2 POWER_BOARD.md, Pre-charge sequencing
 )
 # Brake resistor and its switch on the motor side of the relay (R2 POWER_BOARD.md, Brake resistor and switch). Owner's decision.
 BRAKE = dict(
-    r_ohm=P(1.2, "Ohm", "repo", "R2 POWER_BOARD.md: 1.2 Ohm, 50 W aluminium-housed wirewound (Arcol HS50 class)"),
+    model=P("Arcol HS100 1R J", "-", "repo", "R2 final POWER_BOARD.md: 1.0 Ohm, 100 W on Arcol's heatsink, aluminium-housed wirewound, on a 170 x 120 x 3 mm plate "
+            "(owner, 23 Dec, option A). Ohmite/Arcol HS(M) sheet rev 4/24-1: HS100 100 W on its standard heatsink (995 cm2, 3 mm aluminium) at 25 C, "
+            "30 W with no heatsink, about 115 g, typical surface rise 1.0 C/W on the standard heatsink, derating to zero at 200 C (hot spot max 200 C), "
+            "body 65.2 mm, overall 93.2 x 47.5 x 24.1 mm max, holes 35.0 x 37.0 mm (+-0.3), limiting element voltage 1900 V. Our plate is about 204 cm2, "
+            "about a fifth of the standard heatsink, so the 100 W is not used: the continuous rating comes from the plate (rth_k_w)"),
+    r_ohm=P(1.0, "Ohm", "repo", "R2 final POWER_BOARD.md: 1.0 Ohm, Arcol HS100 1R J"),
+    wire=P((14, 0.058), "AWG, m each way", "repo", "humanoidCables.json kind 'brake': 2 x 14 AWG silicone, route 58 mm (pads to terminals through the panel hole)"),
     fet_mohm=P(3.0, "mOhm", "repo", "R2 POWER_BOARD.md: 100 V N-MOSFET, 3 mOhm or less, 100 A or more"),
     on_v=P(52.0, "V", "repo", "R2 POWER_BOARD.md: comparator on at 52.0 V"),
     off_v=P(51.0, "V", "repo", "R2 POWER_BOARD.md: off at 51.0 V; powered from the motor bus, so it works with the relay open"),
-    event_j=P(500.0, "J", "repo", "R2 POWER_BOARD.md: 500 J allowed per event, at most one event every 30 s (maker's pulse rating to be checked on the bench)"),
+    event_j=P(None, "J", "unknown", "HS100 1 s pulse or overload rating: the Ohmite/Arcol HS(M) sheet (rev 4/24-1) gives none, only that the parts are "
+              "'wound to maximise high pulse capability'. A question for Ohmite/Arcol, or a bench pulse test. "
+              "The owner's requirement is at least 1,170 J in a 1 s pulse (2x the 585 J stop bound)"),
+    event_j_required=P(1170.0, "J", "repo", "R2 final POWER_BOARD.md: owner's requirement, at least 1,170 J in a 1 s pulse"),
     event_gap_s=P(30.0, "s", "repo", "R2 POWER_BOARD.md: at most one event every 30 s"),
-    cont_w=P(15.0, "W", "repo", "R2 POWER_BOARD.md: about 15 W continuous in free air under the guard (a third of its rating on a heatsink)"),
+    rth_k_w=P(34.0 / 15.0, "K/W", "assumption", "R2 final POWER_BOARD.md heat estimate (build's two-node model, to measure on the bench): on the 170 x 120 mm "
+              "plate 15 W holds the housing 34 K over the air (40 W: 90 K), so 2.27 K/W housing to air. (The table's 'housing to air' column says 2.8 K/W; "
+              "the 15 W and 40 W columns are used here)"),
+    cont_w_required=P(40.0, "W", "repo", "R2 final POWER_BOARD.md: owner's requirement, at least 40 W continuous with the housing at 100 C. "
+                      "Build's estimate on the drawn plate: about 26 W (40 W would take the housing to about 130 C); which rule governs is for the owner"),
     housing_max_c=P(100.0, "C", "repo", "R2 POWER_BOARD.md: housing 100 C at most (finger guard)"),
-    heat_cap_j_k=P(25.0, "J/K", "assumption", "ours: about 28 g of aluminium housing and core (900 J/kg K); R2 allows 0.04 kg for housing and spacers. "
-                   "The Arcol sheet is not read. Housing average only: the wire inside runs hotter during a pulse"),
+    heat_cap_j_k=P(264.0, "J/K", "assumption", "R2 final POWER_BOARD.md heat estimate, 250 J/K (plate 0.17 kg, 160 J/K; housing 0.10 kg, 90 J/K), with the "
+                   "housing at the sheet's 115 g instead of 100 g (104 J/K at 900 J/kg K): 264 J/K. Housing and plate taken as one node: the winding "
+                   "runs hotter during a pulse, which is what the missing pulse rating would cover"),
 )
 COIL_SUPPLY = P(("Mean Well DDR-15L-12", 18.0, 75.0, 1.25), "model, V in min, V in max, A out", "sheet",
                 "Mean Well DDR-15 spec 2026-03-31 p.3, DDR-15L-12: input 18-75 V DC, 12 V 1.25 A")
@@ -285,7 +309,11 @@ COIL_SUPPLY_START_MS = P((120.0, 85.0), "ms setup, ms rise", "sheet", "DDR-15 sp
 MOTOR_V_MAX = P(55.0, "V", "sheet", "every MyActuator parameter sheet, note 1: maximum operating voltage 55 V")
 # Feeds beyond humanoidCables.json. R2 adds a pelvis leg board later, fed by two 12 AWG pairs over a cable drum: put its rows here
 # (same keys as humanoidCables.json FEEDS: feed, to, wire, fuse_a, route_mm, slack_mm, branch_mm) and the leg feeds that move to it.
-EXTRA_FEEDS = P([], "-", "repo", "none yet: R2's pelvis leg board comes later in Daedalus PR #51")
+EXTRA_FEEDS = P([], "-", "repo", "none: R2 final's leg board feeds are in humanoidCables.json (board 'leg'), its supply pairs as kind 'supply'")
+# Which leg-board feeds hang behind which supply pair (R2 final POWER_BOARD.md, Leg power board: pair A left leg and the waist turning
+# motor, pair B right leg; each 2 x 12 AWG, fused 30 A on the central board, motor side of the relay).
+LEG_SUPPLY = P({"leg_board_a": ("_left", "waist_yaw"), "leg_board_b": ("_right",)}, "feed name contains", "repo",
+               "R2 final POWER_BOARD.md, Leg power board: Inputs; humanoidCables.json leg_board_a / leg_board_b")
 MOTOR_V_MIN = P(20.0, "V", "sheet", "MyActuator parameter sheets: voltage range 20-55 V")
 
 STOP = dict(  # humanoidWiring.ts STOP (theseus a839184, kokalos 24f9b75): measured with simulated motors
@@ -300,19 +328,37 @@ STOP = dict(  # humanoidWiring.ts STOP (theseus a839184, kokalos 24f9b75): measu
 # Converters and other loads.
 # --------------------------------------------------------------------------------------------------------------------------
 COMPUTER_W = P((7.0, 25.0), "W", "repo", "humanoidParts.ts, Computer: Jetson Orin Nano Super 7 to 25 W, 19 V, 45 W supply with the kit")
-COMPUTER_CONVERTER = P(None, "-", "unknown", "19 V converter not chosen; NVIDIA carrier input spec not read (behind NVIDIA's login)")
-SERVO_12V = dict(   # R2 POWER_BOARD.md, 12 V: on the power board, after the relay (motor side)
-    model=P("Bel Power SQE48T20120", "-", "repo", "R2 POWER_BOARD.md and humanoidParts.ts (R2): eighth brick, 12 V 20 A, 240 W; R2 read Bel's sheet"),
-    v_in=P((36.0, 75.0), "V", "repo", "R2 POWER_BOARD.md: 36 to 75 V in"),
-    uvlo=P((35.0, 33.0), "V on, V off", "repo", "R2 POWER_BOARD.md: starts at about 35 V and stops below about 33 V"),
-    v_abs=P((80.0, 100.0, 0.1), "V continuous, V transient, s", "repo", "R2 POWER_BOARD.md: 80 V continuous, 100 V for 100 ms at most"),
-    i_out=P(20.0, "A", "repo", "R2 POWER_BOARD.md: 12 V 20 A"),
-    eff=P(0.942, "-", "repo", "R2 POWER_BOARD.md: 94.2 % at 48 V"),
-    holdup_ms=P(None, "ms", "unknown", "hold-up after the input falls under 33 V: depends on the brick's input capacitance, not quoted by R2. Taken as 0"),
-    restart_ms=P(None, "ms", "unknown", "turn-on delay after the input returns over 35 V: not quoted by R2"),
+COMPUTER_CONVERTER = dict(   # R2 final POWER_BOARD.md, Computer: always on, battery side
+    model=P("Mean Well RSDW40G-12", "-", "repo", "R2 final POWER_BOARD.md: 18-75 V in, 12 V 3.33 A (40 W), 2 x 1 inch board mount. Its sheet is not read "
+            "(figures from distributor pages)"),
+    v_in=P((18.0, 75.0), "V", "repo", "R2 final POWER_BOARD.md: 18-75 V in"),
+    p_out=P(40.0, "W", "repo", "R2 final POWER_BOARD.md: 12 V 3.33 A (40 W)"),
+    uvlo=P(None, "V", "unknown", "RSDW40G-12 under-voltage lockout: sheet not read. Taken as the 18 V input minimum"),
+    holdup_ms=P(None, "ms", "unknown", "RSDW40G-12 hold-up: sheet not read. Taken as 0"),
+    kit_v=P((9.0, 20.0), "V", "repo", "R2 final POWER_BOARD.md: the kit's DC jack J16 takes 9-20 V (NVIDIA SP-11324-001 v1.3 p27)"),
 )
-FINGER_6V = P("Pololu D42V110F6", "-", "repo", "R2 POWER_BOARD.md: 6 V 11 A (at 42 V in), fed from the 12 V line, 6-60 V in")
-CONVERTER_EFF = P(0.90, "-", "assumption", "ours: efficiency of the 19 V computer converter (not chosen) and the relay coil supply")
+SERVO_12V = dict(   # R2 final POWER_BOARD.md, 12 V: on the power board, after the relay (motor side). Bel sheet BCD.00351_AC, vendored
+    model=P("Bel Power UIQ48T20120", "-", "sheet", "Bel UIQ48T20120 sheet p.1: quarter brick, 12 V 20 A, 240 W. Every page stamped END OF LIFE"),
+    v_in=P((18.0, 75.0), "V", "sheet", "Bel UIQ48T20120 sheet p.2: operating input 18 / 48 / 75 V"),
+    uvlo=P((17.8, 16.1), "V on, V off", "sheet", "Bel UIQ48T20120 sheet p.2: turn-on 16.8 / 17.2 / 17.8 V, turn-off 14.9 / 15.5 / 16.1 V (min / typ / max). "
+           "The model uses the maxima (the worst case: it stops soonest and starts latest)"),
+    v_abs=P((80.0, 100.0, 0.1), "V continuous, V transient, s", "sheet", "Bel UIQ48T20120 sheet p.2, absolute maximum: 80 V continuous, 100 V for 100 ms"),
+    i_out=P(20.0, "A", "sheet", "Bel UIQ48T20120 sheet p.3: output 0-20 A"),
+    i_limit=P((22.0, 25.0, 28.0), "A", "sheet", "Bel UIQ48T20120 sheet p.3: current limit inception 22 / 25 / 28 A, non-latching; p.8: then hiccup, restart every 500 ms"),
+    eff=P(0.925, "-", "sheet", "Bel UIQ48T20120 sheet p.3: 92.5 % at 100 % and 60 % load, 48 V in"),
+    holdup_ms=P(None, "ms", "unknown", "hold-up after the input falls under the turn-off threshold: not on the sheet. Taken as 0"),
+    restart_ms=P((100.0, 130.0), "ms", "sheet", "Bel UIQ48T20120 sheet p.2: turn-on time from UVLO 100 typ, 130 max; auto-restart period 500 ms (all protections)"),
+)
+FINGER_6V = dict(   # R2 final POWER_BOARD.md, 6 V
+    model=P("Pololu D24V150F6", "-", "repo", "R2 final POWER_BOARD.md: Pololu D24V150F6, fed from the 12 V line, 4.5-40 V in (Pololu product page)"),
+    i_out=P(15.0, "A", "repo", "R2 final POWER_BOARD.md: 15 A typical (falling with input voltage and heat: Pololu's graph)"),
+    stall_rule=P((0.8, 0.3, 0.30), "A, s, torque fraction", "repo", "R2 final POWER_BOARD.md, Servo stall rule (owner, 23 Dec): a finger over 0.8 A for "
+                 "0.3 s is set to 30 % torque (then about 0.36 A); all 12 eased about 4.3 A"),
+    eased_a=P(0.36, "A", "repo", "R2 final POWER_BOARD.md: an eased finger holds at about 0.36 A"),
+)
+SERVO_STALL_12V = P((3.0, 0.3, 0.40, 1.7), "A, s, torque fraction, A eased", "repo",
+                    "R2 final POWER_BOARD.md, Servo stall rule: wrist and neck over 3.0 A for 0.3 s set to 40 % torque (about 1.7 A blocked)")
+CONVERTER_EFF = P(0.90, "-", "assumption", "ours: efficiency of the computer converter (RSDW40G-12, sheet not read) and the relay coil supply")
 USB_W = P(10.0, "W", "assumption", "ours: six USB-CAN adapters and two hubs, from the computer's USB (inside its 25 W? not known): "
           "counted separately to be safe")
 

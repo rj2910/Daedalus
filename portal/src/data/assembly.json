@@ -1,5 +1,5 @@
 {
- "seconds": 791.3,
+ "seconds": 801.6,
  "steps": [
   {
    "chapter": "Legs",
@@ -965,15 +965,15 @@
   {
    "chapter": "Closing",
    "title": "Close the back",
-   "text": "Take the battery out first: unstrap it and lift it out from behind, as the three panel bus adapters pass 11 mm under it. Hold the panel behind the torso and connect the power board: the five arm and waist feeds, the two leg-board supply pairs, the converter leads and the relay leads, then the battery lead last. Route the panel adapters\u2019 USB cables up to the hubs on the tray and their CAN cables down to the waist. Put the battery back and strap it, then close the back with eight screws. The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
-   "check": "All eight screws are in, and the robot hangs from a safety line before it is switched on.",
+   "text": "Take the battery out first: unstrap it and lift it out from behind, as the three panel bus adapters pass 11 mm under it. Hold the panel behind the torso and connect the power board: the five arm and waist feeds, the two leg-board supply pairs, the converter leads and the relay leads, then the battery lead last. Route the panel adapters\u2019 USB cables up to the hubs on the tray and their CAN cables down to the waist. Put the battery back and strap it, then close the back with twenty M3 \u00d7 10 screws: eight along its top and bottom edges, and six down each side edge into the inserts in the corner pads (owner, 24 Dec: they let the panel carry the arms' sideways load). The torso is printed: tighten gently. The back panel carries load: never switch the robot on without it.",
+   "check": "All twenty screws are in, and the robot hangs from a safety line before it is switched on.",
    "times": 1,
    "start": 751.62,
    "screws": [
     {
      "size": "M3 x 10",
      "head": "cap head",
-     "count": 8,
+     "count": 20,
      "key": 2.5,
      "torque": 0.6
     }

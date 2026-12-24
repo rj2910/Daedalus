@@ -1599,7 +1599,7 @@
   },
   "pclips": {
    "12.7 mm": 12,
-   "15.9 mm": 14,
+   "15.9 mm": 11,
    "19.1 mm": 4,
    "6.4 mm": 2,
    "9.5 mm": 16
@@ -1752,7 +1752,7 @@
     "pclip_mm": 6.4
    }
   ],
-  "rules": "P-clip each side of every joint crossed; a tie every 100 mm of link; bundle = sqrt(sum OD^2 / 0.6)"
+  "rules": "P-clip each side of every joint crossed (not on the waist cross, nor at the drum's entry); a tie every 100 mm of link; bundle = sqrt(sum OD^2 / 0.6)"
  },
  "total_order_m": 32.2
 }

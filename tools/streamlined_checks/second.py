@@ -1,7 +1,7 @@
 """Second opinion for shapes the usual mesher cannot handle: fTetWild mesh, solved by CalculiX (10-node tetrahedra).
     uv run --no-project --python 3.12 --with pytetwild --with pyvista python second.py out_straps torso_closed 11 CCX
 Reads an STL beside the STEP and the same cases.json as fe.py. Prints per case the largest stress, the 99.9 % stress by volume and where the worst places are."""
-import json, os, subprocess, sys, tempfile
+import hashlib, json, os, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np, pytetwild, pyvista as pv
 
@@ -10,7 +10,17 @@ import numpy as np, pytetwild, pyvista as pv
 D, name, h = Path(sys.argv[1]), sys.argv[2], float(sys.argv[3]); MAT = (3500.0, 0.38, 50.0) if name.startswith(("torso", "palm")) else (71700.0, 0.33, 503.0)
 c = json.loads((D / "cases.json").read_text())[name]
 surf = pv.read(D / f"{name}.stl").clean(); span = surf.length
-V, T4 = pytetwild.tetrahedralize(np.asarray(surf.points, float), surf.faces.reshape(-1, 4)[:, 1:], edge_length_fac=h / span, epsilon=0.2 / span, optimize=True, stop_energy=20, num_threads=4)[:2]
+# fTetWild has no seed and meshes differently from run to run, even on one thread (10-20 % on a peak). For a repeatable figure the
+# mesh is kept: SECOND_MESH_CACHE=dir saves it under a key of the STL's bytes, the size and the settings, and reuses it after.
+# SECOND_MESH_TAG names a different mesh of the same input (to measure the run-to-run spread).
+THREADS = int(os.environ.get("SECOND_THREADS", "1"))
+KEY = hashlib.sha256((D / f"{name}.stl").read_bytes() + f"{h}|0.2|20|{os.environ.get('SECOND_MESH_TAG', '')}".encode()).hexdigest()[:16]
+CACHE = Path(os.environ["SECOND_MESH_CACHE"]) / f"{name}_{h:g}_{KEY}.npz" if os.environ.get("SECOND_MESH_CACHE") else None
+if CACHE and CACHE.exists():
+    z = np.load(CACHE); V, T4 = z["V"], z["T"]
+else:
+    V, T4 = pytetwild.tetrahedralize(np.asarray(surf.points, float), surf.faces.reshape(-1, 4)[:, 1:], edge_length_fac=h / span, epsilon=0.2 / span, optimize=True, stop_energy=20, num_threads=THREADS)[:2]
+    if CACHE: CACHE.parent.mkdir(parents=True, exist_ok=True); np.savez_compressed(CACHE, V=V, T=T4)
 print("meshed", len(T4), flush=True)
 used, T4 = np.unique(T4, return_inverse=True); V, T4 = V[used], T4.reshape(-1, 4)
 pairs = np.sort(np.concatenate([T4[:, e] for e in ([0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3])]), 1); mid, back = np.unique(pairs, axis=0, return_inverse=True)
@@ -73,7 +83,10 @@ for case, U in zip(c["cases"], solve()):
     s = np.stack([np.einsum("ij,ejk,ek->ei", C, B, x[dof]) for B in Bs], 1)
     vm = np.sqrt(0.5 * ((s[..., 0] - s[..., 1]) ** 2 + (s[..., 1] - s[..., 2]) ** 2 + (s[..., 2] - s[..., 0]) ** 2) + 3 * (s[..., 3:] ** 2).sum(-1)); m = vm.mean(1)
     o = np.argsort(m)[::-1]; cum = np.cumsum(vol[o]); p999 = m[o[np.searchsorted(cum, 0.001 * vol.sum())]]; spots, cen = [], P.mean(1)
+    near = 0.0                                                            # stress averaged by volume over a 2.5 mm ball round each of the worst elements:
+    for e in o[:300]:                                                     # it no longer climbs into a sharp corner as the mesh is refined
+        w = np.linalg.norm(cen - cen[e], axis=1) < 2.5; near = max(near, (m[w] * vol[w]).sum() / vol[w].sum())
     for e in o[:4000]:
         if all(np.linalg.norm(cen[e] - cen[z]) > 14 for z in spots): spots.append(e)
         if len(spots) == 5: break
-    print(f"  {case:11} peak {vm.max():6.1f} MPa ({Y / vm.max():.2f}x)  element {m.max():6.1f} ({Y / m.max():.2f}x)  99.9% {p999:6.1f} ({Y / p999:.2f}x)  moves {np.linalg.norm(x.reshape(-1, 3), axis=1).max():.2f} mm | " + "  ".join(f"{m[e]:.0f}@{np.round(cen[e]).astype(int).tolist()}" for e in spots), flush=True)
+    print(f"  {case:11} peak {vm.max():6.1f} MPa ({Y / vm.max():.2f}x)  element {m.max():6.1f} ({Y / m.max():.2f}x)  99.9% {p999:6.1f} ({Y / p999:.2f}x)  r2.5 {near:6.1f} ({Y / near:.2f}x)  moves {np.linalg.norm(x.reshape(-1, 3), axis=1).max():.2f} mm | " + "  ".join(f"{m[e]:.0f}@{np.round(cen[e]).astype(int).tolist()}" for e in spots), flush=True)

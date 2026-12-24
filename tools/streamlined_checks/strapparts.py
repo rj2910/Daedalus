@@ -134,7 +134,11 @@ def main():
     held5 = held2                                         # as drawn (owner, 24 Dec): the side screws where SIDE_SCREWS puts them, into the bosses
     for xo, y, zz, dep in S.SIDE_SCREWS():
         for sy in (1, -1): held5 += C(2.75, dep + 7.0, (xo + 1.0 + (dep + 7.0) / 2, sy * y, zz), "x")
-    out["torso_screwed_drawn"] = (b + held5, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    out["torso_screwed_drawn_rod"] = (b + held5, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    held6 = held2                                         # as drawn, each side screw as its clamped joint: the panel bears on the boss's whole face
+    for xo, y, zz, dep in S.SIDE_SCREWS():                # (r 4.5) across the test's 2 mm gap, not a 5.5 mm rod fused through panel and boss,
+        for sy in (1, -1): held6 += C(4.5, 3.3, (xo + 3.65, sy * y, zz), "x")     # whose re-entrant corners make a peak that moves with the mesh
+    out["torso_screwed_drawn"] = (b + held6, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
     J = {}
     for k, (b, fx, ro, cs) in out.items():
         ss = sorted(b.solids(), key=lambda q: -q.volume); print(k, "solids", len(ss), [round(q.volume) for q in ss[:3]])

@@ -2567,7 +2567,7 @@
    "unknown"
   ],
   "source": "walker 0.90 m/s, time-stepped isolated bus",
-  "note": "housing and plate rise about 0.2 C (250 J/K, R2 final's estimate). With the pack taking charge the resistor gets 0.0 J. The Arcol HS100's 1 s overload rating is not read (owner's requirement 1170 J). S3a has no fall trace yet"
+  "note": "housing and plate rise about 0.2 C (264 J/K, R2 final's estimate). With the pack taking charge the resistor gets 0.0 J. The Arcol HS100's 1 s overload rating is not read (owner's requirement 1170 J). S3a has no fall trace yet"
  },
  {
   "group": "5 Regen",
@@ -2589,9 +2589,9 @@
  {
   "group": "5 Regen",
   "item": "Brake resistor housing after five stops 30 s apart: rise over the 40 C air (K) vs 60 K to its 100 C",
-  "value": 8.562,
+  "value": 8.152,
   "limit": 60.0,
-  "margin": 7.008,
+  "margin": 7.36,
   "target": 2.0,
   "status": "pass",
   "confidence": "low",
@@ -2600,7 +2600,7 @@
    "repo"
   ],
   "source": "one-node heat model with R2 final's plate estimate (250 J/K, 2.27 K/W housing to air)",
-  "note": "475 J in 1 s each time; peak 48.6 C. Margin on the rise above the air: a pass needs the rise within 30 K (peak 70 C). The build sized the plate on a stricter reading (the rise doubled within 30 K). To measure on the bench (B5)"
+  "note": "475 J in 1 s each time; peak 48.2 C. Margin on the rise above the air: a pass needs the rise within 30 K (peak 70 C). The build sized the plate on a stricter reading (the rise doubled within 30 K). To measure on the bench (B5)"
  },
  {
   "group": "5 Regen",

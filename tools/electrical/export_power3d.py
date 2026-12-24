@@ -150,7 +150,18 @@ def bin_motors(tr, net, case, s0, s1):
             rec["i"].append(rd(np.mean(fi[ok]), 2) if len(ok) else None)
             rec["ip"].append(rd(np.max(np.abs(fi[ok])), 2) if len(ok) else None)
         feeds[f.name] = rec
-    return dict(motor_t=[rd(t[j] - t[s0], 3) for j in starts], motors=motors, feeds=feeds)
+    supplies = {}
+    for sp in R.supplies(net["feeds"]):                    # leg-board supply pairs: the summed current of the feeds behind them
+        si = net["i_supply"][sp.name]
+        rec = dict(i=[], ip=[], v=[])
+        for j in starts:
+            sl = np.arange(j, j + b)
+            ok = sl[~net["collapse"][sl]]
+            rec["i"].append(rd(np.mean(si[ok]), 2) if len(ok) else None)
+            rec["ip"].append(rd(np.max(np.abs(si[ok])), 2) if len(ok) else None)
+            rec["v"].append(rd(np.min(net["v_leg"][sp.name][ok]), 2) if len(ok) else None)
+        supplies[sp.name] = rec
+    return dict(motor_t=[rd(t[j] - t[s0], 3) for j in starts], motors=motors, feeds=feeds, supplies=supplies)
 
 
 def window(t, centre_s, length=WINDOW_S):
@@ -252,7 +263,7 @@ def scen_switch_on():
                 note=f"Bus = {v:.1f} V x (1 - e^(-t/{pc['tau_ms']:.0f} ms)); pre-charge current = (battery - bus) / {r:.0f} Ohm. "
                      f"The 20 motors' own input capacitance is unknown (bench B5), so the real charge is slower. "
                      "Current shown is the pre-charge path only; the computer and the coil supply (battery side) are not included.",
-                pack=pack, motor_t=[], motors={}, feeds={},
+                pack=pack, motor_t=[], motors={}, feeds={}, supplies={},
                 relay=[dict(t=0.0, state="precharge"), dict(t=rd(t_close, 3), state="closed")],
                 events=[dict(t=rd(t_bel, 3), label=f"12 V brick starts (bus {bel_on:.0f} V)", detail=src(PR.SERVO_12V["uvlo"])),
                         dict(t=rd(pc["t95_ms"] / 1000, 3), label="Bus at 95 %", detail=f"{pc['t95_ms']:.0f} ms: " + src(PR.PRECHARGE["close_frac"])),
@@ -331,7 +342,9 @@ def static(traces_any):
         m = PR.MOTORS[mid]
         motors[n] = dict(model=m.model, rated_a=m.rated_a, peak_a=m.peak_a, rated_nm=m.rated_nm, peak_nm=m.peak_nm,
                          no_load_rad_s_48v=rd(m.no_load_rpm * M.RPM * 48.0 / m.v_rated, 2), sheet=m.sheet)
-    feeds = [dict(name=f.name, motors=f.motors, fuse_a=f.fuse_a, wire=f.wire) for f in R.feeds()]
+    fs = R.feeds()
+    feeds = [dict(name=f.name, motors=f.motors, fuse_a=f.fuse_a, wire=f.wire, supply=f.supply.name if f.supply else None) for f in fs]
+    supplies = [dict(name=sp.name, feeds=[f.name for f in sp.feeds], fuse_a=sp.fuse_a, wire=sp.wire, length_m=rd(sp.trunk_m, 3)) for sp in R.supplies(fs)]
     limits = dict(
         floor_v=dict(v=PR.v(PR.V_WALK_FLOOR), label="42 V walking floor (cold or aged)", source=src(PR.V_WALK_FLOOR)),
         charge_v=dict(v=PR.v(PR.V_CHARGE_LIMIT), label="48.0 V charge limit", source=src(PR.V_CHARGE_LIMIT)),
@@ -347,7 +360,7 @@ def static(traces_any):
                  usb_w=dict(v=PR.v(PR.USB_W), source=src(PR.USB_W)),
                  coil_w=dict(v=PR.v(PR.RELAY["coil"])[3], source="TE LEV100 coil (params.py RELAY coil)"),
                  converter_eff=dict(v=PR.v(PR.CONVERTER_EFF), source=src(PR.CONVERTER_EFF)))
-    return motors, feeds, limits, loads
+    return motors, feeds, supplies, limits, loads
 
 
 def findings_export(motor_names, feed_names):
@@ -381,14 +394,14 @@ def build(s3a_dir: Path | None):
     files["switch_on"] = scen_switch_on()
     files["fall_accepting"] = scen_fall(False)
     files["fall_refusing"] = scen_fall(True)
-    motors, feeds, limits, loads = static(None)
+    motors, feeds, supplies, limits, loads = static(None)
     fnd, counts = findings_export(set(motors), {f["name"] for f in feeds})
     order = ["walk_s3a_1.0", "walk_s3a_1.5", "switch_on", "fall_accepting", "fall_refusing", "stop", "low_cold", "low_aged", "floor_cold"]
     index = dict(
         generated_by="tools/electrical/export_power3d.py (from run_all.py, details*.json, findings.json, params.py)",
         label="Simulation, not measured",
         b3_note="The cold and aged cell resistances (2.5x and 1.5x the P50B sheet's 12.8 mOhm) are assumptions until bench test B3.",
-        pack_dt=PACK_DT, motor_dt=MOTOR_DT, counts=counts, limits=limits, loads=loads, motors=motors, feeds=feeds,
+        pack_dt=PACK_DT, motor_dt=MOTOR_DT, counts=counts, limits=limits, loads=loads, motors=motors, feeds=feeds, supplies=supplies,
         scenarios=[dict(id=k, file=f"scen_{k}.json") for k in order],
     )
     return index, files, fnd

@@ -26,6 +26,9 @@ Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403)
   bel-uiq48t20120.pdf  the owner's own copy (saved 23 Dec into build round 2's vendor/ as ds_BPS_uiq48t20120_series-2309000.pdf),
                        copied here: 2,098,470 bytes, sha256 65624fb3e4fd6198abdd18cb5cf82a4c10f2d46f7f26548504107fabac67185e.
                        Bel Power Solutions UIQ48T20120, BCD.00351_AC (2017), 18 pages. Every page is stamped "END OF LIFE".
+  arcol-hs-series-rs-A700000015436906.pdf   RS-hosted copy, with the owner's yes (23 Dec), saved by the coordinator:
+                       221,207 bytes, sha256 c25daa33c2265451134e6b1a5458e7e0cb986aef195f0d0c90f7d71e0089899c, 2 pages.
+                       Ohmite / Arcol HS(M) Series aluminium housed resistors, rev 4/24-1.
 
 Build round 2 (Daedalus PR #51, branch claude/build-round-2, commit 472990a, not merged when read on 23 Dec 2026):
 handoff/streamlined/POWER_BOARD.md (brake resistor, pre-charge sequencer, converters) and HANDOFF.md "Battery and power rules".
@@ -273,13 +276,17 @@ PRECHARGE = dict(   # R2 POWER_BOARD.md, Pre-charge sequencing
 # Brake resistor and its switch on the motor side of the relay (R2 POWER_BOARD.md, Brake resistor and switch). Owner's decision.
 BRAKE = dict(
     model=P("Arcol HS100 1R J", "-", "repo", "R2 final POWER_BOARD.md: 1.0 Ohm, 100 W on Arcol's heatsink, aluminium-housed wirewound, on a 170 x 120 x 3 mm plate "
-            "(owner, 23 Dec, option A). Arcol's own sheet is not read (the RS copy is with the owner)"),
+            "(owner, 23 Dec, option A). Ohmite/Arcol HS(M) sheet rev 4/24-1: HS100 100 W on its standard heatsink (995 cm2, 3 mm aluminium) at 25 C, "
+            "30 W with no heatsink, about 115 g, typical surface rise 1.0 C/W on the standard heatsink, derating to zero at 200 C (hot spot max 200 C), "
+            "body 65.2 mm, overall 93.2 x 47.5 x 24.1 mm max, holes 35.0 x 37.0 mm (+-0.3), limiting element voltage 1900 V. Our plate is about 204 cm2, "
+            "about a fifth of the standard heatsink, so the 100 W is not used: the continuous rating comes from the plate (rth_k_w)"),
     r_ohm=P(1.0, "Ohm", "repo", "R2 final POWER_BOARD.md: 1.0 Ohm, Arcol HS100 1R J"),
     wire=P((14, 0.058), "AWG, m each way", "repo", "humanoidCables.json kind 'brake': 2 x 14 AWG silicone, route 58 mm (pads to terminals through the panel hole)"),
     fet_mohm=P(3.0, "mOhm", "repo", "R2 POWER_BOARD.md: 100 V N-MOSFET, 3 mOhm or less, 100 A or more"),
     on_v=P(52.0, "V", "repo", "R2 POWER_BOARD.md: comparator on at 52.0 V"),
     off_v=P(51.0, "V", "repo", "R2 POWER_BOARD.md: off at 51.0 V; powered from the motor bus, so it works with the relay open"),
-    event_j=P(None, "J", "unknown", "Arcol HS100's 1 s overload rating: in Arcol's datasheet only, not read (owner's decision pending on the RS-hosted copy). "
+    event_j=P(None, "J", "unknown", "HS100 1 s pulse or overload rating: the Ohmite/Arcol HS(M) sheet (rev 4/24-1) gives none, only that the parts are "
+              "'wound to maximise high pulse capability'. A question for Ohmite/Arcol, or a bench pulse test. "
               "The owner's requirement is at least 1,170 J in a 1 s pulse (2x the 585 J stop bound)"),
     event_j_required=P(1170.0, "J", "repo", "R2 final POWER_BOARD.md: owner's requirement, at least 1,170 J in a 1 s pulse"),
     event_gap_s=P(30.0, "s", "repo", "R2 POWER_BOARD.md: at most one event every 30 s"),
@@ -289,8 +296,9 @@ BRAKE = dict(
     cont_w_required=P(40.0, "W", "repo", "R2 final POWER_BOARD.md: owner's requirement, at least 40 W continuous with the housing at 100 C. "
                       "Build's estimate on the drawn plate: about 26 W (40 W would take the housing to about 130 C); which rule governs is for the owner"),
     housing_max_c=P(100.0, "C", "repo", "R2 POWER_BOARD.md: housing 100 C at most (finger guard)"),
-    heat_cap_j_k=P(250.0, "J/K", "assumption", "R2 final POWER_BOARD.md heat estimate: 250 J/K housing and plate (0.17 kg plate, 0.10 kg housing, both "
-                   "estimates). Housing and plate taken as one node: the winding runs hotter during a pulse (Arcol's overload rating covers that)"),
+    heat_cap_j_k=P(264.0, "J/K", "assumption", "R2 final POWER_BOARD.md heat estimate, 250 J/K (plate 0.17 kg, 160 J/K; housing 0.10 kg, 90 J/K), with the "
+                   "housing at the sheet's 115 g instead of 100 g (104 J/K at 900 J/kg K): 264 J/K. Housing and plate taken as one node: the winding "
+                   "runs hotter during a pulse, which is what the missing pulse rating would cover"),
 )
 COIL_SUPPLY = P(("Mean Well DDR-15L-12", 18.0, 75.0, 1.25), "model, V in min, V in max, A out", "sheet",
                 "Mean Well DDR-15 spec 2026-03-31 p.3, DDR-15L-12: input 18-75 V DC, 12 V 1.25 A")

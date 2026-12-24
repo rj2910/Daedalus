@@ -1109,12 +1109,12 @@
   "peak_regen_w": 1239.7598646040738,
   "fall_j": 40.125526034138,
   "stop_bound_j": 475.0,
-  "fall_housing_rise_c": 0.160502104136552,
-  "five_stops_peak_c": 48.56201385548247,
+  "fall_housing_rise_c": 0.1519906289171894,
+  "five_stops_peak_c": 48.15164412201387,
   "walk_refusing_avg_w": 0.0,
   "cont_w_at_100c": 26.47058823529412,
   "stops_avg_w": 15.833333333333334,
-  "five_stops_rise_k": 8.56201385548247
+  "five_stops_rise_k": 8.15164412201387
  },
  "converters": {
   "0.50/low_fresh_hot": {

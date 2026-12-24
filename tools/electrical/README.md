@@ -183,7 +183,9 @@ the new fails come from two new things: the 42 V floor cases and the Bel's 33 V 
 
 Read from `handoff/streamlined/POWER_BOARD.md` and `portal/src/data/humanoidCables.json` on main, cited "R2 final" in `params.py`:
 - **Brake resistor:** 1.0 Ohm Arcol HS100 1R J on a 170 x 120 x 3 mm aluminium plate, plus the 2 x 14 AWG pair (58 mm). Heat:
-  the build's estimate, 250 J/K and 2.27 K/W housing to air (15 W gives 34 K). Its 1 s pulse rating is in Arcol's sheet, not read.
+  the build's estimate, 2.27 K/W housing to air (15 W gives 34 K), and 264 J/K (the build's 250 J/K with the housing at the
+  sheet's 115 g). The Ohmite/Arcol sheet's 100 W is on a 995 cm2 heatsink; our plate is about 204 cm2, so it is not used. The
+  sheet gives no 1 s pulse rating.
 - **12 V:** Bel UIQ48T20120, read from the vendored sheet: 18-75 V, turn-off at most 16.1 V, turn-on at most 17.8 V, 80 V
   continuous, 20 A, current limit 22-28 A then hiccup every 500 ms, turn-on 100-130 ms, 92.5 %. **Every page of the sheet is
   stamped "END OF LIFE".** Hold-up is not on the sheet (taken as 0).
@@ -195,9 +197,9 @@ Read from `handoff/streamlined/POWER_BOARD.md` and `portal/src/data/humanoidCabl
   pair in front of its feeds (`model.Supply`): every leg motor's voltage includes the pair's drop.
 
 How the brake rows changed:
-- The pulse-energy rows are **unknown** until Arcol's 1 s overload rating is read. The owner's requirement is 1,170 J.
+- The pulse-energy rows stay **unknown**: the Ohmite/Arcol sheet gives no 1 s pulse rating. The owner's requirement is 1,170 J.
 - The housing row's margin is now on the rise over the 40 C air (limit 60 K to the 100 C housing), as the owner's option A was
-  decided. Five stops give 8.6 K: pass.
+  decided. Five stops give 8.2 K: pass.
 - New: average power for a stop every 30 s without end (15.8 W against the plate's 26.5 W, marginal), and the plate's 26.5 W at
   a 100 C housing against the owner's 40 W requirement (fail, as POWER_BOARD.md says; which rule governs is the owner's call).
 
@@ -234,6 +236,8 @@ New rows on the leg board:
 - S3a: RMS 3.4-6.6 A, worst 1 s 4.7-9.9 A, peaks to 48 A: heating **pass**; fuse **unknown**.
 - A fault on a leg feed must clear on its 15-25 A fuse before the 30 A supply fuse: the same fuse family at a 1.2 rating
   ratio, **unknown** without the 997 I2t.
+- The Power in 3D export now carries the pairs: `index.json` `supplies` (name, feeds, fuse, wire, length) and each feed's
+  `supply`; every scenario's `supplies.<name>` has the pair's mean and peak current and the lowest leg-board voltage per 20 ms bin.
 - The knee speed rows now take 2.3 V of drop instead of 0.9 V (the supply pair is in front of the knee feeds). They were
   already fails.
 
@@ -266,7 +270,7 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
    fault (option 1): the brick limits at 22-28 A and hiccups. Eased, 16.0 A against 20 A (marginal). Fingers blocked 14.4 A
    against the D24V150F6's 15 A (marginal), eased 4.3 A (pass).
 5. **Brake plate against the owner's 40 W continuous requirement:** 26.5 W at a 100 C housing (build's estimate). The five-stop
-   rule passes (8.6 K rise). Which rule governs is the owner's call.
+   rule passes (8.2 K rise). Which rule governs is the owner's call.
 6. **Walker only (stress case, not S3a):** pack peaks 69-98 A and wide collapse at 40 V; hip pitch RMS 1.5x rated. S3a's own
    traces clear both.
 
@@ -308,7 +312,7 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
     give up sooner when the motor side is not rising.
 - The motors' input capacitance. The 2 s timeout allows up to 14.2 mF in all.
 - The Bel UIQ's hold-up (not on its sheet), and the RSDW40G-12's sheet (not read).
-- The Arcol HS100's 1 s overload rating (the RS copy is with the owner).
+- The HS100's 1 s pulse rating: not on the Ohmite/Arcol sheet (ask the maker, or test it on the bench).
 - Leg-board supply fuses (30 A) and their selectivity against the leg feed fuses: the 997 curve.
 - P50B pulse rating and resistance when aged or cold: the sheet gives neither.
 - The 5264 servo plug's current.
@@ -338,7 +342,7 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 | Driver standby draw | 3 W each | B1 |
 | RH-25 gear efficiency | 0.70 | B2 (`gear_eff`) |
 | Converter efficiency (computer converter, coil supply) | 0.90 | converter sheets (the Bel's 92.5 % is from its sheet) |
-| Brake resistor and plate heat capacity, housing to air | 250 J/K, 2.27 K/W (build's estimate for the 170 x 120 mm plate) | Arcol sheet; bench housing temperature (B5) |
+| Brake resistor and plate heat capacity, housing to air | 264 J/K, 2.27 K/W (build's estimate for the 170 x 120 mm plate; housing 115 g from the sheet) | bench housing temperature (B5) |
 | Torso air for the brake resistor housing | 40 C | bench |
 | Bel UIQ hold-up, RSDW40G-12 hold-up and UVLO | 0 ms; 18 V | bench (not on the Bel sheet; Mean Well sheet not read) |
 | USB load | 10 W | bench |
@@ -422,6 +426,12 @@ Both makers' own sites refused the other two (HTTP 403). With the owner's yes, t
 - **Littelfuse 997 MINI 58V**, from Arrow: the server did not answer (an HTTP/2 stream error, then a 30 s timeout on the HEAD
   request). Stopped there, as asked. The branch-fuse curves, I2t, and the order between the branch and main fuses at 96 A
   stay unknown.
+- **Bel UIQ48T20120** (the owner's copy, 2,098,470 bytes; `vendor/datasheets/bel-uiq48t20120.pdf`): BCD.00351_AC. Every page
+  is stamped "END OF LIFE".
+- **Ohmite/Arcol HS(M) series**, RS-hosted copy (221,207 bytes; `vendor/datasheets/arcol-hs-series-rs-A700000015436906.pdf`),
+  rev 4/24-1. HS100: 100 W on a 995 cm2 standard heatsink, 30 W with none, about 115 g, 1.0 C/W surface rise on the standard
+  heatsink, derating to zero at 200 C. **No 1 s pulse or overload rating** ("wound to maximise high pulse capability" only): a
+  question for Ohmite/Arcol or a bench pulse test.
 
 The jax/brax packages for S3a's traces were approved and used (23 Dec).
 

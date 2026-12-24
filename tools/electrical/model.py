@@ -106,9 +106,14 @@ class Feed:
         self.branch_m = row["branch_mm"] / 1000
         self.motors = [s.strip() for s in row["to"].split("+")]
         self.ids = {n: motor_ids[n] for n in self.motors}
+        self.supply = None                                   # a Supply when the feed starts on the leg board
 
     def r_trunk(self, temp_c):
         return wire_r(self.awg, 2 * self.trunk_m, temp_c)
+
+    def r_upstream(self, temp_c):
+        """the supply pair's loop resistance in front of this feed (0 on the central board)"""
+        return self.supply.r_loop(temp_c) if self.supply is not None else 0.0
 
     def r_branch(self, motor, temp_c):
         r = wire_r(self.awg, 2 * self.branch_m, temp_c) if len(self.motors) > 1 else 0.0
@@ -116,6 +121,24 @@ class Feed:
         if lead:
             r += wire_r(lead[1], 2 * lead[0], temp_c)
         return r
+
+
+class Supply:
+    """A fused supply pair from the central board to the leg board (humanoidCables.json kind "supply"): route + slack, out and
+    back, shared by the leg-board feeds behind it."""
+
+    def __init__(self, row: dict):
+        self.name, self.fuse_a, self.wire = row["feed"], float(row["fuse_a"]), row["wire"]
+        self.awg = awg_of(row["wire"])
+        self.trunk_m = (row["route_mm"] + row["slack_mm"]) / 1000
+        self.feeds: list = []
+
+    @property
+    def motors(self):
+        return [m for f in self.feeds for m in f.motors]
+
+    def r_loop(self, temp_c):
+        return wire_r(self.awg, 2 * self.trunk_m, temp_c)
 
 
 # ----------------------------------------------------------------------------------------------------------------- network
@@ -162,11 +185,25 @@ def solve_network(p_motor: dict, feeds: list, ocv: float, r_pack: float, wire_c:
     shorter than a 2 ms step, so it is taken as a clamp at v_on: the resistor's average current is whatever holds the board
     there, up to v_on / r. Above that the board rises with the resistor fully on."""
     n = len(p_aux)
+    direct = [f for f in feeds if getattr(f, "supply", None) is None]
+    supplies = list({id(f.supply): f.supply for f in feeds if getattr(f, "supply", None) is not None}.values())
+
+    def supply_current(sp, vb):
+        """leg-board supply pair: fixed point on its current; returns (current, leg-board voltage, its feeds' results)"""
+        r_s, i_s = sp.r_loop(wire_c), np.zeros_like(vb)
+        for _k in range(30):
+            v_l = vb - i_s * r_s
+            i_s = 0.5 * i_s + 0.5 * sum(_feed_currents(f, v_l, p_motor, wire_c)[0] for f in sp.feeds)
+        v_l = vb - i_s * r_s
+        res = [_feed_currents(f, v_l, p_motor, wire_c) for f in sp.feeds]
+        return sum(r[0] for r in res), v_l, res
 
     def total(vb, with_brake=True):
         i = p_aux / np.maximum(vb, 1e-3)
-        for f in feeds:
+        for f in direct:
             i = i + _feed_currents(f, vb, p_motor, wire_c)[0]
+        for sp in supplies:
+            i = i + supply_current(sp, vb)[0]
         if brake is not None and with_brake:
             i = i + np.where(vb > brake[0], vb / brake[1], 0.0)
         return i
@@ -179,15 +216,21 @@ def solve_network(p_motor: dict, feeds: list, ocv: float, r_pack: float, wire_c:
         pos = g(mid) > 0
         lo, hi = np.where(pos, mid, lo), np.where(pos, hi, mid)
     vb = np.where(collapse, 0.5 * ocv, 0.5 * (lo + hi))
-    out = {"i_motor": {}, "v_motor": {}, "i_feed": {}}
+    out = {"i_motor": {}, "v_motor": {}, "i_feed": {}, "i_supply": {}, "v_leg": {}}
     i_pack = p_aux / vb
-    for f in feeds:
-        i_tr, cur, vm, bad = _feed_currents(f, vb, p_motor, wire_c)
+    done = [(f, _feed_currents(f, vb, p_motor, wire_c)) for f in direct]
+    for sp in supplies:
+        i_s, v_l, res = supply_current(sp, vb)
+        out["i_supply"][sp.name], out["v_leg"][sp.name] = i_s, v_l
+        i_pack = i_pack + i_s
+        done += list(zip(sp.feeds, res))
+    for f, (i_tr, cur, vm, bad) in done:
         collapse |= bad
         out["i_feed"][f.name] = i_tr
         out["i_motor"].update(cur)
         out["v_motor"].update(vm)
-        i_pack = i_pack + i_tr
+        if getattr(f, "supply", None) is None:
+            i_pack = i_pack + i_tr
     i_brake = np.zeros(n)
     if brake is not None:
         on = vb >= brake[0] - 1e-6

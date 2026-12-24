@@ -198,7 +198,7 @@ def scen_low(traces, tag, cn, sid, label):
     dip = R.bel_dip(net["v_board"][s0:s1], seg, float(np.diff(tr["t"]).mean()))
     return dict(id=sid, label=label, kind="low", source=tr["source"], case=case_info(cn), t0_s=rd(tr["t"][s0], 3),
                 note=f"4 s of the 17 s run, centred on {why} (t = {centre:.2f} s). Collapsed steps: {100 * seg.mean():.2f} % of this window, "
-                     f"{100 * net['collapse'].mean():.2f} % of the run. Longest stretch under the 12 V brick's 33 V stop in this window: {dip * 1000:.0f} ms.",
+                     f"{100 * net['collapse'].mean():.2f} % of the run. Longest stretch under the 12 V brick's {PR.v(PR.SERVO_12V['uvlo'])[1]:.1f} V turn-off in this window: {dip * 1000:.0f} ms.",
                 pack=bin_pack(tr["t"], net, s0, s1, (R.CASES[cn])["ocv"]), **bin_motors(tr, net, R.CASES[cn], s0, s1),
                 relay=[dict(t=0.0, state="closed")], events=[])
 
@@ -297,7 +297,7 @@ PART_RULES = [   # (part key, regex on item) in order; first match wins. Motor a
     ("coil_supply", r"coil supply|DDR-15"),
     ("converter_6v", r"6 V finger|Pololu"),
     ("converter_12v", r"12 V converter|Bel\b|STS3250|12 V servo|servo daisy"),
-    ("computer", r"19 V computer"),
+    ("computer", r"19 V computer|[Cc]omputer converter"),
     ("brake_resistor", r"[Bb]rake resistor"),
     ("main_fuse", r"[Mm]ain fuse|MIDA|Short right after the main fuse"),
     ("contactor", r"^(Main relay|Relay|Order of events|After the relay opens|Bleed resistor)"),
@@ -337,7 +337,7 @@ def static(traces_any):
         charge_v=dict(v=PR.v(PR.V_CHARGE_LIMIT), label="48.0 V charge limit", source=src(PR.V_CHARGE_LIMIT)),
         motor_max_v=dict(v=PR.v(PR.MOTOR_V_MAX), label="55 V motor limit", source=src(PR.MOTOR_V_MAX)),
         motor_min_v=dict(v=PR.v(PR.MOTOR_V_MIN), label="20 V motor minimum", source=src(PR.MOTOR_V_MIN)),
-        bel_off_v=dict(v=PR.v(PR.SERVO_12V["uvlo"])[1], label="33 V: 12 V brick stops", source=src(PR.SERVO_12V["uvlo"])),
+        bel_off_v=dict(v=PR.v(PR.SERVO_12V["uvlo"])[1], label=f"{PR.v(PR.SERVO_12V['uvlo'])[1]:.1f} V: 12 V brick stops", source=src(PR.SERVO_12V["uvlo"])),
         brake_on_v=dict(v=PR.v(PR.BRAKE["on_v"]), label="52 V brake on", source=src(PR.BRAKE["on_v"])),
         low_v=dict(v=PR.v(PR.V_LOW), label="40 V low charge", source=src(PR.V_LOW)),
         main_fuse_a=dict(v=PR.v(PR.MAIN_FUSE_A), label="50 A main fuse", source=src(PR.MAIN_FUSE_A)),

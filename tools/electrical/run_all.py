@@ -151,12 +151,27 @@ def feeds():
     ids = {leg["motor_joint"]: leg["actuator"] for tr in SPEC["transmissions"] for leg in tr["legs"]}
     ids.update({j["name"]: j["actuator"] for j in SPEC["joints"] if j.get("actuator")})
     rows = [r for r in CABLES["cables"] if r["kind"] == "power"] + list(PR.v(PR.EXTRA_FEEDS))
-    return [M.Feed(r, ids) for r in rows]
+    fs = [M.Feed(r, ids) for r in rows]
+    sup = {r["feed"]: M.Supply(r) for r in CABLES["cables"] if r["kind"] == "supply"}
+    for f, r in zip(fs, rows):
+        if r.get("board") != "leg":
+            continue
+        name = next((k for k, keys in PR.v(PR.LEG_SUPPLY).items() if any(x in f.name for x in keys)), None)
+        if name is None or name not in sup:
+            sys.exit(f"leg-board feed {f.name}: no supply pair for it (params.LEG_SUPPLY, humanoidCables.json kind 'supply')")
+        f.supply = sup[name]
+        sup[name].feeds.append(f)
+    return fs
+
+
+def supplies(fs):
+    return list({id(f.supply): f.supply for f in fs if f.supply is not None}.values())
 
 
 def brake():
     """(on voltage, resistor + switch ohms) of R2's brake resistor, for solve_network"""
-    return (PR.v(PR.BRAKE["on_v"]), PR.v(PR.BRAKE["r_ohm"]) + PR.v(PR.BRAKE["fet_mohm"]) / 1000)
+    awg, m = PR.v(PR.BRAKE["wire"])
+    return (PR.v(PR.BRAKE["on_v"]), PR.v(PR.BRAKE["r_ohm"]) + PR.v(PR.BRAKE["fet_mohm"]) / 1000 + M.wire_r(awg, 2 * m, 20.0))
 
 
 def isolated_bus(p_net, dt, v0, r_ohm=None, trace=False):
@@ -197,11 +212,11 @@ def isolated_bus(p_net, dt, v0, r_ohm=None, trace=False):
 
 
 def housing_peak_c(e_j, dur_s, gap_s, n):
-    """Brake resistor housing: first-order heat model (heat capacity assumed; thermal resistance from R2's own 15 W continuous
-    for a 100 C housing in the torso's 40 C air), n events of e_j over dur_s each, gap_s apart. Returns the peak temperature."""
+    """Brake resistor housing on its plate: one node (R2 final's estimate: 250 J/K, 2.27 K/W to the torso's 40 C air),
+    n events of e_j over dur_s each, gap_s apart. Returns the peak temperature."""
     B = PR.BRAKE
     amb = PR.v(PR.AMBIENT_C)
-    rth = (PR.v(B["housing_max_c"]) - amb) / PR.v(B["cont_w"])
+    rth = PR.v(B["rth_k_w"])
     cth = PR.v(B["heat_cap_j_k"])
     h, t, temp, peak = 0.05, 0.0, amb, amb
     while t < n * gap_s:
@@ -213,23 +228,50 @@ def housing_peak_c(e_j, dur_s, gap_s, n):
 
 
 def bel_dip(v_board, collapse, dt):
-    """longest stretch (s) with the motor side under the Bel brick's 33 V stop, collapsed steps counted as under it"""
+    """longest stretch (s) with the motor side under the 12 V brick's turn-off (sheet maximum), collapsed steps counted as under it"""
     off = PR.v(PR.SERVO_12V["uvlo"])[1]
     return _longest_run(np.asarray(collapse) | (np.nan_to_num(v_board, nan=0.0) < off)) * dt
 
 
+def _collapse_only(v_min, thr):
+    """note text when a dip comes only from the model's collapse steps (no stable solution), not from a solved low voltage"""
+    if v_min > thr:
+        return (f"All of it is collapse steps: the lowest solved bus is {v_min:.1f} V. A collapse step means the pack cannot deliver what the motors ask "
+                "(see the collapse rows), so the bus would fall there. ")
+    return ""
+
+
+def comp_dip(v_board, collapse, dt):
+    """longest stretch (s) with the bus under the computer converter's 18 V input minimum (its UVLO is not read)"""
+    off = PR.v(PR.COMPUTER_CONVERTER["v_in"])[0]
+    return _longest_run(np.asarray(collapse) | (np.nan_to_num(v_board, nan=0.0) < off)) * dt
+
+
+def comp_row(dip_s, v_min, item, group, source, inputs, extra=""):
+    """Mean Well RSDW40G-12 (computer, always on): sheet not read; any dip under its 18 V input minimum is taken to stop it."""
+    lo = PR.v(PR.COMPUTER_CONVERTER["v_in"])[0]
+    if dip_s <= 0:
+        return verdict(v_min, lo, inputs + ["repo"], kind="min", item=item, group=group, source=source,
+                       note=f"lowest {v_min:.1f} V against the RSDW40G-12's {lo:.0f} V input minimum (distributor figure; UVLO and hold-up not read). {extra}")
+    FINDINGS.append(dict(group=group, item=item + f" (value = longest dip ms under {lo:.0f} V)", value=_r(dip_s * 1000), limit=0.0, margin=0.0, target=2.0, status="fail",
+                         confidence="low", inputs=sorted(set(inputs + ["repo", "unknown"])), source=source,
+                         note=f"the bus is under {lo:.0f} V (or collapsed) for up to {dip_s*1000:.0f} ms; the RSDW40G-12's hold-up is not read (taken as 0): the computer "
+                              f"would reset. {_collapse_only(v_min, lo)}{extra}"))
+    return FINDINGS[-1]
+
+
 def bel_row(dip_s, v_min, item, group, source, inputs, extra=""):
-    """Bel SQE48T20120 (12 V for the wrist and neck servos and the 6 V fingers): stops below about 33 V, starts at about 35 V.
-    Its hold-up is not quoted: any dip under 33 V is taken to stop the 12 V line."""
+    """Bel UIQ48T20120 (12 V for the wrist and neck servos and the 6 V fingers): turn-off at most 16.1 V, turn-on at most 17.8 V
+    (sheet). Its hold-up is not on the sheet: any dip under the turn-off is taken to stop the 12 V line."""
     on, off = PR.v(PR.SERVO_12V["uvlo"])
     if dip_s <= 0:
         return verdict(v_min, off, inputs + ["repo"], kind="min", item=item, group=group, source=source,
-                       note=f"lowest {v_min:.1f} V against the Bel's {off:.0f} V stop (R2: starts at about {on:.0f} V). {extra}")
-    FINDINGS.append(dict(group=group, item=item + " (value = longest dip ms under 33 V)", value=_r(dip_s * 1000), limit=0.0, margin=0.0, target=2.0, status="fail",
+                       note=f"lowest {v_min:.1f} V against the Bel's {off:.1f} V turn-off (sheet maximum; on again at {on:.1f} V). {extra}")
+    FINDINGS.append(dict(group=group, item=item + f" (value = longest dip ms under {off:.1f} V)", value=_r(dip_s * 1000), limit=0.0, margin=0.0, target=2.0, status="fail",
                          confidence="low", inputs=inputs + ["repo", "unknown"], source=source,
-                         note=f"the motor side is under {off:.0f} V (or collapsed) for up to {dip_s*1000:.0f} ms; the Bel's hold-up is not quoted (taken as 0). "
-                              f"The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over {on:.0f} V and the brick restarts "
-                              f"(restart time not quoted). {extra}"))
+                         note=f"the motor side is under {off:.1f} V (or collapsed) for up to {dip_s*1000:.0f} ms; the Bel's hold-up is not on its sheet (taken as 0). "
+                              f"The 12 V line stops: wrist and neck servos and the 6 V fingers go limp until the bus is back over {on:.1f} V and the brick restarts "
+                              f"({PR.v(PR.SERVO_12V['restart_ms'])[1]:.0f} ms at most, sheet), then theseus re-homes them (R2 final). {_collapse_only(v_min, off)}{extra}"))
     return FINDINGS[-1]
 
 
@@ -471,14 +513,40 @@ def check_wires(runs):
         st = verdict(r["i_rms"], r["fuse_a"], ["repo", "unknown"], item=f"Feed {name}: RMS current vs {r['fuse_a']:.0f} A fuse", group="3 Fuses", source=src,
                      note=f"peak {r['i_peak']:.1f} A; over the rating for at most {r['time_over_rating_s']*1000:.0f} ms at a time; worst 100 ms I2t {r['i2t_100ms']:.0f} A2s. "
                      "Trip verdict needs the Littelfuse 997 curve (not in the repo)")
-    # Fault coordination: bolted fault at the motor end of each feed.
+    # Leg-board supply pairs (R2 final): each carries its leg's feeds across the waist drum.
+    sup_out = {}
+    for sp in supplies(hot["feeds"]):
+        i = np.nan_to_num(hot["i_supply"][sp.name][ok])
+        i_rms, i_pk = rms(i), float(np.abs(i).max())
+        dT = i_rms ** 2 * M.wire_r(sp.awg, 1.0, 100.0) / (h * math.pi * od[sp.awg] / 1000)
+        win = max(1, int(round(0.1 / dt)))
+        sup_out[sp.name] = dict(wire=sp.wire, fuse_a=sp.fuse_a, trunk_m=sp.trunk_m, feeds=[f.name for f in sp.feeds], i_rms=i_rms, i_peak=i_pk,
+                                i_rms_1s=window_rms(i, dt, 1.0), drop_peak_v=float(np.nanmax((hot["v_board"] - hot["v_leg"][sp.name])[ok])), dT_steady=dT,
+                                time_over_rating_s=_longest_run(np.abs(i) > sp.fuse_a) * dt, i2t_100ms=float(np.convolve(i ** 2, np.ones(win), "valid").max() * dt),
+                                r_loop_100c=sp.r_loop(100))
+    DETAILS["leg_supply_walker_0.67_low_fresh_hot"] = sup_out
+    for name, r in sup_out.items():
+        verdict(math.sqrt(r["dT_steady"]), math.sqrt(allow), heat_in, item=f"Leg-board supply {name} ({r['wire']}, {r['trunk_m']:.2f} m with the drum loop): steady heating, current margin",
+                group="3 Wires", source=src, note=f"RMS {r['i_rms']:.1f} A -> {r['dT_steady']:.1f} C rise vs {allow:.0f} C allowed. Feeds behind it: {', '.join(r['feeds'])}. "
+                f"Wound in the drum the pair cools less than the free-air figure used here")
+        verdict(r["drop_peak_v"], 2.0, ["physics", "repo", "approximate"], item=f"Leg-board supply {name}: peak voltage drop central board -> leg board (V) vs 2 V",
+                group="3 Wires", source=src, note=f"{r['drop_peak_v']:.2f} V at {r['i_peak']:.1f} A peak, loop {r['r_loop_100c']*1000:.0f} mOhm at 100 C. "
+                "Limit ours (2 V of the 20 V room to the motors' minimum); the feed rows above include it")
+        verdict(r["i_rms"], r["fuse_a"], ["repo", "unknown"], item=f"Leg-board supply {name}: RMS current vs {r['fuse_a']:.0f} A fuse", group="3 Fuses", source=src,
+                note=f"peak {r['i_peak']:.1f} A, worst 1 s RMS {r['i_rms_1s']:.1f} A; over the rating for at most {r['time_over_rating_s']*1000:.0f} ms at a time; worst 100 ms I2t "
+                     f"{r['i2t_100ms']:.0f} A2s. Trip verdict needs the Littelfuse 997 curve (not read)")
+    # Fault coordination: bolted fault at the motor end of each feed (behind its supply pair on the leg board), and at the leg board.
     rows = {}
     for cn in ("full_fresh_cool", "low_cold"):
         c = CASES[cn]
         for f in hot["feeds"]:
-            r = M.pack_r(c["cell"]) + f.r_trunk(c["wire_c"]) + max(f.r_branch(mn, c["wire_c"]) for mn in f.motors)
+            r = M.pack_r(c["cell"]) + f.r_upstream(c["wire_c"]) + f.r_trunk(c["wire_c"]) + max(f.r_branch(mn, c["wire_c"]) for mn in f.motors)
             i_f = c["ocv"] / r
-            rows[f"{cn}/{f.name}"] = dict(i_fault=i_f, x_branch=i_f / f.fuse_a, x_main=i_f / PR.v(PR.MAIN_FUSE_A))
+            rows[f"{cn}/{f.name}"] = dict(i_fault=i_f, x_branch=i_f / f.fuse_a, x_main=i_f / PR.v(PR.MAIN_FUSE_A),
+                                          x_supply=(i_f / f.supply.fuse_a) if f.supply else None)
+        for sp in supplies(hot["feeds"]):
+            i_f = c["ocv"] / (M.pack_r(c["cell"]) + sp.r_loop(c["wire_c"]))
+            rows[f"{cn}/{sp.name}"] = dict(i_fault=i_f, x_branch=i_f / sp.fuse_a, x_main=i_f / PR.v(PR.MAIN_FUSE_A), x_supply=None)
     DETAILS["fault_currents"] = rows
     lo = min(rows.values(), key=lambda r: r["x_branch"])
     hi = max(rows.values(), key=lambda r: r["i_fault"])
@@ -489,6 +557,13 @@ def check_wires(runs):
             note=f"weakest case: {lo['i_fault']:.0f} A = {lo['x_branch']:.1f}x the branch fuse and {lo['x_main']:.2f}x the main. The MIDA-50A (sheet) needs at least "
                  f"{t_main:.1f} s to open there, so the branch fuse must clear {lo['i_fault']:.0f} A in well under that. Its curve is the Littelfuse 997 sheet, "
                  "which the maker's site refused (403): still unknown")
+    for sp in supplies(hot["feeds"]):
+        big = max(f.fuse_a for f in sp.feeds)
+        w = min((rows[k] for k in rows if k.split("/")[1] in [f.name for f in sp.feeds]), key=lambda r: r["x_supply"])
+        verdict(sp.fuse_a / big, None, ["repo", "unknown"], item=f"Fault on a leg feed behind {sp.name}: its fuse clears before the {sp.fuse_a:.0f} A supply fuse (value = rating ratio)",
+                group="3 Fuses", source="R2 final POWER_BOARD.md (MINI 58 V fuses on both boards); bolted fault at the motor end",
+                note=f"largest feed fuse behind it {big:.0f} A against {sp.fuse_a:.0f} A, both Littelfuse 997. Weakest fault {w['i_fault']:.0f} A = {w['x_supply']:.1f}x the supply fuse. "
+                     "Whether the feed fuse always clears first needs both fuses' I2t (997 sheet not read); a 1.2 rating ratio in one family is close")
     verdict(hi["i_fault"], 1000.0, ["repo", "sheet"], item="Largest fault current vs branch fuse breaking capacity (1 kA at 58 V DC)", group="3 Fuses",
             source="full fresh pack, short at a feed", note="Littelfuse 997 MINI 58V breaks 1 kA (humanoidParts.ts; its own sheet refused, 403)")
     r_short = M.pack_r("fresh")
@@ -649,7 +724,7 @@ def check_regen(runs):
                                   brake_peak_a=float(np.max(n["i_brake"])), brake_j=float(np.sum(n["v_board"] * n["i_brake"]) * dt),
                                   worst_event_j=e_w, v_if_isolated_no_brake=math.sqrt(ocv ** 2 + 2 * e_w / c), isolated=iso, fell=TRACES[key[0]]["fell"])
     DETAILS["regen"] = out
-    src_b = "R2 brake resistor 1.2 Ohm + 3 mOhm switch, on at 52 V (clamp in the network solve)"
+    src_b = f"R2 final brake resistor {PR.v(B['r_ohm']):.1f} Ohm (Arcol HS100) + 3 mOhm switch + 2 x 14 AWG pair, on at 52 V (clamp in the network solve)"
     w = out["0.67/full_fresh_cool"]
     rise_row(w["v_board_max"], v0, "Bus voltage during braking, battery taking the charge (walk 0.67 m/s, 48.0 V charge limit)", "5 Regen", "walker 0.67 m/s; " + src_b,
              ["repo", "sheet", "assumption"], f"regen peak {w['regen_peak_a']:.1f} A into the pack; brake resistor peak {w['brake_peak_a']:.1f} A.")
@@ -706,19 +781,30 @@ def check_regen(runs):
                                      five_stops_peak_c=housing_peak_c(e_stop, 1.0, PR.v(B["event_gap_s"]), 5),
                                      walk_refusing_avg_w=out["0.67/full_fresh_cool"]["isolated"]["p_avg_w"])
     br = DETAILS["brake_resistor"]
-    verdict(e_fall, PR.v(B["event_j"]), ["repo", "approximate"], item="Brake resistor energy in the walker's fall, pack refusing charge (J) vs R2's 500 J per event",
+    amb, tmax, cap = PR.v(PR.AMBIENT_C), PR.v(B["housing_max_c"]), PR.v(B["heat_cap_j_k"])
+    p_cont = (tmax - amb) / PR.v(B["rth_k_w"])               # continuous watts at a 100 C housing, build's plate estimate
+    e_req = PR.v(B["event_j_required"])
+    br.update(cont_w_at_100c=p_cont, stops_avg_w=e_stop / PR.v(B["event_gap_s"]), five_stops_rise_k=br["five_stops_peak_c"] - amb)
+    verdict(e_fall, PR.v(B["event_j"]), ["repo", "approximate", "unknown"], item="Brake resistor energy in the walker's fall, pack refusing charge (J) vs the HS100's 1 s pulse rating",
             group="5 Regen", source="walker 0.90 m/s, time-stepped isolated bus",
-            note=f"housing rise about {br['fall_housing_rise_c']:.1f} C (heat capacity {PR.v(B['heat_cap_j_k']):.0f} J/K assumed). With the pack taking charge the resistor gets {fall['brake_j']:.1f} J. "
-                 "The 500 J is R2's allowance; the maker's pulse rating is a bench item. S3a has no fall trace yet")
-    verdict(e_stop, PR.v(B["event_j"]), ["repo", "assumption"], item="Brake resistor energy after a stop (bound: damping power for 1 s) vs 500 J per event", group="5 Regen",
-            source="R2 POWER_BOARD.md (under 475 W for under 1 s); damping row above",
-            note=f"the bound is {e_stop:.0f} J; the real figure depends on how fast the legs come to rest under damping (no stop trace). Bench: housing temperature after five stops")
-    verdict(br["five_stops_peak_c"], PR.v(B["housing_max_c"]), ["repo", "assumption"], item="Brake resistor housing after five stops 30 s apart (C) vs R2's 100 C", group="5 Regen",
-            source="first-order heat model: thermal resistance from R2's 15 W continuous at 100 C in 40 C air, heat capacity assumed",
-            note=f"{e_stop:.0f} J in 1 s each time. Average {e_stop / PR.v(B['event_gap_s']):.1f} W against R2's 15 W continuous, so stops every 30 s for long would pass 100 C. "
-                 "Margin here is on the plain temperature; on the rise above 40 C it is "
-                 f"{(PR.v(B['housing_max_c']) - PR.v(PR.AMBIENT_C)) / max(br['five_stops_peak_c'] - PR.v(PR.AMBIENT_C), 1e-9):.2f}")
-    verdict(br["walk_refusing_avg_w"], PR.v(B["cont_w"]), ["repo", "approximate"], item="Brake resistor average power walking with the pack refusing charge (walk 0.67 m/s) vs 15 W",
+            note=f"housing and plate rise about {br['fall_housing_rise_c']:.1f} C ({cap:.0f} J/K, R2 final's estimate). With the pack taking charge the resistor gets {fall['brake_j']:.1f} J. "
+                 f"The Arcol HS100's 1 s overload rating is not read (owner's requirement {e_req:.0f} J). S3a has no fall trace yet")
+    verdict(e_stop, PR.v(B["event_j"]), ["repo", "assumption", "unknown"], item="Brake resistor energy after a stop (bound: damping power for 1 s) vs the HS100's 1 s pulse rating",
+            group="5 Regen", source="damping row above (walker's fastest moment), or R2's 475 W if lower",
+            note=f"the bound is {e_stop:.0f} J; the owner's requirement for the part is {e_req:.0f} J in 1 s ({e_req / e_stop:.2f}x). Arcol's rating is not read, so unknown. "
+                 "The real figure depends on how fast the legs come to rest under damping (no stop trace)")
+    verdict(br["five_stops_rise_k"], tmax - amb, ["repo", "assumption"], item="Brake resistor housing after five stops 30 s apart: rise over the 40 C air (K) vs 60 K to its 100 C",
+            group="5 Regen", source="one-node heat model with R2 final's plate estimate (250 J/K, 2.27 K/W housing to air)",
+            note=f"{e_stop:.0f} J in 1 s each time; peak {br['five_stops_peak_c']:.1f} C. Margin on the rise above the air: a pass needs the rise within 30 K (peak 70 C). "
+                 "The build sized the plate on a stricter reading (the rise doubled within 30 K). To measure on the bench (B5)")
+    verdict(br["stops_avg_w"], p_cont, ["repo", "assumption"], item="Brake resistor average power, a stop every 30 s without end (W) vs the plate's continuous rating at a 100 C housing",
+            group="5 Regen", source="R2 final POWER_BOARD.md heat estimate (15 W -> 34 K on the 170 x 120 mm plate)",
+            note=f"{e_stop:.0f} J every 30 s is {br['stops_avg_w']:.1f} W against about {p_cont:.1f} W (housing 100 C in 40 C air, build's estimate). A stop every 30 s for long is not a use case")
+    verdict(p_cont, PR.v(B["cont_w_required"]), ["repo", "assumption"], kind="min",
+            item="Brake plate: continuous W at a 100 C housing (build's estimate) vs the owner's 40 W requirement", group="5 Regen",
+            source="R2 final POWER_BOARD.md: 40 W would take the housing to about 130 C on the drawn plate",
+            note="the drawn 170 x 120 mm plate meets the five-stop rule (row above) but not 40 W continuous; the 190 x 196 mm plate would. Which rule governs is the owner's call (POWER_BOARD.md)")
+    verdict(br["walk_refusing_avg_w"], p_cont, ["repo", "approximate", "assumption"], item="Brake resistor average power walking with the pack refusing charge (walk 0.67 m/s) vs the plate's continuous rating",
             group="5 Regen", source="walker 0.67 m/s, time-stepped isolated bus", note="walking itself sends back very little")
     return out
 
@@ -733,22 +819,26 @@ def check_converters(runs):
             ok = ~n["collapse"]
             dt = float(np.diff(TRACES[sp]["t"]).mean())
             out[f"{sp}/{cn}"] = dict(v_min=float(np.nanmin(n["v_board"][ok])), collapse_pct=float(100 * n["collapse"].mean()),
-                                     dip_s=coil_dip(n["v_board"], n["collapse"], dt), bel_dip_s=bel_dip(n["v_board"], n["collapse"], dt))
+                                     dip_s=coil_dip(n["v_board"], n["collapse"], dt), bel_dip_s=bel_dip(n["v_board"], n["collapse"], dt),
+                                     comp_dip_s=comp_dip(n["v_board"], n["collapse"], dt))
     for cn in LOW_CASES:
         k = max((f"{sp}/{cn}" for sp in WALKS), key=lambda q: (out[q]["dip_s"], -out[q]["v_min"]))
         coil_supply_row(out[k]["dip_s"], out[k]["v_min"], f"Relay coil supply (DDR-15L-12) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
                         "6 Converters", "walker traces; DDR-15 spec p.3", cell_kinds(cn) + ["sheet"],
                         extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
         k = max((f"{sp}/{cn}" for sp in WALKS), key=lambda q: (out[q]["bel_dip_s"], -out[q]["v_min"]))
-        bel_row(out[k]["bel_dip_s"], out[k]["v_min"], f"12 V converter (Bel SQE48T20120) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
-                "6 Converters", "walker traces; R2 POWER_BOARD.md (Bel figures)", cell_kinds(cn) + ["approximate"], extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
+        bel_row(out[k]["bel_dip_s"], out[k]["v_min"], f"12 V converter (Bel UIQ48T20120) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
+                "6 Converters", "walker traces; Bel UIQ48T20120 sheet p.2", cell_kinds(cn) + ["sheet", "approximate"], extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
+        k = max((f"{sp}/{cn}" for sp in WALKS), key=lambda q: (out[q]["comp_dip_s"], -out[q]["v_min"]))
+        comp_row(out[k]["comp_dip_s"], out[k]["v_min"], f"Computer converter (RSDW40G-12) rides through the bus sag (walker {k.split('/')[0]} m/s, {CASES[cn]['about']})",
+                 "6 Converters", "walker traces; R2 final POWER_BOARD.md (distributor figures)", cell_kinds(cn) + ["approximate"], extra=f"Collapse {out[k]['collapse_pct']:.2f} % of steps.")
     DETAILS["converters"] = out
     verdict(PR.v(PR.RELAY["coil"])[2], cs[3], ["repo"], item="Relay coil supply load: 0.461 A coil vs 1.25 A rating", group="6 Converters", source="humanoidParts.ts",
             note="R2 also feeds the pre-charge relay's coil and the sequencer's 5 V regulator from it: both small, not quoted")
     vmax = DETAILS["regen"]["0.67/full_fresh_cool"]["v_board_max"]
     verdict(vmax, cs[2], ["repo", "assumption"], item="Relay coil supply input vs 75 V maximum (pack side, braking into the pack at 48.0 V)", group="6 Converters", source="walker 0.67 m/s")
     v_iso = max(r["isolated"]["v_max"] for r in DETAILS["regen"].values())
-    verdict(v_iso, PR.v(PR.SERVO_12V["v_abs"])[0], ["repo", "approximate"], item="12 V converter (Bel, motor side) input vs its 80 V continuous maximum, worst braking with the brake resistor",
+    verdict(v_iso, PR.v(PR.SERVO_12V["v_abs"])[0], ["sheet", "approximate"], item="12 V converter (Bel, motor side) input vs its 80 V continuous maximum, worst braking with the brake resistor",
             group="6 Converters", source="time-stepped isolated bus, walker and fall traces", note=f"highest {v_iso:.1f} V. Without the brake the fall would have reached about 170 V on the motor side")
     tr = TRACES["0.67"]
     _, _, si, _ = motor_power(tr, CASES["low_fresh_hot"])
@@ -756,17 +846,34 @@ def check_converters(runs):
     stall = 8 * PR.v(PR.STS3250["stall_a"])
     DETAILS["servo_12v"] = dict(walk_mean_a=float(np.mean(i12)), walk_peak_a=float(np.max(i12)), all_stalled_a=stall,
                                 per_servo_peak_a={k: float(v.max()) for k, v in si.items()})
-    verdict(float(np.max(i12)), PR.v(PR.SERVO_12V["i_out"]), ["sheet", "repo"], item="12 V converter (Bel, 20 A): load while walking (8 STS3250)", group="6 Converters",
-            source="walker 0.67 m/s, STS3250 spec currents; R2 POWER_BOARD.md",
+    verdict(float(np.max(i12)), PR.v(PR.SERVO_12V["i_out"]), ["sheet"], item="12 V converter (Bel, 20 A): load while walking (8 STS3250)", group="6 Converters",
+            source="walker 0.67 m/s, STS3250 spec currents; Bel UIQ48T20120 sheet p.3",
             note=f"mean {np.mean(i12):.2f} A, peak {np.max(i12):.2f} A; all 8 stalled {stall:.1f} A. The 6 V fingers also come off this line (next rows)")
-    verdict(stall + PR.v(PR.FINGER_SERVOS) * PR.v(PR.STS3032_STALL_A) * 6 / 12 / 0.9, PR.v(PR.SERVO_12V["i_out"]), ["sheet", "repo", "assumption"],
-            item="12 V converter (Bel, 20 A): all 8 STS3250 stalled plus all 12 fingers blocked through the 6 V module", group="6 Converters",
-            source="STS3250 spec, humanoidWiring.ts; 6 V module efficiency 90 % assumed",
-            note="a worst case (everything blocked at once). R2 quotes 10 to 15 A in use")
-    verdict(PR.v(PR.FINGER_SERVOS) * PR.v(PR.STS3032_STALL_A), 11.0, ["repo"], item="6 V finger converter (Pololu D42V110F6, 11 A): all 12 STS3032 blocked", group="6 Converters",
-            source="humanoidWiring.ts; R2 POWER_BOARD.md (Pololu product page)", note="11 A is the module's rating at 42 V in; fed from 12 V it may be lower (not read)")
-    verdict(PR.v(PR.COMPUTER_W)[1], None, ["repo", "unknown"], item="19 V computer converter: Jetson Orin Nano Super up to 25 W", group="6 Converters", source="humanoidParts.ts",
-            note="Converter and NVIDIA carrier input range unknown (R2: waiting on NVIDIA's carrier spec). Always on, pack side: it must ride through the sag rows above and start before the relay closes")
+    fin_all = PR.v(PR.FINGER_SERVOS) * PR.v(PR.STS3032_STALL_A)
+    fin_eased = PR.v(PR.FINGER_SERVOS) * PR.v(PR.FINGER_6V["eased_a"])
+    st12 = PR.v(PR.SERVO_STALL_12V)
+    eased12 = 8 * st12[3] + fin_eased * 6 / 12 / 0.9
+    lim_lo = PR.v(PR.SERVO_12V["i_limit"])[0]
+    DETAILS["servo_12v"].update(all_blocked_a=stall + fin_all * 6 / 12 / 0.9, all_eased_a=eased12, fingers_blocked_a=fin_all, fingers_eased_a=fin_eased)
+    verdict(stall + fin_all * 6 / 12 / 0.9, PR.v(PR.SERVO_12V["i_out"]), ["sheet", "repo", "assumption"],
+            item="12 V converter (Bel, 20 A): all 8 STS3250 stalled plus all 12 fingers blocked, before the stall rule eases them (first 0.3 s)", group="6 Converters",
+            source="STS3250 spec, humanoidWiring.ts; 6 V module efficiency 90 % assumed; Bel UIQ48T20120 sheet p.3 and p.8",
+            note=f"a fault (owner, 23 Dec): a crash or a jam. Over the brick's {lim_lo:.0f}-{PR.v(PR.SERVO_12V['i_limit'])[2]:.0f} A current limit it holds, then hiccups "
+                 "(restart every 500 ms, non-latching) until the stall rule eases the servos; theseus then re-homes them. R2 quotes 10 to 15 A in use")
+    verdict(eased12, PR.v(PR.SERVO_12V["i_out"]), ["sheet", "repo", "assumption"],
+            item="12 V converter (Bel, 20 A): everything blocked after the stall rule eases it (wrist and neck 40 %, fingers 30 %)", group="6 Converters",
+            source="R2 final POWER_BOARD.md, Servo stall rule; Bel UIQ48T20120 sheet p.3",
+            note=f"8 x {st12[3]:.1f} A + fingers {fin_eased:.1f} A at 6 V ({fin_eased * 6 / 12 / 0.9:.1f} A at 12 V). Needs the rule in theseus (requirement)")
+    verdict(fin_all, PR.v(PR.FINGER_6V["i_out"]), ["repo"], item="6 V finger converter (Pololu D24V150F6, 15 A): all 12 STS3032 blocked, before the stall rule eases them",
+            group="6 Converters", source="humanoidWiring.ts; R2 final POWER_BOARD.md (Pololu product page)",
+            note="for 0.3 s at most with the stall rule. 15 A is typical and falls with input voltage and heat (Pololu's graph, not read here)")
+    verdict(fin_eased, PR.v(PR.FINGER_6V["i_out"]), ["repo"], item="6 V finger converter (Pololu D24V150F6, 15 A): all 12 fingers eased by the stall rule",
+            group="6 Converters", source="R2 final POWER_BOARD.md, Servo stall rule", note=f"12 x {PR.v(PR.FINGER_6V['eased_a']):.2f} A")
+    p_comp = PR.v(PR.COMPUTER_W)[1] + PR.v(PR.USB_W)
+    verdict(p_comp, PR.v(PR.COMPUTER_CONVERTER["p_out"]), ["repo", "assumption"], item="Computer converter (RSDW40G-12, 40 W): Jetson kit at 25 W plus USB loads", group="6 Converters",
+            source="humanoidParts.ts; R2 final POWER_BOARD.md (distributor figures; sheet not read)",
+            note=f"{PR.v(PR.COMPUTER_W)[1]:.0f} W kit + {PR.v(PR.USB_W):.0f} W USB (our figure: six USB-CAN adapters and two hubs). Without the USB loads 1.6x. "
+                 "12 V out sits in the kit's 9-20 V jack range (NVIDIA SP-11324-001 p27)")
     i_first = float(np.max(i12))
     verdict(i_first, None, ["sheet", "unknown"], item="12 V servo daisy chain: current through the first 5264 plug (all 8 servos' current)", group="6 Converters",
             source="STS3250 spec 7-1 (5264-3P plug, no rating printed)", note=f"walking peak {i_first:.2f} A, all stalled {stall:.1f} A through one 3-pin plug. Rating unknown: feed the chain from both ends or in branches if it is low")

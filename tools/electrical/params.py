@@ -26,6 +26,9 @@ Littelfuse 997 and TE LEV100: both makers' sites refused the download (HTTP 403)
   bel-uiq48t20120.pdf  the owner's own copy (saved 23 Dec into build round 2's vendor/ as ds_BPS_uiq48t20120_series-2309000.pdf),
                        copied here: 2,098,470 bytes, sha256 65624fb3e4fd6198abdd18cb5cf82a4c10f2d46f7f26548504107fabac67185e.
                        Bel Power Solutions UIQ48T20120, BCD.00351_AC (2017), 18 pages. Every page is stamped "END OF LIFE".
+  recom-rpmgq-20-simpex.pdf   saved by the owner (24 Dec): 316,933 bytes,
+                       sha256 a40086d13ac3f6d03869ffdb480b1b43cef8a9527ffd25b7104d7b421e0e569b, 7 pages.
+                       RECOM RPMGQ-20 series (RPMGQ5.0-20, RPMGQ12-20), REV 0/2022.
   arcol-hs-series-rs-A700000015436906.pdf   RS-hosted copy, with the owner's yes (23 Dec), saved by the coordinator:
                        221,207 bytes, sha256 c25daa33c2265451134e6b1a5458e7e0cb986aef195f0d0c90f7d71e0089899c, 2 pages.
                        Ohmite / Arcol HS(M) Series aluminium housed resistors, rev 4/24-1.
@@ -337,18 +340,40 @@ COMPUTER_CONVERTER = dict(   # R2 final POWER_BOARD.md, Computer: always on, bat
     holdup_ms=P(None, "ms", "unknown", "RSDW40G-12 hold-up: sheet not read. Taken as 0"),
     kit_v=P((9.0, 20.0), "V", "repo", "R2 final POWER_BOARD.md: the kit's DC jack J16 takes 9-20 V (NVIDIA SP-11324-001 v1.3 p27)"),
 )
-SERVO_12V = dict(   # R2 final POWER_BOARD.md, 12 V: on the power board, after the relay (motor side). Bel sheet BCD.00351_AC, vendored
-    model=P("Bel Power UIQ48T20120", "-", "sheet", "Bel UIQ48T20120 sheet p.1: quarter brick, 12 V 20 A, 240 W. Every page stamped END OF LIFE"),
-    v_in=P((18.0, 75.0), "V", "sheet", "Bel UIQ48T20120 sheet p.2: operating input 18 / 48 / 75 V"),
-    uvlo=P((17.8, 16.1), "V on, V off", "sheet", "Bel UIQ48T20120 sheet p.2: turn-on 16.8 / 17.2 / 17.8 V, turn-off 14.9 / 15.5 / 16.1 V (min / typ / max). "
-           "The model uses the maxima (the worst case: it stops soonest and starts latest)"),
-    v_abs=P((80.0, 100.0, 0.1), "V continuous, V transient, s", "sheet", "Bel UIQ48T20120 sheet p.2, absolute maximum: 80 V continuous, 100 V for 100 ms"),
-    i_out=P(20.0, "A", "sheet", "Bel UIQ48T20120 sheet p.3: output 0-20 A"),
-    i_limit=P((22.0, 25.0, 28.0), "A", "sheet", "Bel UIQ48T20120 sheet p.3: current limit inception 22 / 25 / 28 A, non-latching; p.8: then hiccup, restart every 500 ms"),
-    eff=P(0.925, "-", "sheet", "Bel UIQ48T20120 sheet p.3: 92.5 % at 100 % and 60 % load, 48 V in"),
+SERVO_12V = dict(   # owner, 24 Dec: RECOM RPMGQ12-20 replaces the Bel UIQ48T20120 (END OF LIFE). Motor side, after the relay.
+    # The board, parts list and CAD still draw the Bel until the RECOM follow-up PR; every 12 V row here assumes the RECOM.
+    model=P("RECOM RPMGQ12-20, chosen 24 Dec", "-", "sheet", "RECOM RPMGQ-20 sheet REV 0/2022 p.1: non-isolated open-frame quarter brick, 12 V 20 A"),
+    v_in=P((18.0, 75.0), "V", "sheet", "RECOM RPMGQ-20 sheet p.1: input 18-75 V"),
+    uvlo=P((16.5, 14.0), "V on, V off", "sheet", "RECOM RPMGQ-20 sheet p.1: UVLO on 16.5 V, off 14.0 V (typical only: no min or max printed)"),
+    v_abs=P((80.0, None, None), "V continuous, V transient, s", "sheet", "RECOM RPMGQ-20 sheet p.1: absolute maximum input 80 V (no transient rating printed)"),
+    i_out=P(20.0, "A", "sheet", "RECOM RPMGQ-20 sheet p.1: output current max 20 A"),
+    i_limit=P((20.6, 20.6, 20.6), "A", "sheet", "RECOM RPMGQ-20 sheet p.4: over-current and short-circuit protection 20.6 A, hiccup, auto recovery "
+              "(no hiccup period printed)"),
+    eff=P(0.95, "-", "sheet", "RECOM RPMGQ-20 sheet p.1: efficiency 95-97 % typical (the model takes 95 %)"),
+    p_diss_max=P(10.0, "W", "sheet", "RECOM RPMGQ-20 sheet p.1: internal power dissipation 10 W max (taken at full load, 20 A)"),
     holdup_ms=P(None, "ms", "unknown", "hold-up after the input falls under the turn-off threshold: not on the sheet. Taken as 0"),
-    restart_ms=P((100.0, 130.0), "ms", "sheet", "Bel UIQ48T20120 sheet p.2: turn-on time from UVLO 100 typ, 130 max; auto-restart period 500 ms (all protections)"),
+    restart_ms=P((20.0, 36.0), "ms", "sheet", "RECOM RPMGQ-20 sheet p.2: start-up time 20 ms, rise time 16 ms typical (36 ms to full output)"),
+    mass_g=P(29.0, "g", "sheet", "RECOM RPMGQ-20 sheet p.6: 29 g typical; 56.4 x 36.83 x 15.0 mm"),
+    otp_c=P(160.0, "C", "sheet", "RECOM RPMGQ-20 sheet p.4: over-temperature protection 160 C on the IC, auto restart after cool-down"),
+    output_ovp=P(None, "-", "unknown", "RECOM RPMGQ-20 sheet: no output over-voltage protection listed. Non-isolated: a shorted switch puts the bus "
+                 "on the 12 V line. Owner, 24 Dec: an output fuse plus a clamp or crowbar is required (not yet drawn)"),
+    # Derating, 48 V in (sheet p.5, curves read by eye): natural convection (0.1 m/s) 100 % to 20 C, about 50 % at 85 C, 0 at 120 C;
+    # 1 m/s 100 % to about 50 C.
+    derate_still=P(((20.0, 1.0), (85.0, 0.5), (120.0, 0.0)), "C, load fraction", "approximate",
+                   "RECOM RPMGQ-20 sheet p.5, RPMGQ12-20 at 48 V in, natural convection (0.1 m/s): read by eye"),
+    derate_1ms=P(((50.0, 1.0), (120.0, 0.0)), "C, load fraction", "approximate",
+                 "RECOM RPMGQ-20 sheet p.5, RPMGQ12-20 at 48 V in, 1 m/s: full load to about 50 C (read by eye). Reserve only: no fan is fitted "
+                 "(owner, 24 Dec: fan mounting holes only)"),
+    heat_cap_j_k=P(26.0, "J/K", "assumption", "ours: 29 g (sheet) x about 0.9 J/(g K) for FR4, copper and ferrite together"),
 )
+SERVO_12V_OUT = dict(   # output protection drawn by the RECOM follow-up (build round 4, branch claude/build-round-4-recom; not merged when read)
+    fuse_a=P(20.0, "A", "repo", "build round 4 RECOM follow-up: a 20 A fuse on the 12 V output (fuse type and curve not named here)"),
+    crowbar_v=P(13.5, "V", "repo", "build round 4 RECOM follow-up: crowbar on the 12 V line at 13.5 V, Littelfuse S6025LTP SCR (trigger tolerance and SCR sheet not read)"),
+    scr=P("Littelfuse S6025LTP", "-", "repo", "build round 4 RECOM follow-up; its surge rating is on Littelfuse's sheet, not read"),
+    v_out_tol=P((0.01, 0.095), "fraction, V", "sheet", "RECOM RPMGQ-20 sheet p.4: output accuracy +/-1.0 % max; 5-100 % load step 95 mV typical at 48 V in"),
+)
+SERVO_CAP_12V = P((16.0, 2.0, 12.0), "A burst, s, A continuous", "repo",
+                  "theseus ac7ec25 servo_power (owner's plan, 24 Dec): total 12 V servo current up to 16 A for at most 2 s, then 12 A or less")
 FINGER_6V = dict(   # R2 final POWER_BOARD.md, 6 V
     model=P("Pololu D24V150F6", "-", "repo", "R2 final POWER_BOARD.md: Pololu D24V150F6, fed from the 12 V line, 4.5-40 V in (Pololu product page)"),
     i_out=P(15.0, "A", "repo", "R2 final POWER_BOARD.md: 15 A typical (falling with input voltage and heat: Pololu's graph)"),

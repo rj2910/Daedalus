@@ -241,6 +241,49 @@ New rows on the leg board:
 - The knee speed rows now take 2.3 V of drop instead of 0.9 V (the supply pair is in front of the knee feeds). They were
   already fails.
 
+## Build round 3 (Daedalus #64, main 9506555) and the RECOM 12 V brick: what changed
+
+- **The rebuilt sim (round 3's torso, 45.4 kg).** Rerun as it was, main's model gives fail 57, marginal 43, unknown 52, pass 192.
+  Those are the counts #64's Power in 3D export already shows; the committed `results/` still had #60's 58/43/52/191. Hip roll RMS
+  (walker) goes to pass. The relay break at the walker's peak goes to 102.9 A, marginal. The walker coil supply at 40 V fresh goes
+  to marginal. The S3a speed rows now allow 2.4 V of feed drop instead of 2.3 V. The 0.90 m/s walker falls at 2.75 s.
+- **12 V: RECOM RPMGQ12-20, chosen 24 Dec** (owner; sheet REV 0/2022 in `vendor/datasheets/`), in place of the end-of-life Bel UIQ48T20120.
+  Non-isolated, 18-75 V in (80 V absolute), 20 A. Turns on at 16.5 V and off at 14.0 V (typical only). Hiccup at 20.6 A with auto
+  recovery; 95-97 % efficient; 10 W internal dissipation at most; 20 ms start-up plus 16 ms rise; 29 g. No hold-up figure (taken
+  as 0) and **no output over-voltage protection** on the sheet. **Every 12 V row now assumes the RECOM; the board, parts list and
+  CAD still draw the Bel until the RECOM follow-up PR.**
+- **The servo cap in theseus** (ac7ec25 `servo_power`): the total 12 V servo current up to 16 A for 2 s at most, then 12 A or less.
+  Checked against the sheet's derating at 48 V in, still air (p.5, read by eye: 100 % to 20 C, about 50 % at 85 C), at our 40 C
+  in-torso air: 85 %, 16.9 A.
+
+| Row | Value | Status |
+|---|---|---|
+| 12 A continuous cap against 16.9 A derated | 1.41x (target 2: the curve is read by eye, 40 C is ours) | marginal |
+| 16 A burst against 16.9 A, taken as steady | 1.06x | marginal |
+| 16 A burst: heating | loss about 8 W against 6 W at 12 A; the extra 2 W for 2 s warms the 29 g module (26 J/K, ours) by about 0.15 K, 0.6 K even with no cooling | in the note: not meaningful |
+| 16 A burst against the 20.6 A hiccup | 1.29x | marginal |
+| Walking peak (walker 0.67 m/s; 8 STS3250) against 12 A | 6.43 A peak, 2.53 A mean, 1.87x | pass |
+| The same against 8 A | 1.24x | marginal |
+| Output crowbar (Littelfuse S6025LTP SCR, build round 4 follow-up) at 13.5 V against the STS3250s' 14 V protection point | 0.5 V of room, 1.04x | unknown (trigger tolerance not known) |
+| The same crowbar against the highest normal output (12 V +1 % + 95 mV step = 12.22 V) | 1.28 V of room, 1.10x | unknown (trigger tolerance not known) |
+| 20 A output fuse against the 12 A cap (and the 16 A burst, 20.6 A hiccup pulses) | 1.67x | unknown (fuse type and curve not named) |
+| The SCR's surge until the fuse clears, with the switch shorted | - | unknown (S6025LTP and fuse sheets not read) |
+
+- **Fan reserve:** with 1 m/s of air the sheet gives full load to about 50 C, so 20 A at 40 C: the cap becomes 1.67x and the burst
+  1.25x. No fan is fitted (owner, 24 Dec: mounting holes only).
+- **Ride-through:** the 14.0 V turn-off moves both S3a fresh-cell rows at 40 V from marginal to pass (29.8-30.7 V, 2.1-2.2x). The
+  aged and cold fails are still the model's collapse steps; no solved bus goes under 21 V.
+- **Brake plate against 40 W continuous:** **superseded** (owner, 23 Dec: the five-stop rule governs; the 40 W requirement is
+  retired). The row stays in `findings.json` and `findings.md`, counted apart. Power in 3D lists it in `index.json` `superseded`,
+  not among the findings.
+
+Totals: fail 56, marginal 45, unknown 56, pass 195, and 1 superseded (353 rows). Against round 3's baseline (57/43/52/192, #66),
+the differences are:
+- fail -1: the brake plate;
+- marginal +2: four new cap rows, less the two S3a fresh rows;
+- unknown +4: the crowbar (two rows), the output fuse and the SCR's surge;
+- pass +3: the 12 A walking row and the two S3a fresh rows.
+
 ## Results in short
 
 Totals: see the top of [results/findings.md](results/findings.md). The ones that matter:
@@ -259,18 +302,18 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 - Every feed's heating and drop, with large margins. The highest feed RMS is 2.7 A, on the ankle.
 
 **Fail: design changes or decisions needed**
-1. **12 V converter (fixed in #51, merged):** the Bel UIQ48T20120's 16.1 V turn-off is never crossed by a solved bus. Its
-   remaining fails, and the computer converter's, are the model's collapse steps (item 3). **Its sheet is stamped "END OF
-   LIFE"**: a sourcing question for the coordinator.
+1. **12 V converter (RECOM RPMGQ12-20, owner 24 Dec, replacing the end-of-life Bel):** its 14.0 V turn-off is never crossed by
+   a solved bus. Its remaining fails, and the computer converter's, are the model's collapse steps (item 3). Its output needs a
+   fuse and a crowbar (no output over-voltage protection on the sheet): the round 4 follow-up draws a 20 A fuse and a Littelfuse
+   S6025LTP crowbar at 13.5 V, both unknown here until their sheets are read.
 2. **Fall with the pack refusing charge (fixed in #51):** 1.0 Ohm holds the bus at 52.1 V, marginal on the rise rule.
 3. **The 42 V floor with cold or aged cells (S3a).** The bus still collapses on 0.01-0.02 % of steps with aged cells and
    0.4-0.8 % with cold cells (1.0-1.5 m/s). These collapse steps are also what fails the 12 V and computer converter rows. S3a
    needs 44 V with aged cells; cold is not reached at 50 V. Bench B3 decides (our 1.5x and 2.5x resistance figures).
 4. **Everything blocked at once on the 12 V line:** 41.6 A for up to 0.3 s before the stall rule eases it. The owner calls it a
-   fault (option 1): the brick limits at 22-28 A and hiccups. Eased, 16.0 A against 20 A (marginal). Fingers blocked 14.4 A
+   fault (option 1): the brick hiccups at 20.6 A and recovers. Eased, 16.0 A against 20 A (marginal). Fingers blocked 14.4 A
    against the D24V150F6's 15 A (marginal), eased 4.3 A (pass).
-5. **Brake plate against the owner's 40 W continuous requirement:** 26.5 W at a 100 C housing (build's estimate). The five-stop
-   rule passes (8.2 K rise). Which rule governs is the owner's call.
+5. **Brake plate against 40 W continuous: superseded** (owner, 23 Dec: the five-stop rule governs; it passes at 8.2 K rise).
 6. **Walker only (stress case, not S3a):** pack peaks 69-98 A and wide collapse at 40 V; hip pitch RMS 1.5x rated. S3a's own
    traces clear both.
 
@@ -311,7 +354,9 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
   - **98 J** if the motor side is shorted and the 2 s timeout runs out. If that is too much for the part, the sequencer can
     give up sooner when the motor side is not rising.
 - The motors' input capacitance. The 2 s timeout allows up to 14.2 mF in all.
-- The Bel UIQ's hold-up (not on its sheet), and the RSDW40G-12's sheet (not read).
+- The RECOM's hold-up and UVLO spread (typical figures only on its sheet), and the RSDW40G-12's sheet (not read).
+- The RECOM's output protection (build round 4 follow-up: 20 A fuse, Littelfuse S6025LTP crowbar at 13.5 V): the crowbar trigger's
+  tolerance, the fuse's type and curve, and the SCR's surge rating are not read.
 - The HS100's 1 s pulse rating: not on the Ohmite/Arcol sheet (ask the maker, or test it on the bench).
 - Leg-board supply fuses (30 A) and their selectivity against the leg feed fuses: the 997 curve.
 - P50B pulse rating and resistance when aged or cold: the sheet gives neither.
@@ -341,10 +386,11 @@ Demand: **S3a** is the policy that will walk, so its rows decide. The walker's r
 | Path resistance, cells to board | 12 mOhm | B3 |
 | Driver standby draw | 3 W each | B1 |
 | RH-25 gear efficiency | 0.70 | B2 (`gear_eff`) |
-| Converter efficiency (computer converter, coil supply) | 0.90 | converter sheets (the Bel's 92.5 % is from its sheet) |
+| Converter efficiency (computer converter, coil supply) | 0.90 | converter sheets (the RECOM's 95 % is from its sheet) |
 | Brake resistor and plate heat capacity, housing to air | 264 J/K, 2.27 K/W (build's estimate for the 170 x 120 mm plate; housing 115 g from the sheet) | bench housing temperature (B5) |
 | Torso air for the brake resistor housing | 40 C | bench |
-| Bel UIQ hold-up, RSDW40G-12 hold-up and UVLO | 0 ms; 18 V | bench (not on the Bel sheet; Mean Well sheet not read) |
+| RECOM hold-up, RSDW40G-12 hold-up and UVLO | 0 ms; 18 V | bench (not on the RECOM sheet; Mean Well sheet not read) |
+| RECOM heat capacity; in-torso air for its derating | 26 J/K (29 g x 0.9 J/(g K)); 40 C | bench: case temperature at 12 A steady in the closed torso |
 | USB load | 10 W | bench |
 | Wire outside diameter, still-air convection, torso air, cable rating | silicone ODs, 8 W/m2K, 40 C, 105 C | cable sheet; B6 thermocouple |
 | Hot winding | 100 C | B2 |
@@ -383,8 +429,10 @@ place of the cited or assumed value.
    - Measure the housing temperature after five stops in a row from a fast walk (the model says 96.7 C with its assumed
      heat capacity).
    - Check the maker's pulse rating against 500 J in 1 s.
-   - **12 V brick:** sag its input slowly to 33 V and in 10-80 ms steps. Note when the 12 V drops out and how long it takes
-     to come back.
+   - **12 V brick (RECOM):** sag its input slowly to 14 V and in 10-80 ms steps. Note when the 12 V drops out and how long it
+     takes to come back.
+   - **12 V brick heat:** the module's case temperature at 12 A steady inside the closed torso (theseus's cap; still-air
+     derating at 40 C gives 16.9 A). Then a 16 A burst for 2 s on top.
 6. **B6 heat**: thermocouple on the hip pitch and knee feeds and the board while walking on the gantry for 10 minutes.
 7. **B7 stop chain**: button, then coil, then contacts, timed with a scope.
    - Repeat while kokalos damps a leg that is swinging, the pack disconnected after the relay. Watch the bus voltage.
@@ -428,6 +476,8 @@ Both makers' own sites refused the other two (HTTP 403). With the owner's yes, t
   stay unknown.
 - **Bel UIQ48T20120** (the owner's copy, 2,098,470 bytes; `vendor/datasheets/bel-uiq48t20120.pdf`): BCD.00351_AC. Every page
   is stamped "END OF LIFE".
+- **RECOM RPMGQ-20 series** (the owner's copy, 316,933 bytes; `vendor/datasheets/recom-rpmgq-20-simpex.pdf`), REV 0/2022:
+  RPMGQ12-20, 18-75 V in, 12 V 20 A. No hold-up figure and no output over-voltage protection listed.
 - **Ohmite/Arcol HS(M) series**, RS-hosted copy (221,207 bytes; `vendor/datasheets/arcol-hs-series-rs-A700000015436906.pdf`),
   rev 4/24-1. HS100: 100 W on a 995 cm2 standard heatsink, 30 W with none, about 115 g, 1.0 C/W surface rise on the standard
   heatsink, derating to zero at 200 C. **No 1 s pulse or overload rating** ("wound to maximise high pulse capability" only): a

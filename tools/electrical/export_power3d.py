@@ -307,7 +307,7 @@ def scen_fall(refusing: bool):
 PART_RULES = [   # (part key, regex on item) in order; first match wins. Motor and feed names are matched before these.
     ("coil_supply", r"coil supply|DDR-15"),
     ("converter_6v", r"6 V finger|Pololu"),
-    ("converter_12v", r"12 V converter|Bel\b|STS3250|12 V servo|servo daisy"),
+    ("converter_12v", r"12 V converter|Bel\b|RECOM|STS3250|12 V servo|servo daisy"),
     ("computer", r"19 V computer|[Cc]omputer converter"),
     ("brake_resistor", r"[Bb]rake resistor"),
     ("main_fuse", r"[Mm]ain fuse|MIDA|Short right after the main fuse"),
@@ -369,8 +369,10 @@ def static(traces_any):
 def findings_export(motor_names, feed_names, supply_names=()):
     rows = json.loads((RES / "findings.json").read_text())
     out = []
-    for i, f in enumerate(rows):
-        out.append(dict(id=i, part=part_of(f, motor_names, feed_names, supply_names), group=f["group"], item=f["item"], value=f["value"], limit=f["limit"],
+    for f in rows:
+        if f["status"] == "superseded":                     # retired by the owner: listed in index.superseded, not drawn
+            continue
+        out.append(dict(id=len(out), part=part_of(f, motor_names, feed_names, supply_names), group=f["group"], item=f["item"], value=f["value"], limit=f["limit"],
                         margin=f["margin"], target=f["target"], status=f["status"], confidence=f["confidence"], source=f["source"], note=f["note"]))
     counts = {s: sum(r["status"] == s for r in rows) for s in ("pass", "marginal", "fail", "unknown")}
     return out, counts
@@ -406,6 +408,7 @@ def build(s3a_dir: Path | None):
         b3_note="The cold and aged cell resistances (2.5x and 1.5x the P50B sheet's 12.8 mOhm) are assumptions until bench test B3.",
         pack_dt=PACK_DT, motor_dt=MOTOR_DT, counts=counts, limits=limits, loads=loads, motors=motors, feeds=feeds, supplies=supplies,
         scenarios=[dict(id=k, file=f"scen_{k}.json") for k in order],
+        superseded=[dict(item=f["item"], note=f["note"]) for f in json.loads((RES / "findings.json").read_text()) if f["status"] == "superseded"],
     )
     return index, files, fnd
 

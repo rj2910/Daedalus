@@ -36,15 +36,15 @@
       "ankle_pitch_right_unit": "deg",
       "ankle_roll_right": 0.19,
       "ankle_roll_right_unit": "deg",
-      "waist_yaw": 4.84,
+      "waist_yaw": 4.85,
       "waist_yaw_unit": "deg",
-      "waist_roll": 5.69,
+      "waist_roll": 5.66,
       "waist_roll_unit": "deg",
       "waist_pitch": 0.97,
       "waist_pitch_unit": "deg",
-      "shoulder_pitch_left": 3.53,
+      "shoulder_pitch_left": 3.54,
       "shoulder_pitch_left_unit": "deg",
-      "shoulder_roll_left": 3.26,
+      "shoulder_roll_left": 3.27,
       "shoulder_roll_left_unit": "deg",
       "shoulder_yaw_left": 1.01,
       "shoulder_yaw_left_unit": "deg",
@@ -514,9 +514,9 @@
   },
   "mass": {
     "ok": true,
-    "model_total_kg": 41.645,
+    "model_total_kg": 41.707,
     "actuator_kg": 28.736,
-    "spec_estimate_total_kg": 45.3,
+    "spec_estimate_total_kg": 45.4,
     "spec_estimate_actuator_kg": 28.98,
     "vs_estimate": "-8.1 %"
   },
@@ -568,17 +568,17 @@
         "hip_roll_left": 0.001,
         "hip_yaw_left": 0.0,
         "knee_left": 0.001,
-        "ankle_pitch_left": 0.003,
+        "ankle_pitch_left": 0.002,
         "ankle_roll_left": 0.001,
         "hip_pitch_right": 0.001,
         "hip_roll_right": 0.001,
         "hip_yaw_right": 0.0,
         "knee_right": 0.001,
-        "ankle_pitch_right": 0.003,
+        "ankle_pitch_right": 0.002,
         "ankle_roll_right": 0.001,
         "waist_yaw": 0.0,
         "waist_roll": 0.0,
-        "waist_pitch": 0.003,
+        "waist_pitch": 0.002,
         "shoulder_pitch_left": 0.0,
         "shoulder_roll_left": 0.007,
         "shoulder_yaw_left": 0.0,
@@ -586,7 +586,7 @@
         "wrist_roll_left": 0.001,
         "wrist_pitch_left": 0.005,
         "wrist_yaw_left": 0.009,
-        "shoulder_pitch_right": 0.001,
+        "shoulder_pitch_right": 0.0,
         "shoulder_roll_right": 0.007,
         "shoulder_yaw_right": 0.0,
         "elbow_right": 0.0,
@@ -635,26 +635,26 @@
       {
         "gain_scale": 0.02,
         "ok": false,
-        "height_end_m": 0.0826,
-        "tilt_deg": 90.69
+        "height_end_m": 0.082,
+        "tilt_deg": 90.34
       },
       {
         "gain_scale": 0.05,
         "ok": false,
-        "height_end_m": 0.0815,
-        "tilt_deg": 89.99
+        "height_end_m": 0.0814,
+        "tilt_deg": 89.97
       },
       {
         "gain_scale": 0.1,
         "ok": true,
-        "height_end_m": 0.6856,
-        "tilt_deg": 0.5
+        "height_end_m": 0.6857,
+        "tilt_deg": 0.45
       },
       {
         "gain_scale": 0.2,
         "ok": true,
         "height_end_m": 0.6857,
-        "tilt_deg": 0.11
+        "tilt_deg": 0.1
       },
       {
         "gain_scale": 0.5,

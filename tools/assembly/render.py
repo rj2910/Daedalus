@@ -24,7 +24,7 @@ def look(name):
     if name.startswith("cover_"): return (0.85, 0.87, 0.89), 0.0, 0.85
     if name.startswith("battery_strap"): return (0.23, 0.25, 0.27), 0.0, 0.9
     if name == "board_spacers": return (0.91, 0.89, 0.85), 0.0, 0.8
-    if name in ("compute", "imu") or name.startswith(("bus_adapter_", "usb_hub_")): return (0.13, 0.42, 0.30), 0.0, 0.7
+    if name in ("compute", "imu") or name.startswith(("bus_adapter_", "usb_hub_", "pclip_")): return (0.13, 0.42, 0.30), 0.0, 0.7
     return (0.80, 0.82, 0.85), 0.45, 0.42
 
 
@@ -115,7 +115,26 @@ def line_of(step):
     return (s if s else step.get("note", "No screws in this step")) + ("   ·   do it twice: left and right" if step["times"] == 2 else "")
 
 
+def still_step(job):
+    """A step that adds no part (a wiring step): the parts it names, at home, held for the time its text takes to read."""
+    dump, out, k, total, step, pictures = job; st = Stage(dump); p = st.p; names = step["look"]
+    for n in names: st.show(n)
+    az, el = step["view"]; a, e = math.radians(az), math.radians(el); d = np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)])
+    right = np.cross((0, 0, 1), d); right /= np.linalg.norm(right); up = np.cross(d, right); fov = 24.0
+    q = np.vstack([np.array(st.info[n]["v"])[::7] for n in names]); c = (q.min(0) + q.max(0)) / 2
+    half = max(np.abs((q - c) @ up).max(), np.abs((q - c) @ right).max() * (H - BAR) / W) * 1.13; dist = half / math.tan(math.radians(fov / 2)) + np.abs((q - c) @ d).max()
+    p.camera.position, p.camera.focal_point, p.camera.up, p.camera.view_angle = c + d * dist, c, (0, 0, 1), fov; p.camera.clipping_range = (dist * 0.05, dist * 4)
+    img = (p.render(), p.screenshot(None, return_img=True))[1]
+    from PIL import Image
+    Image.fromarray(img).save(f"{out}/{k:02}.jpg", quality=88)
+    if pictures: return k, 0.0
+    T = max(3.0, len(step["text"].split()) / 3.4); N = int(round(T * FPS)); ff = pipe(f"{out}/{k:02}.mp4"); cap = line_of(step)
+    for q_ in range(1, N + 1): ff.stdin.write(caption(img, k, total, step, q_ / N, cap).tobytes())
+    ff.stdin.close(); ff.wait(); return k, T
+
+
 def film(job):
+    if not job[4]["moves"]: return still_step(job)
     dump, out, k, total, step, pictures = job; st = Stage(dump); p = st.p; moves = step["moves"]; hasnew = [m for m in moves if m["parts"]]
     for s in (s for m in moves for s in m["screws"]):
         s.setdefault("length", 10)

@@ -117,6 +117,24 @@ def main():
     for zz in (S.PANEL_Z[0] + 4.5, S.PANEL_Z[1] - 4.5):
         for w in (54, 18, -18, -54): held += B(-S.TORSO_AT(zz) + 1.5, -S.TORSO_AT(zz) + 7, w - 4.5, w + 4.5, zz - 3.5, zz + 3.5)
     out["torso_screwed"] = (b + held, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    # the same, with the panel 2 mm off the torso everywhere but at its screws: the mesher cannot bridge the 0.3 mm gap (round 3)
+    held2 = S.torso_part(test_gap=2.0)[1]
+    for zz in (S.PANEL_Z[0] + 4.5, S.PANEL_Z[1] - 4.5):
+        for w in (54, 18, -18, -54): held2 += B(-S.TORSO_AT(zz) + 1.5, -S.TORSO_AT(zz) + 7, w - 4.5, w + 4.5, zz - 3.5, zz + 3.5)
+    out["torso_screwed_apart"] = (b + held2, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    # proposal test: five more screws down each side edge of the panel, into inserts in the corner pads (round 3, not drawn)
+    held3 = held2
+    for zz in (920.0, 945.0, 1030.0, 1060.0, 1090.0):
+        for sy in (1, -1): held3 += B(-S.TORSO_AT(zz) + 1.5, -60.0, *sorted((sy * 91.0, sy * 99.5)), zz - 3.5, zz + 3.5)
+    out["torso_screwed_sides"] = (b + held3, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    held4 = held2                                         # six per side, spread over both pads' full heights
+    for zz in (902.0, 928.0, 954.0, 1018.0, 1056.0, 1094.0):
+        for sy in (1, -1): held4 += B(-S.TORSO_AT(zz) + 1.5, -60.0, *sorted((sy * 91.0, sy * 99.5)), zz - 3.5, zz + 3.5)
+    out["torso_screwed_sides6"] = (b + held4, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
+    held5 = held2                                         # as drawn (owner, 24 Dec): the side screws where SIDE_SCREWS puts them, into the bosses
+    for xo, y, zz, dep in S.SIDE_SCREWS():
+        for sy in (1, -1): held5 += C(2.75, dep + 7.0, (xo + 1.0 + (dep + 7.0) / 2, sy * y, zz), "x")
+    out["torso_screwed_drawn"] = (b + held5, [("-X", {"x": xw - .5}), ("+X", {"x": -xw + .5})], [], {"reach_side": [(ar, [0, 0, -2 * G * 3.19 * 330 / 217])], "peak_side": [(ar, [0, 0, -60 / .217])], "peak_pitch": [(e[0], [0, 0, -500]), (e[1], [0, 0, 500])]})
     J = {}
     for k, (b, fx, ro, cs) in out.items():
         ss = sorted(b.solids(), key=lambda q: -q.volume); print(k, "solids", len(ss), [round(q.volume) for q in ss[:3]])

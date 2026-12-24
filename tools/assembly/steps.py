@@ -97,5 +97,11 @@ MOVES = [
     ("back", ["torso_back"], None), ("back", ["power_board"], [m(X, 60)]), ("back", ["bus_plate"], [m(X, 60)]),            # on the bench: the boards forward,
     ("back", ["bus_adapter_1", "bus_adapter_2", "bus_adapter_3"], [m(X, 60)]),
     ("back", ["brake_plate"], [m(X, -60)]), ("back", ["brake_resistor"], [m(X, -60)]),                                   # the resistor's plate behind
+    # ---- wiring (round 3): the P-clips of the cables list (streamlined_clips.json), slipped round their bundles, so no path to check
+    ("pelvis", [f"pclip_{j}_left_{e}" for j in ("hip_pitch", "hip_roll", "hip_yaw", "knee") for e in "ab"], FLEX),
+    ("pelvis", ["pclip_waist_pitch_a", "pclip_waist_roll_b", "pclip_waist_yaw_b"], FLEX),
+    ("pelvis", [f"pclip_{j}_left_{e}" for j in ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow") for e in "ab"], FLEX),
+    ("pelvis", [f"pclip_{j}_left_{e}" for j in ("wrist_roll", "wrist_pitch") for e in "ab"], FLEX), ("pelvis", ["pclip_neck_yaw_a", "pclip_neck_yaw_b"], FLEX),
+    ("back", ["brake_guard"], [m(X, -60)]),
     ("pelvis", "back", [m(X, -LIFT)]),
 ]

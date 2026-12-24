@@ -283,12 +283,12 @@ def bill(segs):
         size = next((c for c in PCLIP if c >= d), None)
         rows.append(dict(joint=j, cables=len(ss), bundle_mm=round(d, 1), pclip_mm=size))
         key = f"{size} mm" if size else f"none fits: {d:.0f} mm bundle, split it"
-        clips[key] = clips.get(key, 0) + 2
+        clips[key] = clips.get(key, 0) + 2 - sum((j, e) in NO_CLIP for e in "ab")
     ties = sum(math.ceil(max(v.values()) / TIE_EVERY) for v in links.values())
     ys = sum(len(motors) - 1 for name, motors, _, _ in FEEDS if name != "servo_12v")      # one Y per pair: two crimps, + and -
     return dict(wire_m={k: round(v, 1) for k, v in sorted(wire.items())}, pclips=dict(sorted(clips.items())), cable_ties=ties,
                 y_splices=ys, crossings=sorted(rows, key=lambda r: -r["bundle_mm"]),
-                rules=f"P-clip each side of every joint crossed; a tie every {TIE_EVERY:g} mm of link; bundle = sqrt(sum OD^2 / {PACK})")
+                rules=f"P-clip each side of every joint crossed (not on the waist cross, nor at the drum's entry); a tie every {TIE_EVERY:g} mm of link; bundle = sqrt(sum OD^2 / {PACK})")
 
 
 def table(segs):
@@ -310,6 +310,41 @@ def table(segs):
         w["cables"] = len(w["cables"])
         w["set_by"] = "drum" if "drum" in w["set_by"] else "bend radius" if "bend radius" in w["set_by"] else ("motor" if w["set_by"] else None)
     return rows
+
+
+CLIPS = Path(__file__).resolve().parent / "streamlined_clips.json"
+CLIP_D = 25.0          # mm from the crossing point along the route, each side: where the bundle's loop starts (our rule)
+CLIP_D_AT = {}         # per clip, where 25 mm lands in a part: {(joint, "a"|"b"): mm}
+# Clip ends left out (round 3, the 25-pose check): the waist's pitch and roll axes cross in one small part, so the bundle is clipped
+# on the torso before them and on the pelvis after them, not on the cross between; and the drum's entry holds it before the turn.
+NO_CLIP = {("waist_pitch", "b"): "on the waist cross, between the waist's two axes", ("waist_roll", "a"): "on the waist cross",
+           ("waist_yaw", "a"): "held by the cable drum's entry"}
+
+
+def clips(segs, rows):
+    """The P-clips as drawn in the model (streamlined.py reads this file): two per joint a bundle crosses, one on each side of the
+    crossing point, on the part the route runs along there, sized for the bundle (bill()). Built pose, mm."""
+    size = {r["joint"]: r["pclip_mm"] for r in rows}
+    out, seen = [], set()
+    for sg in segs:
+        pts, owners = sg["points"], sg["owners"]
+        for i, x in enumerate(sg["crossings"]):
+            j = x["joint"]
+            if j in seen or j not in size:
+                continue
+            seen.add(j)
+            p = pts[i + 1]
+            for end, q, owner in (("a", pts[i], owners[i]), ("b", pts[i + 2], owners[i + 1])):
+                if (j, end) in NO_CLIP:
+                    continue
+                d = sub(q, p)
+                if norm(d) < 1:
+                    continue
+                k = min(CLIP_D_AT.get((j, end), CLIP_D), 0.5 * norm(d))
+                out.append(dict(joint=j, end=end, owner=owner, at=[round(v, 1) for v in add(p, mul(unit(d), k))],
+                                dir=[round(v, 3) for v in unit(d)], bore_mm=size[j], cross=[round(v, 1) for v in p], run_mm=round(norm(d), 1)))
+    CLIPS.write_text(json.dumps(out, indent=1) + "\n")
+    return out
 
 
 def main():
@@ -334,6 +369,8 @@ def main():
               f"{w['set_by'] or ('fits' if w['fits'] else 'DOES NOT FIT'):10s} {w['cables']}")
     b = data["bill"]
     print("wire to order, m:", b["wire_m"], "| P-clips:", b["pclips"], "| ties:", b["cable_ties"], "| Y splices:", b["y_splices"], "(two crimps each)")
+    cl = clips(segs, b["crossings"])
+    print(f"{len(cl)} P-clips placed for the model: {CLIPS.name}")
     for r in b["crossings"][:6]:
         print(f"  {r['joint']:22s} {r['cables']:2d} cables, bundle {r['bundle_mm']:5.1f} mm, P-clip {r['pclip_mm']}")
     print(f"{len(segs)} cables, {data['total_order_m']} m to order, about {kg:.2f} kg of wire; wrote {OUT.relative_to(REPO)}")

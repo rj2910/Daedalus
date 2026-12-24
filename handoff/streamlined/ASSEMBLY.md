@@ -51,7 +51,7 @@ Closed:
   back panel on five M3 screws into heat-set inserts. It carries the main fuse, pre-charge, 7 fused feeds (two of them to the leg power board in the pelvis), and the 12 V and 6 V
   converters. 0.25 kg allowed. It has a new bench step before "Close the back".
 - **Cables:** a checked wiring plan on the Build page, and the routes drawn in the CAD (`cad/templates/streamlined_cables.py`): 47 cables,
-  about 34 m, 1.6 kg of wire, slack and bend radius at every joint.
+  32.2 m of cable runs (50 cables), 1.39 kg of wire, slack and bend radius at every joint.
 
 Still open:
 - Finger drive (a separate session).
@@ -60,13 +60,16 @@ Still open:
   the pelvis and a printed cable drum round the waist motor; 5 cables cross. Drawn, with assembly steps "Fit the leg power board" and
   "Fit the cable drum". The torso's lower corners and the waist frame are trimmed where they would come down onto the drum in a combined
   lean (owner, 23 Dec), so every pose keeps at least 2 mm.
-- Bench, with the makers' figures: belt tension (the belt maker's sheet), the tightening values (calculated for 12.9 screws; MyActuator's
-  figures for screws into the motors), one spline hub tried on a real STS3250 before cutting all of them, and the current a motor's OUT plug may carry.
+- Bench: belt tension (Optibelt's compact catalogue, saved by the owner, gives no pretension values; its p. 87 names the optibelt TT
+  frequency tester: set the span by its vibration frequency, with the target from Optibelt's design software or technical service), the tightening values (ours, kept under the published 12.9 steel-thread figures; none
+  published for tapped 7075 or for heat-set inserts in PA12-CF; MyActuator's figures for screws into the motors), one spline hub tried on a real STS3250 before cutting all of them, and the current a motor's OUT plug may carry.
 - Board holes: the bus adapters' plate is held through the corner adapters' own holes (ODrive, 25 × 32 mm, M2.5), and the USB hubs'
   pattern is from Adafruit's 3D model (15.24 × 25.4 mm); the hubs' deck is not drawn (`CAD_OPEN_ITEMS.md` §5). The computer's holes are
   NVIDIA's: four M2.5 corner holes on 92 × 58 mm, on 8 mm spacers. Where its plugs go is open (`CAD_OPEN_ITEMS.md` §5).
-- The brake resistor's vented guard is not drawn.
-- The computer converter: a space on the power board until NVIDIA's carrier spec gives the kit's input range. The brake resistor's size.
+- Wiring (round 3): a Wiring chapter, one step per cable group (legs through the leg board and drum, waist, arms, servo bus, computer
+  and USB, stop circuit, brake pair), with the cables list's 45 P-clips drawn (`streamlined_clips.json`, placed clear of every part at
+  25 poses by `tools/assembly/clipfit.py`). Tension and slack: checked on the first robot. The brake resistor's guard is drawn.
+- The computer converter: a space on the power board until NVIDIA's carrier spec gives the kit's input range. Arcol's 1 s rating for the brake resistor (not published).
 
 ## Who does what
 - This branch: CAD, spec, guide. Session `build-page-parts` (branch `claude/build-page-parts-e0780b`): realistic screw pictures, parts to buy

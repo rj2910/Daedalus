@@ -434,7 +434,9 @@ order, screw access and clash checks:
   - The servo bus board (not drawn) has its space at the tray's front left corner, x 54.5..70, y 50..87, z 1004-1046 (checked clear).
   - Each bus line's cable now starts at its own adapter (`streamlined_cables.py` `LINE_START`): CAN pair 11.1 m, was 11.3.
 
-Not confirmed: that the ODrive adapter's holes go through its case from top to bottom. Check one before printing the plate and rack.
+Confirmed (round 3): ODrive's datasheet page lists the 25 × 32 mm pattern as "M2.5 Clearance", and its CAD picture (can_usb_cad.jpg) shows
+the four corner holes counterbored and running down through the clear lid and the black base: through-holes across the 13.65 mm height,
+as drawn.
 
 **Bench check list (layout C):**
 - Which sides the computer's heatsink blows out of (front 21 mm, back 4.4 mm, -y toward the tray adapters 9 mm, +y the plug edge), and
@@ -451,11 +453,11 @@ side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(
 | Wire to order (with 10 % spare) | 12 AWG 19.6 m, 14 AWG 4.7 m (with the brake resistor's pair), 16 AWG 0.2 m, 18 AWG 3.6 m |
 | Bus cable | CAN pair 11.1 m (each of the three pairs across the waist carries the drum's 1.40 m loop) |
 | Servo cable | 3-core 7.0 m |
-| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 14, 19.1 mm 4 |
+| P-clips | 6.4 mm 2, 9.5 mm 16, 12.7 mm 12, 15.9 mm 11, 19.1 mm 4: 45, drawn (round 3; none on the waist cross or at the drum's entry) |
 | Cable ties | 82 |
 | Y splices | 7 |
 
-With the leg board and the drum (revised 23 Dec): 49 cables, 32.4 m to order, 1.39 kg of wire. Before (central board): 47 cables,
+With the leg board and the drum (revised 23 Dec; 50 cables, 32.2 m with the brake pair in round 3): 49 cables, 32.4 m to order, 1.39 kg of wire. Before (central board): 47 cables,
 33.8 m, 1.64 kg; the waist then needed six 31.8 mm P-clips for its 28 mm bundle.
 
 **Knee recount with the assembly fasteners.** The assembly guide draws 658 screws: 1.23 kg of steel, counted from `screws.json`, 0.97 kg
@@ -475,3 +477,51 @@ of it above the knee.
 It is near the expected 1.55x and above 1.5x, as long as the screws stay inside the 10 % allowance (3.67 kg). The screws take 1.23 kg
 of it (1.25 kg with the leg board and drum) and the wire 1.64 kg (1.39 kg now), which leaves about 1 kg for nuts, inserts, plugs, clips and the parts not yet drawn. **Flag:** if those come
 to more, the knee falls under 1.5x. Weigh the hardware as it arrives.
+
+## 6. Round 3: wiring steps and clips, torso corners, brake guard, part figures (23 Dec 2026)
+
+**Wiring.** The assembly guide has a Wiring chapter, one step per cable group: legs through the leg board and drum, waist, arms,
+servo bus, computer and USB, stop circuit, brake pair and guard. The cables list's P-clips are drawn (`pclip_*`, nylon, from
+`cad/templates/streamlined_clips.json`, which `streamlined_cables.py` writes and `tools/assembly/clipfit.py` places clear of every part):
+45, not 48. The waist's pitch and roll axes cross in one small part, so there is no clip on that cross, and the drum's entry holds the
+band in place of the clip on the yaw's torso side. No part shares volume at the 25 poses; the lean grid is unchanged. The clips come
+out of the 10 % allowance (drawn kind "cable clips"), so the total is unchanged. Tension and slack: checked on the first robot.
+
+**Torso, back panel screwed on, sideways peak (the shoulder at peak torque).** With the panel and torso in one mesh, the mesher
+bridges their 0.3 mm gap, in effect gluing the panel's edges: the peak then does not converge (perdix's rerun of 79812a6: 1.34x at
+8 mm, 1.67x at 11 mm, 0.91x at 14 mm), and round 2's 1.51x was inflated by it. Judged instead with the panel held 2 mm off the torso
+everywhere but its screws (`strapparts.py` torso_screwed_apart; test only, the model keeps 0.3 mm; the test panel is 1.7 mm thinner,
+so it leans low), which converges:
+
+| Peak sideways (panel held apart) | 6 mm | 8 mm | 11 mm |
+|---|---|---|---|
+| 79812a6 (round 2) | – | 0.76x | 0.82x |
+| Pads and fillet | 1.03x | 0.92x | 1.00x |
+| + five screws per side edge (test) | – | 1.90x | 1.73x |
+| + six screws per side edge (test) | – | 2.11x | 1.98x |
+| **As drawn: six per side, M3 × 10 into inserts in bosses on the pads** | – | **1.85x** | **1.95x** |
+| As drawn, element average / reach sideways | – | 1.97x / 5.4x | 2.17x / 5.7x |
+
+**Governing figure: 1.85x** (as drawn, 8 mm mesh; 1.95x at 11 mm, within 5 %). M3 × 10, not the M3 × 8 first estimated: the panel is 5.1 mm along the screw at the curved corner and the insert hole 6 mm deep, so M3 × 10 gives 4.9 mm of thread in the insert (M3 × 8 would give 2.9 mm).
+
+**Owner, 24 Dec (option A):** the back panel carries load down its side edges. Twelve more M3 × 10 cap-head screws, six per side at
+z 902, 928, 954 (below the battery) and 1018, 1056, 1094, on the corner arc 10 mm out from its centre, through the panel (flat seats
+for the heads) into brass M3 heat-set inserts in printed bosses on the corner pads. The lower bosses stay 2 mm clear of the waist
+cranks' plates; the upper ones clear of the shoulder motors. "Close the back" now has 20 screws. Mass about 15 g (screws and inserts,
+our estimate); the knee stays 1.528x. Clear at the 25 poses and on the lean grid; every screw reachable with a key; 132 moves free.
+
+Also in the torso, round 3: pads 6 mm thick inside the side walls round the back corners (z 1010–1106 and 893–962, the lower ones clear
+of the waist cranks' swing), and a 3.5 mm fillet along each side edge of the opening, with the panel relieved to match. Tried and
+dropped: cutting the opening's side edges square to the wall (0.22x at the loft joint, z 1033; not understood).
+
+**Brake resistor and guard.** Arcol HS100 1R J from Arcol's sheet: four 4.4 mm holes on 35.0 × 37.0 mm (M4 × 6 into the tapped plate),
+115 g, 93.2 mm over the terminals, body 65.2 × 47.5 mm, finned body 27.3 mm wide, 24.1 mm high. The printed vented guard (`brake_guard`,
+PA12-CF 2.5 mm, slots top, bottom and back) stands 6 mm clear of the resistor all round, on four M3 × 6 into the plate. Clear at the
+25 poses and on the lean grid.
+
+**Other figures.** Bel UIQ48T20120-NDABG: 62 g and 13.21 mm with its baseplate (Bel's sheet), drawn 13.2 mm. **Every page of that sheet
+is stamped end of life** (#60): the 12 V brick is to be replaced, and active candidates are with the owner. The ODrive adapter's
+holes go through its case (its datasheet page and CAD picture). Tightening: M4 into metal 4.9 N·m (under Zimmer's 4.95 N·m for 12.9
+at friction 0.12; Accu's table gives 5.25); the newer printed parts (IMU bracket, bus plate and rack, guard) now get the insert torque.
+
+Mass 45.41 kg (drawn 41.7 kg). Knee 1.528x (sizing record and knee check agree; 1.505x with +0.5 kg in the torso).

@@ -150,7 +150,13 @@ def collision_pieces(mesh, coacd_args=None) -> list:
         return [hull]
     coacd.set_log_level("error")
     out = coacd.run_coacd(coacd.Mesh(mesh.vertices, mesh.faces), **(coacd_args or COACD))
-    return [trimesh.Trimesh(v, f).convex_hull for v, f in out]
+    pieces = []
+    for v, f in out:
+        piece = trimesh.Trimesh(v, f)
+        if len(piece.vertices) < 4:            # a sliver of under 4 points (a thin ring's) has no hull: qhull needs 4, so the build used
+            continue                           # to stop here; any piece it could hull before is kept as before
+        pieces.append(piece.convex_hull)
+    return pieces or [hull]
 
 
 def bbox_center(shape) -> np.ndarray:

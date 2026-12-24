@@ -260,7 +260,7 @@ function Legend({ colorBy, reduced }: { colorBy: ColorBy; reduced: boolean }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground" aria-label="Legend">
       <li>{sw(palette.tealPale)} battery to power board</li>
-      <li>{sw(palette.teal)} 48 V feeds</li>
+      <li>{sw(palette.teal)} 48 V feeds; thicker: the two leg-board supply pairs</li>
       <li>{sw(palette.warn)} 12 V servo line; amber {reduced ? 'arrows' : 'pulses'}: power going back (regen)</li>
       <li>{sw(palette.bad)} brake resistor</li>
       <li>{sw('#5c6b73')} not in the time series</li>

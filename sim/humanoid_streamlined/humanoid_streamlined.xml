@@ -4510,7 +4510,7 @@
           <geom name="pin_waist_b" class="collision" mesh="pin_waist_b_hull"/>
           <body name="waist_frame" pos="0 0 0">
             <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.523599 0.698132" armature="0.024143" damping="0.430177" actuatorfrcrange="-123.966 123.966"/>
-            <inertial pos="0.00286855 -0.000490852 0.140584" mass="8.3376" fullinertia="0.0750777 0.0619149 0.0378789 5.23108e-05 0.00597911 -0.000272369"/>
+            <inertial pos="0.00286807 -0.000492039 0.140582" mass="8.3376" fullinertia="0.0750769 0.061913 0.037881 5.17688e-05 0.00597842 -0.000271382"/>
             <geom name="waist_frame_visual" class="visual" mesh="waist_frame"/>
             <geom name="bushing_waist_a_visual" class="visual" mesh="bushing_waist_a"/>
             <geom name="bushing_waist_b_visual" class="visual" mesh="bushing_waist_b"/>

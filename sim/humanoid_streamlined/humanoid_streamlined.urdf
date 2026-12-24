@@ -1107,7 +1107,7 @@
     <collision name="pin_waist_b_hull"><geometry><mesh filename="meshes/pin_waist_b_hull.stl"/></geometry></collision>
   </link>
   <link name="waist_frame">
-    <inertial><origin xyz="0.00603629 0.000589437 0.140077" rpy="0 0 0"/><mass value="8.2203"/><inertia ixx="0.0740899" ixy="9.74078e-06" ixz="0.0048685" iyy="0.0585712" iyz="-0.000495776" izz="0.0354973"/></inertial>
+    <inertial><origin xyz="0.00330839 -0.000572821 0.140539" rpy="0 0 0"/><mass value="8.3008"/><inertia ixx="0.0747461" ixy="1.62459e-05" ixz="0.0058712" iyy="0.0613986" iyz="-0.000208497" izz="0.0373067"/></inertial>
     <visual name="waist_frame"><geometry><mesh filename="meshes/waist_frame.stl"/></geometry></visual>
     <visual name="bushing_waist_a"><geometry><mesh filename="meshes/bushing_waist_a.stl"/></geometry></visual>
     <visual name="bushing_waist_b"><geometry><mesh filename="meshes/bushing_waist_b.stl"/></geometry></visual>
@@ -1121,15 +1121,26 @@
     <visual name="torso"><geometry><mesh filename="meshes/torso.stl"/></geometry></visual>
     <visual name="torso_back"><geometry><mesh filename="meshes/torso_back.stl"/></geometry></visual>
     <visual name="power_board"><geometry><mesh filename="meshes/power_board.stl"/></geometry></visual>
+    <visual name="brake_plate"><geometry><mesh filename="meshes/brake_plate.stl"/></geometry></visual>
     <visual name="brake_resistor"><geometry><mesh filename="meshes/brake_resistor.stl"/></geometry></visual>
+    <visual name="bus_plate"><geometry><mesh filename="meshes/bus_plate.stl"/></geometry></visual>
     <visual name="electronics_tray"><geometry><mesh filename="meshes/electronics_tray.stl"/></geometry></visual>
     <visual name="board_spacers"><geometry><mesh filename="meshes/board_spacers.stl"/></geometry></visual>
     <visual name="battery_strap_rear"><geometry><mesh filename="meshes/battery_strap_rear.stl"/></geometry></visual>
     <visual name="battery_strap_front"><geometry><mesh filename="meshes/battery_strap_front.stl"/></geometry></visual>
+    <visual name="imu_bracket"><geometry><mesh filename="meshes/imu_bracket.stl"/></geometry></visual>
+    <visual name="bus_rack"><geometry><mesh filename="meshes/bus_rack.stl"/></geometry></visual>
     <visual name="battery"><geometry><mesh filename="meshes/battery.stl"/></geometry></visual>
-    <visual name="driver_board"><geometry><mesh filename="meshes/driver_board.stl"/></geometry></visual>
     <visual name="compute"><geometry><mesh filename="meshes/compute.stl"/></geometry></visual>
     <visual name="imu"><geometry><mesh filename="meshes/imu.stl"/></geometry></visual>
+    <visual name="bus_adapter_1"><geometry><mesh filename="meshes/bus_adapter_1.stl"/></geometry></visual>
+    <visual name="bus_adapter_2"><geometry><mesh filename="meshes/bus_adapter_2.stl"/></geometry></visual>
+    <visual name="bus_adapter_3"><geometry><mesh filename="meshes/bus_adapter_3.stl"/></geometry></visual>
+    <visual name="bus_adapter_4"><geometry><mesh filename="meshes/bus_adapter_4.stl"/></geometry></visual>
+    <visual name="bus_adapter_5"><geometry><mesh filename="meshes/bus_adapter_5.stl"/></geometry></visual>
+    <visual name="bus_adapter_6"><geometry><mesh filename="meshes/bus_adapter_6.stl"/></geometry></visual>
+    <visual name="usb_hub_1"><geometry><mesh filename="meshes/usb_hub_1.stl"/></geometry></visual>
+    <visual name="usb_hub_2"><geometry><mesh filename="meshes/usb_hub_2.stl"/></geometry></visual>
     <visual name="converter_bracket"><geometry><mesh filename="meshes/converter_bracket.stl"/></geometry></visual>
     <visual name="converter_rail"><geometry><mesh filename="meshes/converter_rail.stl"/></geometry></visual>
     <visual name="converter_12v"><geometry><mesh filename="meshes/converter_12v.stl"/></geometry></visual>
@@ -1397,6 +1408,9 @@
     <collision name="torso_back_c26"><geometry><mesh filename="meshes/torso_back_c26.stl"/></geometry></collision>
     <collision name="torso_back_c27"><geometry><mesh filename="meshes/torso_back_c27.stl"/></geometry></collision>
     <collision name="torso_back_c28"><geometry><mesh filename="meshes/torso_back_c28.stl"/></geometry></collision>
+    <collision name="torso_back_c29"><geometry><mesh filename="meshes/torso_back_c29.stl"/></geometry></collision>
+    <collision name="torso_back_c30"><geometry><mesh filename="meshes/torso_back_c30.stl"/></geometry></collision>
+    <collision name="torso_back_c31"><geometry><mesh filename="meshes/torso_back_c31.stl"/></geometry></collision>
     <collision name="power_board_c0"><geometry><mesh filename="meshes/power_board_c0.stl"/></geometry></collision>
     <collision name="power_board_c1"><geometry><mesh filename="meshes/power_board_c1.stl"/></geometry></collision>
     <collision name="power_board_c2"><geometry><mesh filename="meshes/power_board_c2.stl"/></geometry></collision>
@@ -1429,38 +1443,25 @@
     <collision name="power_board_c29"><geometry><mesh filename="meshes/power_board_c29.stl"/></geometry></collision>
     <collision name="power_board_c30"><geometry><mesh filename="meshes/power_board_c30.stl"/></geometry></collision>
     <collision name="power_board_c31"><geometry><mesh filename="meshes/power_board_c31.stl"/></geometry></collision>
-    <collision name="brake_resistor_c0"><geometry><mesh filename="meshes/brake_resistor_c0.stl"/></geometry></collision>
-    <collision name="brake_resistor_c1"><geometry><mesh filename="meshes/brake_resistor_c1.stl"/></geometry></collision>
-    <collision name="brake_resistor_c2"><geometry><mesh filename="meshes/brake_resistor_c2.stl"/></geometry></collision>
-    <collision name="brake_resistor_c3"><geometry><mesh filename="meshes/brake_resistor_c3.stl"/></geometry></collision>
-    <collision name="brake_resistor_c4"><geometry><mesh filename="meshes/brake_resistor_c4.stl"/></geometry></collision>
-    <collision name="brake_resistor_c5"><geometry><mesh filename="meshes/brake_resistor_c5.stl"/></geometry></collision>
-    <collision name="brake_resistor_c6"><geometry><mesh filename="meshes/brake_resistor_c6.stl"/></geometry></collision>
-    <collision name="brake_resistor_c7"><geometry><mesh filename="meshes/brake_resistor_c7.stl"/></geometry></collision>
-    <collision name="brake_resistor_c8"><geometry><mesh filename="meshes/brake_resistor_c8.stl"/></geometry></collision>
-    <collision name="brake_resistor_c9"><geometry><mesh filename="meshes/brake_resistor_c9.stl"/></geometry></collision>
-    <collision name="brake_resistor_c10"><geometry><mesh filename="meshes/brake_resistor_c10.stl"/></geometry></collision>
-    <collision name="brake_resistor_c11"><geometry><mesh filename="meshes/brake_resistor_c11.stl"/></geometry></collision>
-    <collision name="brake_resistor_c12"><geometry><mesh filename="meshes/brake_resistor_c12.stl"/></geometry></collision>
-    <collision name="brake_resistor_c13"><geometry><mesh filename="meshes/brake_resistor_c13.stl"/></geometry></collision>
-    <collision name="brake_resistor_c14"><geometry><mesh filename="meshes/brake_resistor_c14.stl"/></geometry></collision>
-    <collision name="brake_resistor_c15"><geometry><mesh filename="meshes/brake_resistor_c15.stl"/></geometry></collision>
-    <collision name="brake_resistor_c16"><geometry><mesh filename="meshes/brake_resistor_c16.stl"/></geometry></collision>
-    <collision name="brake_resistor_c17"><geometry><mesh filename="meshes/brake_resistor_c17.stl"/></geometry></collision>
-    <collision name="brake_resistor_c18"><geometry><mesh filename="meshes/brake_resistor_c18.stl"/></geometry></collision>
-    <collision name="brake_resistor_c19"><geometry><mesh filename="meshes/brake_resistor_c19.stl"/></geometry></collision>
-    <collision name="brake_resistor_c20"><geometry><mesh filename="meshes/brake_resistor_c20.stl"/></geometry></collision>
-    <collision name="brake_resistor_c21"><geometry><mesh filename="meshes/brake_resistor_c21.stl"/></geometry></collision>
-    <collision name="brake_resistor_c22"><geometry><mesh filename="meshes/brake_resistor_c22.stl"/></geometry></collision>
-    <collision name="brake_resistor_c23"><geometry><mesh filename="meshes/brake_resistor_c23.stl"/></geometry></collision>
-    <collision name="brake_resistor_c24"><geometry><mesh filename="meshes/brake_resistor_c24.stl"/></geometry></collision>
-    <collision name="brake_resistor_c25"><geometry><mesh filename="meshes/brake_resistor_c25.stl"/></geometry></collision>
-    <collision name="brake_resistor_c26"><geometry><mesh filename="meshes/brake_resistor_c26.stl"/></geometry></collision>
-    <collision name="brake_resistor_c27"><geometry><mesh filename="meshes/brake_resistor_c27.stl"/></geometry></collision>
-    <collision name="brake_resistor_c28"><geometry><mesh filename="meshes/brake_resistor_c28.stl"/></geometry></collision>
-    <collision name="brake_resistor_c29"><geometry><mesh filename="meshes/brake_resistor_c29.stl"/></geometry></collision>
-    <collision name="brake_resistor_c30"><geometry><mesh filename="meshes/brake_resistor_c30.stl"/></geometry></collision>
-    <collision name="brake_resistor_c31"><geometry><mesh filename="meshes/brake_resistor_c31.stl"/></geometry></collision>
+    <collision name="brake_plate_c0"><geometry><mesh filename="meshes/brake_plate_c0.stl"/></geometry></collision>
+    <collision name="brake_plate_c1"><geometry><mesh filename="meshes/brake_plate_c1.stl"/></geometry></collision>
+    <collision name="brake_plate_c2"><geometry><mesh filename="meshes/brake_plate_c2.stl"/></geometry></collision>
+    <collision name="brake_plate_c3"><geometry><mesh filename="meshes/brake_plate_c3.stl"/></geometry></collision>
+    <collision name="brake_plate_c4"><geometry><mesh filename="meshes/brake_plate_c4.stl"/></geometry></collision>
+    <collision name="brake_plate_c5"><geometry><mesh filename="meshes/brake_plate_c5.stl"/></geometry></collision>
+    <collision name="brake_plate_c6"><geometry><mesh filename="meshes/brake_plate_c6.stl"/></geometry></collision>
+    <collision name="brake_plate_c7"><geometry><mesh filename="meshes/brake_plate_c7.stl"/></geometry></collision>
+    <collision name="brake_plate_c8"><geometry><mesh filename="meshes/brake_plate_c8.stl"/></geometry></collision>
+    <collision name="brake_plate_c9"><geometry><mesh filename="meshes/brake_plate_c9.stl"/></geometry></collision>
+    <collision name="brake_plate_c10"><geometry><mesh filename="meshes/brake_plate_c10.stl"/></geometry></collision>
+    <collision name="brake_plate_c11"><geometry><mesh filename="meshes/brake_plate_c11.stl"/></geometry></collision>
+    <collision name="brake_plate_c12"><geometry><mesh filename="meshes/brake_plate_c12.stl"/></geometry></collision>
+    <collision name="brake_plate_c13"><geometry><mesh filename="meshes/brake_plate_c13.stl"/></geometry></collision>
+    <collision name="brake_plate_c14"><geometry><mesh filename="meshes/brake_plate_c14.stl"/></geometry></collision>
+    <collision name="brake_plate_c15"><geometry><mesh filename="meshes/brake_plate_c15.stl"/></geometry></collision>
+    <collision name="brake_plate_c16"><geometry><mesh filename="meshes/brake_plate_c16.stl"/></geometry></collision>
+    <collision name="brake_resistor_hull"><geometry><mesh filename="meshes/brake_resistor_hull.stl"/></geometry></collision>
+    <collision name="bus_plate_hull"><geometry><mesh filename="meshes/bus_plate_hull.stl"/></geometry></collision>
     <collision name="electronics_tray_c0"><geometry><mesh filename="meshes/electronics_tray_c0.stl"/></geometry></collision>
     <collision name="electronics_tray_c1"><geometry><mesh filename="meshes/electronics_tray_c1.stl"/></geometry></collision>
     <collision name="electronics_tray_c2"><geometry><mesh filename="meshes/electronics_tray_c2.stl"/></geometry></collision>
@@ -1492,7 +1493,6 @@
     <collision name="electronics_tray_c28"><geometry><mesh filename="meshes/electronics_tray_c28.stl"/></geometry></collision>
     <collision name="electronics_tray_c29"><geometry><mesh filename="meshes/electronics_tray_c29.stl"/></geometry></collision>
     <collision name="electronics_tray_c30"><geometry><mesh filename="meshes/electronics_tray_c30.stl"/></geometry></collision>
-    <collision name="electronics_tray_c31"><geometry><mesh filename="meshes/electronics_tray_c31.stl"/></geometry></collision>
     <collision name="board_spacers_c0"><geometry><mesh filename="meshes/board_spacers_c0.stl"/></geometry></collision>
     <collision name="board_spacers_c1"><geometry><mesh filename="meshes/board_spacers_c1.stl"/></geometry></collision>
     <collision name="board_spacers_c2"><geometry><mesh filename="meshes/board_spacers_c2.stl"/></geometry></collision>
@@ -1501,6 +1501,14 @@
     <collision name="board_spacers_c5"><geometry><mesh filename="meshes/board_spacers_c5.stl"/></geometry></collision>
     <collision name="board_spacers_c6"><geometry><mesh filename="meshes/board_spacers_c6.stl"/></geometry></collision>
     <collision name="board_spacers_c7"><geometry><mesh filename="meshes/board_spacers_c7.stl"/></geometry></collision>
+    <collision name="board_spacers_c8"><geometry><mesh filename="meshes/board_spacers_c8.stl"/></geometry></collision>
+    <collision name="board_spacers_c9"><geometry><mesh filename="meshes/board_spacers_c9.stl"/></geometry></collision>
+    <collision name="board_spacers_c10"><geometry><mesh filename="meshes/board_spacers_c10.stl"/></geometry></collision>
+    <collision name="board_spacers_c11"><geometry><mesh filename="meshes/board_spacers_c11.stl"/></geometry></collision>
+    <collision name="board_spacers_c12"><geometry><mesh filename="meshes/board_spacers_c12.stl"/></geometry></collision>
+    <collision name="board_spacers_c13"><geometry><mesh filename="meshes/board_spacers_c13.stl"/></geometry></collision>
+    <collision name="board_spacers_c14"><geometry><mesh filename="meshes/board_spacers_c14.stl"/></geometry></collision>
+    <collision name="board_spacers_c15"><geometry><mesh filename="meshes/board_spacers_c15.stl"/></geometry></collision>
     <collision name="battery_strap_rear_c0"><geometry><mesh filename="meshes/battery_strap_rear_c0.stl"/></geometry></collision>
     <collision name="battery_strap_rear_c1"><geometry><mesh filename="meshes/battery_strap_rear_c1.stl"/></geometry></collision>
     <collision name="battery_strap_rear_c2"><geometry><mesh filename="meshes/battery_strap_rear_c2.stl"/></geometry></collision>
@@ -1511,10 +1519,81 @@
     <collision name="battery_strap_front_c2"><geometry><mesh filename="meshes/battery_strap_front_c2.stl"/></geometry></collision>
     <collision name="battery_strap_front_c3"><geometry><mesh filename="meshes/battery_strap_front_c3.stl"/></geometry></collision>
     <collision name="battery_strap_front_c4"><geometry><mesh filename="meshes/battery_strap_front_c4.stl"/></geometry></collision>
+    <collision name="imu_bracket_c0"><geometry><mesh filename="meshes/imu_bracket_c0.stl"/></geometry></collision>
+    <collision name="imu_bracket_c1"><geometry><mesh filename="meshes/imu_bracket_c1.stl"/></geometry></collision>
+    <collision name="imu_bracket_c2"><geometry><mesh filename="meshes/imu_bracket_c2.stl"/></geometry></collision>
+    <collision name="imu_bracket_c3"><geometry><mesh filename="meshes/imu_bracket_c3.stl"/></geometry></collision>
+    <collision name="imu_bracket_c4"><geometry><mesh filename="meshes/imu_bracket_c4.stl"/></geometry></collision>
+    <collision name="imu_bracket_c5"><geometry><mesh filename="meshes/imu_bracket_c5.stl"/></geometry></collision>
+    <collision name="imu_bracket_c6"><geometry><mesh filename="meshes/imu_bracket_c6.stl"/></geometry></collision>
+    <collision name="imu_bracket_c7"><geometry><mesh filename="meshes/imu_bracket_c7.stl"/></geometry></collision>
+    <collision name="imu_bracket_c8"><geometry><mesh filename="meshes/imu_bracket_c8.stl"/></geometry></collision>
+    <collision name="imu_bracket_c9"><geometry><mesh filename="meshes/imu_bracket_c9.stl"/></geometry></collision>
+    <collision name="imu_bracket_c10"><geometry><mesh filename="meshes/imu_bracket_c10.stl"/></geometry></collision>
+    <collision name="imu_bracket_c11"><geometry><mesh filename="meshes/imu_bracket_c11.stl"/></geometry></collision>
+    <collision name="imu_bracket_c12"><geometry><mesh filename="meshes/imu_bracket_c12.stl"/></geometry></collision>
+    <collision name="imu_bracket_c13"><geometry><mesh filename="meshes/imu_bracket_c13.stl"/></geometry></collision>
+    <collision name="imu_bracket_c14"><geometry><mesh filename="meshes/imu_bracket_c14.stl"/></geometry></collision>
+    <collision name="imu_bracket_c15"><geometry><mesh filename="meshes/imu_bracket_c15.stl"/></geometry></collision>
+    <collision name="imu_bracket_c16"><geometry><mesh filename="meshes/imu_bracket_c16.stl"/></geometry></collision>
+    <collision name="imu_bracket_c17"><geometry><mesh filename="meshes/imu_bracket_c17.stl"/></geometry></collision>
+    <collision name="imu_bracket_c18"><geometry><mesh filename="meshes/imu_bracket_c18.stl"/></geometry></collision>
+    <collision name="imu_bracket_c19"><geometry><mesh filename="meshes/imu_bracket_c19.stl"/></geometry></collision>
+    <collision name="imu_bracket_c20"><geometry><mesh filename="meshes/imu_bracket_c20.stl"/></geometry></collision>
+    <collision name="imu_bracket_c21"><geometry><mesh filename="meshes/imu_bracket_c21.stl"/></geometry></collision>
+    <collision name="imu_bracket_c22"><geometry><mesh filename="meshes/imu_bracket_c22.stl"/></geometry></collision>
+    <collision name="imu_bracket_c23"><geometry><mesh filename="meshes/imu_bracket_c23.stl"/></geometry></collision>
+    <collision name="imu_bracket_c24"><geometry><mesh filename="meshes/imu_bracket_c24.stl"/></geometry></collision>
+    <collision name="imu_bracket_c25"><geometry><mesh filename="meshes/imu_bracket_c25.stl"/></geometry></collision>
+    <collision name="imu_bracket_c26"><geometry><mesh filename="meshes/imu_bracket_c26.stl"/></geometry></collision>
+    <collision name="imu_bracket_c27"><geometry><mesh filename="meshes/imu_bracket_c27.stl"/></geometry></collision>
+    <collision name="imu_bracket_c28"><geometry><mesh filename="meshes/imu_bracket_c28.stl"/></geometry></collision>
+    <collision name="imu_bracket_c29"><geometry><mesh filename="meshes/imu_bracket_c29.stl"/></geometry></collision>
+    <collision name="imu_bracket_c30"><geometry><mesh filename="meshes/imu_bracket_c30.stl"/></geometry></collision>
+    <collision name="imu_bracket_c31"><geometry><mesh filename="meshes/imu_bracket_c31.stl"/></geometry></collision>
+    <collision name="bus_rack_c0"><geometry><mesh filename="meshes/bus_rack_c0.stl"/></geometry></collision>
+    <collision name="bus_rack_c1"><geometry><mesh filename="meshes/bus_rack_c1.stl"/></geometry></collision>
+    <collision name="bus_rack_c2"><geometry><mesh filename="meshes/bus_rack_c2.stl"/></geometry></collision>
+    <collision name="bus_rack_c3"><geometry><mesh filename="meshes/bus_rack_c3.stl"/></geometry></collision>
+    <collision name="bus_rack_c4"><geometry><mesh filename="meshes/bus_rack_c4.stl"/></geometry></collision>
+    <collision name="bus_rack_c5"><geometry><mesh filename="meshes/bus_rack_c5.stl"/></geometry></collision>
+    <collision name="bus_rack_c6"><geometry><mesh filename="meshes/bus_rack_c6.stl"/></geometry></collision>
+    <collision name="bus_rack_c7"><geometry><mesh filename="meshes/bus_rack_c7.stl"/></geometry></collision>
+    <collision name="bus_rack_c8"><geometry><mesh filename="meshes/bus_rack_c8.stl"/></geometry></collision>
+    <collision name="bus_rack_c9"><geometry><mesh filename="meshes/bus_rack_c9.stl"/></geometry></collision>
+    <collision name="bus_rack_c10"><geometry><mesh filename="meshes/bus_rack_c10.stl"/></geometry></collision>
+    <collision name="bus_rack_c11"><geometry><mesh filename="meshes/bus_rack_c11.stl"/></geometry></collision>
+    <collision name="bus_rack_c12"><geometry><mesh filename="meshes/bus_rack_c12.stl"/></geometry></collision>
+    <collision name="bus_rack_c13"><geometry><mesh filename="meshes/bus_rack_c13.stl"/></geometry></collision>
+    <collision name="bus_rack_c14"><geometry><mesh filename="meshes/bus_rack_c14.stl"/></geometry></collision>
+    <collision name="bus_rack_c15"><geometry><mesh filename="meshes/bus_rack_c15.stl"/></geometry></collision>
+    <collision name="bus_rack_c16"><geometry><mesh filename="meshes/bus_rack_c16.stl"/></geometry></collision>
+    <collision name="bus_rack_c17"><geometry><mesh filename="meshes/bus_rack_c17.stl"/></geometry></collision>
+    <collision name="bus_rack_c18"><geometry><mesh filename="meshes/bus_rack_c18.stl"/></geometry></collision>
+    <collision name="bus_rack_c19"><geometry><mesh filename="meshes/bus_rack_c19.stl"/></geometry></collision>
+    <collision name="bus_rack_c20"><geometry><mesh filename="meshes/bus_rack_c20.stl"/></geometry></collision>
+    <collision name="bus_rack_c21"><geometry><mesh filename="meshes/bus_rack_c21.stl"/></geometry></collision>
+    <collision name="bus_rack_c22"><geometry><mesh filename="meshes/bus_rack_c22.stl"/></geometry></collision>
+    <collision name="bus_rack_c23"><geometry><mesh filename="meshes/bus_rack_c23.stl"/></geometry></collision>
+    <collision name="bus_rack_c24"><geometry><mesh filename="meshes/bus_rack_c24.stl"/></geometry></collision>
+    <collision name="bus_rack_c25"><geometry><mesh filename="meshes/bus_rack_c25.stl"/></geometry></collision>
+    <collision name="bus_rack_c26"><geometry><mesh filename="meshes/bus_rack_c26.stl"/></geometry></collision>
+    <collision name="bus_rack_c27"><geometry><mesh filename="meshes/bus_rack_c27.stl"/></geometry></collision>
+    <collision name="bus_rack_c28"><geometry><mesh filename="meshes/bus_rack_c28.stl"/></geometry></collision>
+    <collision name="bus_rack_c29"><geometry><mesh filename="meshes/bus_rack_c29.stl"/></geometry></collision>
+    <collision name="bus_rack_c30"><geometry><mesh filename="meshes/bus_rack_c30.stl"/></geometry></collision>
+    <collision name="bus_rack_c31"><geometry><mesh filename="meshes/bus_rack_c31.stl"/></geometry></collision>
     <collision name="battery_hull"><geometry><mesh filename="meshes/battery_hull.stl"/></geometry></collision>
-    <collision name="driver_board_hull"><geometry><mesh filename="meshes/driver_board_hull.stl"/></geometry></collision>
     <collision name="compute_hull"><geometry><mesh filename="meshes/compute_hull.stl"/></geometry></collision>
     <collision name="imu_hull"><geometry><mesh filename="meshes/imu_hull.stl"/></geometry></collision>
+    <collision name="bus_adapter_1_hull"><geometry><mesh filename="meshes/bus_adapter_1_hull.stl"/></geometry></collision>
+    <collision name="bus_adapter_2_hull"><geometry><mesh filename="meshes/bus_adapter_2_hull.stl"/></geometry></collision>
+    <collision name="bus_adapter_3_hull"><geometry><mesh filename="meshes/bus_adapter_3_hull.stl"/></geometry></collision>
+    <collision name="bus_adapter_4_hull"><geometry><mesh filename="meshes/bus_adapter_4_hull.stl"/></geometry></collision>
+    <collision name="bus_adapter_5_hull"><geometry><mesh filename="meshes/bus_adapter_5_hull.stl"/></geometry></collision>
+    <collision name="bus_adapter_6_hull"><geometry><mesh filename="meshes/bus_adapter_6_hull.stl"/></geometry></collision>
+    <collision name="usb_hub_1_hull"><geometry><mesh filename="meshes/usb_hub_1_hull.stl"/></geometry></collision>
+    <collision name="usb_hub_2_hull"><geometry><mesh filename="meshes/usb_hub_2_hull.stl"/></geometry></collision>
     <collision name="converter_bracket_c0"><geometry><mesh filename="meshes/converter_bracket_c0.stl"/></geometry></collision>
     <collision name="converter_bracket_c1"><geometry><mesh filename="meshes/converter_bracket_c1.stl"/></geometry></collision>
     <collision name="converter_bracket_c2"><geometry><mesh filename="meshes/converter_bracket_c2.stl"/></geometry></collision>

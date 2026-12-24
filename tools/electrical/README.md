@@ -320,6 +320,9 @@ The 12 V output protection drawn in #68 (Littelfuse 0997020.WXN; S6025LTP crowba
 | Gate drive at -40 C (lowest trip, 2x the 35 mA IGT, VGT 1.4x) | 76.6 mA against 70 mA, 1.09x | marginal |
 | TL431 cathode current hot (highest trip) | 96 mA against 100 mA, 1.04x, for the microseconds until the SCR latches | marginal |
 
+A 40 mA-IGT SCR (the S6040RTP proposed for the follow-up) needs 80 mA cold: 105 Ohm or less with the 1 kOhm and 1 % tolerance,
+where the TL431 would see about 100 mA hot (its maximum) for the microseconds until the SCR latches. The window closes; its sheet decides.
+
 The 997 fixes one thing in #68's wording: at the brick's 20.6 A hiccup the fuse does **not** open (that's about 103 % of its
 rating, under 110 %). It opens only when the brick's switch fails short.
 

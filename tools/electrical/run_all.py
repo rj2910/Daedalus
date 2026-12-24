@@ -374,8 +374,9 @@ def recom_rows(walk12, eased12):
             item=f"12 V crowbar gate drive at -40 C: TL431B through {R_:.0f} Ohm at the lowest trip (mA) vs 2x the SCR's {igt:.0f} mA IGT max", group=g,
             source=src_o + "; Littelfuse Sxx25x sheet p.2-3 (Fig. 1, 2)",
             note=f"({lo_t:.2f} V - {vref:.3f} V TL431 - {kx_v * vgt:.1f} V VGT cold) / {R_ * (1 + rtol):.1f} Ohm, less {kx_v * vgt / r_gk * 1000:.1f} mA into the 1 kOhm: "
-                 f"{i_cold:.0f} mA against {kx_i * igt:.0f} mA (IGT 2x at -40 C, Fig. 1). At 0 C IGT is about 1.4x ({1.4 * igt:.0f} mA). A 40 mA-IGT SCR would need "
-                 f"{R_:.0f} Ohm or less at about the same margin")
+                 f"{i_cold:.0f} mA against {kx_i * igt:.0f} mA (IGT 2x at -40 C, Fig. 1). At 0 C IGT is about 1.4x ({1.4 * igt:.0f} mA). A 40 mA-IGT SCR (2x = 80 mA) "
+                 f"would need {(lo_t - vref - kx_v * vgt) / (kx_i * 40e-3 + kx_v * vgt / r_gk) / (1 + rtol):.0f} Ohm or less, where the TL431 would see "
+                 f"{(hi_t - vref - 0.7) / ((lo_t - vref - kx_v * vgt) / (kx_i * 40e-3 + kx_v * vgt / r_gk) / (1 + rtol) * (1 - rtol)) * 1000:.0f} mA hot (pulse)")
     i_hot = (hi_t - vref - 0.7) / (R_ * (1 - rtol)) * 1000
     verdict(i_hot, i_max, ["sheet", "repo", "approximate"], item=f"12 V crowbar gate drive hot: TL431B cathode current at the highest trip (mA) vs its {i_max:.0f} mA continuous maximum",
             group=g, source=src_o + "; TI TL431",

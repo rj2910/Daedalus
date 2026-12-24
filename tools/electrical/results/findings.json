@@ -3273,7 +3273,7 @@
    "sheet"
   ],
   "source": "Daedalus #68 POWER_BOARD.md (0997020.WXN 20 A, S6025LTP crowbar at 13.5 V, TL431B, 110 Ohm / 1 kOhm); RECOM RPMGQ-20 sheet; STS3250 spec; Littelfuse Sxx25x sheet p.2-3 (Fig. 1, 2)",
-  "note": "(13.34 V - 2.495 V TL431 - 2.1 V VGT cold) / 111.1 Ohm, less 2.1 mA into the 1 kOhm: 77 mA against 70 mA (IGT 2x at -40 C, Fig. 1). At 0 C IGT is about 1.4x (49 mA). A 40 mA-IGT SCR would need 110 Ohm or less at about the same margin"
+  "note": "(13.34 V - 2.495 V TL431 - 2.1 V VGT cold) / 111.1 Ohm, less 2.1 mA into the 1 kOhm: 77 mA against 70 mA (IGT 2x at -40 C, Fig. 1). At 0 C IGT is about 1.4x (49 mA). A 40 mA-IGT SCR (2x = 80 mA) would need 105 Ohm or less, where the TL431 would see 100 mA hot (pulse)"
  },
  {
   "group": "6 Converters",

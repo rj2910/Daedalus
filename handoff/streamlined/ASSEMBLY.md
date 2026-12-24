@@ -60,8 +60,8 @@ Still open:
   the pelvis and a printed cable drum round the waist motor; 5 cables cross. Drawn, with assembly steps "Fit the leg power board" and
   "Fit the cable drum". The torso's lower corners and the waist frame are trimmed where they would come down onto the drum in a combined
   lean (owner, 23 Dec), so every pose keeps at least 2 mm.
-- Bench: belt tension (no maker publishes an installation tension for these 3M belts that we could read; the Optibelt catalogue and a
-  Gates-derived table are with the owner to save), the tightening values (ours, kept under the published 12.9 steel-thread figures; none
+- Bench: belt tension (Optibelt's compact catalogue, saved by the owner, gives no pretension values; its p. 87 names the optibelt TT
+  frequency tester: set the span by its vibration frequency, with the target from Optibelt's design software or technical service), the tightening values (ours, kept under the published 12.9 steel-thread figures; none
   published for tapped 7075 or for heat-set inserts in PA12-CF; MyActuator's figures for screws into the motors), one spline hub tried on a real STS3250 before cutting all of them, and the current a motor's OUT plug may carry.
 - Board holes: the bus adapters' plate is held through the corner adapters' own holes (ODrive, 25 × 32 mm, M2.5), and the USB hubs'
   pattern is from Adafruit's 3D model (15.24 × 25.4 mm); the hubs' deck is not drawn (`CAD_OPEN_ITEMS.md` §5). The computer's holes are

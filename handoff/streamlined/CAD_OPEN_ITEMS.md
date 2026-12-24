@@ -477,3 +477,49 @@ of it above the knee.
 It is near the expected 1.55x and above 1.5x, as long as the screws stay inside the 10 % allowance (3.67 kg). The screws take 1.23 kg
 of it (1.25 kg with the leg board and drum) and the wire 1.64 kg (1.39 kg now), which leaves about 1 kg for nuts, inserts, plugs, clips and the parts not yet drawn. **Flag:** if those come
 to more, the knee falls under 1.5x. Weigh the hardware as it arrives.
+
+## 6. Round 3: wiring steps and clips, torso corners, brake guard, part figures (23 Dec 2026)
+
+**Wiring.** The assembly guide has a Wiring chapter, one step per cable group: legs through the leg board and drum, waist, arms,
+servo bus, computer and USB, stop circuit, brake pair and guard. The cables list's P-clips are drawn (`pclip_*`, nylon, from
+`cad/templates/streamlined_clips.json`, which `streamlined_cables.py` writes and `tools/assembly/clipfit.py` places clear of every part):
+45, not 48. The waist's pitch and roll axes cross in one small part, so there is no clip on that cross, and the drum's entry holds the
+band in place of the clip on the yaw's torso side. No part shares volume at the 25 poses; the lean grid is unchanged. The clips come
+out of the 10 % allowance (drawn kind "cable clips"), so the total is unchanged. Tension and slack: checked on the first robot.
+
+**Torso, back panel screwed on, sideways peak.** The peak does not converge with mesh size (perdix's rerun of 79812a6: 1.34x at
+8 mm, 1.67x at 11 mm, 0.91x at 14 mm). It runs along the back opening's rear-side corner. Reinforced, all inside the torso, with no
+new cut and no new clash:
+- pads 6 mm thick inside the side walls round the corner, above and below the battery (z 1010–1106 and 893–962), the lower ones clear
+  of the waist cranks' swing;
+- a 3.5 mm fillet along each side edge of the opening, between the wall's cut end and the lip, with the panel relieved to match
+  (0.3 mm gap). The panel is 4 mm thick, so 3.5 mm is the most it allows.
+
+| Mesh (pytetwild edge, mm) | 6 | 8 | 11 |
+|---|---|---|---|
+| Round 2 (79812a6, perdix) | – | 1.34x | 1.67x |
+| Pads only | 1.48x | 1.30x | 0.77x to 1.97x (three runs) |
+| Pads and fillet (this PR) | **2.05x** | 1.57x | **2.06x** |
+| Pads and fillet, element average | 3.22x | 2.89x | 3.46x |
+| Pads and fillet, 99.9 % by volume | 7.20x | 7.52x | 7.67x |
+| Pads and fillet, deflection | 2.72 mm | 2.67 mm | 2.62 mm |
+
+The 6 and 11 mm meshes agree within 1 % (2.05x and 2.06x); the 8 mm mesh does not (1.57x, at the opening's upper side edge, x -64,
+y 98, z 1075, where the wall meets the panel 0.3 mm away). The mesher may bridge that gap in some meshes; whether it does is not
+checked. The 99.9 % figure and the deflection agree within 7 % at all three sizes. **Flag:** the 8 mm figure is under 1.8x. A check
+that meshes the torso and the panel apart, tied only at the eight screws, would settle it.
+
+Tried and dropped: cutting the opening's side edges square to the wall (along the corner's 45° radius). With it the peak rose to
+0.22x at the loft joint (z 1033); not understood, so not kept.
+
+**Brake resistor and guard.** Arcol HS100 1R J from Arcol's sheet: four 4.4 mm holes on 35.0 × 37.0 mm (M4 × 6 into the tapped plate),
+115 g, 93.2 mm over the terminals, body 65.2 × 47.5 mm, finned body 27.3 mm wide, 24.1 mm high. The printed vented guard (`brake_guard`,
+PA12-CF 2.5 mm, slots top, bottom and back) stands 6 mm clear of the resistor all round, on four M3 × 6 into the plate. Clear at the
+25 poses and on the lean grid.
+
+**Other figures.** Bel UIQ48T20120-NDABG: 62 g and 13.21 mm with its baseplate (Bel's sheet), drawn 13.2 mm. **Every page of that sheet
+is stamped end of life** (#60): the 12 V brick is to be replaced, and active candidates are with the owner. The ODrive adapter's
+holes go through its case (its datasheet page and CAD picture). Tightening: M4 into metal 4.9 N·m (under Zimmer's 4.95 N·m for 12.9
+at friction 0.12; Accu's table gives 5.25); the newer printed parts (IMU bracket, bus plate and rack, guard) now get the insert torque.
+
+Mass 45.41 kg (drawn 41.7 kg). Knee 1.528x (sizing record and knee check agree; 1.505x with +0.5 kg in the torso).

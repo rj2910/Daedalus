@@ -457,7 +457,7 @@ side of every joint a bundle crosses, a tie every 100 mm of link, bundle = sqrt(
 | Cable ties | 82 |
 | Y splices | 7 |
 
-With the leg board and the drum (revised 23 Dec): 49 cables, 32.4 m to order, 1.39 kg of wire. Before (central board): 47 cables,
+With the leg board and the drum (revised 23 Dec; 50 cables, 32.2 m with the brake pair in round 3): 49 cables, 32.4 m to order, 1.39 kg of wire. Before (central board): 47 cables,
 33.8 m, 1.64 kg; the waist then needed six 31.8 mm P-clips for its 28 mm bundle.
 
 **Knee recount with the assembly fasteners.** The assembly guide draws 658 screws: 1.23 kg of steel, counted from `screws.json`, 0.97 kg

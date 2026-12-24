@@ -51,7 +51,7 @@ Closed:
   back panel on five M3 screws into heat-set inserts. It carries the main fuse, pre-charge, 7 fused feeds (two of them to the leg power board in the pelvis), and the 12 V and 6 V
   converters. 0.25 kg allowed. It has a new bench step before "Close the back".
 - **Cables:** a checked wiring plan on the Build page, and the routes drawn in the CAD (`cad/templates/streamlined_cables.py`): 47 cables,
-  about 34 m, 1.6 kg of wire, slack and bend radius at every joint.
+  32.2 m of cable runs (50 cables), 1.39 kg of wire, slack and bend radius at every joint.
 
 Still open:
 - Finger drive (a separate session).
